@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="RoomTitles" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/room_titles.gd" id="1_titles"]
+
+[resource]
+script = ExtResource("1_titles")
+titles = {"Room1_DimHearth": "Sönük Ocak", "Room2_FirstMistLine": "İlk Sis Hattı", "Room3_SealStone": "Mühür Kayası", "Room4_LastHearth": "Son Ocak", "Room5_ForestSpirit": "Orman İyesi", "Room3b_Detour": "Sapma Odası"}

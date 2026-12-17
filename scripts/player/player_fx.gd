@@ -1,0 +1,111 @@
+class_name PlayerFx
+extends Node
+## R5 — Oyuncunun görsel geri bildirimleri: renk parlaması, vuruş duraksaması, kamera sarsıntısı,
+## dash gölgesi, can yenileme ve yatıştırma zerreleri. Oyun mantığı içermez.
+
+const BODY_COLOR := Color(0.86, 0.55, 0.24, 1)
+
+@export var body: ColorRect
+@export var camera: Camera2D
+@export var hitstop_light: float = 0.045     ## Vuruş isabet edince oyunun duraksaması (1. ve 2. vuruş)
+@export var hitstop_heavy: float = 0.09      ## Bitirici vuruşta duraksama
+@export var shake_heavy: float = 2.0         ## Bitirici vuruşta kamera sarsıntısı (piksel)
+
+var _hitstop_running: bool = false
+var _host: Node2D
+
+
+func _ready() -> void:
+	_host = get_parent() as Node2D
+
+
+func set_color(c: Color) -> void:
+	body.color = c
+
+
+func flash(c: Color, back_time: float) -> void:
+	body.color = c
+	var tw := create_tween()
+	tw.tween_property(body, "color", BODY_COLOR, back_time)
+
+
+func on_hit_landed(step: AttackStep) -> void:
+	hitstop(hitstop_heavy if step.heavy else hitstop_light)
+	if step.heavy:
+		shake(shake_heavy, 0.1)
+
+
+func hitstop(duration: float) -> void:
+	# Oyunu çok kısa dondur: vuruşun "oturma" hissi
+	if _hitstop_running:
+		return
+	_hitstop_running = true
+	Engine.time_scale = 0.0
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = 1.0
+	_hitstop_running = false
+
+
+func shake(strength: float, duration: float) -> void:
+	var t := 0.0
+	while t < duration:
+		camera.offset = Vector2(randf_range(-strength, strength), randf_range(-strength, strength)).round()
+		await get_tree().create_timer(0.02, true, false, true).timeout
+		t += 0.02
+	camera.offset = Vector2.ZERO
+
+
+func spawn_afterimage() -> void:
+	# Dash'in arkasında kalan, sönen gölge izi
+	var ghost := ColorRect.new()
+	ghost.size = body.size
+	ghost.color = Color(1.0, 0.7, 0.35, 0.5)
+	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add_behind(ghost)
+	ghost.global_position = body.global_position
+	var tw := ghost.create_tween()
+	tw.tween_property(ghost, "modulate:a", 0.0, 0.18)
+	tw.tween_callback(ghost.queue_free)
+
+
+func heal_motes() -> void:
+	# Can yenilenmesi: gövdenin çevresinden yukarı süzülüp sönen sıcak ışık kıvılcımları
+	for i in 12:
+		var mote := _mote(Color(1.0, 0.85, 0.45, 1) if i % 3 else Color(1.0, 0.98, 0.8, 1))
+		mote.global_position = _host.global_position + Vector2(randf_range(-11.0, 9.0), randf_range(-30.0, -2.0))
+		mote.modulate.a = 0.0
+		var rise := randf_range(16.0, 28.0)
+		var dur := randf_range(0.55, 0.85)
+		var t := mote.create_tween()
+		t.tween_interval(i * 0.04)
+		t.tween_property(mote, "modulate:a", 1.0, 0.08)
+		t.parallel().tween_property(mote, "position:y", mote.position.y - rise, dur)
+		t.tween_property(mote, "modulate:a", 0.0, 0.2)
+		t.tween_callback(mote.queue_free)
+
+
+func soothe_motes() -> void:
+	# Yatıştırma: karakterden mor zerreler çekilip sıcak kıvılcımla söner
+	for i in 8:
+		var mote := _mote(Color(0.5, 0.25, 0.7, 1))
+		mote.global_position = _host.global_position + Vector2(randf_range(-10.0, 8.0), randf_range(-30.0, -4.0))
+		var dir := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, -0.2)).normalized() * randf_range(12.0, 22.0)
+		var t := mote.create_tween()
+		t.tween_property(mote, "position", mote.position + dir, 0.4)
+		t.parallel().tween_property(mote, "color", Color(1.0, 0.8, 0.4, 0.0), 0.4)
+		t.tween_callback(mote.queue_free)
+
+
+func _mote(c: Color) -> ColorRect:
+	var mote := ColorRect.new()
+	mote.size = Vector2(2, 2)
+	mote.color = c
+	mote.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_host.get_parent().add_child(mote)
+	return mote
+
+
+func _add_behind(node: CanvasItem) -> void:
+	var parent := _host.get_parent()
+	parent.add_child(node)
+	parent.move_child(node, _host.get_index())  # karakterin arkasında çizilsin

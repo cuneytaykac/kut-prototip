@@ -1,0 +1,43 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/kut_spark.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(3, 3)
+
+[sub_resource type="RectangleShape2D" id="Shape_pickup"]
+size = Vector2(8, 8)
+
+[sub_resource type="CircleShape2D" id="Shape_magnet"]
+radius = 56.0
+
+[node name="KutSpark" type="CharacterBody2D"]
+collision_layer = 0
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="ColorRect" parent="."]
+offset_left = -1.5
+offset_top = -1.5
+offset_right = 1.5
+offset_bottom = 1.5
+mouse_filter = 2
+color = Color(1, 0.8, 0.3, 1)
+
+[node name="Pickup" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pickup"]
+shape = SubResource("Shape_pickup")
+
+[node name="Magnet" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Magnet"]
+shape = SubResource("Shape_magnet")

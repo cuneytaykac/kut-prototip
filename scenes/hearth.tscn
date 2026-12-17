@@ -1,0 +1,88 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/hearth.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/components/interaction_zone.gd" id="9_zone"]
+
+[sub_resource type="RectangleShape2D" id="Shape_InteractionZone"]
+size = Vector2(56, 40)
+
+[node name="Hearth" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Glow" type="ColorRect" parent="."]
+offset_left = -32.0
+offset_top = -44.0
+offset_right = 32.0
+offset_bottom = 4.0
+pivot_offset = Vector2(32, 44)
+mouse_filter = 2
+color = Color(1, 0.6, 0.25, 0.12)
+
+[node name="Flames" type="Node2D" parent="."]
+position = Vector2(0, -4)
+
+[node name="F1" type="ColorRect" parent="Flames"]
+offset_left = -7.0
+offset_top = -8.0
+offset_right = -3.0
+mouse_filter = 2
+color = Color(0.95, 0.35, 0.1, 1)
+
+[node name="F2" type="ColorRect" parent="Flames"]
+offset_left = -2.0
+offset_top = -8.0
+offset_right = 2.0
+mouse_filter = 2
+color = Color(1, 0.85, 0.35, 1)
+
+[node name="F3" type="ColorRect" parent="Flames"]
+offset_left = 3.0
+offset_top = -8.0
+offset_right = 7.0
+mouse_filter = 2
+color = Color(1, 0.55, 0.15, 1)
+
+[node name="Embers" type="ColorRect" parent="."]
+offset_left = -9.0
+offset_top = -6.0
+offset_right = 9.0
+offset_bottom = -3.0
+mouse_filter = 2
+color = Color(0.45, 0.15, 0.1, 1)
+
+[node name="Stones" type="ColorRect" parent="."]
+offset_left = -14.0
+offset_top = -4.0
+offset_right = 14.0
+mouse_filter = 2
+color = Color(0.36, 0.35, 0.36, 1)
+
+[node name="StoneL" type="ColorRect" parent="."]
+offset_left = -16.0
+offset_top = -8.0
+offset_right = -11.0
+mouse_filter = 2
+color = Color(0.3, 0.29, 0.3, 1)
+
+[node name="StoneR" type="ColorRect" parent="."]
+offset_left = 11.0
+offset_top = -8.0
+offset_right = 16.0
+mouse_filter = 2
+color = Color(0.3, 0.29, 0.3, 1)
+
+[node name="Prompt" type="Label" parent="."]
+visible = false
+offset_left = -50.0
+offset_top = -46.0
+offset_right = 50.0
+offset_bottom = -32.0
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 1
+
+[node name="InteractionZone" type="Area2D" parent="."]
+position = Vector2(0, -20)
+script = ExtResource("9_zone")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionZone"]
+shape = SubResource("Shape_InteractionZone")

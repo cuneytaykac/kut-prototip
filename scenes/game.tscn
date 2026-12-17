@@ -1,0 +1,67 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/game_world.gd" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="3_hud"]
+[ext_resource type="Resource" path="res://data/room_titles.tres" id="4_titles"]
+[ext_resource type="Script" path="res://scripts/world/ldtk_level_loader.gd" id="5_loader"]
+[ext_resource type="Script" path="res://scripts/world/detour_controller.gd" id="6_detour"]
+[ext_resource type="Script" path="res://scripts/ui/menu_controller.gd" id="7_menus"]
+[ext_resource type="Resource" path="res://data/hearth_tree.tres" id="8_tree"]
+[ext_resource type="Script" path="res://scripts/world/dev_shortcuts.gd" id="9_dev"]
+[ext_resource type="Script" path="res://scripts/ui/screen_fade.gd" id="10_fade"]
+[ext_resource type="Script" path="res://scripts/ui/room_banner.gd" id="11_banner"]
+[ext_resource type="PackedScene" path="res://scenes/mist_wolf.tscn" id="12_wolf"]
+[ext_resource type="PackedScene" path="res://scenes/corruption_shade.tscn" id="13_shade"]
+[ext_resource type="PackedScene" path="res://scenes/training_dummy.tscn" id="14_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/lesser_spirit.tscn" id="15_spirit"]
+[ext_resource type="PackedScene" path="res://scenes/hearth.tscn" id="16_hearth"]
+[ext_resource type="PackedScene" path="res://scenes/detour_door.tscn" id="17_door"]
+[ext_resource type="PackedScene" path="res://scenes/detour_altar.tscn" id="18_altar"]
+
+[node name="Game" type="Node2D"]
+script = ExtResource("1_world")
+player_scene = ExtResource("2_player")
+room_titles = ExtResource("4_titles")
+
+[node name="LevelLoader" type="Node" parent="."]
+script = ExtResource("5_loader")
+entity_scenes = {
+"CorruptionShade": ExtResource("13_shade"),
+"DetourAltar": ExtResource("18_altar"),
+"DetourDoor": ExtResource("17_door"),
+"Hearth": ExtResource("16_hearth"),
+"LesserSpirit": ExtResource("15_spirit"),
+"MistWolf": ExtResource("12_wolf"),
+"TrainingDummy": ExtResource("14_dummy")
+}
+
+[node name="Detour" type="Node" parent="."]
+script = ExtResource("6_detour")
+
+[node name="MenuController" type="Node" parent="."]
+script = ExtResource("7_menus")
+tree_data = ExtResource("8_tree")
+
+[node name="DevShortcuts" type="Node" parent="."]
+script = ExtResource("9_dev")
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="HUDLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_hud")
+
+[node name="RoomBanner" type="CanvasLayer" parent="."]
+layer = 4
+script = ExtResource("11_banner")
+
+[node name="ScreenFade" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("10_fade")

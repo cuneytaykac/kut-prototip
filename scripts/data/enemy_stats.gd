@@ -1,0 +1,10 @@
+class_name EnemyStats
+extends Resource
+## R4 — Düşman istatistikleri (data/enemies/*.tres)
+
+@export var max_hp: int = 4
+@export var spark_drop: int = 3           ## Yenilince saçılan Kut Kıvılcımı
+@export var knockback_mult: float = 0.6
+@export var uses_gravity: bool = true
+@export var gravity: float = 900.0
+@export var is_corruption_creature: bool = false  ## Çatlak Kıran bu yaratıklara +1 hasar verir

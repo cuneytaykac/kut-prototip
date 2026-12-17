@@ -1,0 +1,329 @@
+class_name Player
+extends CharacterBody2D
+## R5 — Oyuncu koordinatörü. Durum makinesi + bileşenler:
+##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerFx (görsel)
+##   Health · CorruptionMeter (Kara İz) · SparkWallet (Kut Kıvılcımı) · Hurtbox
+## Değişiklikleri Events'e bildirir (HUD vb. oyuncuyu aramaz). Totem etkileri Loadout'tan okunur.
+## Parça 3.6 can/hasar · 4.2 kıvılcım · 4.3 Ocak · 4.4 Kara İz, yatıştırma (Q) · 4.6 Son Nefes · 4.7 Totemler
+
+signal died  ## Dünya bağlıysa koşuyu bitirir; bağlı değilse (test odası) yerinde doğulur
+
+enum State { MOVE, DASH, ATTACK, HURT, SOOTHE, DEAD }
+
+@export_group("Can")
+@export var hurt_iframes: float = 0.8        ## Hasar sonrası dokunulmazlık (karakter yanıp söner)
+@export var hurt_stun: float = 0.25          ## Hasar sonrası kontrolün kısa süre kaybı
+@export var hurt_knockback: Vector2 = Vector2(150, -150)
+@export var respawn_delay: float = 0.6
+
+@export_group("Kara İz")
+@export var soothe_cost: int = 2             ## Yatıştırma bedeli (Kut Kıvılcımı)
+@export var soothe_amount: int = 25          ## Yatıştırmanın düşürdüğü Kara İz
+@export var soothe_time: float = 0.35        ## Yatıştırırken hareketsiz kalınan süre (risk)
+
+const DASH_COLOR := Color(1.0, 0.85, 0.55, 1)
+const HURT_COLOR := Color(1.0, 0.3, 0.3, 1)
+const WARM_COLOR := Color(1.0, 0.95, 0.75, 1)
+const DENSE_TINT := Color(0.78, 0.62, 1.0, 1)
+
+var state: State = State.MOVE
+var facing: float = 1.0          ## 1 sağ, -1 sol
+var spawn_position: Vector2
+var has_last_breath: bool = false     ## Ocak ağacı "Son Nefes" açık mı
+var last_breath_used: bool = false    ## Bu odada kullanıldı mı (her odada sıfırlanır)
+var _state_timer: float = 0.0
+var _iframe_timer: float = 0.0
+var _speed_buff_timer: float = 0.0    ## Yel Adımı: dash sonrası hız
+
+@onready var movement: PlayerMovement = $Movement
+@onready var dash: PlayerDash = $Dash
+@onready var combat: PlayerCombat = $Combat
+@onready var fx: PlayerFx = $Fx
+@onready var health: Health = $Health
+@onready var corruption: CorruptionMeter = $Corruption
+@onready var wallet: SparkWallet = $SparkWallet
+@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var camera: Camera2D = $Camera2D
+@onready var _body: ColorRect = $Body
+@onready var _eye: ColorRect = $Eye
+
+
+func _ready() -> void:
+	spawn_position = global_position
+	health.changed.connect(func(hp: int, max_hp: int) -> void: Events.player_health_changed.emit(hp, max_hp))
+	wallet.changed.connect(func(amount: int) -> void: Events.kut_sparks_changed.emit(amount))
+	corruption.changed.connect(func(value: int, tier: int) -> void: Events.corruption_changed.emit(value, tier))
+	hurtbox.hit_received.connect(_on_hit_received)
+	hurtbox.corruption_received.connect(add_corruption)
+	combat.hit_landed.connect(fx.on_hit_landed)
+	dash.afterimage_due.connect(fx.spawn_afterimage)
+	_broadcast_state.call_deferred()
+
+
+func _broadcast_state() -> void:
+	Events.player_health_changed.emit(health.hp, health.max_hp)
+	Events.kut_sparks_changed.emit(wallet.amount)
+	Events.corruption_changed.emit(corruption.value, corruption.tier())
+
+
+# ---------------- Durum makinesi ----------------
+
+func _physics_process(delta: float) -> void:
+	var on_floor := is_on_floor()
+	var dir := Input.get_axis("move_left", "move_right")
+	if dir != 0.0 and state == State.MOVE:
+		facing = signf(dir)
+	movement.tick(delta, on_floor)
+	dash.tick(delta, on_floor)
+	combat.tick(delta)
+	_iframe_timer -= delta
+	_speed_buff_timer -= delta
+	_update_totem_modifiers()
+
+	if Input.is_action_just_pressed("soothe") and state == State.MOVE and corruption.value > 0:
+		_try_soothe()
+
+	match state:
+		State.SOOTHE:
+			_state_timer -= delta
+			movement.apply_gravity(self, delta, on_floor)
+			movement.decelerate(self, delta)
+			if _state_timer <= 0.0:
+				state = State.MOVE
+			move_and_slide()
+			return
+		State.HURT, State.DEAD:
+			# Hasar alınca kısa süre kontrol yok: sadece savrulma ve yerçekimi
+			_state_timer -= delta
+			movement.apply_gravity(self, delta, on_floor)
+			movement.decelerate(self, delta, 0.3)
+			if state == State.HURT and _state_timer <= 0.0:
+				state = State.MOVE
+			move_and_slide()
+			return
+		State.ATTACK:
+			# Toparlanma aşamasında dash veya zıplama ile iptal edilebilir
+			if combat.in_recovery() and (dash.can_start(on_floor) or movement.wants_jump()):
+				combat.end(false)
+				state = State.MOVE
+			else:
+				_process_attack(delta, on_floor, dir)
+				move_and_slide()
+				return
+		State.DASH:
+			if dash.process(self, delta, movement.max_speed):
+				_end_dash()
+			move_and_slide()
+			return
+
+	# MOVE: dash, vuruş ya da serbest hareket
+	if dash.can_start(on_floor):
+		_start_dash(on_floor, dir)
+		dash.process(self, delta, movement.max_speed)
+		move_and_slide()
+		return
+	if combat.wants_attack():
+		if dir != 0.0:
+			facing = signf(dir)  # vuruşa basarken yön tuşuna basılıyorsa o yöne vur
+		combat.start_next(facing)
+		state = State.ATTACK
+		_process_attack(delta, on_floor, dir)
+		move_and_slide()
+		return
+	var speed_mult := 1.25 if _speed_buff_timer > 0.0 else 1.0
+	movement.process_free_move(self, delta, on_floor, dir, speed_mult)
+	move_and_slide()
+
+
+func _process_attack(delta: float, on_floor: bool, dir: float) -> void:
+	movement.apply_gravity(self, delta, on_floor)
+	# Yerde vuruş sırasında hızla yavaşla, havada hızı koru
+	if on_floor:
+		movement.decelerate(self, delta, 0.5)
+	combat.process(self, delta, signf(dir))
+	facing = combat.facing
+	if not combat.is_attacking():
+		state = State.MOVE
+
+
+func _start_dash(on_floor: bool, dir: float) -> void:
+	dash.start(on_floor, dir, facing)
+	facing = dash.direction
+	state = State.DASH
+	fx.set_color(DASH_COLOR)
+
+
+func _end_dash() -> void:
+	state = State.MOVE
+	if Loadout.has_totem(&"wind_step"):
+		_speed_buff_timer = 0.4
+	fx.set_color(PlayerFx.BODY_COLOR)
+
+
+func _update_totem_modifiers() -> void:
+	dash.cooldown_mult = 0.75 if Loadout.has_totem(&"wind_step") else 1.0
+	dash.cooldown_bonus = 0.1 if Loadout.has_resonance(&"movement") else 0.0
+
+
+func _process(_delta: float) -> void:
+	# Bakış yönü göstergesi (sadece görsel)
+	_eye.position.x = 2.0 if facing > 0.0 else -6.0
+	# Yoğun Kara İz'de karakter morumsu görünür
+	_body.modulate = DENSE_TINT if corruption.is_dense() else Color.WHITE
+	# Dokunulmazlıkta yanıp sönme
+	visible = state == State.DEAD or _iframe_timer <= 0.0 or int(_iframe_timer * 20.0) % 2 == 0
+
+
+func is_invulnerable() -> bool:
+	return (state == State.DASH and dash.invulnerable) or _iframe_timer > 0.0 or state == State.DEAD
+
+
+# ---------------- Hasar ----------------
+
+func _on_hit_received(hit: HitData) -> void:
+	if take_damage(hit.damage, hit.source_x) and hit.corruption > 0:
+		add_corruption(hit.corruption)
+
+
+func take_damage(amount: int, from_x: float) -> bool:
+	## Hasar işlendiyse true döner (dash ve dokunulmazlıkta işlenmez)
+	if is_invulnerable():
+		return false
+	if corruption.is_dense():
+		amount += 1  # Yoğun Kara İz: kırılganlık
+	if health.hp - amount <= 0 and has_last_breath and not last_breath_used:
+		last_breath_used = true
+		health.set_hp(1)  # Son Nefes: odada bir kez ölümden kurtarır
+	else:
+		health.damage(amount)
+	if state == State.ATTACK:
+		combat.end(false)
+	if state == State.DASH:
+		dash.interrupt()
+	var dir := signf(global_position.x - from_x)
+	if dir == 0.0:
+		dir = -facing
+	velocity = Vector2(dir * hurt_knockback.x, hurt_knockback.y)
+	state = State.HURT
+	_state_timer = hurt_stun
+	_iframe_timer = hurt_iframes
+	fx.flash(HURT_COLOR, 0.25)
+	fx.hitstop(0.06)
+	fx.shake(2.0, 0.12)
+	if health.hp <= 0:
+		_die()
+	return true
+
+
+func _die() -> void:
+	state = State.DEAD
+	Events.player_died.emit()
+	await get_tree().create_timer(respawn_delay).timeout
+	velocity = Vector2.ZERO
+	health.fill()
+	corruption.set_value(0)
+	if died.get_connections().is_empty():
+		global_position = spawn_position  # test odası: aynı yerde doğ
+	else:
+		died.emit()                       # oda dünyası: koşu biter
+	_iframe_timer = 1.0
+	state = State.MOVE
+
+
+# ---------------- Dünyanın kullandığı arayüz ----------------
+
+func begin_run(max_hp: int, sparks: int) -> void:
+	health.max_hp = max_hp
+	health.fill()
+	wallet.set_amount(sparks)
+	corruption.set_value(0)
+
+
+func set_max_hp(value: int) -> void:
+	health.set_max_hp(value)
+
+
+func place_at(pos: Vector2) -> void:
+	global_position = pos
+	velocity = Vector2.ZERO
+	spawn_position = pos
+	camera.reset_smoothing.call_deferred()
+
+
+func on_room_entered() -> void:
+	last_breath_used = false
+
+
+func set_camera_limits(size: Vector2i) -> void:
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = size.x
+	camera.limit_bottom = size.y
+	camera.reset_smoothing.call_deferred()
+
+
+# ---------------- Ocak / İye arayüzü ----------------
+
+func needs_rest() -> bool:
+	return not health.is_full() or corruption.value > 0
+
+
+func rest() -> void:
+	## Ocak: can dolar, Kara İz arınır, karakter kısa süre sıcak parlar
+	var was_missing := not health.is_full()
+	health.fill()
+	corruption.set_value(0)
+	fx.flash(WARM_COLOR, 0.45)
+	if was_missing:
+		fx.heal_motes()
+
+
+func heal(amount: int) -> void:
+	health.heal(amount)
+	fx.heal_motes()
+
+
+func corruption_tier() -> int:
+	return corruption.tier()
+
+
+# ---------------- Kut ----------------
+
+func add_sparks(amount: int) -> void:
+	wallet.add(amount)
+
+
+func spark_count() -> int:
+	return wallet.amount
+
+
+func spend_sparks(amount: int) -> bool:
+	if not wallet.spend(amount):
+		return false
+	if amount > 0 and Loadout.has_totem(&"hearth_breath"):
+		wallet.add(1)  # Ocak Nefesi: harcamada 1 geri
+	return true
+
+
+# ---------------- Kara İz ----------------
+
+func add_corruption(amount: int, source: StringName = &"") -> void:
+	if state == State.DEAD:
+		return
+	if state == State.DASH and Loadout.has_totem(&"wind_step"):
+		return  # Yel Adımı: dash sırasında Kara İz alınmaz
+	var a := float(amount)
+	if source == &"pool" and Loadout.has_totem(&"mist_hook"):
+		a *= 0.5
+	if Loadout.has_resonance(&"corruption"):
+		a *= 0.75
+	corruption.add(int(roundf(a)))
+
+
+func _try_soothe() -> void:
+	if not spend_sparks(soothe_cost):
+		return
+	state = State.SOOTHE
+	_state_timer = soothe_time
+	corruption.add(-soothe_amount)
+	fx.soothe_motes()

@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="TotemCatalog" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/totem_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://scripts/data/totem_axis.gd" id="2_axis"]
+[ext_resource type="Script" path="res://scripts/data/totem_definition.gd" id="3_def"]
+
+[sub_resource type="Resource" id="Axis_kut"]
+script = ExtResource("2_axis")
+id = &"kut"
+display_name = "Kut Akışı"
+color = Color(1.0, 0.7, 0.3, 1)
+resonance_text = "Kut Akışı rezonansı: düşmanlar +1 kıvılcım daha düşürür."
+
+[sub_resource type="Resource" id="Axis_corruption"]
+script = ExtResource("2_axis")
+id = &"corruption"
+display_name = "Kara İz / Arındırma"
+color = Color(0.72, 0.56, 0.98, 1)
+resonance_text = "Kara İz rezonansı: tüm Kara İz birikimi %25 azalır."
+
+[sub_resource type="Resource" id="Axis_movement"]
+script = ExtResource("2_axis")
+id = &"movement"
+display_name = "Hareket / İye"
+color = Color(0.55, 0.95, 0.75, 1)
+resonance_text = "Hareket/İye rezonansı: dash beklemesi −0.1 sn, Küçük İye +1 can."
+
+[sub_resource type="Resource" id="Totem_spark_apprentice"]
+script = ExtResource("3_def")
+id = &"spark_apprentice"
+display_name = "Kıvılcım Çırağı"
+axis = SubResource("Axis_kut")
+description = "Yenilen her düşman +1 Kut Kıvılcımı düşürür."
+
+[sub_resource type="Resource" id="Totem_hearth_breath"]
+script = ExtResource("3_def")
+id = &"hearth_breath"
+display_name = "Ocak Nefesi"
+axis = SubResource("Axis_kut")
+description = "Kıvılcım harcadığında (harlama, yatıştırma) 1 tanesi geri döner."
+
+[sub_resource type="Resource" id="Totem_crack_breaker"]
+script = ExtResource("3_def")
+id = &"crack_breaker"
+display_name = "Çatlak Kıran"
+axis = SubResource("Axis_corruption")
+description = "Kara İz yaratıklarına +1 hasar. Boss'ta Kara İz katmanını daha hızlı kırar."
+
+[sub_resource type="Resource" id="Totem_mist_hook"]
+script = ExtResource("3_def")
+id = &"mist_hook"
+display_name = "Sis Kancası"
+axis = SubResource("Axis_corruption")
+description = "Kara İz birikintileri yarı yarıya az Kara İz biriktirir. Boss'ta arındırma penceresi uzar."
+
+[sub_resource type="Resource" id="Totem_wind_step"]
+script = ExtResource("3_def")
+id = &"wind_step"
+display_name = "Yel Adımı"
+axis = SubResource("Axis_movement")
+description = "Dash beklemesi %25 kısa, dash sonrası kısa süre %25 hız. Dash sırasında Kara İz almazsın."
+
+[sub_resource type="Resource" id="Totem_spirit_whisper"]
+script = ExtResource("3_def")
+id = &"spirit_whisper"
+display_name = "Ruh Fısıltısı"
+axis = SubResource("Axis_movement")
+description = "Küçük İye +1 can fazla kutsar ve Yoğun Kara İz'de bile bozmaz."
+
+[resource]
+script = ExtResource("1_catalog")
+axes = Array[ExtResource("2_axis")]([SubResource("Axis_kut"), SubResource("Axis_corruption"), SubResource("Axis_movement")])
+totems = Array[ExtResource("3_def")]([SubResource("Totem_spark_apprentice"), SubResource("Totem_hearth_breath"), SubResource("Totem_crack_breaker"), SubResource("Totem_mist_hook"), SubResource("Totem_wind_step"), SubResource("Totem_spirit_whisper")])
