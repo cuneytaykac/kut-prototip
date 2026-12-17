@@ -80,3 +80,23 @@ func unlock(id: String) -> void:
 
 func is_unlocked(id: String) -> bool:
 	return id in unlocked
+
+
+func has_flag(flag: String) -> bool:
+	return bool(flags.get(flag, false))
+
+
+func set_flag(flag: String) -> void:
+	flags[flag] = true
+	save_data()
+
+
+func reset_progress() -> void:
+	## Ayarlar > İlerlemeyi sıfırla: kalıcı ilerlemenin tamamı silinir
+	kut_essence = 0
+	carried_sparks = 0
+	run_count = 0
+	unlocked.clear()
+	flags.clear()
+	save_data()
+	Events.kut_essence_changed.emit(kut_essence)

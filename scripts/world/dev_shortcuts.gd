@@ -1,7 +1,7 @@
 class_name DevShortcuts
 extends Node
 ## Geliştirme kısayolları (sadece editörden çalıştırınca; dışa aktarılan oyunda kapalı)
-##   6 = odadaki düşmanları öldür · 7 = sonraki oda · 8 = +5 Kut Özü · 9 = rastgele Totem
+##   6 = odadaki düşmanları yen / boss katmanını kır · 7 = sonraki oda · 8 = +5 Kut Özü · 9 = rastgele Totem
 ## Not: F9/F10 Godot'nun gömülü oyun görünümünde Duraklat / Kare ilerlet tuşlarıdır, kullanma.
 
 signal next_room_requested

@@ -8,6 +8,8 @@ extends Node2D
 
 @export var player_scene: PackedScene
 @export var room_titles: RoomTitles
+@export var intro_dialog: DialogData      ## 4.10: ilk koşunun başında bir kez
+@export_file("*.tscn") var main_menu_scene: String = "res://scenes/main_menu.tscn"
 @export var start_level: int = 0
 @export var base_max_hp: int = 5
 @export var hearth_cost: int = 5                          ## İlk Ocak ücretsiz, sonrakilerin harlama bedeli
@@ -23,6 +25,7 @@ var lit_hearths: Dictionary = {}     ## oda sırası → true (yanmış Ocak'lar
 var killed_iids: Dictionary = {}     ## bu koşuda öldürülen varlıklar
 var _level_root: Node2D
 var _room_enemies: Array[Enemy] = []   ## Bu odada kurulan düşmanlar (geliştirme kısayolu için)
+var _room_boss: ForestSpirit = null
 var _changing: bool = false
 var _start_totem_given: bool = false
 
@@ -50,6 +53,8 @@ func _ready() -> void:
 	dev.next_room_requested.connect(func() -> void: _go_next.call_deferred())
 	dev.clear_room_requested.connect(_defeat_room_enemies)
 	Events.enemy_killed.connect(_on_enemy_killed)
+	Events.new_run_requested.connect(_on_new_run_requested)
+	Events.run_abandon_requested.connect(_on_run_abandon_requested)
 	_start_run()
 
 
@@ -69,14 +74,40 @@ func _start_run() -> void:
 	_start_totem_given = false
 	load_level(main_order[start_level])
 	Events.run_started.emit()
+	if intro_dialog and not Meta.has_flag("intro_seen"):
+		Meta.set_flag("intro_seen")
+		Events.dialog_requested.emit.call_deferred(intro_dialog)
 	print("Koşu #%d başladı (taşınan kıvılcım: %d, Kut Özü: %d)" % [Meta.run_count, player.spark_count(), Meta.kut_essence])
 
 
 func _on_player_died() -> void:
+	_end_run_and_carry()
+	fade.cover_then_reveal()
+	_start_run()
+
+
+func _end_run_and_carry() -> void:
 	# Koşu bitti: kıvılcımların çoğu söner, kalan kısım bir sonraki koşuya taşınır
 	var kept := int(floor(player.spark_count() * spark_keep_ratio))
 	print("Koşu sona erdi: %d kıvılcımdan %d tanesi taşındı" % [player.spark_count(), kept])
 	Meta.carried_sparks = kept
+	Meta.save_data()
+
+
+func _on_run_abandon_requested(to_main_menu: bool) -> void:
+	# Duraklatma menüsünden koşudan çıkış: ölüm gibi biter
+	_end_run_and_carry()
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	if to_main_menu:
+		get_tree().change_scene_to_file(main_menu_scene)
+	else:
+		get_tree().quit()
+
+
+func _on_new_run_requested() -> void:
+	# Bölüm tamamlandı: başarılı koşuda kıvılcımların tamamı taşınır
+	Meta.carried_sparks = player.spark_count()
 	Meta.save_data()
 	fade.cover_then_reveal()
 	_start_run()
@@ -90,6 +121,7 @@ func load_level(index: int) -> void:
 	current_index = index
 	detour.on_level_loading(index)
 	_room_enemies.clear()
+	_room_boss = null
 	if _level_root:
 		_level_root.queue_free()
 	_level_root = Node2D.new()
@@ -153,6 +185,8 @@ func _on_entity_spawned(entity_id: String, node: Node2D) -> void:
 			detour.register_door(node as DetourDoor, current_index)
 		"DetourAltar":
 			detour.register_altar(node as DetourAltar)
+		"ForestSpirit":
+			_room_boss = node as ForestSpirit
 		_:
 			var enemy := node as Enemy
 			if enemy:
@@ -161,7 +195,10 @@ func _on_entity_spawned(entity_id: String, node: Node2D) -> void:
 
 
 func _defeat_room_enemies() -> void:
-	# Geliştirme: düşmanlar normal ölüm yolundan geçer (kıvılcım, Events.enemy_killed, Sunak sayacı)
+	# Geliştirme: düşmanlar normal ölüm yolundan geçer (kıvılcım, Events.enemy_killed, Sunak sayacı).
+	# Boss odasında Kara İz katmanını kırar (arındırma penceresi açılır).
+	if is_instance_valid(_room_boss):
+		_room_boss.break_layer_for_debug()
 	for item: Variant in _room_enemies:
 		if not is_instance_valid(item):
 			continue  # daha önce öldü ve silindi

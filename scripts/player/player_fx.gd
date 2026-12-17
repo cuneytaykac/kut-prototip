@@ -47,6 +47,8 @@ func hitstop(duration: float) -> void:
 
 
 func shake(strength: float, duration: float) -> void:
+	if not Settings.screen_shake:
+		return  # Ayarlar > Oyun > Ekran sarsıntısı kapalı
 	var t := 0.0
 	while t < duration:
 		camera.offset = Vector2(randf_range(-strength, strength), randf_range(-strength, strength)).round()

@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/world/game_world.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
@@ -18,11 +18,18 @@
 [ext_resource type="PackedScene" path="res://scenes/hearth.tscn" id="16_hearth"]
 [ext_resource type="PackedScene" path="res://scenes/detour_door.tscn" id="17_door"]
 [ext_resource type="PackedScene" path="res://scenes/detour_altar.tscn" id="18_altar"]
+[ext_resource type="PackedScene" path="res://scenes/forest_spirit.tscn" id="19_boss"]
+[ext_resource type="Resource" path="res://data/dialogs/intro.tres" id="20_intro"]
+[ext_resource type="Script" path="res://scripts/ui/boss_bar.gd" id="21_bossbar"]
+[ext_resource type="Script" path="res://scripts/ui/dialog_controller.gd" id="22_dialogs"]
+[ext_resource type="Script" path="res://scripts/ui/chapter_end_screen.gd" id="23_end"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="24_pause"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_world")
 player_scene = ExtResource("2_player")
 room_titles = ExtResource("4_titles")
+intro_dialog = ExtResource("20_intro")
 
 [node name="LevelLoader" type="Node" parent="."]
 script = ExtResource("5_loader")
@@ -30,6 +37,7 @@ entity_scenes = {
 "CorruptionShade": ExtResource("13_shade"),
 "DetourAltar": ExtResource("18_altar"),
 "DetourDoor": ExtResource("17_door"),
+"ForestSpirit": ExtResource("19_boss"),
 "Hearth": ExtResource("16_hearth"),
 "LesserSpirit": ExtResource("15_spirit"),
 "MistWolf": ExtResource("12_wolf"),
@@ -57,6 +65,26 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3_hud")
+
+[node name="BossBar" type="Control" parent="HUDLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("21_bossbar")
+
+[node name="DialogController" type="Node" parent="."]
+script = ExtResource("22_dialogs")
+
+[node name="ChapterEnd" type="CanvasLayer" parent="."]
+script = ExtResource("23_end")
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+layer = 8
+script = ExtResource("24_pause")
 
 [node name="RoomBanner" type="CanvasLayer" parent="."]
 layer = 4

@@ -57,6 +57,7 @@ func _ready() -> void:
 	hurtbox.corruption_received.connect(add_corruption)
 	combat.hit_landed.connect(fx.on_hit_landed)
 	dash.afterimage_due.connect(fx.spawn_afterimage)
+	Events.screen_shake_requested.connect(fx.shake)
 	_broadcast_state.call_deferred()
 
 

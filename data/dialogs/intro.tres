@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DialogData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialog_data.gd" id="1_dialog"]
+[ext_resource type="Script" path="res://scripts/data/dialog_line.gd" id="2_line"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Anlatıcı"
+speaker_color = Color(0.62, 0.6, 0.57, 1)
+text = "Sisli Kayın Ormanı. Ocak sönmüş, külü soğumuş."
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Usta'nın İzi"
+speaker_color = Color(0.62, 0.78, 0.92, 1)
+text = "Kara Sis mühürden sızıyor. Ocağı harla, Kut'u koru."
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("2_line")
+speaker = "Çırak"
+speaker_color = Color(0.94, 0.63, 0.29, 1)
+text = "Usta… bu senin kazıman. Demek buradan geçtin."
+
+[resource]
+script = ExtResource("1_dialog")
+id = &"intro"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3")])

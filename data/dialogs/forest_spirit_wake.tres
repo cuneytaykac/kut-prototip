@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DialogData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialog_data.gd" id="1_dialog"]
+[ext_resource type="Script" path="res://scripts/data/dialog_line.gd" id="2_line"]
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("2_line")
+speaker = "Orman İyesi"
+speaker_color = Color(0.5, 0.69, 0.54, 1)
+text = "Kara İz… köklerimi… sarıyor…"
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("2_line")
+speaker = "Çırak"
+speaker_color = Color(0.94, 0.63, 0.29, 1)
+text = "Seni kırmaya değil, arındırmaya geldim."
+
+[resource]
+script = ExtResource("1_dialog")
+id = &"forest_spirit_wake"
+lines = Array[ExtResource("2_line")]([SubResource("Line_1"), SubResource("Line_2")])
