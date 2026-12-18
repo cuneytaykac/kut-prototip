@@ -1,0 +1,27 @@
+{
+ "sira": [
+  "uzak_kol",
+  "kin",
+  "cizme",
+  "pantolon",
+  "bas",
+  "yuz",
+  "gomlek",
+  "onluk",
+  "kilic",
+  "kusak",
+  "kor",
+  "kol"
+ ],
+ "kaynak": "demirci_jump_resim_v3.png",
+ "dizi": [
+  0
+ ],
+ "ms": [
+  200
+ ],
+ "ayak": [
+  115,
+  327
+ ]
+}

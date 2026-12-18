@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CharacterClip" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_clip.gd" id="1_clip"]
+
+[resource]
+script = ExtResource("1_clip")
+clip_name = &"jump_rise"
+loop = false
+frame_ms = PackedInt32Array(50, 50, 70, 70, 70)
+draw_orders = Array[PackedStringArray]([PackedStringArray("shield", "sword", "boots", "trousers", "head", "face", "robe", "hands", "hat", "sash", "ember", "glow", "effect")])
+frame_orders = PackedInt32Array(0, 0, 0, 0, 0)
+bounds = Rect2i(-82, -313, 178, 313)
+reference_speed = 0.0

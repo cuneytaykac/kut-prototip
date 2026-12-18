@@ -4,12 +4,17 @@ extends Node
 ## dash gölgesi, can yenileme ve yatıştırma zerreleri. Oyun mantığı içermez.
 
 const BODY_COLOR := Color(0.86, 0.55, 0.24, 1)
+const GHOST_COLOR := Color(1.0, 0.7, 0.35, 0.5)
 
-@export var body: ColorRect
+@export var body: ColorRect                  ## Renkli kutu (katmanlı görsel kapalıyken görünen)
 @export var camera: Camera2D
 @export var hitstop_light: float = 0.045     ## Vuruş isabet edince oyunun duraksaması (1. ve 2. vuruş)
 @export var hitstop_heavy: float = 0.09      ## Bitirici vuruşta duraksama
 @export var shake_heavy: float = 2.0         ## Bitirici vuruşta kamera sarsıntısı (piksel)
+@export var ghost_trail: bool = false        ## Dash'te karakterin siluet kopyaları (yerini hız çizgileri aldı); renkli kutuyu etkilemez
+@export_range(0.0, 1.0) var overlay_strength: float = 0.55  ## Katmanlı görselde parlama renginin gücü
+
+var visual: PlayerVisual                     ## Katmanlı karakter; kutu kullanılıyorsa null (oyuncu verir)
 
 var _hitstop_running: bool = false
 var _host: Node2D
@@ -21,9 +26,19 @@ func _ready() -> void:
 
 func set_color(c: Color) -> void:
 	body.color = c
+	if visual:
+		visual.set_overlay(c, overlay_strength)
+
+
+func clear_color() -> void:
+	body.color = BODY_COLOR
+	if visual:
+		visual.set_overlay(BODY_COLOR, 0.0)
 
 
 func flash(c: Color, back_time: float) -> void:
+	if visual:
+		visual.flash(c, overlay_strength, back_time)
 	body.color = c
 	var tw := create_tween()
 	tw.tween_property(body, "color", BODY_COLOR, back_time)
@@ -59,14 +74,26 @@ func shake(strength: float, duration: float) -> void:
 
 func spawn_afterimage() -> void:
 	# Dash'in arkasında kalan, sönen gölge izi
+	if visual:
+		if not ghost_trail:
+			return
+		var shadow := visual.create_ghost(GHOST_COLOR)
+		_add_behind(shadow)
+		shadow.global_position = visual.global_position
+		_fade_out(shadow, "self_modulate:a")
+		return
 	var ghost := ColorRect.new()
 	ghost.size = body.size
-	ghost.color = Color(1.0, 0.7, 0.35, 0.5)
+	ghost.color = GHOST_COLOR
 	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_add_behind(ghost)
 	ghost.global_position = body.global_position
+	_fade_out(ghost, "modulate:a")
+
+
+func _fade_out(ghost: CanvasItem, alpha_property: NodePath) -> void:
 	var tw := ghost.create_tween()
-	tw.tween_property(ghost, "modulate:a", 0.0, 0.18)
+	tw.tween_property(ghost, alpha_property, 0.0, 0.18)
 	tw.tween_callback(ghost.queue_free)
 
 

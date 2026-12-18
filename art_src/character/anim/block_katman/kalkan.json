@@ -1,0 +1,371 @@
+{
+ "sira": [
+  "kilic",
+  "cizme",
+  "pantolon",
+  "bas",
+  "yuz",
+  "kaftan",
+  "el",
+  "kulah",
+  "kusak",
+  "kor",
+  "isik",
+  "kalkan",
+  "efekt"
+ ],
+ "kareler": [
+  {
+   "kare": 0,
+   "poz": "00",
+   "ms": 400,
+   "kalkan_onde": false,
+   "kalkan": null
+  },
+  {
+   "kare": 1,
+   "poz": "a",
+   "ms": 50,
+   "kalkan_onde": false,
+   "kalkan": {
+    "x": 190,
+    "y": 131,
+    "boy": 44,
+    "en": 19,
+    "aci": 102
+   }
+  },
+  {
+   "kare": 2,
+   "poz": "b",
+   "ms": 45,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 229,
+    "y": 146,
+    "boy": 48,
+    "en": 41,
+    "aci": 92
+   }
+  },
+  {
+   "kare": 3,
+   "poz": "02",
+   "ms": 45,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 266,
+    "y": 153,
+    "boy": 52,
+    "en": 45,
+    "aci": 90
+   }
+  },
+  {
+   "kare": 4,
+   "poz": "03",
+   "ms": 45,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 292,
+    "y": 143,
+    "boy": 52,
+    "en": 44,
+    "aci": 90
+   }
+  },
+  {
+   "kare": 5,
+   "poz": "04",
+   "ms": 40,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 307,
+    "y": 135,
+    "boy": 52,
+    "en": 40,
+    "aci": 90
+   }
+  },
+  {
+   "kare": 6,
+   "poz": "05",
+   "ms": 40,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 321,
+    "y": 134,
+    "boy": 52,
+    "en": 31,
+    "aci": 87
+   }
+  },
+  {
+   "kare": 7,
+   "poz": "06",
+   "ms": 40,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 320,
+    "y": 141,
+    "boy": 52,
+    "en": 27,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 8,
+   "poz": "07",
+   "ms": 60,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 315,
+    "y": 165,
+    "boy": 52,
+    "en": 22,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 9,
+   "poz": "09",
+   "ms": 260,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 313,
+    "y": 165,
+    "boy": 52,
+    "en": 22,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 10,
+   "poz": "c",
+   "ms": 50,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 266,
+    "y": 160,
+    "boy": 52,
+    "en": 21,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 11,
+   "poz": "d",
+   "ms": 50,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 246,
+    "y": 157,
+    "boy": 52,
+    "en": 21,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 12,
+   "poz": "10",
+   "ms": 220,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 238,
+    "y": 156,
+    "boy": 52,
+    "en": 22,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 13,
+   "poz": "11",
+   "ms": 60,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 238,
+    "y": 156,
+    "boy": 52,
+    "en": 22,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 14,
+   "poz": "12",
+   "ms": 70,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 235,
+    "y": 156,
+    "boy": 52,
+    "en": 22,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 15,
+   "poz": "13",
+   "ms": 80,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 235,
+    "y": 156,
+    "boy": 52,
+    "en": 22,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 16,
+   "poz": "14",
+   "ms": 90,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 235,
+    "y": 156,
+    "boy": 52,
+    "en": 22,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 17,
+   "poz": "15",
+   "ms": 80,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 273,
+    "y": 157,
+    "boy": 52,
+    "en": 22,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 18,
+   "poz": "16",
+   "ms": 80,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 310,
+    "y": 165,
+    "boy": 52,
+    "en": 22,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 19,
+   "poz": "09",
+   "ms": 420,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 313,
+    "y": 165,
+    "boy": 52,
+    "en": 22,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 20,
+   "poz": "06",
+   "ms": 45,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 320,
+    "y": 141,
+    "boy": 52,
+    "en": 27,
+    "aci": 86
+   }
+  },
+  {
+   "kare": 21,
+   "poz": "05",
+   "ms": 45,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 321,
+    "y": 134,
+    "boy": 52,
+    "en": 31,
+    "aci": 87
+   }
+  },
+  {
+   "kare": 22,
+   "poz": "04",
+   "ms": 45,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 307,
+    "y": 135,
+    "boy": 52,
+    "en": 40,
+    "aci": 90
+   }
+  },
+  {
+   "kare": 23,
+   "poz": "03",
+   "ms": 45,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 292,
+    "y": 143,
+    "boy": 52,
+    "en": 44,
+    "aci": 90
+   }
+  },
+  {
+   "kare": 24,
+   "poz": "02",
+   "ms": 45,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 266,
+    "y": 153,
+    "boy": 52,
+    "en": 45,
+    "aci": 90
+   }
+  },
+  {
+   "kare": 25,
+   "poz": "b",
+   "ms": 45,
+   "kalkan_onde": true,
+   "kalkan": {
+    "x": 229,
+    "y": 146,
+    "boy": 48,
+    "en": 41,
+    "aci": 92
+   }
+  },
+  {
+   "kare": 26,
+   "poz": "a",
+   "ms": 50,
+   "kalkan_onde": false,
+   "kalkan": {
+    "x": 190,
+    "y": 131,
+    "boy": 44,
+    "en": 19,
+    "aci": 102
+   }
+  },
+  {
+   "kare": 27,
+   "poz": "00",
+   "ms": 350,
+   "kalkan_onde": false,
+   "kalkan": null
+  }
+ ]
+}

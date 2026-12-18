@@ -1,0 +1,96 @@
+class_name PlayerEffects
+extends Node2D
+## Karakterden ayrı efekt katmanı: savurma izini, dash çizgilerini ve ayak tozunu doğru anda başlatır.
+## Oyuncuyu yalnız okur (PlayerAnimator gibi); hareketi, dövüşü ve zamanlamayı etkilemez.
+## İşlem önceliği 1: animatör, iz ve toz o kareyi işledikten sonra bakar, iz ilk karede tam görünür.
+
+@export var player: Player
+@export var speed_lines: SpeedLines             ## Karakterin arkasında çizilsin diye bu sahnenin dışında, Visual'dan önce durur
+
+@export_group("Toz")
+@export var jump_dust: DustBurst
+@export var land_dust: DustBurst
+@export var run_start_dust: DustBurst
+@export var run_stop_dust: DustBurst
+@export var dash_dust: DustBurst
+@export var land_min_fall_speed: float = 150.0  ## Daha yavaş inişte toz kalkmaz (animatörün çömelme eşiği)
+@export var still_speed: float = 8.0            ## Bunun altı "duruyor" sayılır (birim/sn)
+@export var still_time: float = 0.08            ## Koşu tozu için önce en az bu kadar durmuş olmalı
+@export var start_speed: float = 40.0           ## Kalkışta bu hıza varınca toz
+@export var stop_from_speed: float = 100.0      ## Duruş tozu için yakın geçmişte bu hıza çıkmış olmalı
+@export var stop_window: float = 0.12           ## "Ani" sayılan yavaşlama süresi
+
+var _trail_shown: bool = false                  ## Bu vuruşun izi başladı mı
+var _was_on_floor: bool = true
+var _foot: Vector2                              ## Yere son basılan nokta
+var _fall_speed: float = 0.0
+var _still_timer: float = 0.0
+var _fast_timer: float = 0.0                    ## Son hızlı andan bu yana kalan "ani duruş" süresi
+var _fast_direction: float = 1.0
+
+@onready var trail: SwordTrail = $SwordTrail
+@onready var dust: PixelDust = $Dust
+
+
+func _ready() -> void:
+	if not player.use_character_visual:
+		queue_free()  # renkli kutu eski görünüşünde kalır
+		return
+	var combat := player.get_node("Combat") as PlayerCombat  # player.combat oyuncu hazır olunca dolar
+	(player.get_node("Dash") as PlayerDash).started.connect(_on_dash_started)
+	combat.slash.self_modulate.a = 0.0  # geçici beyaz dikdörtgenin yerini iz alır
+
+
+func _process(_delta: float) -> void:
+	var striking := player.combat.phase == PlayerCombat.Phase.ACTIVE
+	if striking and not _trail_shown:
+		trail.play(player.combat._index, player.combat.facing)
+	_trail_shown = striking
+	if player.state != Player.State.DASH:
+		speed_lines.release()
+
+
+## Oyuncu henüz yerinden kıpırdamadan gelir: konum, dash'in başladığı nokta
+func _on_dash_started() -> void:
+	var dash := player.dash
+	speed_lines.start(dash.direction, dash.dash_duration)
+	if player.is_on_floor():
+		dust.emit_burst(dash_dust, player.global_position, -dash.direction)
+
+
+func _physics_process(delta: float) -> void:
+	var on_floor := player.is_on_floor()
+	var moving := player.state == Player.State.MOVE
+	if _was_on_floor and not on_floor and moving and player.velocity.y < 0.0:
+		dust.emit_burst(jump_dust, _foot, 0.0)
+	if on_floor:
+		_foot = player.global_position
+		if not _was_on_floor and _fall_speed >= land_min_fall_speed:
+			dust.emit_burst(land_dust, _foot, 0.0)
+	else:
+		_fall_speed = player.velocity.y
+	_was_on_floor = on_floor
+	_watch_run(delta, on_floor and moving)
+
+
+func _watch_run(delta: float, grounded: bool) -> void:
+	var speed := absf(player.velocity.x)
+	var direction := signf(player.velocity.x)
+	_fast_timer -= delta
+	if not grounded:
+		_still_timer = 0.0
+		_fast_timer = 0.0
+		return
+	if speed >= start_speed and _still_timer >= still_time:
+		dust.emit_burst(run_start_dust, _foot, -direction)  # itilen ayağın arkasına
+	if speed >= stop_from_speed:
+		_fast_timer = stop_window
+		_fast_direction = direction
+	elif _fast_timer > 0.0 and (speed < still_speed or direction != _fast_direction):
+		_fast_timer = 0.0
+		if not player.is_on_wall():
+			dust.emit_burst(run_stop_dust, _foot, _fast_direction)  # kayan ayağın önüne
+	if speed < still_speed:
+		_still_timer += delta
+	elif speed >= start_speed:
+		_still_timer = 0.0

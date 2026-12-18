@@ -1,0 +1,493 @@
+{
+ "cell": [
+  576,
+  432
+ ],
+ "pivot": [
+  288,
+  431
+ ],
+ "height_px": 294,
+ "game_height_px": 147,
+ "order_back_to_front": [
+  "drum",
+  "hand_back",
+  "arm_back_lower",
+  "fringe_back",
+  "arm_back_upper",
+  "leg_back_boot",
+  "leg_back_thigh",
+  "leg_front_boot",
+  "leg_front_thigh",
+  "skirt_back",
+  "skirt_front",
+  "torso",
+  "sash_band",
+  "sash_tail",
+  "knife_sheathed",
+  "amulet_cord",
+  "amulet_orb",
+  "head",
+  "hat_base",
+  "hat_tip",
+  "knife_drawn",
+  "hand_front",
+  "arm_front_lower",
+  "fringe_front",
+  "arm_front_upper"
+ ],
+ "parts": {
+  "drum": {
+   "parent": "torso",
+   "joint": [
+    263,
+    213
+   ],
+   "visible_in_idle": true
+  },
+  "hand_back": {
+   "parent": "arm_back_lower",
+   "joint": [
+    271.8,
+    278.4
+   ],
+   "visible_in_idle": true,
+   "slide_dir": [
+    0,
+    1
+   ]
+  },
+  "arm_back_lower": {
+   "parent": "arm_back_upper",
+   "joint": [
+    271.3,
+    252.4
+   ],
+   "visible_in_idle": true
+  },
+  "fringe_back": {
+   "parent": "arm_back_lower",
+   "joint": [
+    272.7,
+    292.6
+   ],
+   "visible_in_idle": true,
+   "gravity": true,
+   "elastic": {
+    "root": [
+     272.7,
+     292.6
+    ],
+    "tip": [
+     272.7,
+     364
+    ]
+   }
+  },
+  "arm_back_upper": {
+   "parent": "torso",
+   "joint": [
+    273.7,
+    220.4
+   ],
+   "visible_in_idle": true
+  },
+  "leg_back_boot": {
+   "parent": "leg_back_thigh",
+   "joint": [
+    278.1,
+    350.7
+   ],
+   "visible_in_idle": true
+  },
+  "leg_back_thigh": {
+   "parent": "torso",
+   "joint": [
+    278.1,
+    293.9
+   ],
+   "visible_in_idle": true
+  },
+  "leg_front_boot": {
+   "parent": "leg_front_thigh",
+   "joint": [
+    288.0,
+    350.7
+   ],
+   "visible_in_idle": true
+  },
+  "leg_front_thigh": {
+   "parent": "torso",
+   "joint": [
+    288.0,
+    293.9
+   ],
+   "visible_in_idle": true
+  },
+  "skirt_back": {
+   "parent": "torso",
+   "joint": [
+    274,
+    287
+   ],
+   "visible_in_idle": true,
+   "elastic": {
+    "root": [
+     274,
+     287
+    ],
+    "tip": [
+     252,
+     403
+    ]
+   }
+  },
+  "skirt_front": {
+   "parent": "torso",
+   "joint": [
+    294,
+    287
+   ],
+   "visible_in_idle": true,
+   "elastic": {
+    "root": [
+     294,
+     287
+    ],
+    "tip": [
+     306,
+     403
+    ]
+   }
+  },
+  "torso": {
+   "parent": null,
+   "joint": [
+    284,
+    285
+   ],
+   "visible_in_idle": true
+  },
+  "sash_band": {
+   "parent": "torso",
+   "joint": [
+    302,
+    278
+   ],
+   "visible_in_idle": true
+  },
+  "sash_tail": {
+   "parent": "sash_band",
+   "joint": [
+    303,
+    287
+   ],
+   "visible_in_idle": true,
+   "elastic": {
+    "root": [
+     303,
+     287
+    ],
+    "tip": [
+     304,
+     347
+    ]
+   }
+  },
+  "knife_sheathed": {
+   "parent": "sash_band",
+   "joint": [
+    311,
+    283
+   ],
+   "visible_in_idle": true
+  },
+  "amulet_cord": {
+   "parent": "torso",
+   "joint": [
+    297,
+    209
+   ],
+   "visible_in_idle": true,
+   "elastic": {
+    "root": [
+     297,
+     209
+    ],
+    "tip": [
+     300,
+     223
+    ]
+   }
+  },
+  "amulet_orb": {
+   "parent": "amulet_cord",
+   "joint": [
+    296,
+    221
+   ],
+   "visible_in_idle": true
+  },
+  "head": {
+   "parent": "torso",
+   "joint": [
+    288,
+    199
+   ],
+   "visible_in_idle": true
+  },
+  "hat_base": {
+   "parent": "head",
+   "joint": [
+    280,
+    179
+   ],
+   "visible_in_idle": true
+  },
+  "hat_tip": {
+   "parent": "hat_base",
+   "joint": [
+    266,
+    155
+   ],
+   "visible_in_idle": true,
+   "elastic": {
+    "root": [
+     266,
+     155
+    ],
+    "tip": [
+     258,
+     138
+    ]
+   }
+  },
+  "knife_drawn": {
+   "parent": "hand_front",
+   "joint": [
+    274.8,
+    277.4
+   ],
+   "visible_in_idle": false
+  },
+  "hand_front": {
+   "parent": "arm_front_lower",
+   "joint": [
+    274.8,
+    277.4
+   ],
+   "visible_in_idle": true,
+   "slide_dir": [
+    0,
+    1
+   ]
+  },
+  "arm_front_lower": {
+   "parent": "arm_front_upper",
+   "joint": [
+    274.3,
+    251.4
+   ],
+   "visible_in_idle": true
+  },
+  "fringe_front": {
+   "parent": "arm_front_lower",
+   "joint": [
+    275.7,
+    291.6
+   ],
+   "visible_in_idle": true,
+   "gravity": true,
+   "elastic": {
+    "root": [
+     275.7,
+     291.6
+    ],
+    "tip": [
+     269.7,
+     363
+    ]
+   }
+  },
+  "arm_front_upper": {
+   "parent": "torso",
+   "joint": [
+    276.7,
+    219.4
+   ],
+   "visible_in_idle": true
+  }
+ },
+ "test_poses": {
+  "külahsız": {
+   "skip": [
+    "hat_base",
+    "hat_tip"
+   ]
+  },
+  "davulsuz, bıçaksız": {
+   "skip": [
+    "drum",
+    "knife_sheathed"
+   ]
+  },
+  "koşu 1": {
+   "rot": {
+    "leg_front_thigh": 35,
+    "leg_front_boot": -15,
+    "leg_back_thigh": -30,
+    "leg_back_boot": -50,
+    "arm_front_upper": -28,
+    "arm_front_lower": 20,
+    "arm_back_upper": 28,
+    "arm_back_lower": 25
+   }
+  },
+  "koşu 2": {
+   "rot": {
+    "leg_front_thigh": 8,
+    "leg_front_boot": -70,
+    "leg_back_thigh": -4,
+    "arm_front_upper": -6,
+    "arm_back_upper": 6
+   }
+  },
+  "vuruş hazırlık": {
+   "rot": {
+    "arm_front_upper": -45,
+    "arm_front_lower": 80
+   },
+   "slide": {
+    "hand_front": [
+     0,
+     20
+    ]
+   },
+   "show": [
+    "knife_drawn"
+   ],
+   "skip": [
+    "knife_sheathed"
+   ]
+  },
+  "vuruş sonu": {
+   "rot": {
+    "arm_front_upper": 70,
+    "arm_front_lower": 10
+   },
+   "slide": {
+    "hand_front": [
+     0,
+     20
+    ]
+   },
+   "show": [
+    "knife_drawn"
+   ],
+   "skip": [
+    "knife_sheathed"
+   ]
+  }
+ },
+ "palette": [
+  "#130C0C",
+  "#150B0C",
+  "#190D0C",
+  "#181213",
+  "#230F0D",
+  "#1F1111",
+  "#201614",
+  "#281313",
+  "#2B1B18",
+  "#311816",
+  "#291D1B",
+  "#371C18",
+  "#37201C",
+  "#3B231E",
+  "#46201B",
+  "#422720",
+  "#442A23",
+  "#482A22",
+  "#492A23",
+  "#4A2E25",
+  "#542E23",
+  "#4F3027",
+  "#553429",
+  "#5B362A",
+  "#5B372B",
+  "#603A2D",
+  "#911F24",
+  "#693E2E",
+  "#6A4131",
+  "#6F4432",
+  "#744835",
+  "#7B4B36",
+  "#744F3B",
+  "#B8321A",
+  "#825039",
+  "#854E38",
+  "#7B543E",
+  "#B82F30",
+  "#5A5D66",
+  "#8A573E",
+  "#865F45",
+  "#945E42",
+  "#7D6458",
+  "#726563",
+  "#996145",
+  "#97674A",
+  "#9D6A4B",
+  "#936E57",
+  "#E8531F",
+  "#CC523F",
+  "#A5704F",
+  "#BC7647",
+  "#C47E5B",
+  "#A78773",
+  "#8E929A",
+  "#B4947F",
+  "#FA8D4E",
+  "#C2997C",
+  "#D9AF8E",
+  "#F8A97B",
+  "#FFD27A",
+  "#C8CCD2",
+  "#FFF3C9"
+ ],
+ "checks": {
+  "siluet_ortusme_resim": 0.9111,
+  "parcalar_durusla_birebir": true,
+  "renk": 63,
+  "poz_yeni_cep": {
+   "duruş": 0,
+   "külahsız": 1,
+   "davulsuz, bıçaksız": 0,
+   "koşu 1": 64,
+   "koşu 2": 36,
+   "vuruş hazırlık": 0,
+   "vuruş sonu": 21
+  },
+  "eklem_±60_yakin_delik": {
+   "arm_front_upper -60": 0,
+   "arm_front_upper +60": 0,
+   "arm_front_lower -60": 0,
+   "arm_front_lower +60": 0,
+   "leg_front_thigh -60": 0,
+   "leg_front_thigh +60": 0,
+   "leg_front_boot -60": 0,
+   "leg_front_boot +60": 0,
+   "arm_back_upper -60": 0,
+   "arm_back_upper +60": 1,
+   "arm_back_lower -60": 0,
+   "arm_back_lower +60": 0,
+   "leg_back_thigh -60": 0,
+   "leg_back_thigh +60": 0,
+   "leg_back_boot -60": 0,
+   "leg_back_boot +60": 0,
+   "head -60": 0,
+   "head +60": 0,
+   "hat_tip -60": 0,
+   "hat_tip +60": 0
+  }
+ }
+}

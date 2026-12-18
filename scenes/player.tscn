@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/player_movement.gd" id="2_movement"]
@@ -10,6 +10,10 @@
 [ext_resource type="Script" path="res://scripts/components/corruption_meter.gd" id="8_corruption"]
 [ext_resource type="Script" path="res://scripts/components/spark_wallet.gd" id="9_wallet"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="10_hurtbox"]
+[ext_resource type="PackedScene" path="res://scenes/player_visual.tscn" id="11_visual"]
+[ext_resource type="Script" path="res://scripts/player/player_animator.gd" id="12_animator"]
+[ext_resource type="PackedScene" path="res://scenes/player_effects.tscn" id="13_effects"]
+[ext_resource type="Script" path="res://scripts/player/speed_lines.gd" id="14_lines"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(14, 30)
@@ -42,6 +46,15 @@ offset_right = 6.0
 offset_bottom = -23.0
 mouse_filter = 2
 color = Color(0.12, 0.1, 0.12, 1)
+
+[node name="SpeedLines" type="Node2D" parent="."]
+script = ExtResource("14_lines")
+
+[node name="Visual" parent="." instance=ExtResource("11_visual")]
+
+[node name="Effects" parent="." node_paths=PackedStringArray("player", "speed_lines") instance=ExtResource("13_effects")]
+player = NodePath("..")
+speed_lines = NodePath("../SpeedLines")
 
 [node name="AttackHitbox" type="Area2D" parent="."]
 position = Vector2(16, -20)
@@ -101,6 +114,11 @@ slash = NodePath("../AttackHitbox/Slash")
 script = ExtResource("6_fx")
 body = NodePath("../Body")
 camera = NodePath("../Camera2D")
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("player", "visual")]
+script = ExtResource("12_animator")
+player = NodePath("..")
+visual = NodePath("../Visual")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("7_health")

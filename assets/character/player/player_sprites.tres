@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CharacterSpriteSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_sprite_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/character_clip.gd" id="2_clip"]
+[ext_resource type="Script" path="res://scripts/data/character_layer_skin.gd" id="3_skin"]
+[ext_resource type="Resource" path="res://assets/character/player/clips/idle.tres" id="c_idle"]
+[ext_resource type="Resource" path="res://assets/character/player/clips/run.tres" id="c_run"]
+[ext_resource type="Resource" path="res://assets/character/player/clips/jump_rise.tres" id="c_jump_rise"]
+[ext_resource type="Resource" path="res://assets/character/player/clips/jump_fall.tres" id="c_jump_fall"]
+[ext_resource type="Resource" path="res://assets/character/player/clips/jump_land.tres" id="c_jump_land"]
+[ext_resource type="Resource" path="res://assets/character/player/base/sword.tres" id="l_sword"]
+[ext_resource type="Resource" path="res://assets/character/player/base/boots.tres" id="l_boots"]
+[ext_resource type="Resource" path="res://assets/character/player/base/trousers.tres" id="l_trousers"]
+[ext_resource type="Resource" path="res://assets/character/player/base/head.tres" id="l_head"]
+[ext_resource type="Resource" path="res://assets/character/player/base/face.tres" id="l_face"]
+[ext_resource type="Resource" path="res://assets/character/player/base/robe.tres" id="l_robe"]
+[ext_resource type="Resource" path="res://assets/character/player/base/hands.tres" id="l_hands"]
+[ext_resource type="Resource" path="res://assets/character/player/base/hat.tres" id="l_hat"]
+[ext_resource type="Resource" path="res://assets/character/player/base/sash.tres" id="l_sash"]
+[ext_resource type="Resource" path="res://assets/character/player/base/ember.tres" id="l_ember"]
+[ext_resource type="Resource" path="res://assets/character/player/base/glow.tres" id="l_glow"]
+[ext_resource type="Resource" path="res://assets/character/player/base/shield.tres" id="l_shield"]
+[ext_resource type="Resource" path="res://assets/character/player/base/effect.tres" id="l_effect"]
+
+[resource]
+script = ExtResource("1_set")
+clips = Array[ExtResource("2_clip")]([ExtResource("c_idle"), ExtResource("c_run"), ExtResource("c_jump_rise"), ExtResource("c_jump_fall"), ExtResource("c_jump_land")])
+skins = Array[ExtResource("3_skin")]([ExtResource("l_sword"), ExtResource("l_boots"), ExtResource("l_trousers"), ExtResource("l_head"), ExtResource("l_face"), ExtResource("l_robe"), ExtResource("l_hands"), ExtResource("l_hat"), ExtResource("l_sash"), ExtResource("l_ember"), ExtResource("l_glow"), ExtResource("l_shield"), ExtResource("l_effect")])

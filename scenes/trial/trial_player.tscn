@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/trial/trial_player.gd" id="1_player"]
+[ext_resource type="Resource" path="res://scenes/trial/heat_trial_config.tres" id="2_config"]
+[ext_resource type="Script" path="res://scripts/trial/trial_movement.gd" id="3_movement"]
+[ext_resource type="Script" path="res://scripts/trial/trial_dash.gd" id="4_dash"]
+[ext_resource type="Script" path="res://scripts/trial/trial_combat.gd" id="5_combat"]
+[ext_resource type="Script" path="res://scripts/trial/trial_fx.gd" id="6_fx"]
+[ext_resource type="Script" path="res://scripts/trial/trial_hurtbox.gd" id="7_hurtbox"]
+[ext_resource type="Script" path="res://scripts/trial/trial_heat.gd" id="8_heat"]
+[ext_resource type="Script" path="res://scripts/trial/trial_sword_view.gd" id="9_sword"]
+[ext_resource type="Script" path="res://scripts/trial/trial_audio.gd" id="10_audio"]
+[ext_resource type="Script" path="res://scripts/trial/trial_dash_cut.gd" id="13_dash_cut"]
+
+[sub_resource type="RectangleShape2D" id="Shape_player"]
+size = Vector2(14, 30)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurt"]
+size = Vector2(12, 28)
+
+[node name="TrialPlayer" type="CharacterBody2D"]
+collision_layer = 2
+script = ExtResource("1_player")
+config = ExtResource("2_config")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -15)
+shape = SubResource("Shape_player")
+
+[node name="Body" type="ColorRect" parent="."]
+offset_left = -8.0
+offset_top = -32.0
+offset_right = 8.0
+mouse_filter = 2
+color = Color(0.62, 0.56, 0.5, 1)
+
+[node name="Eye" type="ColorRect" parent="."]
+offset_left = 2.0
+offset_top = -27.0
+offset_right = 6.0
+offset_bottom = -23.0
+mouse_filter = 2
+color = Color(0.12, 0.1, 0.12, 1)
+
+[node name="Sword" type="Node2D" parent="."]
+position = Vector2(0, -15)
+script = ExtResource("9_sword")
+
+[node name="AttackHitbox" type="Area2D" parent="."]
+position = Vector2(16, -16)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox"]
+
+[node name="Slash" type="ColorRect" parent="AttackHitbox"]
+visible = false
+mouse_filter = 2
+color = Color(1, 1, 1, 0.3)
+
+[node name="DashCut" type="Area2D" parent="."]
+position = Vector2(0, -15)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+script = ExtResource("13_dash_cut")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DashCut"]
+shape = SubResource("Shape_player")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -15)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("7_hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("Shape_hurt")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -16)
+process_callback = 0
+limit_left = 0
+limit_top = 0
+limit_right = 720
+limit_bottom = 270
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0
+drag_horizontal_enabled = true
+drag_left_margin = 0.08
+drag_right_margin = 0.08
+
+[node name="FlashLayer" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Screen" type="ColorRect" parent="FlashLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 0.98, 0.94, 0)
+
+[node name="Movement" type="Node" parent="."]
+script = ExtResource("3_movement")
+
+[node name="Dash" type="Node" parent="."]
+script = ExtResource("4_dash")
+
+[node name="Heat" type="Node" parent="."]
+script = ExtResource("8_heat")
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("10_audio")
+
+[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("hitbox", "hitbox_shape", "slash")]
+script = ExtResource("5_combat")
+hitbox = NodePath("../AttackHitbox")
+hitbox_shape = NodePath("../AttackHitbox/CollisionShape2D")
+slash = NodePath("../AttackHitbox/Slash")
+
+[node name="Fx" type="Node" parent="." node_paths=PackedStringArray("body", "camera", "screen")]
+script = ExtResource("6_fx")
+body = NodePath("../Body")
+camera = NodePath("../Camera2D")
+screen = NodePath("../FlashLayer/Screen")

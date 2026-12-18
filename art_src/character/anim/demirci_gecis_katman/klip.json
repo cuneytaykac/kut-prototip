@@ -1,0 +1,33 @@
+{
+ "sira": [
+  "uzak_kol",
+  "kin",
+  "cizme",
+  "pantolon",
+  "bas",
+  "yuz",
+  "gomlek",
+  "onluk",
+  "kilic",
+  "kusak",
+  "kor",
+  "kol"
+ ],
+ "video": "demirci_run_v2.mp4",
+ "video_kareleri": [
+  5,
+  6
+ ],
+ "dizi": [
+  0,
+  1
+ ],
+ "ms": [
+  42,
+  42
+ ],
+ "ayak": [
+  154,
+  320
+ ]
+}

@@ -1,7 +1,8 @@
 class_name Player
 extends CharacterBody2D
 ## R5 — Oyuncu koordinatörü. Durum makinesi + bileşenler:
-##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerFx (görsel)
+##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerFx (görsel geri bildirim)
+##   PlayerVisual (katmanlı karakter) · PlayerAnimator (hangi hareket oynar)
 ##   Health · CorruptionMeter (Kara İz) · SparkWallet (Kut Kıvılcımı) · Hurtbox
 ## Değişiklikleri Events'e bildirir (HUD vb. oyuncuyu aramaz). Totem etkileri Loadout'tan okunur.
 ## Parça 3.6 can/hasar · 4.2 kıvılcım · 4.3 Ocak · 4.4 Kara İz, yatıştırma (Q) · 4.6 Son Nefes · 4.7 Totemler
@@ -9,6 +10,8 @@ extends CharacterBody2D
 signal died  ## Dünya bağlıysa koşuyu bitirir; bağlı değilse (test odası) yerinde doğulur
 
 enum State { MOVE, DASH, ATTACK, HURT, SOOTHE, DEAD }
+
+@export var use_character_visual: bool = false  ## Açık: kam çırağı görünür; kapalı: renkli kutu
 
 @export_group("Can")
 @export var hurt_iframes: float = 0.8        ## Hasar sonrası dokunulmazlık (karakter yanıp söner)
@@ -44,12 +47,15 @@ var _speed_buff_timer: float = 0.0    ## Yel Adımı: dash sonrası hız
 @onready var wallet: SparkWallet = $SparkWallet
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var camera: Camera2D = $Camera2D
+@onready var visual: PlayerVisual = $Visual
+@onready var _animator: PlayerAnimator = $Animator
 @onready var _body: ColorRect = $Body
 @onready var _eye: ColorRect = $Eye
 
 
 func _ready() -> void:
 	spawn_position = global_position
+	_setup_visual()
 	health.changed.connect(func(hp: int, max_hp: int) -> void: Events.player_health_changed.emit(hp, max_hp))
 	wallet.changed.connect(func(amount: int) -> void: Events.kut_sparks_changed.emit(amount))
 	corruption.changed.connect(func(value: int, tier: int) -> void: Events.corruption_changed.emit(value, tier))
@@ -59,6 +65,18 @@ func _ready() -> void:
 	dash.afterimage_due.connect(fx.spawn_afterimage)
 	Events.screen_shake_requested.connect(fx.shake)
 	_broadcast_state.call_deferred()
+
+
+func _setup_visual() -> void:
+	_body.visible = not use_character_visual
+	_eye.visible = not use_character_visual
+	if use_character_visual:
+		fx.visual = visual
+		return
+	visual.queue_free()
+	_animator.queue_free()
+	visual = null
+	_animator = null
 
 
 func _broadcast_state() -> void:
@@ -158,7 +176,7 @@ func _end_dash() -> void:
 	state = State.MOVE
 	if Loadout.has_totem(&"wind_step"):
 		_speed_buff_timer = 0.4
-	fx.set_color(PlayerFx.BODY_COLOR)
+	fx.clear_color()
 
 
 func _update_totem_modifiers() -> void:
@@ -170,7 +188,10 @@ func _process(_delta: float) -> void:
 	# Bakış yönü göstergesi (sadece görsel)
 	_eye.position.x = 2.0 if facing > 0.0 else -6.0
 	# Yoğun Kara İz'de karakter morumsu görünür
-	_body.modulate = DENSE_TINT if corruption.is_dense() else Color.WHITE
+	var tint := DENSE_TINT if corruption.is_dense() else Color.WHITE
+	_body.modulate = tint
+	if visual:
+		visual.set_tint(tint)
 	# Dokunulmazlıkta yanıp sönme
 	visible = state == State.DEAD or _iframe_timer <= 0.0 or int(_iframe_timer * 20.0) % 2 == 0
 

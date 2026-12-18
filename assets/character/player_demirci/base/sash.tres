@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="CharacterLayerSkin" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_layer_skin.gd" id="1_skin"]
+[ext_resource type="Script" path="res://scripts/data/character_layer_sheet.gd" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/idle.png" id="t_idle"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/run.png" id="t_run"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/run_start.png" id="t_run_start"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/jump_rise.png" id="t_jump_rise"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/jump_fall.png" id="t_jump_fall"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/jump_land.png" id="t_jump_land"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/dash.png" id="t_dash"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/attack_1.png" id="t_attack_1"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/attack_1_rec.png" id="t_attack_1_rec"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/attack_2.png" id="t_attack_2"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/attack_2_rec.png" id="t_attack_2_rec"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/attack_3.png" id="t_attack_3"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/attack_3_rec.png" id="t_attack_3_rec"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/heavy_windup.png" id="t_heavy_windup"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/heavy.png" id="t_heavy"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/heavy_rec.png" id="t_heavy_rec"]
+
+[sub_resource type="Resource" id="s_idle"]
+script = ExtResource("2_sheet")
+clip_name = &"idle"
+texture = ExtResource("t_idle")
+columns = 6
+cell = Rect2i(-27, -169, 50, 83)
+
+[sub_resource type="Resource" id="s_run"]
+script = ExtResource("2_sheet")
+clip_name = &"run"
+texture = ExtResource("t_run")
+columns = 6
+cell = Rect2i(-58, -169, 80, 79)
+
+[sub_resource type="Resource" id="s_run_start"]
+script = ExtResource("2_sheet")
+clip_name = &"run_start"
+texture = ExtResource("t_run_start")
+columns = 2
+cell = Rect2i(-25, -163, 57, 82)
+
+[sub_resource type="Resource" id="s_run_stop"]
+script = ExtResource("2_sheet")
+clip_name = &"run_stop"
+texture = ExtResource("t_run_start")
+columns = 2
+cell = Rect2i(-25, -163, 57, 82)
+
+[sub_resource type="Resource" id="s_jump_rise"]
+script = ExtResource("2_sheet")
+clip_name = &"jump_rise"
+texture = ExtResource("t_jump_rise")
+columns = 6
+cell = Rect2i(-79, -173, 120, 114)
+
+[sub_resource type="Resource" id="s_jump_fall"]
+script = ExtResource("2_sheet")
+clip_name = &"jump_fall"
+texture = ExtResource("t_jump_fall")
+columns = 6
+cell = Rect2i(-101, -193, 148, 88)
+
+[sub_resource type="Resource" id="s_jump_land"]
+script = ExtResource("2_sheet")
+clip_name = &"jump_land"
+texture = ExtResource("t_jump_land")
+columns = 5
+cell = Rect2i(-91, -174, 126, 139)
+
+[sub_resource type="Resource" id="s_dash"]
+script = ExtResource("2_sheet")
+clip_name = &"dash"
+texture = ExtResource("t_dash")
+columns = 1
+cell = Rect2i(-61, -131, 78, 67)
+
+[sub_resource type="Resource" id="s_attack_1"]
+script = ExtResource("2_sheet")
+clip_name = &"attack_1"
+texture = ExtResource("t_attack_1")
+columns = 4
+cell = Rect2i(-49, -160, 88, 85)
+
+[sub_resource type="Resource" id="s_attack_1_rec"]
+script = ExtResource("2_sheet")
+clip_name = &"attack_1_rec"
+texture = ExtResource("t_attack_1_rec")
+columns = 2
+cell = Rect2i(-15, -153, 54, 85)
+
+[sub_resource type="Resource" id="s_attack_2"]
+script = ExtResource("2_sheet")
+clip_name = &"attack_2"
+texture = ExtResource("t_attack_2")
+columns = 3
+cell = Rect2i(-33, -156, 70, 91)
+
+[sub_resource type="Resource" id="s_attack_2_rec"]
+script = ExtResource("2_sheet")
+clip_name = &"attack_2_rec"
+texture = ExtResource("t_attack_2_rec")
+columns = 2
+cell = Rect2i(-41, -160, 64, 80)
+
+[sub_resource type="Resource" id="s_attack_3"]
+script = ExtResource("2_sheet")
+clip_name = &"attack_3"
+texture = ExtResource("t_attack_3")
+columns = 4
+cell = Rect2i(-56, -160, 91, 97)
+
+[sub_resource type="Resource" id="s_attack_3_rec"]
+script = ExtResource("2_sheet")
+clip_name = &"attack_3_rec"
+texture = ExtResource("t_attack_3_rec")
+columns = 4
+cell = Rect2i(-39, -157, 74, 99)
+
+[sub_resource type="Resource" id="s_heavy_windup"]
+script = ExtResource("2_sheet")
+clip_name = &"heavy_windup"
+texture = ExtResource("t_heavy_windup")
+columns = 4
+cell = Rect2i(-42, -163, 61, 89)
+
+[sub_resource type="Resource" id="s_heavy"]
+script = ExtResource("2_sheet")
+clip_name = &"heavy"
+texture = ExtResource("t_heavy")
+columns = 4
+cell = Rect2i(-70, -153, 90, 86)
+
+[sub_resource type="Resource" id="s_heavy_rec"]
+script = ExtResource("2_sheet")
+clip_name = &"heavy_rec"
+texture = ExtResource("t_heavy_rec")
+columns = 4
+cell = Rect2i(-51, -157, 68, 97)
+
+[resource]
+script = ExtResource("1_skin")
+layer = &"sash"
+sheets = Array[ExtResource("2_sheet")]([SubResource("s_idle"), SubResource("s_run"), SubResource("s_run_start"), SubResource("s_run_stop"), SubResource("s_jump_rise"), SubResource("s_jump_fall"), SubResource("s_jump_land"), SubResource("s_dash"), SubResource("s_attack_1"), SubResource("s_attack_1_rec"), SubResource("s_attack_2"), SubResource("s_attack_2_rec"), SubResource("s_attack_3"), SubResource("s_attack_3_rec"), SubResource("s_heavy_windup"), SubResource("s_heavy"), SubResource("s_heavy_rec")])

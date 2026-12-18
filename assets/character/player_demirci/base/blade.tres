@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="CharacterLayerSkin" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_layer_skin.gd" id="1_skin"]
+[ext_resource type="Script" path="res://scripts/data/character_layer_sheet.gd" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/blade/attack_1.png" id="t_attack_1"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/blade/attack_1_rec.png" id="t_attack_1_rec"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/blade/attack_2.png" id="t_attack_2"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/blade/attack_2_rec.png" id="t_attack_2_rec"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/blade/attack_3.png" id="t_attack_3"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/blade/attack_3_rec.png" id="t_attack_3_rec"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/blade/heavy_windup.png" id="t_heavy_windup"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/blade/heavy.png" id="t_heavy"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/blade/heavy_rec.png" id="t_heavy_rec"]
+
+[sub_resource type="Resource" id="s_attack_1"]
+script = ExtResource("2_sheet")
+clip_name = &"attack_1"
+texture = ExtResource("t_attack_1")
+columns = 4
+cell = Rect2i(-90, -347, 359, 157)
+
+[sub_resource type="Resource" id="s_attack_1_rec"]
+script = ExtResource("2_sheet")
+clip_name = &"attack_1_rec"
+texture = ExtResource("t_attack_1_rec")
+columns = 2
+cell = Rect2i(165, -221, 103, 30)
+
+[sub_resource type="Resource" id="s_attack_2"]
+script = ExtResource("2_sheet")
+clip_name = &"attack_2"
+texture = ExtResource("t_attack_2")
+columns = 3
+cell = Rect2i(94, -329, 156, 123)
+
+[sub_resource type="Resource" id="s_attack_2_rec"]
+script = ExtResource("2_sheet")
+clip_name = &"attack_2_rec"
+texture = ExtResource("t_attack_2_rec")
+columns = 2
+cell = Rect2i(-35, -319, 137, 35)
+
+[sub_resource type="Resource" id="s_attack_3"]
+script = ExtResource("2_sheet")
+clip_name = &"attack_3"
+texture = ExtResource("t_attack_3")
+columns = 4
+cell = Rect2i(-35, -376, 226, 381)
+
+[sub_resource type="Resource" id="s_attack_3_rec"]
+script = ExtResource("2_sheet")
+clip_name = &"attack_3_rec"
+texture = ExtResource("t_attack_3_rec")
+columns = 4
+cell = Rect2i(73, -238, 129, 243)
+
+[sub_resource type="Resource" id="s_heavy_windup"]
+script = ExtResource("2_sheet")
+clip_name = &"heavy_windup"
+texture = ExtResource("t_heavy_windup")
+columns = 4
+cell = Rect2i(-147, -374, 221, 205)
+
+[sub_resource type="Resource" id="s_heavy"]
+script = ExtResource("2_sheet")
+clip_name = &"heavy"
+texture = ExtResource("t_heavy")
+columns = 4
+cell = Rect2i(-131, -369, 277, 374)
+
+[sub_resource type="Resource" id="s_heavy_rec"]
+script = ExtResource("2_sheet")
+clip_name = &"heavy_rec"
+texture = ExtResource("t_heavy_rec")
+columns = 4
+cell = Rect2i(66, -213, 114, 218)
+
+[resource]
+script = ExtResource("1_skin")
+layer = &"blade"
+sheets = Array[ExtResource("2_sheet")]([SubResource("s_attack_1"), SubResource("s_attack_1_rec"), SubResource("s_attack_2"), SubResource("s_attack_2_rec"), SubResource("s_attack_3"), SubResource("s_attack_3_rec"), SubResource("s_heavy_windup"), SubResource("s_heavy"), SubResource("s_heavy_rec")])

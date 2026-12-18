@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="CharacterLayerSkin" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_layer_skin.gd" id="1_skin"]
+[ext_resource type="Script" path="res://scripts/data/character_layer_sheet.gd" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/character/player/base/hands/idle.png" id="t_idle"]
+[ext_resource type="Texture2D" path="res://assets/character/player/base/hands/run.png" id="t_run"]
+[ext_resource type="Texture2D" path="res://assets/character/player/base/hands/jump_rise.png" id="t_jump_rise"]
+[ext_resource type="Texture2D" path="res://assets/character/player/base/hands/jump_fall.png" id="t_jump_fall"]
+[ext_resource type="Texture2D" path="res://assets/character/player/base/hands/jump_land.png" id="t_jump_land"]
+
+[sub_resource type="Resource" id="s_idle"]
+script = ExtResource("2_sheet")
+clip_name = &"idle"
+texture = ExtResource("t_idle")
+columns = 6
+cell = Rect2i(-7, -127, 16, 20)
+
+[sub_resource type="Resource" id="s_run"]
+script = ExtResource("2_sheet")
+clip_name = &"run"
+texture = ExtResource("t_run")
+columns = 6
+cell = Rect2i(-49, -211, 124, 87)
+
+[sub_resource type="Resource" id="s_jump_rise"]
+script = ExtResource("2_sheet")
+clip_name = &"jump_rise"
+texture = ExtResource("t_jump_rise")
+columns = 5
+cell = Rect2i(-80, -181, 142, 34)
+
+[sub_resource type="Resource" id="s_jump_fall"]
+script = ExtResource("2_sheet")
+clip_name = &"jump_fall"
+texture = ExtResource("t_jump_fall")
+columns = 3
+cell = Rect2i(-84, -215, 37, 45)
+
+[sub_resource type="Resource" id="s_jump_land"]
+script = ExtResource("2_sheet")
+clip_name = &"jump_land"
+texture = ExtResource("t_jump_land")
+columns = 6
+cell = Rect2i(-63, -147, 135, 101)
+
+[resource]
+script = ExtResource("1_skin")
+layer = &"hands"
+sheets = Array[ExtResource("2_sheet")]([SubResource("s_idle"), SubResource("s_run"), SubResource("s_jump_rise"), SubResource("s_jump_fall"), SubResource("s_jump_land")])

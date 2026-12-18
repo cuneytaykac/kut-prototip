@@ -1,0 +1,87 @@
+class_name PlayerAnimator
+extends Node
+## Oyuncunun durumuna ve hızına bakıp PlayerVisual'a hangi hareketi oynatacağını söyler.
+## Oyuncuyu yalnız okur; hareket hiçbir zaman girdiyi ya da durumu bekletmez.
+## Hasar ve yatıştırmanın kendi hareketi henüz yok: en yakın duruş gösterilir.
+
+const ATTACK_CLIPS: Array[StringName] = [&"attack_1", &"attack_2", &"attack_3"]
+const RECOVERY_CLIPS: Array[StringName] = [&"attack_1_rec", &"attack_2_rec", &"attack_3_rec"]
+const HIT_FRAMES: Array[int] = [2, 1, 2]     ## Vuruş alanı açıldığında görünmesi gereken kare
+
+@export var player: Player
+@export var visual: PlayerVisual
+
+@export_group("Koşu")
+@export var run_min_speed: float = 8.0       ## Bunun altında koşu oynamaz (birim/sn)
+@export var run_release_time: float = 0.05   ## Yön değiştirirken hız sıfırdan geçince beklemeye dönmesin
+
+@export_group("Zıplama")
+@export var land_min_fall_speed: float = 150.0 ## Daha yavaş inişte çömelme gösterilmez
+@export var land_rate: float = 1.6             ## İnişin oynatma hızı (kaynakta 410 ms)
+
+@export_group("Geçici duruşlar")
+@export var down_frame: int = 2              ## Ölünce tutulan iniş karesi (en alçak duruş)
+
+var _was_airborne: bool = false
+var _landing: bool = false       ## İniş hareketi oynuyor (koşu, zıplama ya da başka durum hemen keser)
+var _fall_speed: float = 0.0
+var _slow_time: float = 0.0
+
+
+func _process(delta: float) -> void:
+	visual.set_facing(player.facing)
+	var on_floor := player.is_on_floor()
+	var landed := on_floor and _was_airborne
+	_was_airborne = not on_floor
+	if not on_floor:
+		_fall_speed = player.velocity.y
+	_landing = _landing and on_floor and player.state == Player.State.MOVE
+	if player.state == Player.State.DASH:
+		visual.play(&"dash")  # tek kare; havada da yerde de aynı
+	elif player.state == Player.State.ATTACK:
+		_show_attack()  # havada da yerde de aynı hareket
+	elif not on_floor:
+		visual.play(&"jump_rise" if player.velocity.y < 0.0 else &"jump_fall")
+	elif player.state == Player.State.DEAD:
+		visual.hold(&"jump_land", down_frame)
+	elif player.state == Player.State.MOVE:
+		_show_ground_move(delta, landed)
+	else:
+		visual.hold(&"idle", 0)  # kendi hareketi gelene kadar duruşun tek karesi
+
+
+## Klip süreleri player_combo.tres ile aynı; aşama yine de koddan okunur ki hareket isabetten geri kalmasın
+func _show_attack() -> void:
+	var combat := player.combat
+	var step := mini(combat._index, ATTACK_CLIPS.size() - 1)
+	if combat.in_recovery():
+		visual.play(RECOVERY_CLIPS[step])
+		return
+	visual.play(ATTACK_CLIPS[step])
+	if combat.phase == PlayerCombat.Phase.ACTIVE:
+		visual.skip_to(HIT_FRAMES[step])
+
+
+func _show_ground_move(delta: float, landed: bool) -> void:
+	var speed := absf(player.velocity.x)
+	_slow_time = 0.0 if speed > run_min_speed else _slow_time + delta
+	var shown := visual.clip.clip_name
+	var was_running := shown == &"run" or shown == &"run_start"
+	if speed > run_min_speed or (was_running and _slow_time < run_release_time):
+		_landing = false
+		# Bekleyişten kalkış: iki kare sonra koşu başlar (hız zaten artıyor, hareket beklemez)
+		if shown == &"idle" or shown == &"run_stop" or (shown == &"run_start" and not visual.is_finished()):
+			visual.play(&"run_start")
+		else:
+			visual.play_at_speed(&"run", speed)
+		return
+	if landed and _fall_speed >= land_min_fall_speed:
+		_landing = true
+	elif _landing and visual.is_finished():
+		_landing = false
+	if _landing:
+		visual.play(&"jump_land", land_rate)
+	elif was_running or (shown == &"run_stop" and not visual.is_finished()):
+		visual.play(&"run_stop")
+	else:
+		visual.play(&"idle")

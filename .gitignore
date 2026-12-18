@@ -1,1 +1,4 @@
 .godot/
+
+# Ham video kareleri (videolardan yeniden cikarilabilir; depoyu sisirmesin)
+art_src/character/anim/*_frames/

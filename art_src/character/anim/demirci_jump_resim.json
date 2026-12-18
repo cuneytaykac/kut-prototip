@@ -1,0 +1,3 @@
+[{"ad": "jump_rise", "gorsel": "demirci_jump_resim_v2.png", "figur": 1, "olcek": 3.83, "kaynak": [1257, 1319], "tuval": [150, 320], "kor": [1402, 507], "ayak": [168, 320], "kutu": [879, 166, 1693, 1319]},
+ {"ad": "jump_fall", "gorsel": "demirci_jump_resim_v3.png", "figur": 1, "kutu": [1498, 108, 2296, 1330], "olcek": 4.2, "kaynak": [1498, 1330], "tuval": [60, 320], "bosluk": [1530, 655, 1575, 710], "kor": [2037, 499], "ayak": [159, 320]},
+ {"ad": "jump_land", "gorsel": "demirci_jump_resim_v2.png", "figur": 2, "olcek": 4.13, "kaynak": [2100, 1344], "tuval": [155, 320], "kor": [2202, 805], "ayak": [158, 320]}]

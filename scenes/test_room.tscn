@@ -362,6 +362,7 @@ respawns = true
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(160, 238)
+use_character_visual = true
 
 [node name="HUDLayer" type="CanvasLayer" parent="."]
 

@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="HeatTrialConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/trial/heat_trial_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://scripts/trial/trial_strike.gd" id="2_strike"]
+
+[sub_resource type="Resource" id="Combo_1"]
+resource_name = "Kombo 1"
+script = ExtResource("2_strike")
+heat = 12.0
+
+[sub_resource type="Resource" id="Combo_2"]
+resource_name = "Kombo 2"
+script = ExtResource("2_strike")
+heat = 12.0
+hitbox_size = Vector2(24, 14)
+hitbox_offset = Vector2(16, -12)
+swing_from = 45.0
+swing_to = -60.0
+
+[sub_resource type="Resource" id="Combo_3"]
+resource_name = "Kombo 3"
+script = ExtResource("2_strike")
+startup = 0.09
+active = 0.1
+recovery = 0.26
+damage = 2
+heat = 18.0
+knockback = 220.0
+lunge = 130.0
+hitbox_size = Vector2(32, 22)
+hitbox_offset = Vector2(19, -16)
+hitstop = 0.09
+shake = 2.0
+swing_from = -120.0
+swing_to = 45.0
+
+[sub_resource type="Resource" id="Heavy"]
+resource_name = "Ağır vuruş"
+script = ExtResource("2_strike")
+startup = 0.06
+active = 0.1
+recovery = 0.3
+damage = 3
+heat = 27.0
+knockback = 240.0
+lunge = 130.0
+hitbox_size = Vector2(36, 26)
+hitbox_offset = Vector2(21, -16)
+hitstop = 0.1
+shake = 2.5
+swing_from = -150.0
+swing_to = 50.0
+
+[sub_resource type="Resource" id="Quench"]
+resource_name = "Su verme"
+script = ExtResource("2_strike")
+startup = 0.08
+active = 0.12
+recovery = 0.4
+damage = 3
+heat = 0.0
+knockback = 320.0
+lunge = 60.0
+hitbox_size = Vector2(72, 40)
+hitbox_offset = Vector2(32, -18)
+hitstop = 0.14
+shake = 4.0
+swing_from = -170.0
+swing_to = 60.0
+
+[resource]
+script = ExtResource("1_config")
+combo = Array[ExtResource("2_strike")]([SubResource("Combo_1"), SubResource("Combo_2"), SubResource("Combo_3")])
+heavy = SubResource("Heavy")
+quench = SubResource("Quench")
+idle_delay = 2.5

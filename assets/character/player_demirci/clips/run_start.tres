@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CharacterClip" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_clip.gd" id="1_clip"]
+
+[resource]
+script = ExtResource("1_clip")
+clip_name = &"run_start"
+loop = false
+frame_ms = PackedInt32Array(42, 42)
+draw_orders = Array[PackedStringArray]([PackedStringArray("arm_far", "scabbard", "boots", "trousers", "head", "face", "shirt", "apron", "sword", "blade", "sash", "ember", "arm")])
+frame_orders = PackedInt32Array(0, 0)
+bounds = Rect2i(-71, -291, 140, 290)
+reference_speed = 0.0

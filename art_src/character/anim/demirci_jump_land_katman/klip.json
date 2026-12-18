@@ -1,0 +1,42 @@
+{
+ "sira": [
+  "uzak_kol",
+  "kin",
+  "cizme",
+  "pantolon",
+  "bas",
+  "yuz",
+  "gomlek",
+  "onluk",
+  "kilic",
+  "kusak",
+  "kor",
+  "kol"
+ ],
+ "video": "demirci_jump_v1.mp4",
+ "video_kareleri": [
+  62,
+  66,
+  70,
+  76,
+  81
+ ],
+ "dizi": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "ms": [
+  40,
+  40,
+  50,
+  55,
+  55
+ ],
+ "ayak": [
+  161,
+  362
+ ]
+}

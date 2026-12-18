@@ -1,0 +1,173 @@
+{
+ "sira": [
+  "kilic",
+  "cizme",
+  "pantolon",
+  "bas",
+  "yuz",
+  "kaftan",
+  "el",
+  "kulah",
+  "kusak",
+  "kor",
+  "isik",
+  "kalkan",
+  "efekt"
+ ],
+ "kareler": [
+  {
+   "kare": 0,
+   "poz": "00",
+   "ms": 80,
+   "kalkan_onde": true,
+   "kilic_onde": false,
+   "kalkan": {
+    "x": 137.6,
+    "y": 124.5,
+    "boy": 44,
+    "en": 23.9,
+    "aci": 100.4
+   }
+  },
+  {
+   "kare": 1,
+   "poz": "01",
+   "ms": 80,
+   "kalkan_onde": true,
+   "kilic_onde": false,
+   "kalkan": {
+    "x": 138.7,
+    "y": 125.0,
+    "boy": 44,
+    "en": 24.6,
+    "aci": 97.7
+   }
+  },
+  {
+   "kare": 2,
+   "poz": "02",
+   "ms": 80,
+   "kalkan_onde": true,
+   "kilic_onde": false,
+   "kalkan": {
+    "x": 140.0,
+    "y": 127.9,
+    "boy": 44,
+    "en": 25.6,
+    "aci": 90.8
+   }
+  },
+  {
+   "kare": 3,
+   "poz": "03",
+   "ms": 80,
+   "kalkan_onde": true,
+   "kilic_onde": false,
+   "kalkan": {
+    "x": 136.3,
+    "y": 125.1,
+    "boy": 44,
+    "en": 21.1,
+    "aci": 98.1
+   }
+  },
+  {
+   "kare": 4,
+   "poz": "04",
+   "ms": 80,
+   "kalkan_onde": false,
+   "kilic_onde": false,
+   "kalkan": {
+    "x": 134.2,
+    "y": 124.1,
+    "boy": 44,
+    "en": 20.5,
+    "aci": 91.8
+   }
+  },
+  {
+   "kare": 5,
+   "poz": "05",
+   "ms": 80,
+   "kalkan_onde": false,
+   "kilic_onde": false,
+   "kalkan": {
+    "x": 132.2,
+    "y": 123.2,
+    "boy": 44,
+    "en": 20.4,
+    "aci": 90.0
+   }
+  },
+  {
+   "kare": 6,
+   "poz": "06",
+   "ms": 80,
+   "kalkan_onde": false,
+   "kilic_onde": false,
+   "kalkan": {
+    "x": 131.2,
+    "y": 123.7,
+    "boy": 44,
+    "en": 20.4,
+    "aci": 90.0
+   }
+  },
+  {
+   "kare": 7,
+   "poz": "07",
+   "ms": 80,
+   "kalkan_onde": false,
+   "kilic_onde": false,
+   "kalkan": {
+    "x": 131.0,
+    "y": 126.7,
+    "boy": 44,
+    "en": 20.4,
+    "aci": 90.0
+   }
+  },
+  {
+   "kare": 8,
+   "poz": "08",
+   "ms": 80,
+   "kalkan_onde": false,
+   "kilic_onde": false,
+   "kalkan": {
+    "x": 131.6,
+    "y": 127.8,
+    "boy": 44,
+    "en": 20.2,
+    "aci": 91.7
+   }
+  },
+  {
+   "kare": 9,
+   "poz": "09",
+   "ms": 80,
+   "kalkan_onde": false,
+   "kilic_onde": false,
+   "kalkan": {
+    "x": 134.4,
+    "y": 124.3,
+    "boy": 44,
+    "en": 19.6,
+    "aci": 98.1
+   }
+  },
+  {
+   "kare": 10,
+   "poz": "10",
+   "ms": 80,
+   "kalkan_onde": false,
+   "kilic_onde": false,
+   "kalkan": {
+    "x": 136.4,
+    "y": 123.1,
+    "boy": 44,
+    "en": 21.1,
+    "aci": 98.8
+   }
+  }
+ ]
+}

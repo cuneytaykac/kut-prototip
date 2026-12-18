@@ -1,0 +1,152 @@
+"""Demirci videolarından indirilen kareleri 12 katmana ayırır. Katmanlar üst üste gelince kare birebir aynıdır (denetlenir).
+
+Girdi : demirci_run_video_kare/, demirci_idle_video_kare/ (demirci_video_kare.py). Duruştan parça alınmaz.
+Çıktı : demirci_run_katman/<ad>/NN.png, demirci_idle_katman/<ad>/NN.png, birlikte/NN.png, klip.json
+Üstteki katman çıkarılınca görünen yerler, katmanın kendi orta rengiyle düz doldurulur; tam giyimde hiç görünmez.
+Çalıştır (anim klasöründe):  python tools/demirci_video_katman.py
+"""
+import json, math, os
+from multiprocessing import Pool
+from PIL import Image
+from demirci_ortak import poly, SIRA, Z, N4, N8, R2N, sm, kr, W, H
+import demirci_run_katman_v4 as V4                       # önceki turda elle çizilen kol, uyluk ve bel sınırları
+A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+K4 = {k: i for i, k in enumerate(V4.VIDEO)}; K4[43] = K4[44]; K4[52] = K4[53]
+KOL = {k: V4.KOL[i] for k, i in K4.items()}; UZAK = {k: V4.UZAK[i] for k, i in K4.items()}; UYLUK = {k: V4.UYLUK[i] for k, i in K4.items()}
+BEL = {k: V4.BEL[i] for k, i in K4.items()}; KIN = {k: V4.KIN[i] for k, i in K4.items()}
+KOL[49] = [(152,100),(165,100),(173,110),(176,125),(175,148),(181,150),(180,157),(197,157),(205,147),(215,141),(228,150),(228,165),(220,172),(200,173),(182,177),(168,178),(160,172),(150,171),(149,160),(142,160),(140,150),(141,120),(145,106)]
+UZAK[49] = [(139,110),(128,116),(120,124),(119,140),(121,152),(126,161),(134,160),(140,152),(139,135)]
+KOL[57] = [(150,98),(163,100),(167,112),(168,126),(163,133),(150,140),(146,148),(138,150),(134,152),(140,158),(148,165),(158,170),(168,178),(171,186),(166,193),(156,196),(150,190),(140,182),(128,172),(118,162),(113,150),(107,142),(111,128),(125,117),(138,105)]
+UZAK[57] = [(172,157),(180,155),(192,161),(205,158),(210,158),(223,162),(224,172),(218,181),(210,185),(198,181),(185,178),(174,176)]
+UYLUK[49], UYLUK[57], BEL[49], BEL[57], KIN[49], KIN[57] = UYLUK[48], UYLUK[56], 179, 178, (60, 212), (58, 211)
+IDLE = list(range(18)); ILERI_GERI = IDLE + IDLE[-2:0:-1]       # videonun 37-54. kareleri ileri, sonra geri: dikiş yok, ayaklar yerinde
+MS = {"run": 48, "idle": 42}; AYAK = {"run": (158, 320), "idle": (154, 324)}
+# beklemede 0, 10 ve 20. karelerde çizilen sınırlar; aradakiler oranlanır
+ANA = {"kol": [
+ [(133,94),(141,99),(148,108),(150,118),(146,124),(138,136),(138,143),(133,153),(127,152),(129,160),(129,172),(125,190),(130,200),(134,204),(133,211),(127,211),(129,219),(120,221),(108,212),(105,200),(103,160),(107,150),(104,145),(105,130),(115,118),(117,100),(125,94)],
+ [(133,95),(141,99),(147,109),(148,118),(143,125),(136,136),(136,143),(131,153),(125,152),(126,160),(127,170),(121,186),(122,196),(125,206),(125,213),(120,213),(121,222),(112,223),(100,211),(100,198),(100,160),(105,150),(103,145),(103,130),(112,118),(116,100),(124,95)],
+ [(136,96),(145,101),(151,110),(152,120),(147,127),(142,137),(142,145),(137,154),(133,153),(132,165),(131,180),(131,196),(134,203),(135,208),(135,214),(130,216),(129,225),(120,226),(108,214),(110,198),(109,165),(114,152),(109,148),(110,133),(118,122),(119,103),(128,96)]],
+ "uzak_kol": [
+ [(175,99),(180,110),(182,130),(188,138),(187,148),(184,158),(192,165),(196,180),(196,190),(201,200),(200,212),(190,216),(180,212),(181,198),(180,180),(176,172),(176,158),(179,150),(177,130)],
+ [(174,98),(179,110),(181,130),(186,138),(185,148),(182,157),(190,165),(196,182),(198,192),(202,200),(201,212),(190,216),(180,212),(181,198),(178,182),(174,172),(173,158),(174,150),(173,130)],
+ [(173,98),(178,110),(179,130),(183,137),(182,147),(178,157),(185,165),(187,180),(191,190),(197,200),(196,213),(186,219),(180,215),(180,200),(178,185),(176,172),(175,158),(177,150),(175,130)]],
+ "kilic": [
+ [(175,168),(178,166),(192,157),(201,157),(201,168),(197,172),(196,185),(193,185),(193,174),(184,174),(180,177),(180,182),(176,181)],
+ [(172,168),(175,166),(190,156),(200,156),(200,167),(194,171),(194,182),(190,182),(190,172),(181,174),(178,177),(178,182),(174,182)],
+ [(174,168),(178,167),(193,157),(203,158),(203,169),(197,172),(196,180),(188,185),(191,174),(183,175),(180,179),(179,182),(175,182)]],
+ "yuz": [[(152,50),(174,50),(174,82),(152,82),(146,72)], [(153,52),(176,52),(176,83),(153,83),(147,73)], [(158,56),(181,56),(181,87),(158,87),(152,77)]],
+ "govde": [[(133,91),(172,92),(178,105),(177,160),(132,160),(127,150),(122,130),(121,110)], [(132,92),(171,93),(176,106),(174,160),(130,160),(126,150),(120,130),(119,110)], [(135,94),(172,95),(177,108),(176,160),(134,160),(130,152),(124,132),(122,112)]],
+ "kemer": [[(132,157),(176,157),(177,174),(132,174)], [(130,157),(174,157),(175,174),(130,174)], [(134,157),(176,157),(177,174),(134,174)]],
+ "bacak": [[(134,170),(176,170),(179,200),(179,258),(172,266),(152,268),(148,262),(120,262),(124,220),(126,178)], [(131,170),(174,170),(178,200),(180,258),(174,266),(152,268),(147,262),(118,262),(122,220),(124,178)], [(135,170),(176,170),(180,200),(180,258),(172,266),(152,268),(150,262),(124,262),(128,220),(130,178)]]}
+
+
+def ara(ad, i):
+    a, b = (0, 1) if i <= 10 else (1, 2); t = (i - 10 * a) / 10
+    return poly([(round(p[0] + (q[0] - p[0]) * t), round(p[1] + (q[1] - p[1]) * t)) for p, q in zip(ANA[ad][a], ANA[ad][b])])
+
+
+def etiket(tur, i, P, kor):
+    """Her piksele katman adı verir. Dönen: etiketler, yüz bölgesi, dolgu bölgeleri {katman: piksel kümesi}."""
+    L = {}; koyu = []; kx, ky = kor; kirmizi = lambda c: c[0] > 1.75 * c[1] and c[0] > 84
+    if tur == "idle":
+        kol, uzak, kabza, yuz = ara("kol", i), ara("uzak_kol", i), ara("kilic", i), ara("yuz", i); cene = max(y for x, y in yuz)
+        for n, c in P.items():
+            x, y = n; l = sm(c)
+            if math.hypot(x - kx, y - ky) < 9 and c[0] > 130 and c[0] > 1.5 * c[1] or math.hypot(x - kx, y - ky) < 5: L[n] = "kor"
+            elif y < cene - 1 or (y < cene + 11 and 140 < x < 161 and l > 330): L[n] = "bas"
+            elif n in kol: L[n] = "kol"
+            elif n in kabza: L[n] = "kilic"
+            elif n in uzak: L[n] = "uzak_kol"
+            elif y > 210 and x < 127 and c[0] > 1.9 * c[1] and c[0] > 50: L[n] = "kin"
+            elif l < 76: koyu.append(n)
+            elif kirmizi(c) and 155 < y < 242 and 128 < x < 178: L[n] = "kusak"
+            elif y > (273 if x < 146 else 269): L[n] = "cizme"
+            elif kr(c) < .27 and y < 268: L[n] = "onluk"
+            else: L[n] = "gomlek" if y < 160 else "pantolon"
+        D = {"gomlek": ara("govde", i), "onluk": ara("kemer", i), "pantolon": ara("bacak", i), "uzak_kol": uzak | kabza & uzak}
+    else:
+        k = 42 + i; bb = BEL[k]; dy = bb - 174; kol = poly(KOL[k]); uzak = (poly(UZAK[k]) if UZAK[k] else set()) - kol
+        ten = [n for n, c in P.items() if n[1] < 98 and n[0] > 186 and c[0] > 190 and c[1] > 120]; cene = max(y for _, y in ten); burun = max(x for x, y in ten if y > cene - 22)
+        yuz = poly([(burun - 26, cene - 28), (burun - 2, cene - 31), (burun + 2, cene - 28), (burun + 2, cene + 2), (burun - 22, cene + 2), (burun - 28, cene - 10)])
+        kabza = poly([(168, bb + 1), (177, bb - 2), (187, bb - 6), (199, bb - 8), (200, bb + 14), (180, bb + 17), (176, bb + 23), (169, bb + 12)])
+        (ux, uy), (gx, gy) = KIN[k], (150, bb + 11); n_ = math.hypot(ux - gx, uy - gy); kd = lambda n: abs((n[0] - gx) * (uy - gy) - (n[1] - gy) * (ux - gx)) / n_
+        al = {n for n, c in P.items() if c[0] > 95 and c[0] > 1.9 * c[1]}
+        for n, c in P.items():
+            x, y = n; l = sm(c)
+            if n not in kol and math.hypot(x - kx, y - ky) < 8 and c[0] > 130 and c[0] > 1.5 * c[1] or n not in kol and math.hypot(x - kx, y - ky) < 4: L[n] = "kor"
+            elif y < cene + 1 and not (168 <= x <= 189 and y > cene - 10 and 110 < l < 330) or (y < cene + 10 and 166 <= x <= 189 and l > 330) or (x < 172 and y < cene + 3 and l < 110 and kr(c) < .35): L[n] = "bas"
+            elif n in kol: L[n] = "kol"
+            elif n in uzak: L[n] = "uzak_kol"
+            elif n in kabza and (x > 178 or kr(c) < .2 and l > 260 or l < 90): L[n] = "kilic"
+            elif x < 126 and y > bb + 12 and kd(n) < 12 and not (c[0] > 95 and c[0] > 1.9 * c[1]) and y < 232 and not (x > 110 and l > 150) and sum((x + a, y + b) in al for a, b in R2N) < 4: L[n] = "kin"
+            elif l < 76: koyu.append(n)
+            elif kirmizi(c) and bb - 24 < y < bb + 56 and x < 175: L[n] = "kusak"
+            elif y <= bb + 2 and kr(c) > .25: L[n] = "gomlek"
+            elif kr(c) <= .25 and y < 262: L[n] = "onluk"
+            elif y < bb + 22 and x < 140 and l > 120: L[n] = "gomlek"
+            elif y < 236: L[n] = "pantolon"
+            else: L[n] = "cizme" if y > 288 or c[0] - c[1] > 17 and c[0] > 1.34 * c[1] else "pantolon"
+        tas = lambda Q: [(x, y + dy) for x, y in Q]
+        D = {"onluk": poly([(140, bb - 18), (170, bb - 10), (170, bb), (172, bb + 20), (146, bb + 20), (138, bb - 6)]) | poly(tas([(164, 134), (183, 138), (178, 155), (171, 167), (140, 155), (152, 147), (160, 139)])),
+             "gomlek": poly(tas([(158, 93), (178, 94), (188, 101), (189, 122), (183, 138), (171, 168), (132, 162), (132, 146), (134, 135), (139, 118), (147, 103)])),
+             "kusak": poly([(131, bb - 20), (170, bb - 11), (170, bb), (130, bb - 8)]), "pantolon": poly([(136, bb - 6), (172, bb - 3)] + UYLUK[k]) | poly([(134, bb - 4), (168, bb - 4), (168, bb + 30), (128, bb + 34)])}
+    sabit = ("kol", "uzak_kol", "bas", "kor", "kilic", "kin")
+    for _ in range(4):
+        for (x, y), t in list(L.items()):
+            if t in sabit: continue
+            v = [L.get((x + a, y + b)) for a, b in R2N]; v = [q for q in v if q and q not in sabit]
+            if v:
+                m = max(set(v), key=v.count)
+                if m != t and v.count(m) >= 2 * v.count(t) + 3: L[(x, y)] = m
+    while koyu:                                                # koyu çizgi: yanındaki en öndeki parçanın
+        new = {}
+        for x, y in koyu:
+            v = [L[(x + a, y + b)] for a, b in R2N if (x + a, y + b) in L]
+            if v: new[(x, y)] = max(v, key=Z.get)
+        if not new: L.update({n: "pantolon" for n in koyu}); break
+        L.update(new); koyu = [n for n in koyu if n not in new]
+    for t, kal, en in (("pantolon", 1, 260), ("onluk", 1, 80), ("cizme", 2, 400), ("gomlek", 2, 60), ("kusak", 1, 40), ("kin", 1, 60), ("uzak_kol", 1, 40), ("kol", 1, 40)):      # ada gibi kalan yama komşusuna geçer
+        kalan = {n for n, q in L.items() if q == t}; ob = []
+        while kalan:
+            g = [kalan.pop()]
+            for x, y in g:
+                for a, b in N8:
+                    if (x + a, y + b) in kalan: kalan.remove((x + a, y + b)); g.append((x + a, y + b))
+            ob.append(g)
+        for g in sorted(ob, key=len, reverse=True)[kal:]:
+            v = [L.get((x + a, y + b)) for x, y in g for a, b in N4]; v = [q for q in v if q and q != t]
+            if len(g) < en and v: m = max(set(v), key=v.count); L.update({n: m for n in g})
+    return L, yuz, D
+
+
+def kare(a):
+    tur, i, kor = a; T = Image.open(f"{A}/demirci_{tur}_video_kare/{i:02d}.png").convert("RGBA"); p = T.load(); P = {(x, y): p[x, y][:3] for y in range(H) for x in range(W) if p[x, y][3]}
+    L, yuz, D = etiket(tur, i, P, kor); K = {t: {} for t in SIRA}
+    for n, t in L.items(): K[t][n] = P[n]
+    K["yuz"] = {n: c for n, c in K["bas"].items() if n in yuz}
+    for t, hed in D.items():                                  # yalnız üstteki bir katmanın örttüğü yerler
+        if not K[t]: continue
+        c = sorted((v for v in K[t].values() if sm(v) > 76), key=sm); orta = c[len(c) // 2]; dis = min(K[t].values(), key=sm); ust = {n for q in SIRA[Z[t] + 1:] for n in L if L[n] == q}
+        yeni = {n for n in hed if n in ust and n not in K[t]}
+        for n in yeni: K[t][n] = orta if all((n[0] + e * d, n[1] + f * d) in hed or (n[0] + e * d, n[1] + f * d) in K[t] for e, f in N4 for d in (1, 2)) else dis
+    t_ = Image.new("RGBA", (W, H))
+    for t in SIRA:
+        j = Image.new("RGBA", (W, H)); z = j.load()
+        for n, c in K[t].items(): z[n] = c + (255,)
+        t_.alpha_composite(j); K[t] = j
+    assert t_.tobytes() == Image.composite(T, Image.new("RGBA", (W, H)), T.getchannel("A")).tobytes(), (tur, i, "katmanlar kareyle aynı değil")
+    return tur, i, K, t_
+
+
+if __name__ == "__main__":
+    is_ = []
+    for tur in ("run", "idle"):
+        v = json.load(open(f"{A}/demirci_{tur}_video_kare/klip.json")); is_ += [(tur, i, v[i]["kor"]) for i in (range(17) if tur == "run" else IDLE)]
+    with Pool(8) as po: R = po.map(kare, is_)
+    for tur in ("run", "idle"):
+        D = f"{A}/demirci_{tur}_katman"; F = {i: (K, t) for q, i, K, t in R if q == tur}; sira = list(range(17)) if tur == "run" else ILERI_GERI; ilk = 42 if tur == "run" else 37
+        for t in SIRA + ["birlikte"]:
+            os.makedirs(f"{D}/{t}", exist_ok=True)
+            for n, i in enumerate(sira): (F[i][1] if t == "birlikte" else F[i][0][t]).save(f"{D}/{t}/{n:02d}.png")
+        json.dump({"sira": SIRA, "video": {"run": "demirci_run_v2.mp4", "idle": "demirci_idle_v1.mp4"}[tur], "video_kareleri": [ilk + i for i in sira], "ms": [MS[tur]] * len(sira), "ayak": AYAK[tur]}, open(f"{D}/klip.json", "w"), indent=1)
+        print(tur, len(sira), "kare; birleşince video karesiyle birebir aynı; kare başına piksel", {t: min(sum(v > 0 for v in F[i][0][t].getchannel("A").tobytes()) for i in F) for t in SIRA})
