@@ -5,6 +5,7 @@ extends Node2D
 ## İşlem önceliği 1: animatör, iz ve toz o kareyi işledikten sonra bakar, iz ilk karede tam görünür.
 
 const AIR_ARC := 3                              ## Havada vuruşun izi: SwordTrail.arcs içinde komboyu izler
+const HEAVY_ARC := 4                            ## Ağır vuruşun izi
 
 @export var player: Player
 @export var speed_lines: SpeedLines             ## Karakterin arkasında çizilsin diye bu sahnenin dışında, Visual'dan önce durur
@@ -52,12 +53,21 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var striking := player.combat.phase == PlayerCombat.Phase.ACTIVE
 	if striking and not _trail_shown and player.combat.move != PlayerCombat.Move.SLAM:
-		trail.play(AIR_ARC if player.combat.move == PlayerCombat.Move.AIR else player.combat._index, player.combat.facing)
+		trail.play(_arc_index(), player.combat.facing)
 	_trail_shown = striking
 	if player.state != Player.State.DASH:
 		speed_lines.release()
 	if player.state != Player.State.PLUNGE:
 		dive_lines.release()
+
+
+func _arc_index() -> int:
+	match player.combat.move:
+		PlayerCombat.Move.AIR:
+			return AIR_ARC
+		PlayerCombat.Move.HEAVY:
+			return HEAVY_ARC
+	return player.combat._index
 
 
 ## Oyuncu henüz yerinden kıpırdamadan gelir: konum, dash'in başladığı nokta

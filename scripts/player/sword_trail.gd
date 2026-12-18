@@ -12,7 +12,7 @@ const FADE_AT := 0.5           ## Ömrün bu noktasından sonra bütün tonlar b
 
 ## İzin tek renk ayarı; kenar ve gölge tonu bundan türer (ileride kılıcın ısısı bunu değiştirir)
 @export var color: Color = Color(0.74, 0.84, 0.94, 1.0)
-@export var arcs: Array[SwordTrailArc]                    ## Kombodaki vuruş sırasıyla, sonra havada vuruş
+@export var arcs: Array[SwordTrailArc]                    ## Kombodaki vuruş sırasıyla, sonra havada vuruş ve ağır vuruş
 @export var duration: float = 0.10                        ## İzin ömrü (sn)
 @export_range(0.1, 1.0) var thickness: float = 0.6        ## En kalın yeri, namlu boyunun oranı
 @export var pixel_size: float = 1.0                       ## Bir iz pikseli kaç dünya birimi (1 = 480×270 tabanın pikseli)

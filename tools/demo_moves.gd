@@ -1,17 +1,19 @@
 extends "res://tools/demo_gameplay.gd"
-## Kısa tanıtım (~22 sn): test odasında yalnız karakterin hareketleri; düşman ve kukla yok.
+## Kısa tanıtım (~22 sn): test odasında yalnız karakterin hareketleri; düşman yok, ağır vuruş için tek kukla var.
 ## Çalıştırma ve kullanıcı klasörü koşulu demo_gameplay.gd ile aynı.
 
 const ROOM := "res://scenes/test_room.tscn"
 const START_X := 112.0
+const DUMMY_X := 548.0                           ## Dash'in bittiği yerin ilerisi; kombo boşa çıkar, ağır vuruş kuklaya değer
 
 
 func _play() -> void:
 	var room := (load(ROOM) as PackedScene).instantiate()
 	for node: Node in room.get_children():
-		if node is Enemy or node.name.begins_with("Dummy"):
+		if node is Enemy or (node.name.begins_with("Dummy") and node.name != &"Dummy1"):
 			room.remove_child(node)
 			node.free()
+	(room.get_node("Dummy1") as Node2D).position.x = DUMMY_X
 	player = room.get_node("Player") as Player
 	player.position.x = START_X
 	add_child(room)
@@ -49,6 +51,17 @@ func _play() -> void:
 		await _strike()
 	await _until(func() -> bool: return not player.combat.is_attacking())
 	await _wait(0.6)
+	await _run_to(DUMMY_X - 36.0)
+	await _wait(0.3)
+	_stage("agir vurus (basili tutma baslar)")
+	_press(&"attack")
+	await _until(func() -> bool: return player.combat.move == PlayerCombat.Move.HEAVY and player.combat.phase == PlayerCombat.Phase.ACTIVE)
+	_stage("agir vurusun isabeti")
+	await _until(func() -> bool: return player.combat.in_recovery())
+	_release(&"attack")
+	print("         kuklaya toplam hasar ", (room.get_node("Dummy1") as TrainingDummy)._total)
+	await _until(func() -> bool: return not player.combat.is_attacking())
+	await _wait(0.8)
 	_stage("havada vurus (iki kez)")
 	_press(&"jump")
 	await _until(func() -> bool: return player.velocity.y > -200.0 and not player.is_on_floor())

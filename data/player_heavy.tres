@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AttackStep" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attack_step.gd" id="1_step"]
+
+[resource]
+resource_name = "Ağır vuruş"
+script = ExtResource("1_step")
+startup = 0.06
+active = 0.1
+recovery = 0.3
+damage = 3
+hitbox_size = Vector2(32, 36)
+hitbox_offset = Vector2(19, -19)
+lunge = 130.0
+knockback = 240.0
+heavy = true
+hitstop = 0.12
+shake = 3.0

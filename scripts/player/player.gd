@@ -97,7 +97,9 @@ func _physics_process(delta: float) -> void:
 		facing = signf(dir)
 	movement.tick(delta, on_floor)
 	dash.tick(delta, on_floor)
-	combat.tick(delta)
+	combat.tick(delta, on_floor)
+	if combat.is_charging() and (Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right")):
+		combat.cancel_charge()  # hazırlık yeni bir yön basışıyla bozulur; zaten basılı yönde yürünür
 	_iframe_timer -= delta
 	_speed_buff_timer -= delta
 	_update_totem_modifiers()
@@ -125,7 +127,7 @@ func _physics_process(delta: float) -> void:
 			return
 		State.ATTACK:
 			if _can_leave_attack(on_floor, dir):
-				combat.end(false)
+				_leave_attack(on_floor)
 				state = State.MOVE
 			else:
 				_process_attack(delta, on_floor, dir)
@@ -149,13 +151,16 @@ func _physics_process(delta: float) -> void:
 		dash.process(self, delta, movement.max_speed)
 		move_and_slide()
 		return
-	if combat.wants_attack():
+	var heavy := combat.wants_heavy()
+	if heavy or combat.wants_attack():
 		if dir != 0.0:
 			facing = signf(dir)  # vuruşa basarken yön tuşuna basılıyorsa o yöne vur
 		if _wants_plunge(on_floor):
 			_start_plunge(delta)
 			return
-		if on_floor:
+		if heavy:
+			combat.start_heavy(facing)
+		elif on_floor:
 			combat.start_next(facing)
 		else:
 			combat.start_air(facing)
@@ -169,9 +174,10 @@ func _physics_process(delta: float) -> void:
 
 
 ## Toparlanma kesilebilir: her vuruşta dash ve zıplama; havada vuruşta yere inmek ya da aşağı vuruş;
-## çarpışta yürümek ya da yeniden vurmak
+## çarpışta yürümek ya da yeniden vurmak; ağır vuruşta yürümek. Ağır vuruşun kısa kalkışını da dash ve zıplama keser
 func _can_leave_attack(on_floor: bool, dir: float) -> bool:
-	if not combat.in_recovery():
+	var lifting := combat.move == PlayerCombat.Move.HEAVY and combat.phase == PlayerCombat.Phase.STARTUP
+	if not combat.in_recovery() and not lifting:
 		return false
 	if dash.can_start(on_floor) or movement.wants_jump():
 		return true
@@ -180,7 +186,16 @@ func _can_leave_attack(on_floor: bool, dir: float) -> bool:
 			return on_floor or _wants_plunge(on_floor)
 		PlayerCombat.Move.SLAM:
 			return dir != 0.0 or combat.wants_attack()
+		PlayerCombat.Move.HEAVY:
+			return dir != 0.0 and not lifting
 	return false
+
+
+func _leave_attack(on_floor: bool) -> void:
+	if combat.move == PlayerCombat.Move.HEAVY and not dash.can_start(on_floor) and not movement.wants_jump():
+		combat.walk_out()
+	else:
+		combat.end(false)
 
 
 func _wants_plunge(on_floor: bool) -> bool:
@@ -212,6 +227,7 @@ func _process_attack(delta: float, on_floor: bool, dir: float) -> void:
 
 
 func _start_dash(on_floor: bool, dir: float) -> void:
+	combat.cancel_charge()
 	dash.start(on_floor, dir, facing)
 	facing = dash.direction
 	state = State.DASH
@@ -264,6 +280,7 @@ func take_damage(amount: int, from_x: float) -> bool:
 		health.set_hp(1)  # Son Nefes: odada bir kez ölümden kurtarır
 	else:
 		health.damage(amount)
+	combat.cancel_charge()
 	if state == State.ATTACK:
 		combat.end(false)
 	if state == State.DASH:
@@ -303,6 +320,7 @@ func _die() -> void:
 	else:
 		died.emit()                       # oda dünyası: koşu biter
 	_iframe_timer = 1.0
+	combat.cancel_charge()
 	state = State.MOVE
 
 
@@ -399,6 +417,7 @@ func add_corruption(amount: int, source: StringName = &"") -> void:
 func _try_soothe() -> void:
 	if not spend_sparks(soothe_cost):
 		return
+	combat.cancel_charge()
 	state = State.SOOTHE
 	_state_timer = soothe_time
 	corruption.add(-soothe_amount)

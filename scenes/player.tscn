@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/player_movement.gd" id="2_movement"]
@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/player/player_plunge.gd" id="15_plunge"]
 [ext_resource type="Resource" path="res://data/player_air_attack.tres" id="16_air"]
 [ext_resource type="Resource" path="res://data/player_slam.tres" id="17_slam"]
+[ext_resource type="Resource" path="res://data/player_heavy.tres" id="18_heavy"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(14, 30)
@@ -123,6 +124,7 @@ script = ExtResource("4_combat")
 combo = ExtResource("5_combo")
 air_step = ExtResource("16_air")
 slam_step = ExtResource("17_slam")
+heavy_step = ExtResource("18_heavy")
 hitbox = NodePath("../AttackHitbox")
 hitbox_shape = NodePath("../AttackHitbox/CollisionShape2D")
 slash = NodePath("../AttackHitbox/Slash")

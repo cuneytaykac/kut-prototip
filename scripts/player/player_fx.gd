@@ -48,9 +48,12 @@ func flash(c: Color, back_time: float) -> void:
 
 
 func on_hit_landed(step: AttackStep) -> void:
-	hitstop(hitstop_heavy if step.heavy else hitstop_light)
+	if step.hitstop > 0.0:
+		hitstop(step.hitstop)
+	else:
+		hitstop(hitstop_heavy if step.heavy else hitstop_light)
 	if step.heavy:
-		shake(shake_heavy, 0.1)
+		shake(step.shake if step.shake > 0.0 else shake_heavy, 0.1)
 
 
 ## İsabet varsa duraksamayı ve sarsıntıyı on_hit_landed zaten verdi

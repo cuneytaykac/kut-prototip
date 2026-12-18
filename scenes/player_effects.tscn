@@ -34,6 +34,12 @@ hilt_points = PackedVector2Array(-26, -225, -30, -216, -18, -208, 25, -205, 70, 
 head_start = 0.875
 head_time = 0.07
 
+[sub_resource type="Resource" id="Arc_heavy"]
+resource_name = "Ağır vuruş: geriden baş üstünden yere"
+script = ExtResource("3_arc")
+tip_points = PackedVector2Array(-131, -264, -75, -345, 14, -369, 105, -350, 180, -295, 222, -215, 225, -130, 195, -50, 145, 3)
+hilt_points = PackedVector2Array(-40, -299, 20, -300, 79, -278, 110, -250, 128, -215, 132, -170, 122, -125, 102, -88, 74, -58)
+
 [sub_resource type="Resource" id="Dust_jump"]
 script = ExtResource("5_burst")
 
@@ -89,4 +95,4 @@ script = ExtResource("4_dust")
 
 [node name="SwordTrail" type="Node2D" parent="."]
 script = ExtResource("2_trail")
-arcs = Array[ExtResource("3_arc")]([SubResource("Arc_1"), SubResource("Arc_2"), SubResource("Arc_3"), SubResource("Arc_air")])
+arcs = Array[ExtResource("3_arc")]([SubResource("Arc_1"), SubResource("Arc_2"), SubResource("Arc_3"), SubResource("Arc_air"), SubResource("Arc_heavy")])

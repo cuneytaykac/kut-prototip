@@ -8,6 +8,8 @@ const ATTACK_CLIPS: Array[StringName] = [&"attack_1", &"attack_2", &"attack_3"]
 const RECOVERY_CLIPS: Array[StringName] = [&"attack_1_rec", &"attack_2_rec", &"attack_3_rec"]
 const HIT_FRAMES: Array[int] = [2, 3, 2]     ## Vuruş alanı açıldığında görünmesi gereken kare
 const AIR_HIT_FRAME := 2                     ## Havada vuruş: alan açıldığında görünmesi gereken kare
+const HEAVY_HIT_FRAME := 2                   ## Ağır vuruş: alan açıldığında görünmesi gereken kare
+const HEAVY_WINDUP := 0.35                   ## Hazırlık klibinin süresi; hazırlığın göründüğü süreye sığdırılır
 const PLUNGE_DIVE_FRAME := 3                 ## Aşağı vuruş: iniş boyunca tutulan kare
 const PLUNGE_WINDUP := 0.19                  ## Ondan önceki karelerin klipteki süresi; asılı kalma süresine sığdırılır
 
@@ -45,6 +47,8 @@ func _process(delta: float) -> void:
 		visual.play(&"plunge", PLUNGE_WINDUP / player.plunge.hang_time)
 		if player.plunge.diving:
 			visual.skip_to(PLUNGE_DIVE_FRAME)
+	elif player.combat.is_charging() and player.state in [Player.State.MOVE, Player.State.ATTACK] and _has_clip(&"heavy_windup"):
+		visual.play(&"heavy_windup", HEAVY_WINDUP / (player.combat.hold_time - player.combat.charge_show_time))
 	elif player.state == Player.State.ATTACK:
 		_show_attack()
 	elif player.state == Player.State.HURT and _has_clip(&"hurt"):
@@ -71,6 +75,11 @@ func _show_attack() -> void:
 		visual.play(&"air_attack")
 		if combat.phase == PlayerCombat.Phase.ACTIVE:
 			visual.skip_to(AIR_HIT_FRAME)
+		return
+	if combat.move == PlayerCombat.Move.HEAVY and _has_clip(&"heavy"):
+		visual.play(&"heavy_rec" if combat.in_recovery() else &"heavy")
+		if combat.phase == PlayerCombat.Phase.ACTIVE:
+			visual.skip_to(HEAVY_HIT_FRAME)
 		return
 	var step := mini(combat._index, ATTACK_CLIPS.size() - 1)
 	if combat.in_recovery():

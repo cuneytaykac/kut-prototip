@@ -207,6 +207,13 @@ func _check_moves() -> void:
 	await _frames(5)
 	_check("dash durusu, cizgileri", _clip() == &"dash" and _effects().speed_lines.is_playing(), _clip())
 	await _frames(60)
+	Input.action_press(&"attack")
+	await _until(func() -> bool: return _clip() == &"heavy_windup", 40)
+	var charged := _clip() == &"heavy_windup"
+	await _until(func() -> bool: return _clip() == &"heavy" and player.combat.phase == PlayerCombat.Phase.ACTIVE, 40)
+	Input.action_release(&"attack")
+	_check("basili tutunca agir vurus ve izi", charged and _clip() == &"heavy" and _effects().trail._index == PlayerEffects.HEAVY_ARC, _clip())
+	await _frames(60)
 	await _tap(&"jump", 14)
 	await _tap(&"attack", 3)
 	_check("havada vurus", _clip() == &"air_attack", _clip())

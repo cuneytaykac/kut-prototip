@@ -1,6 +1,7 @@
 class_name PlayerCombat
 extends Node
 ## R5 — Vuruş kombosu (Parça 3.5): J / sol fare tuşu. 3 vuruş, veriler data/player_combo.tres.
+## Tuş yerde basılı tutulunca ağır vuruş (start_heavy): ilk vuruş beklemeden çıkar, tuş hâlâ basılıysa ağır vuruş toplanır.
 ## Havada tek vuruş (start_air) ve aşağı vuruşun çarpışı (start_slam) aynı alanı ve aşamaları kullanır.
 ## Vuruş alanına giren Hurtbox'lara HitData gönderir; isabette hit_landed yayar.
 
@@ -8,16 +9,19 @@ signal hit_landed(step: AttackStep)
 signal slammed(hit_any: bool)   ## Çarpışın ilk isabet taraması bitti
 
 enum Phase { NONE, STARTUP, ACTIVE, RECOVERY }
-enum Move { COMBO, AIR, SLAM }
+enum Move { COMBO, AIR, SLAM, HEAVY }
 
 @export var combo: AttackCombo
 @export var air_step: AttackStep             ## Havada vuruş
 @export var slam_step: AttackStep            ## Aşağı vuruşun yere çarpışı
+@export var heavy_step: AttackStep           ## Ağır vuruş
 @export var hitbox: Area2D
 @export var hitbox_shape: CollisionShape2D
 @export var slash: ColorRect
 @export var attack_buffer_time: float = 0.20 ## Vuruş sürerken basılan sonraki vuruşu hatırla
 @export var combo_grace: float = 0.25        ## Son vuruştan sonra kombonun devam edebildiği süre
+@export var hold_time: float = 0.35          ## Ağır vuruş için basılı tutma süresi (basıldığı andan)
+@export var charge_show_time: float = 0.2    ## Bu kadar basılı tutulunca hazırlık görünür; kısa basış onu hiç göstermez
 
 var phase: Phase = Phase.NONE
 var move: Move = Move.COMBO
@@ -26,6 +30,9 @@ var _index: int = 0
 var _phase_timer: float = 0.0
 var _buffer_timer: float = 0.0
 var _grace_timer: float = 0.0
+var _hold_timer: float = 0.0
+var _hold_armed: bool = false    ## Tuş yerde basıldı ve hâlâ basılı
+var _rest_timer: float = 0.0     ## Ağır vuruşun yürüyerek kesilen toparlanması: bitmeden yeni vuruş çıkmaz
 var _hit_targets: Array[Hurtbox] = []
 var facing: float = 1.0          ## Bu vuruşun yönü (zincirlenen vuruş yeni yönü alabilir)
 
@@ -42,16 +49,36 @@ func in_recovery() -> bool:
 	return phase == Phase.RECOVERY
 
 
-func tick(delta: float) -> void:
+func tick(delta: float, on_floor: bool) -> void:
 	if Input.is_action_just_pressed("attack"):
 		_buffer_timer = attack_buffer_time
+		_hold_timer = 0.0
+		_hold_armed = true
 	else:
 		_buffer_timer -= delta
+		_hold_timer += delta
+	if not on_floor or not Input.is_action_pressed("attack"):
+		_hold_armed = false  # ağır vuruş yalnız yerde: zıplamak ya da düşmek de hazırlığı bozar
+	_rest_timer = _rest_timer - delta if on_floor else 0.0
 	_grace_timer -= delta
 
 
 func wants_attack() -> bool:
-	return _buffer_timer > 0.0
+	return _buffer_timer > 0.0 and _rest_timer <= 0.0
+
+
+func wants_heavy() -> bool:
+	return _hold_armed and _hold_timer >= hold_time and _rest_timer <= 0.0
+
+
+## Ağır vuruş hazırlanıyor (önceki vuruşun toparlanması sürerken de başlar)
+func is_charging() -> bool:
+	return _hold_armed and _hold_timer >= charge_show_time and (phase == Phase.NONE or phase == Phase.RECOVERY)
+
+
+## Hazırlıktan vazgeçilir; yeniden toplamak için tuşa yeniden basılır
+func cancel_charge() -> void:
+	_hold_armed = false
 
 
 func start_next(dir: float) -> void:
@@ -64,6 +91,13 @@ func start_next(dir: float) -> void:
 func start_air(dir: float) -> void:
 	_grace_timer = 0.0
 	_begin(Move.AIR, 0, dir)
+
+
+## Ağır vuruş: kombonun parçası değil, kombo baştan başlar
+func start_heavy(dir: float) -> void:
+	cancel_charge()
+	_grace_timer = 0.0
+	_begin(Move.HEAVY, 0, dir)
 
 
 ## Yere çarpış: hazırlığı iniş olduğu için vuruş alanı hemen açılır
@@ -130,12 +164,20 @@ func end(completed: bool, chain_facing: float = 0.0, can_chain: bool = true) -> 
 		_grace_timer = 0.0
 
 
+## Toparlanırken yürünür, ama yeni vuruş toparlanma süresinin dolmasını bekler
+func walk_out() -> void:
+	_rest_timer = _phase_timer
+	end(false)
+
+
 func _step() -> AttackStep:
 	match move:
 		Move.AIR:
 			return air_step
 		Move.SLAM:
 			return slam_step
+		Move.HEAVY:
+			return heavy_step
 	return combo.steps[_index]
 
 

@@ -1,6 +1,6 @@
 extends Node
 ## Oyuncu efektlerinin denetimi ve önizlemesi (pencere açmaz).
-## godot --headless --fixed-fps 60 --path . res://tools/check_player_effects.tscn [-- önizleme.png dash_önizleme.png hava_önizleme.png]
+## godot --headless --fixed-fps 60 --path . res://tools/check_player_effects.tscn [-- önizleme.png dash_önizleme.png hava_önizleme.png ağır_önizleme.png]
 ## Başsız kipte ekran çizilmez: önizleme, oyunun o an gösterdiği kare ve efekt piksellerinden birleştirilir.
 
 const Snapshot := preload("res://tools/player_snapshot.gd")
@@ -13,6 +13,7 @@ const VIEW := Rect2(-34, -54, 76, 60)            ## Yere son basılan noktaya g�
 const DASH_VIEW := Rect2(-46, -46, 144, 54)      ## Dash'in başladığı noktaya göre
 const AIR_VIEW := Rect2(-44, -106, 88, 114)      ## Havadaki vuruşların altındaki zemine göre
 const AIR_ARC := PlayerEffects.AIR_ARC
+const HEAVY_ARC := PlayerEffects.HEAVY_ARC
 
 ## Karenin sonunda haber verir (animatör, görsel ve efektler işledikten sonra)
 class Late extends Node:
@@ -27,6 +28,7 @@ var late := Late.new()
 var panels: Array[Image] = []
 var dash_panels: Array[Image] = []
 var air_panels: Array[Image] = []
+var heavy_panels: Array[Image] = []
 var failed := 0
 var passed := 0
 
@@ -49,6 +51,8 @@ func _run() -> void:
 	await _check_air_attack()
 	await _check_plunge()
 	await _check_plunge_exits()
+	await _check_heavy()
+	await _check_heavy_exits()
 	await _check_hurt_and_death()
 	await _check_missing_clips()
 	await _check_gameplay_unchanged()
@@ -58,6 +62,7 @@ func _run() -> void:
 		_save_preview(args[0], panels, 4)
 		_save_preview(args[1], dash_panels, 2)
 		_save_preview(args[2], air_panels, 4)
+		_save_preview(args[3], heavy_panels, 4)
 	print("SONUC: %d gecti, %d kaldi" % [passed, failed])
 	get_tree().quit(1 if failed else 0)
 
@@ -121,6 +126,9 @@ func _check_arcs() -> void:
 	var air := effects.trail.arcs[AIR_ARC]
 	_check("hava yayi isabet karesinde namlunun ucunda", _tip_error(&"air_attack", 2, air, air.head_start) <= 8.0, _tip_error(&"air_attack", 2, air, air.head_start))
 	_check("hava yayi sonraki karede de ucunda", _tip_error(&"air_attack", 3, air, 1.0) <= 8.0, _tip_error(&"air_attack", 3, air, 1.0))
+	var heavy := effects.trail.arcs[HEAVY_ARC]
+	_check("agir yay isabet karesinde namlunun ucunda", _tip_error(&"heavy", 2, heavy, 1.0) <= 8.0, _tip_error(&"heavy", 2, heavy, 1.0))
+	_check("agir yay hazirligin son karesinden gecer", _tip_error(&"heavy", 1, heavy, 0.25) <= 8.0, _tip_error(&"heavy", 1, heavy, 0.25))
 	var second := effects.trail.arcs[1]
 	_check("yay 2 toparlanma basinda da ucunda", _tip_error(&"attack_2_rec", 0, second, 0.8) <= 8.0, _tip_error(&"attack_2_rec", 0, second, 0.8))
 
@@ -516,6 +524,196 @@ func _left_slam(action: StringName) -> bool:
 	return player.combat.is_attacking() and player.combat.move == PlayerCombat.Move.COMBO
 
 
+# ---------------- Ağır vuruş ----------------
+
+func _is_heavy() -> bool:
+	return player.combat.is_attacking() and player.combat.move == PlayerCombat.Move.HEAVY
+
+
+## Oyuncuyu yerde durdurup tuşa basar ve basılı bırakır
+func _hold_attack(x: float = 140.0) -> void:
+	_release()
+	await _frames(45)
+	player.global_position = Vector2(x, 238.0)
+	player.velocity = Vector2.ZERO
+	player.facing = 1.0
+	await _frames(10)
+	Input.action_press(&"attack")
+
+
+func _check_heavy() -> void:
+	await _open()
+	# Kısa basış: kombo aynen, hazırlık görünmez
+	await _hold_attack()
+	var clips := {}
+	for i in 60:
+		if i == 9:
+			Input.action_release(&"attack")
+		clips[player.visual.clip.clip_name] = true
+		await late.done
+	_check("150 ms'lik basis yalniz 1. vurus", not clips.has(&"heavy_windup") and not clips.has(&"heavy") and clips.has(&"attack_1_rec"), clips.keys())
+	# Basılı tutma, baştan sona
+	await _hold_attack()
+	await _frames(2)
+	_check("basinca ilk vurus beklemeden cikar", player.combat.is_attacking() and player.combat.move == PlayerCombat.Move.COMBO)
+	var held := 2
+	var windup := {}
+	while not _is_heavy() and held < 60:
+		if player.visual.clip.clip_name == &"heavy_windup":
+			if not windup.has(player.visual.frame):
+				heavy_panels.append(_compose(VIEW, player.global_position))
+			windup[player.visual.frame] = true
+		await late.done
+		held += 1
+	_check("agir vurus basistan ~350 ms sonra", absf(held / 60.0 - player.combat.hold_time) <= 0.04, roundi(held * 1000.0 / 60.0))
+	_check("hazirligin dort karesi de gorunur", windup.keys() == [0, 1, 2, 3], windup.keys())
+	await _until(_active, 20)
+	_check("agir iz isabet karesiyle ayni anda", effects.trail._index == HEAVY_ARC and effects.trail._elapsed == 0.0
+			and player.visual.clip.clip_name == &"heavy" and player.visual.frame == 2, [player.visual.clip.clip_name, player.visual.frame])
+	var shape := player.combat.hitbox_shape
+	var size := (shape.shape as RectangleShape2D).size
+	var area := Rect2(shape.global_position - player.global_position - size / 2.0, size)
+	var inside := true
+	for ratio: float in [0.55, 0.7, 0.85, 0.95]:
+		inside = inside and area.has_point(effects.trail.arcs[HEAVY_ARC].tip_at(ratio) * effects.trail.source_scale)
+	_check("onden inen kilic yolu vurus alaninin icinde", inside, area)
+	heavy_panels.append(_compose(VIEW, player.global_position))
+	await _frames(2)
+	heavy_panels.append(_compose(VIEW, player.global_position))
+	await _until(func() -> bool: return player.combat.in_recovery(), 20)
+	await _frames(8)
+	_check("toparlanma klibi", player.visual.clip.clip_name == &"heavy_rec", player.visual.clip.clip_name)
+	heavy_panels.append(_compose(VIEW, player.global_position))
+	await _frames(8)
+	heavy_panels.append(_compose(VIEW, player.global_position))
+	await _until(func() -> bool: return player.state == Player.State.MOVE, 30)
+	var again := false
+	for i in 60:
+		again = again or player.state != Player.State.MOVE
+		await late.done
+	_check("basili kalan tus yinelemez", not again)
+	# İsabet
+	var combat := player.combat
+	var hits: Array[HitData] = []
+	var log_hit := func(hit: HitData) -> void: hits.append(hit)
+	var hurtbox := _dummy().get_node("Hurtbox") as Hurtbox
+	hurtbox.hit_received.connect(log_hit)
+	await _hold_attack(_dummy().global_position.x - 34.0)
+	await _until(_is_heavy, 60)
+	await _until(func() -> bool: return hits.size() == 2, 30)
+	var froze := 0
+	var shook := false
+	for i in 14:
+		froze += int(Engine.time_scale == 0.0)
+		shook = shook or player.camera.offset != Vector2.ZERO
+		await late.done
+	await _frames(30)
+	hurtbox.hit_received.disconnect(log_hit)
+	_check("kuklaya bir ilk vurus, bir agir vurus", hits.size() == 2 and hits[0].damage == 1 and hits[1].damage == combat.heavy_step.damage, hits.size())
+	_check("hasar 3. vurusun ustunde", combat.heavy_step.damage > combat.combo.steps[2].damage, combat.heavy_step.damage)
+	_check("isabette duraksama ve sarsinti, bitiriciden guclu", froze >= 1 and shook and combat.heavy_step.hitstop > player.fx.hitstop_heavy
+			and combat.heavy_step.shake > player.fx.shake_heavy, [froze, shook])
+	_check("duraksama ve sarsinti biter", Engine.time_scale == 1.0 and player.camera.offset == Vector2.ZERO)
+	# Kombonun sonunda basılı kalırsa bitiriciye bağlanır
+	await _hold_attack()
+	for i in 2:
+		await _frames(3)
+		Input.action_release(&"attack")
+		await _until(func() -> bool: return combat.in_recovery(), 30)
+		await _frames(3)
+		Input.action_press(&"attack")
+		await _until(func() -> bool: return combat._index == i + 1 and combat.phase == PlayerCombat.Phase.STARTUP, 30)
+	_check("3. vurusta basili tutunca agir vurusa baglanir", combat._index == 2 and await _until(_is_heavy, 40))
+	_release()
+	await _frames(40)
+	Input.action_press(&"attack")
+	await _frames(2)
+	Input.action_release(&"attack")
+	_check("agir vurustan sonra kombo bastan", combat._index == 0 and combat.move == PlayerCombat.Move.COMBO)
+
+
+func _check_heavy_exits() -> void:
+	# Hazırlıktan vazgeçme: tuş basılı kalsa da ağır vuruş çıkmaz
+	for action: StringName in [&"attack", &"move_left", &"dash", &"jump"]:
+		await _hold_attack()
+		await _until(func() -> bool: return player.combat.is_charging(), 40)
+		await _frames(3)
+		if action == &"attack":
+			Input.action_release(action)
+		else:
+			Input.action_press(action)
+		var heavy := false
+		var reacted := 0
+		for i in 50:
+			heavy = heavy or _is_heavy()
+			if reacted == 0 and _moved_on(action):
+				reacted = i + 1
+			await late.done
+		_check("hazirlik iptali: %s" % ("tusu birakmak" if action == &"attack" else String(action)), not heavy and (action == &"attack" or (reacted > 0 and reacted <= 12)), "%d ms" % roundi(reacted * 1000.0 / 60.0))
+	# Kalkışı (60 ms) dash ve zıplama keser
+	for action: StringName in [&"dash", &"jump"]:
+		await _hold_attack()
+		await _until(_is_heavy, 60)
+		Input.action_press(action)
+		var struck := false
+		for i in 12:
+			struck = struck or (_is_heavy() and _active())
+			await late.done
+		_check("agir vurusun kalkisi %s ile kesilir" % action, not struck and not _is_heavy())
+	# Önceden basılı yön hazırlığı bozmaz, oyuncu yürür
+	await _hold_attack()
+	Input.action_press(&"move_right")
+	await _until(func() -> bool: return player.combat.is_charging() and player.state == Player.State.MOVE, 60)
+	await _frames(3)
+	_check("hazirlanirken yurunur", player.velocity.x > 60.0 and player.visual.clip.clip_name == &"heavy_windup", player.velocity.x)
+	_check("yururken de agir vurus cikar", await _until(_is_heavy, 20))
+	await _until(func() -> bool: return player.combat.in_recovery(), 30)
+	var since := 0
+	Input.action_release(&"attack")
+	while player.velocity.x < 100.0 and since < 30:
+		await late.done
+		since += 1
+	_check("toparlanirken yurunur", since <= 6 and player.state == Player.State.MOVE and player.visual.clip.clip_name == &"run", "%d ms" % roundi(since * 1000.0 / 60.0))
+	while not player.combat.is_attacking() and since < 60:
+		if since % 4 == 0:
+			_tap(&"attack")
+		await late.done
+		since += 1
+	_check("yeni vurus toparlanma suresini bekler", absf(since / 60.0 - player.combat.heavy_step.recovery) <= 0.07, "%d ms" % roundi(since * 1000.0 / 60.0))
+	# Havada yok; havada basılı tutulan tuş inince de ağır vuruş çıkarmaz
+	_release()
+	await _frames(45)
+	await _jump_at(140.0, 200.0)
+	Input.action_press(&"attack")
+	var seen := false
+	for i in 90:
+		seen = seen or _is_heavy() or player.combat.is_charging()
+		await late.done
+	_check("havada ve inince agir vurus yok", not seen)
+	# Darbe hazırlığı keser
+	await _hold_attack()
+	await _until(func() -> bool: return player.combat.is_charging(), 40)
+	player.take_damage(1, player.global_position.x + 10.0)
+	seen = false
+	for i in 60:
+		seen = seen or _is_heavy()
+		await late.done
+	_check("darbe hazirligi keser", not seen and player.state == Player.State.MOVE)
+	_release()
+	await _frames(60)
+
+
+func _moved_on(action: StringName) -> bool:
+	match action:
+		&"move_left":
+			return player.velocity.x < -60.0
+		&"dash":
+			return player.state == Player.State.DASH
+		&"jump":
+			return player.velocity.y < 0.0
+	return false
+
+
 func _check_hurt_and_death() -> void:
 	await _open()
 	player.global_position = Vector2(140.0, 238.0)
@@ -574,7 +772,7 @@ func _check_missing_clips() -> void:
 	var all := sprites.clips.duplicate()
 	var kept: Array[CharacterClip] = []
 	for clip: CharacterClip in all:
-		if not clip.clip_name in [&"air_attack", &"plunge", &"plunge_land", &"hurt", &"death"]:
+		if not clip.clip_name in [&"air_attack", &"plunge", &"plunge_land", &"hurt", &"death", &"heavy_windup", &"heavy", &"heavy_rec"]:
 			kept.append(clip)
 	sprites.clips = kept
 	await _open()
@@ -589,6 +787,14 @@ func _check_missing_clips() -> void:
 		shown[player.visual.clip.clip_name] = true
 		await late.done
 	_check("klip yoksa eski duruslar", shown.has(&"attack_1") and shown.has(&"jump_land") and not shown.has(&"air_attack") and not shown.has(&"plunge") and player.state == Player.State.MOVE, shown.keys())
+	shown.clear()
+	await _hold_attack()
+	var struck := await _until(_is_heavy, 60)
+	while _is_heavy():
+		shown[player.visual.clip.clip_name] = true
+		await late.done
+	_release()
+	_check("agir vurus klibi yoksa 1. vurusunki", struck and shown.keys() == [&"attack_1", &"attack_1_rec"], shown.keys())
 	shown.clear()
 	player.take_damage(1, player.global_position.x + 10.0)
 	await _frames(70)
@@ -605,7 +811,7 @@ func _check_missing_clips() -> void:
 func _check_gameplay_unchanged() -> void:
 	var with_effects := await _record(true)
 	var without := await _record(false)
-	_check("efektler oynanisi degistirmez (konum, durum, asama)", with_effects == without and with_effects.size() == 360, with_effects.size())
+	_check("efektler oynanisi degistirmez (konum, durum, asama)", with_effects == without and with_effects.size() == 460, with_effects.size())
 
 
 func _record(keep_effects: bool) -> Array:
@@ -613,7 +819,7 @@ func _record(keep_effects: bool) -> Array:
 	if not keep_effects:
 		effects.queue_free()
 	var trace := []
-	for frame in 360:
+	for frame in 460:
 		match frame:
 			5: Input.action_press(&"move_right")
 			30, 45, 60, 150: Input.action_press(&"attack")
@@ -628,6 +834,8 @@ func _record(keep_effects: bool) -> Array:
 			193, 288: Input.action_release(&"attack")
 			282: Input.action_press(&"move_down")
 			289: Input.action_release(&"move_down")
+			370: Input.action_press(&"attack")
+			410: Input.action_release(&"attack")
 		await get_tree().physics_frame
 		trace.append([player.global_position, player.velocity, player.state, player.combat.phase])
 	_release()
