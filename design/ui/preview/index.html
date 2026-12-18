@@ -73,7 +73,7 @@ const hareketler=[
  ['demirci_idle_video_oyun.gif',640,640,'Bekleme','Sakin nefes alış; solda video, sağda oyun.'],
  ['demirci_run_video_oyun.gif',864,640,'Koşu','Öne eğik koşu; solda video, sağda oyun.'],
  ['demirci_jump_video_oyun.gif',640,826,'Zıplama','Yükselme, düşme ve iniş; solda video, sağda oyun.'],
- ['demirci_kombo_video_oyun.gif',940,406,'Vuruşlar','Solda video, sağda oyun; sondaki ağır vuruş henüz oyunda değil.'],
+ ['demirci_kombo_video_oyun.gif',940,406,'Vuruşlar','Solda video, sağda oyun; en sondaki ağır vuruş.'],
 ];
 const kart=([d,w,h,b,y,g])=>`<figure${g?' class="genis"':''}><button type="button" aria-label="${b}: büyüt"><img src="gorsel/${d}" width="${w}" height="${h}" loading="lazy" alt="${b}. ${y}"></button><figcaption><b>${b}</b>${y}</figcaption></figure>`;
 document.querySelector('#son').innerHTML=degisiklikler.map(k=>`<article><div class="bas"><time datetime="${k.tarih}">${k.yazi}</time><h2>${k.baslik}</h2>${k.ozet?`<p>${k.ozet}</p>`:''}</div><div class="grid">${k.gorsel.map(kart).join('')}</div>${k.not?`<p class="not">${k.not}</p>`:''}</article>`).join('');
