@@ -20,6 +20,8 @@
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/scabbard/heavy_rec.png" id="t_heavy_rec"]
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/scabbard/plunge.png" id="t_plunge"]
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/scabbard/plunge_land.png" id="t_plunge_land"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/scabbard/hurt.png" id="t_hurt"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/scabbard/death.png" id="t_death"]
 
 [sub_resource type="Resource" id="s_idle"]
 script = ExtResource("2_sheet")
@@ -154,7 +156,21 @@ texture = ExtResource("t_plunge_land")
 columns = 6
 cell = Rect2i(-74, -96, 61, 47)
 
+[sub_resource type="Resource" id="s_hurt"]
+script = ExtResource("2_sheet")
+clip_name = &"hurt"
+texture = ExtResource("t_hurt")
+columns = 5
+cell = Rect2i(-150, -148, 59, 51)
+
+[sub_resource type="Resource" id="s_death"]
+script = ExtResource("2_sheet")
+clip_name = &"death"
+texture = ExtResource("t_death")
+columns = 6
+cell = Rect2i(9, -170, 66, 139)
+
 [resource]
 script = ExtResource("1_skin")
 layer = &"scabbard"
-sheets = Array[ExtResource("2_sheet")]([SubResource("s_idle"), SubResource("s_run"), SubResource("s_run_start"), SubResource("s_run_stop"), SubResource("s_jump_rise"), SubResource("s_jump_fall"), SubResource("s_jump_land"), SubResource("s_dash"), SubResource("s_attack_1"), SubResource("s_attack_1_rec"), SubResource("s_attack_2"), SubResource("s_attack_2_rec"), SubResource("s_attack_3"), SubResource("s_attack_3_rec"), SubResource("s_heavy_windup"), SubResource("s_heavy"), SubResource("s_heavy_rec"), SubResource("s_plunge"), SubResource("s_plunge_land")])
+sheets = Array[ExtResource("2_sheet")]([SubResource("s_idle"), SubResource("s_run"), SubResource("s_run_start"), SubResource("s_run_stop"), SubResource("s_jump_rise"), SubResource("s_jump_fall"), SubResource("s_jump_land"), SubResource("s_dash"), SubResource("s_attack_1"), SubResource("s_attack_1_rec"), SubResource("s_attack_2"), SubResource("s_attack_2_rec"), SubResource("s_attack_3"), SubResource("s_attack_3_rec"), SubResource("s_heavy_windup"), SubResource("s_heavy"), SubResource("s_heavy_rec"), SubResource("s_plunge"), SubResource("s_plunge_land"), SubResource("s_hurt"), SubResource("s_death")])

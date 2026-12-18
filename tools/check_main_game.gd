@@ -303,7 +303,7 @@ func _check_hurt() -> void:
 		blinks += int(player.visible != last)
 		last = player.visible
 		await _frames(1)
-	print("       hasar sirasinda gosterilen: ", clips.keys())
+	_check("hasar sirasinda yalniz darbe hareketi", clips.keys() == [&"hurt"], clips.keys())
 	_check("yanip soner, sonra gorunur kalir", blinks >= 6 and player.visible, blinks)
 	_check("kizarma soner", _overlay() == 0.0, _overlay())
 
@@ -336,12 +336,12 @@ func _check_death() -> void:
 	var clips := {}
 	await _until(func() -> bool:
 		clips[_clip()] = true
-		return player.is_on_floor() and _clip() == &"jump_land", 34)
+		return _clip() == &"death" and player.visual.frame == player.visual.clip.frame_count() - 1, 100)
+	_check("olum hareketi yeni kosudan once biter", _clip() == &"death" and player.visual.frame == player.visual.clip.frame_count() - 1 and Meta.run_count == run, clips.keys())
 	_snap()
 	await _until(func() -> bool:
 		clips[_clip()] = true
 		return Meta.run_count > run, 120)
-	print("       olum sirasinda gosterilen: ", clips.keys())
 	_check("olunce kosu bastan baslar", Meta.run_count == run + 1 and game.current_index == game.main_order[0], Meta.run_count)
 	await _frames(70)
 	_check("yeniden dogan karakter saglam: can dolu, renk temiz, bekleme", player.health.is_full() and _overlay() == 0.0

@@ -1,0 +1,61 @@
+{
+ "sira": [
+  "uzak_kol",
+  "kin",
+  "cizme",
+  "pantolon",
+  "bas",
+  "yuz",
+  "gomlek",
+  "onluk",
+  "kilic",
+  "namlu",
+  "kusak",
+  "kor",
+  "kol"
+ ],
+ "video": "demirci_darbe_olum_v1.mp4",
+ "video_kareleri": [
+  43,
+  46,
+  48,
+  50,
+  51,
+  56,
+  64,
+  66,
+  68,
+  70,
+  96
+ ],
+ "dizi": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "ms": [
+  90,
+  50,
+  50,
+  50,
+  60,
+  150,
+  50,
+  50,
+  50,
+  60,
+  640
+ ],
+ "ayak": [
+  312,
+  542
+ ]
+}

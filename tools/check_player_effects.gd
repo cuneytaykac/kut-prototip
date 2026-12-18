@@ -49,6 +49,7 @@ func _run() -> void:
 	await _check_air_attack()
 	await _check_plunge()
 	await _check_plunge_exits()
+	await _check_hurt_and_death()
 	await _check_missing_clips()
 	await _check_gameplay_unchanged()
 	await _check_box_player()
@@ -515,13 +516,65 @@ func _left_slam(action: StringName) -> bool:
 	return player.combat.is_attacking() and player.combat.move == PlayerCombat.Move.COMBO
 
 
+func _check_hurt_and_death() -> void:
+	await _open()
+	player.global_position = Vector2(140.0, 238.0)
+	await _frames(20)
+	player.take_damage(1, player.global_position.x + 10.0)
+	await _frames(1)
+	_check("darbe: kendi klibi bastan", player.visual.clip.clip_name == &"hurt" and player.visual.frame == 0, player.visual.clip.clip_name)
+	var last := 0
+	var final := 0
+	while player.state == Player.State.HURT:
+		if player.visual.frame != last:
+			player.visible = true                    # yanıp sönmenin görünen anı
+			_snap_air()
+		last = player.visual.frame
+		final = player.visual.clip.frame_count() - 1
+		await late.done
+	_check("darbe klibi sersemleme suresine sigar", last == final, [last, final])
+	await _frames(90)
+	await _watch_death("yerde")
+	await _jump_at(140.0, 60.0)
+	await _watch_death("havada")
+
+
+## Öldürür, doğana kadar izler: yükselmez, yere değince yığılır, hareket bitmeden doğmaz
+func _watch_death(label: String) -> void:
+	var top := player.global_position.y
+	var x := player.global_position.x
+	var rose := 0.0
+	var moved := 0.0
+	var grounded := 0
+	var early := false
+	var finished := false
+	player.take_damage(player.health.hp, player.global_position.x + 10.0)
+	for i in 300:
+		await late.done
+		if player.state != Player.State.DEAD:
+			break
+		if label == "yerde" and i in [1, 25, 45, 77]:
+			_snap_air()
+		rose = maxf(rose, top - player.global_position.y)
+		moved = maxf(moved, absf(player.global_position.x - x))
+		var dying := player.visual.clip.clip_name == &"death"
+		early = early or dying != player.is_on_floor()
+		grounded += int(player.is_on_floor())
+		finished = dying and player.visual.frame == player.visual.clip.frame_count() - 1
+	var seconds := grounded / 60.0
+	_check("%s olum: havaya savrulmaz, geriye hafif kayar" % label, rose < 0.5 and moved > 2.0 and moved < 40.0, "%.1f yukari, %.1f geri" % [rose, moved])
+	_check("%s olum: yere degince yigilir" % label, not early)
+	_check("%s olum: hareket bitince dogar" % label, finished and absf(seconds - player.respawn_delay) < 0.12 and player.state == Player.State.MOVE, "%.2f sn" % seconds)
+	await _frames(90)
+
+
 ## Klipler paketlenmemiş olsa da hareketler çalışır, eski duruşlar görünür
 func _check_missing_clips() -> void:
 	var sprites := player.visual.sprites
 	var all := sprites.clips.duplicate()
 	var kept: Array[CharacterClip] = []
 	for clip: CharacterClip in all:
-		if not clip.clip_name in [&"air_attack", &"plunge", &"plunge_land"]:
+		if not clip.clip_name in [&"air_attack", &"plunge", &"plunge_land", &"hurt", &"death"]:
 			kept.append(clip)
 	sprites.clips = kept
 	await _open()
@@ -536,6 +589,14 @@ func _check_missing_clips() -> void:
 		shown[player.visual.clip.clip_name] = true
 		await late.done
 	_check("klip yoksa eski duruslar", shown.has(&"attack_1") and shown.has(&"jump_land") and not shown.has(&"air_attack") and not shown.has(&"plunge") and player.state == Player.State.MOVE, shown.keys())
+	shown.clear()
+	player.take_damage(1, player.global_position.x + 10.0)
+	await _frames(70)
+	player.take_damage(player.health.hp, player.global_position.x + 10.0)
+	for i in 60:
+		await late.done
+		shown[player.visual.clip.clip_name] = true
+	_check("darbe ve olum klibi yoksa eski cokmus durus", shown.has(&"jump_land") and not shown.has(&"death") and player.visual.frame == 2, shown.keys())
 	sprites.clips.assign(all)
 
 

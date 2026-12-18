@@ -1,5 +1,5 @@
 extends "res://tools/demo_gameplay.gd"
-## Kısa tanıtım (~18 sn): test odasında yalnız karakterin hareketleri; düşman ve kukla yok.
+## Kısa tanıtım (~22 sn): test odasında yalnız karakterin hareketleri; düşman ve kukla yok.
 ## Çalıştırma ve kullanıcı klasörü koşulu demo_gameplay.gd ile aynı.
 
 const ROOM := "res://scenes/test_room.tscn"
@@ -62,8 +62,14 @@ func _play() -> void:
 	for i in 2:
 		await _plunge()
 		await _wait(0.8)
-	_stage("bitis")
-	await _wait(2.0)
+	_stage("darbe alma")
+	player.take_damage(1, player.global_position.x + 10.0)
+	await _wait(1.6)
+	_stage("olum")
+	var collapse := player.respawn_delay
+	player.respawn_delay = 60.0                      # film, doğuştan önce yerde biter
+	player.take_damage(player.health.hp, player.global_position.x + 10.0)
+	await _wait(collapse + 1.0)
 	print("SONUC: %.1f sn, alinan darbe %d" % [_elapsed / float(FPS), _hurts])
 	get_tree().quit()
 

@@ -17,7 +17,7 @@ enum State { MOVE, DASH, ATTACK, HURT, SOOTHE, DEAD, PLUNGE }
 @export var hurt_iframes: float = 0.8        ## Hasar sonrası dokunulmazlık (karakter yanıp söner)
 @export var hurt_stun: float = 0.25          ## Hasar sonrası kontrolün kısa süre kaybı
 @export var hurt_knockback: Vector2 = Vector2(150, -150)
-@export var respawn_delay: float = 0.6
+@export var respawn_delay: float = 1.3        ## Ölümden doğuşa süre; ölüm klibi kadar (eskisi 0.6)
 
 @export_group("Kara İz")
 @export var soothe_cost: int = 2             ## Yatıştırma bedeli (Kut Kıvılcımı)
@@ -27,6 +27,7 @@ enum State { MOVE, DASH, ATTACK, HURT, SOOTHE, DEAD, PLUNGE }
 const DASH_COLOR := Color(1.0, 0.85, 0.55, 1)
 const HURT_COLOR := Color(1.0, 0.3, 0.3, 1)
 const WARM_COLOR := Color(1.0, 0.95, 0.75, 1)
+const DEATH_FALL_LIMIT := 1.5    ## Altında zemin yoksa doğuş beklemesin (sn)
 const DENSE_TINT := Color(0.78, 0.62, 1.0, 1)
 
 var state: State = State.MOVE
@@ -286,8 +287,14 @@ func take_damage(amount: int, from_x: float) -> bool:
 
 func _die() -> void:
 	state = State.DEAD
+	velocity.y = maxf(velocity.y, 0.0)  # yerinde yığılır, havaya savrulmaz
 	Events.player_died.emit()
-	await get_tree().create_timer(respawn_delay).timeout
+	# Havada öldüyse önce yere insin; doğuş süresi yere değince başlar
+	var falling := 0.0
+	while not is_on_floor() and falling < DEATH_FALL_LIMIT:
+		await get_tree().physics_frame
+		falling += get_physics_process_delta_time()
+	await get_tree().create_timer(respawn_delay, false).timeout
 	velocity = Vector2.ZERO
 	health.fill()
 	corruption.set_value(0)

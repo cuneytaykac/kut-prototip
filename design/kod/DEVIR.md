@@ -6,9 +6,10 @@ Bu oturum Şef'in alt oturumudur: işi Şef verir, soru ve rapor Şef'e gider. P
 - **Isı denemesi (ana oyundan bağımsız):** `scenes/trial/heat_trial.tscn`, `scripts/trial/*`. Bütün sayılar `scenes/trial/heat_trial_config.tres` içinde. Geçici sesleri `tools/trial/make_trial_sounds.py` üretir.
 - **Oyuncu efektleri:** `scenes/player_effects.tscn`; `scripts/player/player_effects.gd` doğru anda başlatır, çizen `sword_trail.gd`, `speed_lines.gd`, `pixel_dust.gd`, ortak ızgara `pixel_grid.gd`. Ayar türleri `scripts/data/sword_trail_arc.gd`, `dust_burst.gd`.
 - **Havadaki vuruşlar:** havada vuruş (havada J / sol fare) ve aşağı vuruş (havada S ya da aşağı ok + vuruş; eylem `move_down`, `project.godot`). Vuruş ve çarpış `player_combat.gd` (`Move.AIR`, `Move.SLAM`), iniş `player_plunge.gd` (`State.PLUNGE`). Sayılar: `data/player_air_attack.tres`, `data/player_slam.tres`, `player.tscn` içinde `Plunge`, `DiveLines` ve `Fx` (boşa çarpış hissi). İzi `player_effects.tscn` içinde 4. yay.
+- **Darbe ve ölüm:** `hurt` ve `death` klipleri `player_animator.gd` içinde bağlı; klip yoksa eski duruş. Ölen havaya savrulmaz; havada ölen önce düşer, yere değince yığılır. Ölümden doğuşa süre `player.gd` içinde `respawn_delay = 1.3` (eskisi 0.6; KULLANICIYA SORULACAK, tek satırla geri alınır), yere değince başlar, oyun duraklatılınca durur.
 - **Ana oyun bağlantısı:** `scenes/player.tscn` içinde `use_character_visual = true`. Oyuncuyu yalnız `scripts/world/game_world.gd` yaratır. Oda değişince efektler silinir (`Events.room_entered`).
 - **Denetim:** `tools/check_main_game`, `tools/check_player_effects` (`.gd` + `.tscn`), `tools/trial/check_heat_trial.gd`; ortak çizim `tools/player_snapshot.gd`. `tools/trial/measure_heat_pace.gd` ısı hızını robotlarla kıyaslar.
-- **Tanıtım videosu:** `tools/demo_moves` (17,4 sn, yalnız hareketler, test odası), `tools/demo_gameplay` (31,9 sn, dövüşlü, ana oyun). Kısa olan uzun olanın girdi yardımcılarını kullanır.
+- **Tanıtım videosu:** `tools/demo_moves` (19,4 sn, yalnız hareketler, test odası; sonunda darbe ve ölüm, doğuştan önce biter), `tools/demo_gameplay` (31,9 sn, dövüşlü, ana oyun). Kısa olan uzun olanın girdi yardımcılarını kullanır.
 
 ## 2. Çalışma kuralları
 - GDScript 2.0, statik tipli; betik başına tek iş, bileşen + sinyal. Kod ve dosya adı İngilizce, yorum Türkçe.
@@ -27,16 +28,17 @@ k i --import
 k 1 res://tools/check_main_game.tscn & k 2 res://tools/check_player_effects.tscn & k 3 --script res://tools/trial/check_heat_trial.gd & k 4 res://tools/demo_moves.tscn & wait
 grep -hE "SONUC|KALDI|ERROR" "$T"/[1-4].log
 ```
-Beklenen: hepsi çıkış 0; 43, 75 ve 57 geçti, 0 kaldı; demo 17,4 sn, darbe 0. `check_main_game` klasörde kayıt bulursa, demolar yolda `kut_demo` yoksa çalışmayı reddeder.
+Beklenen: hepsi çıkış 0; 45, 84 ve 57 geçti, 0 kaldı; demo 19,4 sn, darbe 2 (ikisi de bilerek). `check_main_game` klasörde kayıt bulursa, demolar yolda `kut_demo` yoksa çalışmayı reddeder.
 
 ## 4. Bugünkü durum ve bilinen kusurlar
-- Karakter ana oyunda açık (`9ddaad7`). Demo dosyaları ve bu not commit edilmedi. Film kaydını ve pencereli görüntüyü bu oturum denemedi.
+- Karakter ana oyunda açık (`9ddaad7`), havadaki vuruşlar `7481bee`. Film kaydını ve pencereli görüntüyü bu oturum denemedi.
 - 1. ve 3. vuruşta kılıç ucu vuruş alanını biraz aşıyor. 2. vuruş yeni kliple düzeldi: isabette kılıç ucu alanın içinde, izi de yeni yola göre.
 - Havada vuruş aynı zıplamada yinelenir (düz zıplamada 2 kez); inince toparlanması kesilir. Kurt alçak (14 birim): ayak yerden 7 birimden yüksekse havada vuruş ona değmez, bu eskiden de böyleydi; üstten vurmanın yolu aşağı vuruş.
 - Havada vuruş yere değerken yapılırsa hava duruşu yerde en çok ~120 ms görünür. `plunge_land` son karesinden beklemeye doğrudan geçer.
 - Aşağı tuşu ayarlar ekranındaki tuş atama listesinde yok (`game_settings.gd`, `REBINDABLE`); S'ye başka iş atanırsa ikisi birden çalışır.
 - Bazı platformların altı 32 birim, karakter yaklaşık 37: saçı platforma biniyor, geçiş engellenmiyor.
-- Hasar, ölüm ve yatıştırmanın klibi yok: hasarda zıplama/düşme duruşu + kızarma, ölümde çömelme, yatıştırmada beklemenin ilk karesi.
+- Darbede karakter 50 ms aralıkla yanıp söner (eski davranış); `hurt` karelerinin bir kısmı bu yüzden ekranda görünmez.
+- Yatıştırmanın klibi yok: beklemenin ilk karesi görünür. Darbe havada biterse (savrulma 0,4 sn, klip 0,25 sn) arada düşme duruşu görünür.
 - Sınanmadı: boss dövüşü, Sapma odası.
 - Betik yazarken: zıplarken `move_down` basılıysa vuruş aşağı vuruş olur; aynı yöne iki kısa basış dash sayılır; kombo basışı önceki vuruşun toparlanmasında yutulabilir (`_strike` bunu bekler).
 

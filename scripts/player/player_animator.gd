@@ -2,7 +2,7 @@ class_name PlayerAnimator
 extends Node
 ## Oyuncunun durumuna ve hızına bakıp PlayerVisual'a hangi hareketi oynatacağını söyler.
 ## Oyuncuyu yalnız okur; hareket hiçbir zaman girdiyi ya da durumu bekletmez.
-## Hasar ve yatıştırmanın kendi hareketi henüz yok: en yakın duruş gösterilir.
+## Yatıştırmanın kendi hareketi henüz yok: en yakın duruş gösterilir.
 
 const ATTACK_CLIPS: Array[StringName] = [&"attack_1", &"attack_2", &"attack_3"]
 const RECOVERY_CLIPS: Array[StringName] = [&"attack_1_rec", &"attack_2_rec", &"attack_3_rec"]
@@ -47,6 +47,10 @@ func _process(delta: float) -> void:
 			visual.skip_to(PLUNGE_DIVE_FRAME)
 	elif player.state == Player.State.ATTACK:
 		_show_attack()
+	elif player.state == Player.State.HURT and _has_clip(&"hurt"):
+		visual.play(&"hurt")
+	elif player.state == Player.State.DEAD and _has_clip(&"death") and (on_floor or visual.clip.clip_name == &"death"):
+		visual.play(&"death")  # havada ölen önce düşer, yere değince yığılır
 	elif not on_floor:
 		visual.play(&"jump_rise" if player.velocity.y < 0.0 else &"jump_fall")
 	elif player.state == Player.State.DEAD:
