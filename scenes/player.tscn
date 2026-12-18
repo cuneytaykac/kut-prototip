@@ -27,6 +27,7 @@ size = Vector2(12, 28)
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
 script = ExtResource("1_player")
+use_character_visual = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -15)

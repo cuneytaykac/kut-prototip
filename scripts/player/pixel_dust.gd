@@ -51,6 +51,11 @@ func emit_burst(burst: DustBurst, foot: Vector2, direction: float) -> void:
 	queue_redraw()
 
 
+func clear() -> void:
+	_grains.clear()
+	queue_redraw()
+
+
 func _draw() -> void:
 	if _grains.is_empty():
 		return

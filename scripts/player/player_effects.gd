@@ -39,6 +39,7 @@ func _ready() -> void:
 	var combat := player.get_node("Combat") as PlayerCombat  # player.combat oyuncu hazır olunca dolar
 	(player.get_node("Dash") as PlayerDash).started.connect(_on_dash_started)
 	combat.slash.self_modulate.a = 0.0  # geçici beyaz dikdörtgenin yerini iz alır
+	Events.room_entered.connect(_on_room_entered)
 
 
 func _process(_delta: float) -> void:
@@ -56,6 +57,16 @@ func _on_dash_started() -> void:
 	speed_lines.start(dash.direction, dash.dash_duration)
 	if player.is_on_floor():
 		dust.emit_burst(dash_dust, player.global_position, -dash.direction)
+
+
+## Oyuncu yeni odaya ışınlandı: eski odanın efektleri kalmasın, hızın sıfırlanması "ani duruş" sayılmasın
+func _on_room_entered(_room_id: String, _title: String) -> void:
+	trail.stop()
+	speed_lines.clear()
+	dust.clear()
+	_foot = player.global_position
+	_still_timer = 0.0
+	_fast_timer = 0.0
 
 
 func _physics_process(delta: float) -> void:

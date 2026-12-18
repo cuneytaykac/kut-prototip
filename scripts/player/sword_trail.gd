@@ -45,6 +45,11 @@ func play(index: int, facing: float) -> void:
 	queue_redraw()
 
 
+func stop() -> void:
+	_index = -1
+	queue_redraw()
+
+
 func is_playing() -> bool:
 	return _index >= 0
 

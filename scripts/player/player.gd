@@ -11,7 +11,7 @@ signal died  ## Dünya bağlıysa koşuyu bitirir; bağlı değilse (test odası
 
 enum State { MOVE, DASH, ATTACK, HURT, SOOTHE, DEAD }
 
-@export var use_character_visual: bool = false  ## Açık: kam çırağı görünür; kapalı: renkli kutu
+@export var use_character_visual: bool = false  ## Açık: demirci çırağı görünür; kapalı: renkli kutu
 
 @export_group("Can")
 @export var hurt_iframes: float = 0.8        ## Hasar sonrası dokunulmazlık (karakter yanıp söner)

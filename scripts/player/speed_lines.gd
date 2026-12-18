@@ -59,6 +59,11 @@ func release() -> void:
 		line.released = true
 
 
+func clear() -> void:
+	_lines.clear()
+	queue_redraw()
+
+
 func is_playing() -> bool:
 	return not _lines.is_empty()
 

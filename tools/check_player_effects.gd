@@ -3,6 +3,7 @@ extends Node
 ## godot --headless --fixed-fps 60 --path . res://tools/check_player_effects.tscn [-- önizleme.png dash_önizleme.png]
 ## Başsız kipte ekran çizilmez: önizleme, oyunun o an gösterdiği kare ve efekt piksellerinden birleştirilir.
 
+const Snapshot := preload("res://tools/player_snapshot.gd")
 const ROOM := "res://scenes/test_room.tscn"
 const PLAYER := "res://scenes/player.tscn"
 const HIT_FRAMES: Array[int] = [2, 1, 2]
@@ -111,7 +112,7 @@ func _check_arcs() -> void:
 
 func _tip_error(clip: StringName, frame: int, arc: SwordTrailArc, ratio: float) -> float:
 	var sheet := player.visual.layer_skin(&"blade").sheet_for(clip)
-	var image := _cell_image(sheet, sheet.region(frame))
+	var image := Snapshot.cell_image(sheet, sheet.region(frame))
 	var hilt := arc.hilt_at(ratio)
 	var tip := hilt
 	for y in image.get_height():
@@ -306,6 +307,7 @@ func _record(keep_effects: bool) -> Array:
 
 func _check_box_player() -> void:
 	var box := (load(PLAYER) as PackedScene).instantiate() as Player
+	box.use_character_visual = false
 	get_tree().root.add_child(box)
 	await _frames(3)
 	_check("renkli kutuda efekt yok, eski dikdortgen durur", not box.has_node("Effects") and box.combat.slash.self_modulate.a == 1.0)
@@ -313,12 +315,6 @@ func _check_box_player() -> void:
 
 
 # ---------------- Önizleme ----------------
-
-func _cell_image(sheet: CharacterLayerSheet, region: Rect2) -> Image:
-	var image := Image.load_from_file(ProjectSettings.globalize_path(sheet.texture.resource_path))
-	image.convert(Image.FORMAT_RGBA8)
-	return image.get_region(Rect2i(region))
-
 
 ## Oyuncuyu ortalayan görüntü
 func _snap() -> void:
@@ -331,58 +327,8 @@ func _compose(view: Rect2, anchor: Vector2) -> Image:
 	var floor_y := roundi((effects._foot.y - anchor.y - view.position.y) * ZOOM)
 	panel.fill_rect(Rect2i(0, floor_y, panel.get_width(), panel.get_height()), Color(0.3, 0.27, 0.25))
 	var origin := (player.global_position - anchor - view.position) * ZOOM
-	var lines := player.get_node("SpeedLines") as SpeedLines
-	var streaks := lines.pixels()
-	for rect: Rect2 in streaks:
-		_blend(panel, Rect2(origin + (rect.position - player.global_position) * ZOOM, rect.size * ZOOM), streaks[rect])
-	for ghost: CanvasGroup in room.find_children("*", "CanvasGroup", false, false):
-		_paste_ghost(panel, ghost, origin)
-	var body := _blank()
-	var visual := player.visual
-	for layer: String in visual.clip.draw_order(visual.frame):
-		var sheet := visual.layer_skin(layer).sheet_for(visual.clip.clip_name)
-		if sheet:
-			var cell := _cell_image(sheet, sheet.region(visual.clip.cell_of(visual.frame)))
-			body.blend_rect(cell, Rect2i(Vector2i.ZERO, cell.get_size()), sheet.cell.position + body.get_size() / 2)
-	_paste(panel, body, origin, player.facing)
-	var dust := effects.dust.pixels()
-	for rect: Rect2 in dust:
-		_blend(panel, Rect2(origin + (rect.position - player.global_position) * ZOOM, rect.size * ZOOM), dust[rect])
-	var trail := effects.trail.pixels()
-	for cell: Vector2i in trail:
-		var x := cell.x if effects.trail.scale.x > 0.0 else -cell.x - 1
-		_blend(panel, Rect2(origin + Vector2(x, cell.y) * ZOOM, Vector2(ZOOM, ZOOM)), trail[cell])
+	Snapshot.paint(panel, player, origin, ZOOM)
 	return panel
-
-
-func _blank() -> Image:
-	return Image.create_empty(900, 900, false, Image.FORMAT_RGBA8)
-
-
-func _paste(panel: Image, body: Image, origin: Vector2, facing: float) -> void:
-	if facing < 0.0:
-		body.flip_x()
-	panel.blend_rect(body, Rect2i(Vector2i.ZERO, body.get_size()), Vector2i(origin) - body.get_size() / 2)
-
-
-func _paste_ghost(panel: Image, ghost: CanvasGroup, origin: Vector2) -> void:
-	var body := _blank()
-	for sprite: Sprite2D in ghost.get_children():
-		if sprite.visible:
-			var image := Image.load_from_file(ProjectSettings.globalize_path(sprite.texture.resource_path))
-			image.convert(Image.FORMAT_RGBA8)
-			body.blend_rect(image, Rect2i(sprite.region_rect), Vector2i(sprite.position) + body.get_size() / 2)
-	for y in body.get_height():
-		for x in body.get_width():
-			if body.get_pixel(x, y).a > 0.0:
-				body.set_pixel(x, y, Color(1.0, 0.7, 0.35, ghost.self_modulate.a))
-	_paste(panel, body, origin + (ghost.global_position - player.global_position) * ZOOM, signf(ghost.scale.x))
-
-
-func _blend(panel: Image, rect: Rect2, color: Color) -> void:
-	var stamp := Image.create_empty(roundi(rect.size.x), roundi(rect.size.y), false, Image.FORMAT_RGBA8)
-	stamp.fill(color)
-	panel.blend_rect(stamp, Rect2i(Vector2i.ZERO, stamp.get_size()), Vector2i(rect.position.round()))
 
 
 func _save_preview(path: String, images: Array[Image], columns: int) -> void:
