@@ -1,7 +1,7 @@
 extends SceneTree
 ## Vuruş sınaması (başsız): kombo, tek vuruş, havada vuruş, toparlanmada atılma; klip akışı ve isabet anında görünen kare.
 const CLIPS := [&"attack_1", &"attack_2", &"attack_3"]
-const HIT := [2, 1, 2]
+const HIT := [2, 3, 2]
 ## Karenin sonunda (animatör ve görsel işledikten sonra) haber verir; process_frame sinyali onlardan önce gelir
 class Late extends Node:
 	signal done

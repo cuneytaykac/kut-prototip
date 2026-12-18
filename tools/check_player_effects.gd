@@ -1,15 +1,18 @@
 extends Node
 ## Oyuncu efektlerinin denetimi ve önizlemesi (pencere açmaz).
-## godot --headless --fixed-fps 60 --path . res://tools/check_player_effects.tscn [-- önizleme.png dash_önizleme.png]
+## godot --headless --fixed-fps 60 --path . res://tools/check_player_effects.tscn [-- önizleme.png dash_önizleme.png hava_önizleme.png]
 ## Başsız kipte ekran çizilmez: önizleme, oyunun o an gösterdiği kare ve efekt piksellerinden birleştirilir.
 
 const Snapshot := preload("res://tools/player_snapshot.gd")
 const ROOM := "res://scenes/test_room.tscn"
 const PLAYER := "res://scenes/player.tscn"
-const HIT_FRAMES: Array[int] = [2, 1, 2]
+const HIT_FRAMES: Array[int] = [2, 3, 2]
+const NEXT_RATIOS: Array[float] = [1.0, 0.6, 1.0] ## İsabetten sonraki karede namlu yolun neresinde (2. vuruşta iz namlunun önünden gider)
 const ZOOM := 8                                  ## Önizlemede bir dünya birimi kaç piksel
 const VIEW := Rect2(-34, -54, 76, 60)            ## Yere son basılan noktaya göre görünen alan (birim)
 const DASH_VIEW := Rect2(-46, -46, 144, 54)      ## Dash'in başladığı noktaya göre
+const AIR_VIEW := Rect2(-44, -106, 88, 114)      ## Havadaki vuruşların altındaki zemine göre
+const AIR_ARC := PlayerEffects.AIR_ARC
 
 ## Karenin sonunda haber verir (animatör, görsel ve efektler işledikten sonra)
 class Late extends Node:
@@ -23,6 +26,7 @@ var room: Node
 var late := Late.new()
 var panels: Array[Image] = []
 var dash_panels: Array[Image] = []
+var air_panels: Array[Image] = []
 var failed := 0
 var passed := 0
 
@@ -42,12 +46,17 @@ func _run() -> void:
 	await _check_left_and_layers()
 	await _check_dust()
 	await _check_dash()
+	await _check_air_attack()
+	await _check_plunge()
+	await _check_plunge_exits()
+	await _check_missing_clips()
 	await _check_gameplay_unchanged()
 	await _check_box_player()
 	var args := OS.get_cmdline_user_args()
 	if args:
 		_save_preview(args[0], panels, 4)
 		_save_preview(args[1], dash_panels, 2)
+		_save_preview(args[2], air_panels, 4)
 	print("SONUC: %d gecti, %d kaldi" % [passed, failed])
 	get_tree().quit(1 if failed else 0)
 
@@ -77,7 +86,7 @@ func _frames(count: int) -> void:
 
 
 func _release() -> void:
-	for action: StringName in [&"move_left", &"move_right", &"jump", &"dash", &"attack"]:
+	for action: StringName in [&"move_left", &"move_right", &"move_down", &"jump", &"dash", &"attack"]:
 		Input.action_release(action)
 
 
@@ -107,7 +116,12 @@ func _check_arcs() -> void:
 		var arc := effects.trail.arcs[i]
 		var clip := StringName("attack_%d" % (i + 1))
 		_check("yay %d isabet karesinde namlunun ucunda" % (i + 1), _tip_error(clip, HIT_FRAMES[i], arc, arc.head_start) <= 8.0, _tip_error(clip, HIT_FRAMES[i], arc, arc.head_start))
-		_check("yay %d son karede de ucunda" % (i + 1), _tip_error(clip, HIT_FRAMES[i] + 1, arc, 1.0) <= 8.0, _tip_error(clip, HIT_FRAMES[i] + 1, arc, 1.0))
+		_check("yay %d sonraki karede de ucunda" % (i + 1), _tip_error(clip, HIT_FRAMES[i] + 1, arc, NEXT_RATIOS[i]) <= 8.0, _tip_error(clip, HIT_FRAMES[i] + 1, arc, NEXT_RATIOS[i]))
+	var air := effects.trail.arcs[AIR_ARC]
+	_check("hava yayi isabet karesinde namlunun ucunda", _tip_error(&"air_attack", 2, air, air.head_start) <= 8.0, _tip_error(&"air_attack", 2, air, air.head_start))
+	_check("hava yayi sonraki karede de ucunda", _tip_error(&"air_attack", 3, air, 1.0) <= 8.0, _tip_error(&"air_attack", 3, air, 1.0))
+	var second := effects.trail.arcs[1]
+	_check("yay 2 toparlanma basinda da ucunda", _tip_error(&"attack_2_rec", 0, second, 0.8) <= 8.0, _tip_error(&"attack_2_rec", 0, second, 0.8))
 
 
 func _tip_error(clip: StringName, frame: int, arc: SwordTrailArc, ratio: float) -> float:
@@ -276,12 +290,261 @@ func _watch_dash(label: String, direction: float) -> Dictionary:
 	return result
 
 
+# ---------------- Havada vuruş ve aşağı vuruş ----------------
+
+func _snap_air() -> void:
+	air_panels.append(_compose(AIR_VIEW, Vector2(player.global_position.x, effects._foot.y)))
+
+
+func _dummy() -> Node2D:
+	return room.get_node("Dummy1") as Node2D
+
+
+## Oyuncuyu x'e koyup zıplatır, yükseliş hızı rise'ın altına inince döner
+func _jump_at(x: float, rise: float) -> void:
+	player.global_position = Vector2(x, 238.0)
+	player.velocity = Vector2.ZERO
+	await _frames(20)
+	Input.action_press(&"jump")
+	await _until(func() -> bool: return not player.is_on_floor(), 10)
+	await _until(func() -> bool: return player.velocity.y > -rise, 60)
+	Input.action_release(&"jump")
+
+
+func _press_plunge() -> void:
+	Input.action_press(&"move_down")
+	await _tap(&"attack")
+	Input.action_release(&"move_down")
+
+
+func _in_plunge() -> bool:
+	return player.state == Player.State.PLUNGE
+
+
+func _check_air_attack() -> void:
+	await _open()
+	player.facing = 1.0
+	await _jump_at(140.0, 200.0)
+	_tap(&"attack")
+	await _until(func() -> bool: return player.combat.is_attacking(), 10)
+	_check("havada vurus: kombo yerine hava klibi", player.combat.move == PlayerCombat.Move.AIR and player.visual.clip.clip_name == &"air_attack", player.visual.clip.clip_name)
+	_snap_air()
+	await _until(_active, 20)
+	_check("hava izi isabet karesiyle ayni anda", effects.trail._index == AIR_ARC and effects.trail._elapsed == 0.0 and player.visual.frame == 2, player.visual.frame)
+	var shape := player.combat.hitbox_shape
+	var area := Rect2(shape.global_position - player.global_position - (shape.shape as RectangleShape2D).size / 2.0, (shape.shape as RectangleShape2D).size)
+	_check("namlu vurus alaninin icinde", area.has_point(Vector2(37.4, -34.8)) and area.has_point(Vector2(23.3, -28.9)), area)
+	_snap_air()
+	await _frames(2)
+	_snap_air()
+	await _frames(6)
+	_snap_air()
+	await _until(player.is_on_floor, 90)
+	await _frames(20)
+	# Aynı zıplamada yinelenir; düz zıplama ne kadar sürüyorsa havada vuruşla da o kadar
+	var strikes := [0]
+	var counted := false
+	_hold_jump()
+	for i in 90:
+		if not player.is_on_floor() and i % 4 == 0:
+			_tap(&"attack")
+		var active := _active() and player.combat.move == PlayerCombat.Move.AIR
+		strikes[0] += int(active and not counted)
+		counted = active
+		await late.done
+		if player.is_on_floor() and i > 10:
+			break
+	_release()
+	_check("ayni ziplamada en az iki havada vurus", strikes[0] >= 2, strikes[0])
+	await _frames(60)
+	# Koşu hızı korunur
+	player.global_position = Vector2(112.0, 238.0)
+	Input.action_press(&"move_right")
+	await _frames(15)
+	Input.action_press(&"jump")
+	await _frames(8)
+	_tap(&"attack")
+	await _until(_active, 20)
+	_check("havada vurus kosu hizini kesmez", player.velocity.x >= player.movement.max_speed - 1.0, player.velocity.x)
+	_release()
+	await _frames(60)
+	# İnince toparlanma beklenmez
+	await _jump_at(140.0, 0.0)
+	await _until(func() -> bool: return player.global_position.y > 238.0 - 22.0 and player.velocity.y > 0.0, 60)
+	_tap(&"attack")
+	await _until(player.is_on_floor, 60)
+	var grounded := 0
+	while player.state == Player.State.ATTACK and grounded < 60:
+		await late.done
+		grounded += 1
+	_check("inince toparlanma beklenmez", grounded <= 9, "%d ms" % roundi(grounded * 1000.0 / 60.0))
+	await _frames(30)
+	# İsabet
+	var hits: Array[HitData] = []
+	(_dummy().get_node("Hurtbox") as Hurtbox).hit_received.connect(func(hit: HitData) -> void: hits.append(hit))
+	player.facing = 1.0
+	await _jump_at(_dummy().global_position.x - 28.0, 0.0)
+	await _until(func() -> bool: return player.velocity.y > 120.0, 60)
+	_tap(&"attack")
+	await _until(player.is_on_floor, 90)
+	_check("havada vurus kuklaya 1 kez, 1. vurus hasariyla deger", hits.size() == 1 and hits[0].damage == player.combat.combo.steps[0].damage, hits.size())
+	await _frames(40)
+
+
+func _hold_jump() -> void:
+	Input.action_press(&"jump")
+
+
+func _check_plunge() -> void:
+	await _open()
+	player.facing = 1.0
+	await _jump_at(140.0, 60.0)
+	var x := player.global_position.x
+	var top := player.global_position.y
+	_press_plunge()
+	await _until(_in_plunge, 10)
+	_check("asagi + vurus: asagi vurus klibi", _in_plunge() and player.visual.clip.clip_name == &"plunge", player.visual.clip.clip_name)
+	var hang := 0
+	while not player.plunge.diving and hang < 30:
+		if hang == 2:
+			_snap_air()
+		await late.done
+		hang += 1
+	_check("asili kalma ~80 ms", absf(hang * 1000.0 / 60.0 - player.plunge.hang_time * 1000.0) <= 17.0, roundi(hang * 1000.0 / 60.0))
+	_check("inis: tutulan kare, normal dusus sinirindan hizli", player.visual.frame == 3 and player.velocity.y > player.movement.max_fall_speed and absf(player.global_position.y - top) < 14.0, player.velocity)
+	var lines_ok := true
+	var fall := 0
+	while _in_plunge() and fall < 60:
+		if fall == 2:
+			_snap_air()
+		for rect: Rect2 in effects.dive_lines.pixels():
+			lines_ok = lines_ok and rect.size.y >= rect.size.x and rect.end.y < player.global_position.y and absf(rect.get_center().x - x) < 16.0
+		lines_ok = lines_ok and effects.dive_lines.is_playing()
+		await late.done
+		fall += 1
+	_check("inerken dikey cizgiler karakterin arkasinda ve ustunde", lines_ok, "%d kare" % fall)
+	_check("dumduz iner, yere carpar", player.is_on_floor() and absf(player.global_position.x - x) < 1.0 and player.visual.clip.clip_name == &"plunge_land" and player.visual.frame == 0, player.visual.clip.clip_name)
+	_check("carpisma tozu iki yana, siradan inis tozu eklenmez", _grains() == effects.slam_dust.count, _grains())
+	_check("carpista kilic izi yok", not effects.trail.is_playing())
+	var froze := false
+	var shook := false
+	for i in 8:
+		froze = froze or Engine.time_scale == 0.0
+		shook = shook or player.camera.offset != Vector2.ZERO
+		if i in [2, 6]:
+			_snap_air()
+		await late.done
+	_check("bosa carpista kisa duraksama ve sarsinti", froze and shook, [froze, shook])
+	await _frames(10)
+	_check("duran oyuncuda dogrulma surer, oyuncu serbest", player.state == Player.State.MOVE and player.visual.clip.clip_name == &"plunge_land", player.visual.clip.clip_name)
+	_check("sarsinti ve duraksama biter", Engine.time_scale == 1.0 and player.camera.offset == Vector2.ZERO)
+	await _frames(40)
+	_check("dogrulmadan sonra bekleme", player.visual.clip.clip_name == &"idle", player.visual.clip.clip_name)
+	# İsabet: iki yandaki hedef, dışa savrulur
+	for side: float in [-1.0, 1.0]:
+		var hits: Array[HitData] = []
+		var collect := func(hit: HitData) -> void: hits.append(hit)
+		var hurtbox := _dummy().get_node("Hurtbox") as Hurtbox
+		hurtbox.hit_received.connect(collect)
+		player.facing = 1.0
+		await _jump_at(_dummy().global_position.x - side * 22.0, 60.0)
+		_press_plunge()
+		await _until(_in_plunge, 10)
+		var early := 0
+		while _in_plunge():
+			early = hits.size()
+			await late.done
+		await _frames(30)
+		hurtbox.hit_received.disconnect(collect)
+		_check("carpis %s hedefe 1 kez, 3. vurus hasariyla, disa savurur" % ("ondeki" if side > 0.0 else "arkadaki"), early == 0 and hits.size() == 1
+				and hits[0].damage == player.combat.combo.steps[2].damage and hits[0].direction == side, hits.size())
+	await _frames(40)
+
+
+func _check_plunge_exits() -> void:
+	for action: StringName in [&"move_right", &"dash", &"jump", &"attack"]:
+		await _plunge_down()
+		var waited := 0
+		if action == &"move_right":
+			Input.action_press(action)
+		while waited < 60 and not _left_slam(action):
+			if action != &"move_right" and waited % 4 == 0:
+				_tap(action)
+			await late.done
+			waited += 1
+		_release()
+		_check("carpistan cikis: %s" % action, waited <= 12, "%d ms" % roundi(waited * 1000.0 / 60.0))
+		await _frames(60)
+	# Havada vuruşun toparlanması aşağı vuruşa bağlanır
+	await _jump_at(140.0, 260.0)
+	_tap(&"attack")
+	await _until(func() -> bool: return player.combat.in_recovery(), 30)
+	_press_plunge()
+	_check("havada vurustan asagi vurusa gecilir", await _until(_in_plunge, 4))
+	await _frames(60)
+	# Yerde AŞAĞI + vuruş sıradan kombodur
+	await _press_plunge()
+	_check("yerde asagi + vurus sıradan vurus", player.combat.move == PlayerCombat.Move.COMBO and player.state == Player.State.ATTACK)
+	await _frames(60)
+	# Darbe inişi keser
+	await _jump_at(140.0, 60.0)
+	_press_plunge()
+	await _until(func() -> bool: return player.plunge.diving, 20)
+	player.take_damage(1, player.global_position.x + 10.0)
+	await _frames(3)
+	_check("darbe inisi keser", player.state == Player.State.HURT and not player.plunge.diving, player.state)
+	await _frames(60)
+	_check("darbeden sonra cizgi kalmaz, oyun surer", not effects.dive_lines.is_playing() and player.state == Player.State.MOVE)
+
+
+func _plunge_down() -> void:
+	await _jump_at(140.0, 60.0)
+	_press_plunge()
+	await _until(_in_plunge, 10)
+	await _until(func() -> bool: return not _in_plunge(), 60)
+
+
+func _left_slam(action: StringName) -> bool:
+	match action:
+		&"move_right":
+			return player.velocity.x > 60.0
+		&"dash":
+			return player.state == Player.State.DASH
+		&"jump":
+			return player.velocity.y < 0.0
+	return player.combat.is_attacking() and player.combat.move == PlayerCombat.Move.COMBO
+
+
+## Klipler paketlenmemiş olsa da hareketler çalışır, eski duruşlar görünür
+func _check_missing_clips() -> void:
+	var sprites := player.visual.sprites
+	var all := sprites.clips.duplicate()
+	var kept: Array[CharacterClip] = []
+	for clip: CharacterClip in all:
+		if not clip.clip_name in [&"air_attack", &"plunge", &"plunge_land"]:
+			kept.append(clip)
+	sprites.clips = kept
+	await _open()
+	var shown := {}
+	await _jump_at(140.0, 200.0)
+	_tap(&"attack")
+	for i in 20:
+		shown[player.visual.clip.clip_name] = true
+		await late.done
+	_press_plunge()
+	for i in 40:
+		shown[player.visual.clip.clip_name] = true
+		await late.done
+	_check("klip yoksa eski duruslar", shown.has(&"attack_1") and shown.has(&"jump_land") and not shown.has(&"air_attack") and not shown.has(&"plunge") and player.state == Player.State.MOVE, shown.keys())
+	sprites.clips.assign(all)
+
+
 # ---------------- Oynanış ----------------
 
 func _check_gameplay_unchanged() -> void:
 	var with_effects := await _record(true)
 	var without := await _record(false)
-	_check("efektler oynanisi degistirmez (konum, durum, asama)", with_effects == without and with_effects.size() == 240, with_effects.size())
+	_check("efektler oynanisi degistirmez (konum, durum, asama)", with_effects == without and with_effects.size() == 360, with_effects.size())
 
 
 func _record(keep_effects: bool) -> Array:
@@ -289,7 +552,7 @@ func _record(keep_effects: bool) -> Array:
 	if not keep_effects:
 		effects.queue_free()
 	var trace := []
-	for frame in 240:
+	for frame in 360:
 		match frame:
 			5: Input.action_press(&"move_right")
 			30, 45, 60, 150: Input.action_press(&"attack")
@@ -298,7 +561,12 @@ func _record(keep_effects: bool) -> Array:
 			100: Input.action_press(&"jump")
 			120: Input.action_press(&"dash")
 			123: Input.action_release(&"dash")
-			125: Input.action_release(&"jump")
+			125, 200, 290: Input.action_release(&"jump")
+			180, 270: Input.action_press(&"jump")
+			190, 285: Input.action_press(&"attack")
+			193, 288: Input.action_release(&"attack")
+			282: Input.action_press(&"move_down")
+			289: Input.action_release(&"move_down")
 		await get_tree().physics_frame
 		trace.append([player.global_position, player.velocity, player.state, player.combat.phase])
 	_release()

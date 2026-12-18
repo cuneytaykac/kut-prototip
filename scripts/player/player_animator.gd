@@ -6,7 +6,10 @@ extends Node
 
 const ATTACK_CLIPS: Array[StringName] = [&"attack_1", &"attack_2", &"attack_3"]
 const RECOVERY_CLIPS: Array[StringName] = [&"attack_1_rec", &"attack_2_rec", &"attack_3_rec"]
-const HIT_FRAMES: Array[int] = [2, 1, 2]     ## Vuruş alanı açıldığında görünmesi gereken kare
+const HIT_FRAMES: Array[int] = [2, 3, 2]     ## Vuruş alanı açıldığında görünmesi gereken kare
+const AIR_HIT_FRAME := 2                     ## Havada vuruş: alan açıldığında görünmesi gereken kare
+const PLUNGE_DIVE_FRAME := 3                 ## Aşağı vuruş: iniş boyunca tutulan kare
+const PLUNGE_WINDUP := 0.19                  ## Ondan önceki karelerin klipteki süresi; asılı kalma süresine sığdırılır
 
 @export var player: Player
 @export var visual: PlayerVisual
@@ -38,8 +41,12 @@ func _process(delta: float) -> void:
 	_landing = _landing and on_floor and player.state == Player.State.MOVE
 	if player.state == Player.State.DASH:
 		visual.play(&"dash")  # tek kare; havada da yerde de aynı
+	elif player.state == Player.State.PLUNGE and _has_clip(&"plunge"):
+		visual.play(&"plunge", PLUNGE_WINDUP / player.plunge.hang_time)
+		if player.plunge.diving:
+			visual.skip_to(PLUNGE_DIVE_FRAME)
 	elif player.state == Player.State.ATTACK:
-		_show_attack()  # havada da yerde de aynı hareket
+		_show_attack()
 	elif not on_floor:
 		visual.play(&"jump_rise" if player.velocity.y < 0.0 else &"jump_fall")
 	elif player.state == Player.State.DEAD:
@@ -53,6 +60,14 @@ func _process(delta: float) -> void:
 ## Klip süreleri player_combo.tres ile aynı; aşama yine de koddan okunur ki hareket isabetten geri kalmasın
 func _show_attack() -> void:
 	var combat := player.combat
+	if combat.move == PlayerCombat.Move.SLAM:
+		visual.play(&"plunge_land" if _has_clip(&"plunge_land") else &"jump_land")
+		return
+	if combat.move == PlayerCombat.Move.AIR and _has_clip(&"air_attack"):
+		visual.play(&"air_attack")
+		if combat.phase == PlayerCombat.Phase.ACTIVE:
+			visual.skip_to(AIR_HIT_FRAME)
+		return
 	var step := mini(combat._index, ATTACK_CLIPS.size() - 1)
 	if combat.in_recovery():
 		visual.play(RECOVERY_CLIPS[step])
@@ -60,6 +75,11 @@ func _show_attack() -> void:
 	visual.play(ATTACK_CLIPS[step])
 	if combat.phase == PlayerCombat.Phase.ACTIVE:
 		visual.skip_to(HIT_FRAMES[step])
+
+
+## Klip henüz paketlenmediyse eski en yakın hareket gösterilir
+func _has_clip(clip_name: StringName) -> bool:
+	return visual.sprites.clips.any(func(clip: CharacterClip) -> bool: return clip.clip_name == clip_name)
 
 
 func _show_ground_move(delta: float, landed: bool) -> void:
@@ -81,6 +101,8 @@ func _show_ground_move(delta: float, landed: bool) -> void:
 		_landing = false
 	if _landing:
 		visual.play(&"jump_land", land_rate)
+	elif shown == &"plunge_land" and not visual.is_finished():
+		visual.play(&"plunge_land")  # doğrulma, duran oyuncuda sonuna kadar oynar
 	elif was_running or (shown == &"run_stop" and not visual.is_finished()):
 		visual.play(&"run_stop")
 	else:

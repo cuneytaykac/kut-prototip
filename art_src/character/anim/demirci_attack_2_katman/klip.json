@@ -16,21 +16,27 @@
  ],
  "video": "demirci_kombo_v1.mp4",
  "video_kareleri": [
-  29,
-  30,
-  31
+  57,
+  112,
+  109,
+  110,
+  111
  ],
  "dizi": [
   0,
   1,
-  2
+  2,
+  3,
+  4
  ],
  "ms": [
-  50,
+  10,
+  16,
+  24,
   40,
   40
  ],
- "isabet_karesi": 1,
+ "isabet_karesi": 3,
  "ayak": [
   232,
   542

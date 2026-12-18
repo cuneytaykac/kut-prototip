@@ -18,6 +18,9 @@
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/trousers/heavy_windup.png" id="t_heavy_windup"]
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/trousers/heavy.png" id="t_heavy"]
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/trousers/heavy_rec.png" id="t_heavy_rec"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/trousers/air_attack.png" id="t_air_attack"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/trousers/plunge.png" id="t_plunge"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/trousers/plunge_land.png" id="t_plunge_land"]
 
 [sub_resource type="Resource" id="s_idle"]
 script = ExtResource("2_sheet")
@@ -93,15 +96,15 @@ cell = Rect2i(-61, -119, 136, 77)
 script = ExtResource("2_sheet")
 clip_name = &"attack_2"
 texture = ExtResource("t_attack_2")
-columns = 3
-cell = Rect2i(-61, -131, 132, 89)
+columns = 5
+cell = Rect2i(-64, -124, 123, 86)
 
 [sub_resource type="Resource" id="s_attack_2_rec"]
 script = ExtResource("2_sheet")
 clip_name = &"attack_2_rec"
 texture = ExtResource("t_attack_2_rec")
-columns = 2
-cell = Rect2i(-67, -128, 122, 83)
+columns = 3
+cell = Rect2i(-65, -126, 120, 81)
 
 [sub_resource type="Resource" id="s_attack_3"]
 script = ExtResource("2_sheet")
@@ -138,7 +141,28 @@ texture = ExtResource("t_heavy_rec")
 columns = 4
 cell = Rect2i(-69, -126, 131, 99)
 
+[sub_resource type="Resource" id="s_air_attack"]
+script = ExtResource("2_sheet")
+clip_name = &"air_attack"
+texture = ExtResource("t_air_attack")
+columns = 6
+cell = Rect2i(-48, -185, 164, 124)
+
+[sub_resource type="Resource" id="s_plunge"]
+script = ExtResource("2_sheet")
+clip_name = &"plunge"
+texture = ExtResource("t_plunge")
+columns = 4
+cell = Rect2i(-44, -188, 89, 127)
+
+[sub_resource type="Resource" id="s_plunge_land"]
+script = ExtResource("2_sheet")
+clip_name = &"plunge_land"
+texture = ExtResource("t_plunge_land")
+columns = 6
+cell = Rect2i(-53, -79, 151, 83)
+
 [resource]
 script = ExtResource("1_skin")
 layer = &"trousers"
-sheets = Array[ExtResource("2_sheet")]([SubResource("s_idle"), SubResource("s_run"), SubResource("s_run_start"), SubResource("s_run_stop"), SubResource("s_jump_rise"), SubResource("s_jump_fall"), SubResource("s_jump_land"), SubResource("s_dash"), SubResource("s_attack_1"), SubResource("s_attack_1_rec"), SubResource("s_attack_2"), SubResource("s_attack_2_rec"), SubResource("s_attack_3"), SubResource("s_attack_3_rec"), SubResource("s_heavy_windup"), SubResource("s_heavy"), SubResource("s_heavy_rec")])
+sheets = Array[ExtResource("2_sheet")]([SubResource("s_idle"), SubResource("s_run"), SubResource("s_run_start"), SubResource("s_run_stop"), SubResource("s_jump_rise"), SubResource("s_jump_fall"), SubResource("s_jump_land"), SubResource("s_dash"), SubResource("s_attack_1"), SubResource("s_attack_1_rec"), SubResource("s_attack_2"), SubResource("s_attack_2_rec"), SubResource("s_attack_3"), SubResource("s_attack_3_rec"), SubResource("s_heavy_windup"), SubResource("s_heavy"), SubResource("s_heavy_rec"), SubResource("s_air_attack"), SubResource("s_plunge"), SubResource("s_plunge_land")])

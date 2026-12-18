@@ -12,6 +12,7 @@ static func paint(image: Image, player: Player, origin: Vector2, zoom: int) -> v
 		_paint_ghost(image, ghost, origin + (ghost.global_position - player.global_position) * zoom, zoom)
 	var offset := origin - player.global_position * zoom
 	_paint_rects(image, (player.get_node("SpeedLines") as SpeedLines).pixels(), offset, zoom)
+	_paint_rects(image, (player.get_node("DiveLines") as SpeedLines).pixels(), offset, zoom)
 	if player.visible:
 		_paint_body(image, player, origin, zoom)
 	var effects := player.get_node("Effects") as PlayerEffects

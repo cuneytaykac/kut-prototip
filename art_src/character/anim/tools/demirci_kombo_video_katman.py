@@ -15,7 +15,7 @@ O.W, O.H = W, H = 600, 560; A = os.path.join(os.path.dirname(os.path.abspath(__f
 SIRA = ["uzak_kol", "kin", "cizme", "pantolon", "bas", "yuz", "gomlek", "onluk", "kilic", "namlu", "kusak", "kor", "kol"]; Z = {t: i for i, t in enumerate(SIRA)}
 # klip: (video kareleri, süreler, isabet karesi). İsabet: vuruş alanının açıldığı ilk kare
 KLIP = {"attack_1": ([16, 17, 22, 24], [25, 25, 40, 40], 2), "attack_1_rec": ([26, 28], [70, 70], None),
-        "attack_2": ([29, 30, 31], [50, 40, 40], 1), "attack_2_rec": ([33, 37], [50, 90], None),
+        "attack_2": ([57, 112, 109, 110, 111], [10, 16, 24, 40, 40], 3), "attack_2_rec": ([113, 115, 33], [50, 50, 40], None),
         "attack_3": ([37, 40, 45, 46], [40, 50, 50, 50], 2), "attack_3_rec": ([48, 54, 56, 58], [70, 60, 60, 70], None),
         "heavy_windup": ([68, 70, 72, 78], [80, 70, 70, 130], None), "heavy": ([90, 92, 95, 97], [30, 30, 50, 50], 2), "heavy_rec": ([100, 108, 110, 113], [90, 70, 70, 70], None)}
 
@@ -120,7 +120,7 @@ if __name__ == "__main__":
         json.dump({"sira": SIRA, "video": "demirci_kombo_v1.mp4", "video_kareleri": v, "dizi": list(range(len(v))), "ms": ms, "isabet_karesi": isabet, "ayak": AYAK}, open(f"{D}/klip.json", "w"), indent=1)
     from PIL import ImageDraw                                  # etiket denetimi: her katman bir renk
     R = {"uzak_kol": (90, 200, 255), "kin": (255, 140, 0), "cizme": (140, 90, 40), "pantolon": (100, 160, 60), "bas": (255, 220, 120), "gomlek": (200, 150, 255), "onluk": (110, 110, 110), "kilic": (255, 0, 255), "namlu": (255, 255, 255), "kusak": (220, 30, 30), "kor": (255, 255, 0), "kol": (0, 110, 255)}
-    for s in range(3):
+    for s in range(-(-len(N) // 10)):
         M = N[s * 10:s * 10 + 10]; p = Image.new("RGB", (5 * 400, 2 * 800), (40, 60, 50)); d = ImageDraw.Draw(p)
         for i, n in enumerate(M):
             im, L = S[n][1]["birlikte"], S[n][4]; e = Image.new("RGB", (W, H), (40, 60, 50)); z = e.load()

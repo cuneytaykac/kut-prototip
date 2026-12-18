@@ -1,13 +1,18 @@
 class_name PlayerCombat
 extends Node
 ## R5 — Vuruş kombosu (Parça 3.5): J / sol fare tuşu. 3 vuruş, veriler data/player_combo.tres.
+## Havada tek vuruş (start_air) ve aşağı vuruşun çarpışı (start_slam) aynı alanı ve aşamaları kullanır.
 ## Vuruş alanına giren Hurtbox'lara HitData gönderir; isabette hit_landed yayar.
 
 signal hit_landed(step: AttackStep)
+signal slammed(hit_any: bool)   ## Çarpışın ilk isabet taraması bitti
 
 enum Phase { NONE, STARTUP, ACTIVE, RECOVERY }
+enum Move { COMBO, AIR, SLAM }
 
 @export var combo: AttackCombo
+@export var air_step: AttackStep             ## Havada vuruş
+@export var slam_step: AttackStep            ## Aşağı vuruşun yere çarpışı
 @export var hitbox: Area2D
 @export var hitbox_shape: CollisionShape2D
 @export var slash: ColorRect
@@ -15,6 +20,8 @@ enum Phase { NONE, STARTUP, ACTIVE, RECOVERY }
 @export var combo_grace: float = 0.25        ## Son vuruştan sonra kombonun devam edebildiği süre
 
 var phase: Phase = Phase.NONE
+var move: Move = Move.COMBO
+var _slam_unchecked: bool = false
 var _index: int = 0
 var _phase_timer: float = 0.0
 var _buffer_timer: float = 0.0
@@ -53,7 +60,26 @@ func start_next(dir: float) -> void:
 	_start(_index, dir)
 
 
+## Havada vuruş: kombonun parçası değil, her basışta yeniden yapılabilir
+func start_air(dir: float) -> void:
+	_grace_timer = 0.0
+	_begin(Move.AIR, 0, dir)
+
+
+## Yere çarpış: hazırlığı iniş olduğu için vuruş alanı hemen açılır
+func start_slam(dir: float) -> void:
+	_grace_timer = 0.0
+	_begin(Move.SLAM, 0, dir)
+	_slam_unchecked = true
+	_set_phase(Phase.ACTIVE, slam_step.active, null)
+
+
 func _start(index: int, dir: float) -> void:
+	_begin(Move.COMBO, index, dir)
+
+
+func _begin(new_move: Move, index: int, dir: float) -> void:
+	move = new_move
 	facing = dir
 	_index = index
 	_buffer_timer = 0.0
@@ -72,6 +98,9 @@ func _start(index: int, dir: float) -> void:
 func process(body: CharacterBody2D, delta: float, chain_facing: float) -> void:
 	if phase == Phase.ACTIVE:
 		_check_hits()
+		if _slam_unchecked:
+			_slam_unchecked = false
+			slammed.emit(not _hit_targets.is_empty())
 	_phase_timer -= delta
 	if _phase_timer > 0.0:
 		return
@@ -82,17 +111,19 @@ func process(body: CharacterBody2D, delta: float, chain_facing: float) -> void:
 		Phase.ACTIVE:
 			_set_phase(Phase.RECOVERY, s.recovery, body)
 		Phase.RECOVERY:
-			end(true, chain_facing)
+			end(true, chain_facing, body.is_on_floor())
 
 
-func end(completed: bool, chain_facing: float = 0.0) -> void:
+## can_chain false: kombo sırasında havada kalındı, tampondaki basışı oyuncu havada vuruşa çevirir
+func end(completed: bool, chain_facing: float = 0.0, can_chain: bool = true) -> void:
 	phase = Phase.NONE
+	_slam_unchecked = false
 	slash.visible = false
-	if completed and _index < combo.steps.size() - 1:
+	if completed and move == Move.COMBO and _index < combo.steps.size() - 1:
 		# Sonraki vuruşa geçilebilir: hemen basılmışsa zincirlenir
 		_index += 1
 		_grace_timer = combo_grace
-		if _buffer_timer > 0.0:
+		if _buffer_timer > 0.0 and can_chain:
 			_start(_index, chain_facing if chain_facing != 0.0 else facing)
 	else:
 		_index = 0
@@ -100,6 +131,11 @@ func end(completed: bool, chain_facing: float = 0.0) -> void:
 
 
 func _step() -> AttackStep:
+	match move:
+		Move.AIR:
+			return air_step
+		Move.SLAM:
+			return slam_step
 	return combo.steps[_index]
 
 
@@ -107,7 +143,7 @@ func _set_phase(p: Phase, duration: float, body: CharacterBody2D) -> void:
 	phase = p
 	_phase_timer = duration
 	slash.visible = p == Phase.ACTIVE
-	if p == Phase.ACTIVE and body:
+	if p == Phase.ACTIVE and body and _step().lunge > 0.0:
 		body.velocity.x = facing * _step().lunge  # vuruşla birlikte küçük ileri adım
 
 
@@ -118,5 +154,12 @@ func _check_hits() -> void:
 		if target == null or not target.active or target in _hit_targets:
 			continue
 		_hit_targets.append(target)
-		target.receive_hit(HitData.create(s.damage, facing, s.knockback, hitbox.global_position.x))
+		var direction := facing
+		var source_x := hitbox.global_position.x
+		if move == Move.SLAM:
+			# Çarpış ortadan iki yana savurur
+			source_x -= hitbox.position.x
+			if target.global_position.x != source_x:
+				direction = signf(target.global_position.x - source_x)
+		target.receive_hit(HitData.create(s.damage, direction, s.knockback, source_x))
 		hit_landed.emit(s)

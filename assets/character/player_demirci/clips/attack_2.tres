@@ -6,8 +6,8 @@
 script = ExtResource("1_clip")
 clip_name = &"attack_2"
 loop = false
-frame_ms = PackedInt32Array(50, 40, 40)
+frame_ms = PackedInt32Array(10, 16, 24, 40, 40)
 draw_orders = Array[PackedStringArray]([PackedStringArray("arm_far", "scabbard", "boots", "trousers", "head", "face", "shirt", "apron", "sword", "blade", "sash", "ember", "arm")])
-frame_orders = PackedInt32Array(0, 0, 0)
-bounds = Rect2i(-79, -329, 329, 330)
+frame_orders = PackedInt32Array(0, 0, 0, 0, 0)
+bounds = Rect2i(-95, -276, 281, 277)
 reference_speed = 0.0

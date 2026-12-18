@@ -1,5 +1,5 @@
 extends "res://tools/demo_gameplay.gd"
-## Kısa tanıtım (~15 sn): test odasında yalnız karakterin hareketleri; düşman ve kukla yok.
+## Kısa tanıtım (~18 sn): test odasında yalnız karakterin hareketleri; düşman ve kukla yok.
 ## Çalıştırma ve kullanıcı klasörü koşulu demo_gameplay.gd ile aynı.
 
 const ROOM := "res://scenes/test_room.tscn"
@@ -48,10 +48,35 @@ func _play() -> void:
 	for i in 3:
 		await _strike()
 	await _until(func() -> bool: return not player.combat.is_attacking())
+	await _wait(0.6)
+	_stage("havada vurus (iki kez)")
+	_press(&"jump")
+	await _until(func() -> bool: return player.velocity.y > -200.0 and not player.is_on_floor())
+	for i in 2:
+		await _tap(&"attack")
+		await _until(func() -> bool: return not player.combat.is_attacking())
+	_release(&"jump")
+	await _until(player.is_on_floor)
+	await _wait(0.6)
+	_stage("asagi vurus")
+	for i in 2:
+		await _plunge()
+		await _wait(0.8)
 	_stage("bitis")
 	await _wait(2.0)
 	print("SONUC: %.1f sn, alinan darbe %d" % [_elapsed / float(FPS), _hurts])
 	get_tree().quit()
+
+
+## Tepeye yakın AŞAĞI + vuruş; yere çarpana kadar bekler
+func _plunge() -> void:
+	_press(&"jump")
+	await _until(func() -> bool: return player.velocity.y > -40.0 and not player.is_on_floor())
+	_press(&"move_down")
+	await _tap(&"attack")
+	_release(&"move_down")
+	_release(&"jump")
+	await _until(player.is_on_floor)
 
 
 func _stage(label: String) -> void:

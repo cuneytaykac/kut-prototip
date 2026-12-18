@@ -11,6 +11,9 @@ const GHOST_COLOR := Color(1.0, 0.7, 0.35, 0.5)
 @export var hitstop_light: float = 0.045     ## Vuruş isabet edince oyunun duraksaması (1. ve 2. vuruş)
 @export var hitstop_heavy: float = 0.09      ## Bitirici vuruşta duraksama
 @export var shake_heavy: float = 2.0         ## Bitirici vuruşta kamera sarsıntısı (piksel)
+@export var hitstop_slam: float = 0.05       ## Aşağı vuruş boşa yere çarpınca duraksama (isabette bitiricininki geçerli)
+@export var shake_slam: float = 2.0          ## Boşa çarpışta kamera sarsıntısı (piksel)
+@export var shake_slam_time: float = 0.1
 @export var ghost_trail: bool = false        ## Dash'te karakterin siluet kopyaları (yerini hız çizgileri aldı); renkli kutuyu etkilemez
 @export_range(0.0, 1.0) var overlay_strength: float = 0.55  ## Katmanlı görselde parlama renginin gücü
 
@@ -48,6 +51,14 @@ func on_hit_landed(step: AttackStep) -> void:
 	hitstop(hitstop_heavy if step.heavy else hitstop_light)
 	if step.heavy:
 		shake(shake_heavy, 0.1)
+
+
+## İsabet varsa duraksamayı ve sarsıntıyı on_hit_landed zaten verdi
+func on_slammed(hit_any: bool) -> void:
+	if hit_any:
+		return
+	hitstop(hitstop_slam)
+	shake(shake_slam, shake_slam_time)
 
 
 func hitstop(duration: float) -> void:

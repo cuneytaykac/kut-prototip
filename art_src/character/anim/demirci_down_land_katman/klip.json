@@ -1,0 +1,73 @@
+{
+ "sira": [
+  "uzak_kol",
+  "kin",
+  "cizme",
+  "pantolon",
+  "bas",
+  "yuz",
+  "gomlek",
+  "onluk",
+  "kilic",
+  "namlu",
+  "kusak",
+  "kor",
+  "kol"
+ ],
+ "video": "demirci_hava_v1.mp4",
+ "video_kareleri": [
+  67,
+  70,
+  75,
+  80,
+  86,
+  96
+ ],
+ "dizi": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "ms": [
+  110,
+  60,
+  60,
+  60,
+  80,
+  120
+ ],
+ "isabet_karesi": 0,
+ "kayma": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ]
+ ],
+ "ayak": [
+  232,
+  542
+ ]
+}

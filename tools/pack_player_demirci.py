@@ -6,6 +6,7 @@ Kaynak: art_src/character/anim/demirci_{idle,run,gecis}_katman/ (demirci_video_k
         demirci_jump_{rise,fall,land}_katman/ (demirci_jump_video_katman.py üretir),
         demirci_dash_katman/ (demirci_dash_katman.py üretir),
         demirci_{attack_1,attack_2,attack_3,heavy}*_katman/ (demirci_kombo_video_katman.py üretir)
+        demirci_{air_attack,down_attack,down_land}_katman/ (demirci_hava_video_katman.py üretir)
 Çıktı:  assets/character/player_demirci/ (katman görselleri, klipler, player_sprites.tres)
 Zıplama, düşme ve iniş zıplama videosundandır; yükselme ve düşme son karesinde durur. Eski kam çırağına dokunmaz.
 """
@@ -38,6 +39,9 @@ MOVES = {"idle": ("demirci_idle_katman", 0.0), "run": ("demirci_run_katman", 68.
 # Vuruşlar: hazırlık + isabet bir klip, toparlanma (_rec) ayrı klip. Ağır vuruş ana oyunda henüz yok; klipleri hazır durur
 ATTACKS = ["attack_1", "attack_1_rec", "attack_2", "attack_2_rec", "attack_3", "attack_3_rec", "heavy_windup", "heavy", "heavy_rec"]
 MOVES |= {clip: (f"demirci_{clip}_katman", 0.0) for clip in ATTACKS}
+# Havadaki vuruşlar: havada vuruş, tepeden iniş (son kare düşüş boyunca durur), yere çarpış
+AIR = {"air_attack": "demirci_air_attack_katman", "plunge": "demirci_down_attack_katman", "plunge_land": "demirci_down_land_katman"}
+MOVES |= {clip: (source, 0.0) for clip, source in AIR.items()}
 
 
 def save(image: base.Image.Image, layer: str, name: str) -> None:
@@ -108,7 +112,7 @@ def main() -> None:
     for layer in LAYERS.values():
         write_skin(layer, {c: m[layer] for c, m in moves.items() if layer in m})
     order = list(LAYERS.values())
-    base.write_set(["idle", "run", "run_start", "run_stop", "jump_rise", "jump_fall", "jump_land", "dash", *ATTACKS], order)
+    base.write_set(["idle", "run", "run_start", "run_stop", "jump_rise", "jump_fall", "jump_land", "dash", *ATTACKS, *AIR], order)
     print(len(LAYERS), "katman; hareketler", list(moves))
 
 

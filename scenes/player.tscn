@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/player_movement.gd" id="2_movement"]
@@ -14,6 +14,9 @@
 [ext_resource type="Script" path="res://scripts/player/player_animator.gd" id="12_animator"]
 [ext_resource type="PackedScene" path="res://scenes/player_effects.tscn" id="13_effects"]
 [ext_resource type="Script" path="res://scripts/player/speed_lines.gd" id="14_lines"]
+[ext_resource type="Script" path="res://scripts/player/player_plunge.gd" id="15_plunge"]
+[ext_resource type="Resource" path="res://data/player_air_attack.tres" id="16_air"]
+[ext_resource type="Resource" path="res://data/player_slam.tres" id="17_slam"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(14, 30)
@@ -51,11 +54,22 @@ color = Color(0.12, 0.1, 0.12, 1)
 [node name="SpeedLines" type="Node2D" parent="."]
 script = ExtResource("14_lines")
 
+[node name="DiveLines" type="Node2D" parent="."]
+script = ExtResource("14_lines")
+vertical = true
+count = 6
+top = 11.0
+bottom = -11.0
+length = Vector2(22, 46)
+gap = Vector2(8, 22)
+start_back = 34.0
+
 [node name="Visual" parent="." instance=ExtResource("11_visual")]
 
-[node name="Effects" parent="." node_paths=PackedStringArray("player", "speed_lines") instance=ExtResource("13_effects")]
+[node name="Effects" parent="." node_paths=PackedStringArray("player", "speed_lines", "dive_lines") instance=ExtResource("13_effects")]
 player = NodePath("..")
 speed_lines = NodePath("../SpeedLines")
+dive_lines = NodePath("../DiveLines")
 
 [node name="AttackHitbox" type="Area2D" parent="."]
 position = Vector2(16, -20)
@@ -107,9 +121,14 @@ script = ExtResource("3_dash")
 [node name="Combat" type="Node" parent="." node_paths=PackedStringArray("hitbox", "hitbox_shape", "slash")]
 script = ExtResource("4_combat")
 combo = ExtResource("5_combo")
+air_step = ExtResource("16_air")
+slam_step = ExtResource("17_slam")
 hitbox = NodePath("../AttackHitbox")
 hitbox_shape = NodePath("../AttackHitbox/CollisionShape2D")
 slash = NodePath("../AttackHitbox/Slash")
+
+[node name="Plunge" type="Node" parent="."]
+script = ExtResource("15_plunge")
 
 [node name="Fx" type="Node" parent="." node_paths=PackedStringArray("body", "camera")]
 script = ExtResource("6_fx")

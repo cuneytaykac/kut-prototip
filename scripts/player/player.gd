@@ -1,7 +1,7 @@
 class_name Player
 extends CharacterBody2D
 ## R5 — Oyuncu koordinatörü. Durum makinesi + bileşenler:
-##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerFx (görsel geri bildirim)
+##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerPlunge (aşağı vuruş) · PlayerFx (görsel geri bildirim)
 ##   PlayerVisual (katmanlı karakter) · PlayerAnimator (hangi hareket oynar)
 ##   Health · CorruptionMeter (Kara İz) · SparkWallet (Kut Kıvılcımı) · Hurtbox
 ## Değişiklikleri Events'e bildirir (HUD vb. oyuncuyu aramaz). Totem etkileri Loadout'tan okunur.
@@ -9,7 +9,7 @@ extends CharacterBody2D
 
 signal died  ## Dünya bağlıysa koşuyu bitirir; bağlı değilse (test odası) yerinde doğulur
 
-enum State { MOVE, DASH, ATTACK, HURT, SOOTHE, DEAD }
+enum State { MOVE, DASH, ATTACK, HURT, SOOTHE, DEAD, PLUNGE }
 
 @export var use_character_visual: bool = false  ## Açık: demirci çırağı görünür; kapalı: renkli kutu
 
@@ -41,6 +41,7 @@ var _speed_buff_timer: float = 0.0    ## Yel Adımı: dash sonrası hız
 @onready var movement: PlayerMovement = $Movement
 @onready var dash: PlayerDash = $Dash
 @onready var combat: PlayerCombat = $Combat
+@onready var plunge: PlayerPlunge = $Plunge
 @onready var fx: PlayerFx = $Fx
 @onready var health: Health = $Health
 @onready var corruption: CorruptionMeter = $Corruption
@@ -62,6 +63,7 @@ func _ready() -> void:
 	hurtbox.hit_received.connect(_on_hit_received)
 	hurtbox.corruption_received.connect(add_corruption)
 	combat.hit_landed.connect(fx.on_hit_landed)
+	combat.slammed.connect(fx.on_slammed)
 	dash.afterimage_due.connect(fx.spawn_afterimage)
 	Events.screen_shake_requested.connect(fx.shake)
 	_broadcast_state.call_deferred()
@@ -121,8 +123,7 @@ func _physics_process(delta: float) -> void:
 			move_and_slide()
 			return
 		State.ATTACK:
-			# Toparlanma aşamasında dash veya zıplama ile iptal edilebilir
-			if combat.in_recovery() and (dash.can_start(on_floor) or movement.wants_jump()):
+			if _can_leave_attack(on_floor, dir):
 				combat.end(false)
 				state = State.MOVE
 			else:
@@ -134,6 +135,12 @@ func _physics_process(delta: float) -> void:
 				_end_dash()
 			move_and_slide()
 			return
+		State.PLUNGE:
+			plunge.process(self, delta)
+			move_and_slide()
+			if is_on_floor():
+				_land_plunge()
+			return
 
 	# MOVE: dash, vuruş ya da serbest hareket
 	if dash.can_start(on_floor):
@@ -144,7 +151,13 @@ func _physics_process(delta: float) -> void:
 	if combat.wants_attack():
 		if dir != 0.0:
 			facing = signf(dir)  # vuruşa basarken yön tuşuna basılıyorsa o yöne vur
-		combat.start_next(facing)
+		if _wants_plunge(on_floor):
+			_start_plunge(delta)
+			return
+		if on_floor:
+			combat.start_next(facing)
+		else:
+			combat.start_air(facing)
 		state = State.ATTACK
 		_process_attack(delta, on_floor, dir)
 		move_and_slide()
@@ -152,6 +165,38 @@ func _physics_process(delta: float) -> void:
 	var speed_mult := 1.25 if _speed_buff_timer > 0.0 else 1.0
 	movement.process_free_move(self, delta, on_floor, dir, speed_mult)
 	move_and_slide()
+
+
+## Toparlanma kesilebilir: her vuruşta dash ve zıplama; havada vuruşta yere inmek ya da aşağı vuruş;
+## çarpışta yürümek ya da yeniden vurmak
+func _can_leave_attack(on_floor: bool, dir: float) -> bool:
+	if not combat.in_recovery():
+		return false
+	if dash.can_start(on_floor) or movement.wants_jump():
+		return true
+	match combat.move:
+		PlayerCombat.Move.AIR:
+			return on_floor or _wants_plunge(on_floor)
+		PlayerCombat.Move.SLAM:
+			return dir != 0.0 or combat.wants_attack()
+	return false
+
+
+func _wants_plunge(on_floor: bool) -> bool:
+	return not on_floor and combat.wants_attack() and Input.is_action_pressed("move_down")
+
+
+func _start_plunge(delta: float) -> void:
+	state = State.PLUNGE
+	plunge.start()
+	plunge.process(self, delta)
+	move_and_slide()
+
+
+func _land_plunge() -> void:
+	plunge.finish()
+	combat.start_slam(facing)
+	state = State.ATTACK
 
 
 func _process_attack(delta: float, on_floor: bool, dir: float) -> void:
@@ -222,6 +267,8 @@ func take_damage(amount: int, from_x: float) -> bool:
 		combat.end(false)
 	if state == State.DASH:
 		dash.interrupt()
+	if state == State.PLUNGE:
+		plunge.interrupt()
 	var dir := signf(global_position.x - from_x)
 	if dir == 0.0:
 		dir = -facing

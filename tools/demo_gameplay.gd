@@ -261,7 +261,7 @@ func _release(action: StringName) -> void:
 
 
 func _release_all() -> void:
-	for action: StringName in [&"move_left", &"move_right", &"jump", &"dash", &"attack"]:
+	for action: StringName in [&"move_left", &"move_right", &"move_down", &"jump", &"dash", &"attack"]:
 		_release(action)
 
 

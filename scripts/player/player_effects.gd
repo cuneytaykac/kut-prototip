@@ -1,11 +1,14 @@
 class_name PlayerEffects
 extends Node2D
-## Karakterden ayrı efekt katmanı: savurma izini, dash çizgilerini ve ayak tozunu doğru anda başlatır.
+## Karakterden ayrı efekt katmanı: savurma izini, dash ve iniş çizgilerini ve ayak tozunu doğru anda başlatır.
 ## Oyuncuyu yalnız okur (PlayerAnimator gibi); hareketi, dövüşü ve zamanlamayı etkilemez.
 ## İşlem önceliği 1: animatör, iz ve toz o kareyi işledikten sonra bakar, iz ilk karede tam görünür.
 
+const AIR_ARC := 3                              ## Havada vuruşun izi: SwordTrail.arcs içinde komboyu izler
+
 @export var player: Player
 @export var speed_lines: SpeedLines             ## Karakterin arkasında çizilsin diye bu sahnenin dışında, Visual'dan önce durur
+@export var dive_lines: SpeedLines              ## Aşağı vuruşun dikey çizgileri; aynı yerde durur
 
 @export_group("Toz")
 @export var jump_dust: DustBurst
@@ -13,6 +16,7 @@ extends Node2D
 @export var run_start_dust: DustBurst
 @export var run_stop_dust: DustBurst
 @export var dash_dust: DustBurst
+@export var slam_dust: DustBurst                ## Aşağı vuruş yere çarpınca (iniş tozunun yerine)
 @export var land_min_fall_speed: float = 150.0  ## Daha yavaş inişte toz kalkmaz (animatörün çömelme eşiği)
 @export var still_speed: float = 8.0            ## Bunun altı "duruyor" sayılır (birim/sn)
 @export var still_time: float = 0.08            ## Koşu tozu için önce en az bu kadar durmuş olmalı
@@ -38,17 +42,22 @@ func _ready() -> void:
 		return
 	var combat := player.get_node("Combat") as PlayerCombat  # player.combat oyuncu hazır olunca dolar
 	(player.get_node("Dash") as PlayerDash).started.connect(_on_dash_started)
+	var plunge := player.get_node("Plunge") as PlayerPlunge
+	plunge.dive_started.connect(_on_dive_started)
+	plunge.landed.connect(_on_plunge_landed)
 	combat.slash.self_modulate.a = 0.0  # geçici beyaz dikdörtgenin yerini iz alır
 	Events.room_entered.connect(_on_room_entered)
 
 
 func _process(_delta: float) -> void:
 	var striking := player.combat.phase == PlayerCombat.Phase.ACTIVE
-	if striking and not _trail_shown:
-		trail.play(player.combat._index, player.combat.facing)
+	if striking and not _trail_shown and player.combat.move != PlayerCombat.Move.SLAM:
+		trail.play(AIR_ARC if player.combat.move == PlayerCombat.Move.AIR else player.combat._index, player.combat.facing)
 	_trail_shown = striking
 	if player.state != Player.State.DASH:
 		speed_lines.release()
+	if player.state != Player.State.PLUNGE:
+		dive_lines.release()
 
 
 ## Oyuncu henüz yerinden kıpırdamadan gelir: konum, dash'in başladığı nokta
@@ -59,10 +68,21 @@ func _on_dash_started() -> void:
 		dust.emit_burst(dash_dust, player.global_position, -dash.direction)
 
 
+func _on_dive_started() -> void:
+	dive_lines.start(1.0, INF)
+
+
+func _on_plunge_landed() -> void:
+	_foot = player.global_position
+	_was_on_floor = true  # sıradan iniş tozu ayrıca kalkmasın
+	dust.emit_burst(slam_dust, _foot, 0.0)
+
+
 ## Oyuncu yeni odaya ışınlandı: eski odanın efektleri kalmasın, hızın sıfırlanması "ani duruş" sayılmasın
 func _on_room_entered(_room_id: String, _title: String) -> void:
 	trail.stop()
 	speed_lines.clear()
+	dive_lines.clear()
 	dust.clear()
 	_foot = player.global_position
 	_still_timer = 0.0

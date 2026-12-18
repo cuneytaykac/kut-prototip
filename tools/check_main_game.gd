@@ -83,7 +83,7 @@ func _until(condition: Callable, limit: int) -> bool:
 
 
 func _release() -> void:
-	for action: StringName in [&"move_left", &"move_right", &"jump", &"dash", &"attack", &"soothe"]:
+	for action: StringName in [&"move_left", &"move_right", &"move_down", &"jump", &"dash", &"attack", &"soothe"]:
 		Input.action_release(action)
 
 
@@ -206,6 +206,19 @@ func _check_moves() -> void:
 	await _until(func() -> bool: return player.state == Player.State.DASH, 10)
 	await _frames(5)
 	_check("dash durusu, cizgileri", _clip() == &"dash" and _effects().speed_lines.is_playing(), _clip())
+	await _frames(60)
+	await _tap(&"jump", 14)
+	await _tap(&"attack", 3)
+	_check("havada vurus", _clip() == &"air_attack", _clip())
+	await _frames(60)
+	await _tap(&"jump", 18)
+	Input.action_press(&"move_down")
+	await _tap(&"attack", 3)
+	Input.action_release(&"move_down")
+	_check("asagi vurus", _clip() == &"plunge" and player.state == Player.State.PLUNGE, _clip())
+	await _until(player.is_on_floor, 60)
+	await _frames(1)
+	_check("yere carpis ve tozu", _clip() == &"plunge_land" and _effects().dust._grains.size() > 0, _clip())
 	await _frames(60)
 
 
