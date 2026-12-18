@@ -45,7 +45,11 @@ func _process(delta: float) -> void:
 	var air_strike_landed := on_floor and player.state == Player.State.ATTACK and player.combat.move == PlayerCombat.Move.AIR
 	var ground_move := player.state == Player.State.MOVE or air_strike_landed
 	_landing = _landing and on_floor and ground_move
-	if player.state == Player.State.DASH:
+	var climbing := player.state == Player.State.CLIMB and _has_clip(&"ledge_climb")
+	visual.position = player.climb.visual_position() - player.global_position if climbing else Vector2.ZERO
+	if climbing:
+		visual.play(&"ledge_climb")
+	elif player.state == Player.State.DASH:
 		visual.play(&"dash")  # tek kare; havada da yerde de aynı
 	elif player.state == Player.State.PLUNGE and _has_clip(&"plunge"):
 		visual.play(&"plunge", PLUNGE_WINDUP / player.plunge.hang_time)

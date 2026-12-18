@@ -80,6 +80,20 @@ rise_speed = 60.0
 size = 4
 lifetime = 0.4
 
+[sub_resource type="Resource" id="Dust_grab"]
+script = ExtResource("5_burst")
+count = 4
+size = 2
+side_speed = 30.0
+rise_speed = 20.0
+lifetime = 0.24
+
+[sub_resource type="Resource" id="Dust_climb"]
+script = ExtResource("5_burst")
+count = 5
+size = 2
+lifetime = 0.26
+
 [node name="Effects" type="Node2D"]
 process_priority = 1
 script = ExtResource("1_effects")
@@ -89,6 +103,8 @@ run_start_dust = SubResource("Dust_run_start")
 run_stop_dust = SubResource("Dust_run_stop")
 dash_dust = SubResource("Dust_dash")
 slam_dust = SubResource("Dust_slam")
+grab_dust = SubResource("Dust_grab")
+climb_dust = SubResource("Dust_climb")
 
 [node name="Dust" type="Node2D" parent="."]
 script = ExtResource("4_dust")

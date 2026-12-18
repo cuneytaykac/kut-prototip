@@ -1,5 +1,5 @@
 extends "res://tools/demo_gameplay.gd"
-## Kısa tanıtım (~22 sn): test odasında yalnız karakterin hareketleri; düşman yok, ağır vuruş için tek kukla var.
+## Kısa tanıtım (~31 sn): test odasında yalnız karakterin hareketleri; düşman yok, ağır vuruş için tek kukla var.
 ## Çalıştırma ve kullanıcı klasörü koşulu demo_gameplay.gd ile aynı.
 
 const ROOM := "res://scenes/test_room.tscn"
@@ -78,6 +78,19 @@ func _play() -> void:
 	_stage("darbe alma")
 	player.take_damage(1, player.global_position.x + 10.0)
 	await _wait(1.6)
+	_stage("engele kosu")
+	await _run_and_jump(546.0, 0.42)                 # alçak basamak yolu kapatır, üstünden geçer
+	await _run_to(1080.0)
+	_stage("tutunup cikma (saga)")
+	await _climb(&"move_right")
+	_press(&"move_right")                            # öbür yandan iner
+	await _until(player.is_on_floor)
+	await _until(func() -> bool: return not player.is_on_floor())
+	await _until(player.is_on_floor)
+	_release(&"move_right")
+	await _wait(0.5)
+	_stage("tutunup cikma (sola)")
+	await _climb(&"move_left")
 	_stage("olum")
 	var collapse := player.respawn_delay
 	player.respawn_delay = 60.0                      # film, doğuştan önce yerde biter
@@ -85,6 +98,20 @@ func _play() -> void:
 	await _wait(collapse + 1.0)
 	print("SONUC: %.1f sn, alinan darbe %d" % [_elapsed / float(FPS), _hurts])
 	get_tree().quit()
+
+
+## Engele dayanana kadar koşar, kısa zıplar; köşeye tutununca tuşları bırakır
+func _climb(direction: StringName) -> void:
+	_press(direction)
+	await _until(func() -> bool: return player.is_on_wall() and player.is_on_floor())
+	_press(&"jump")
+	await _wait(0.13)
+	_release(&"jump")
+	await _until(func() -> bool: return player.state == Player.State.CLIMB)
+	_stage("  tutundu")
+	_release(direction)
+	await _until(func() -> bool: return player.state != Player.State.CLIMB)
+	await _wait(0.8)
 
 
 ## Tepeye yakın AŞAĞI + vuruş; yere çarpana kadar bekler

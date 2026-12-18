@@ -1,6 +1,6 @@
 extends Node
 ## Oyuncu efektlerinin denetimi ve önizlemesi (pencere açmaz).
-## godot --headless --fixed-fps 60 --path . res://tools/check_player_effects.tscn [-- önizleme.png dash_önizleme.png hava_önizleme.png ağır_önizleme.png]
+## godot --headless --fixed-fps 60 --path . res://tools/check_player_effects.tscn [-- önizleme.png dash_önizleme.png hava_önizleme.png ağır_önizleme.png tutunma_önizleme.png]
 ## Başsız kipte ekran çizilmez: önizleme, oyunun o an gösterdiği kare ve efekt piksellerinden birleştirilir.
 
 const Snapshot := preload("res://tools/player_snapshot.gd")
@@ -13,6 +13,7 @@ const VIEW := Rect2(-34, -54, 76, 60)            ## Yere son basılan noktaya g�
 const DASH_VIEW := Rect2(-46, -46, 144, 54)      ## Dash'in başladığı noktaya göre
 const AIR_VIEW := Rect2(-44, -106, 88, 114)      ## Havadaki vuruşların altındaki zemine göre
 const AIR_ARC := PlayerEffects.AIR_ARC
+const CLIMB_VIEW := Rect2(-38, -50, 76, 80)       ## Tutunulan köşeye göre
 const HEAVY_ARC := PlayerEffects.HEAVY_ARC
 
 ## Karenin sonunda haber verir (animatör, görsel ve efektler işledikten sonra)
@@ -29,6 +30,7 @@ var panels: Array[Image] = []
 var dash_panels: Array[Image] = []
 var air_panels: Array[Image] = []
 var heavy_panels: Array[Image] = []
+var climb_panels: Array[Image] = []
 var failed := 0
 var passed := 0
 
@@ -53,6 +55,9 @@ func _run() -> void:
 	await _check_plunge_exits()
 	await _check_heavy()
 	await _check_heavy_exits()
+	await _check_climb()
+	await _check_climb_refusals()
+	await _check_climb_exits()
 	await _check_hurt_and_death()
 	await _check_missing_clips()
 	await _check_gameplay_unchanged()
@@ -63,6 +68,7 @@ func _run() -> void:
 		_save_preview(args[1], dash_panels, 2)
 		_save_preview(args[2], air_panels, 4)
 		_save_preview(args[3], heavy_panels, 4)
+		_save_preview(args[4], climb_panels, 5)
 	print("SONUC: %d gecti, %d kaldi" % [passed, failed])
 	get_tree().quit(1 if failed else 0)
 
@@ -724,6 +730,235 @@ func _moved_on(action: StringName) -> bool:
 	return false
 
 
+# ---------------- Tutunup çıkma ----------------
+
+const BLOCK := Rect2(1108, 190, 64, 48)          ## Test odasındaki yüksek blok
+
+
+func _climbing() -> bool:
+	return player.state == Player.State.CLIMB
+
+
+## Engele dayanıp kısa zıplar; toward 0: yön tuşu yok. Tuş basılı kalır.
+func _hop(x: float, toward: float, frames: int = 8, floor_y: float = 238.0) -> void:
+	_release()
+	await _frames(20)
+	player.global_position = Vector2(x, floor_y)
+	player.velocity = Vector2.ZERO
+	await _frames(20)
+	if toward != 0.0:
+		Input.action_press(&"move_right" if toward > 0.0 else &"move_left")
+	Input.action_press(&"jump")
+	await _frames(frames)
+	Input.action_release(&"jump")
+
+
+## Tutundu mu; tutunmadıysa yere inene kadar bekler
+func _grabs() -> bool:
+	for i in 60:
+		if _climbing():
+			return true
+		if player.is_on_floor():
+			return false
+		await late.done
+	return false
+
+
+func _solid(rect: Rect2, one_way: bool = false) -> StaticBody2D:
+	var body := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = rect.size
+	shape.shape = box
+	shape.one_way_collision = one_way
+	body.add_child(shape)
+	body.position = rect.get_center()
+	room.add_child(body)
+	return body
+
+
+func _snap_climb() -> void:
+	var corner := player.climb.corner
+	var panel := Image.create_empty(int(CLIMB_VIEW.size.x) * ZOOM, int(CLIMB_VIEW.size.y) * ZOOM, false, Image.FORMAT_RGBA8)
+	panel.fill(Color(0.16, 0.18, 0.24))
+	var block := Rect2((Vector2(0.0 if player.climb.side > 0.0 else -64.0, 0.0) - CLIMB_VIEW.position) * ZOOM, Vector2(64, 48) * ZOOM)
+	Snapshot.blend(panel, block, Color(0.42, 0.43, 0.45))
+	Snapshot.paint(panel, player, (player.global_position - corner - CLIMB_VIEW.position) * ZOOM, ZOOM)
+	climb_panels.append(panel)
+
+
+func _inside_block() -> bool:
+	var box := Rect2(player.global_position + Vector2(-7, -30), Vector2(14, 30)).grow(-0.2)
+	return box.intersects(BLOCK)
+
+
+func _check_climb() -> void:
+	await _open()
+	for node: Node in room.get_children():
+		if node is Enemy:
+			node.free()                                # ölçüm darbeyle bölünmesin
+	var climb := player.climb
+	for toward: float in [1.0, -1.0]:
+		var name := "saga" if toward > 0.0 else "sola"
+		var wall := BLOCK.position.x if toward > 0.0 else BLOCK.end.x
+		await _hop(wall - 7.2 * toward, toward)
+		var speed := [0.0, 0.0]
+		for i in 60:
+			speed[0] = player.velocity.y
+			speed[1] = player.global_position.y
+			if _climbing():
+				break
+			await get_tree().physics_frame
+		_check("%s: tutunur" % name, _climbing(), player.state)
+		_release()
+		var height: float = speed[1] - BLOCK.position.y
+		_check("%s: kose 10-22 birim yukaridayken" % name, climb.corner == Vector2(wall, BLOCK.position.y) and height >= climb.min_height - 2.0 and height <= climb.max_height + 2.0, "%.1f" % height)
+		await late.done
+		var frames := {}
+		var inside := false
+		var anchored := true
+		var jumped := 0.0
+		var last := player.global_position
+		var dust := 0
+		var ticks := 0
+		while _climbing() and ticks < 60:
+			if not frames.has(player.visual.frame):
+				_snap_climb()
+			frames[player.visual.frame] = true
+			inside = inside or _inside_block()
+			if climb._elapsed >= climb.blend_time:
+				anchored = anchored and player.visual.global_position.is_equal_approx(climb.target)
+			dust = maxi(dust, _grains())
+			jumped = maxf(jumped, player.global_position.distance_to(last))
+			last = player.global_position
+			await late.done
+			ticks += 1
+		_check("%s: klip bastan sona, ~300 ms" % name, player.visual.clip.clip_name != &"jump_fall" and frames.size() >= 9 and frames.has(0) and frames.has(9) and absf(ticks / 60.0 - 0.3) < 0.04, [frames.keys(), roundi(ticks * 1000.0 / 60.0)])
+		_check("%s: gorsel kokte sabit, govde engele girmez, kamera sicramaz" % name, anchored and not inside and jumped < 5.0, "%.1f birim/kare" % jumped)
+		_check("%s: blogun ustunde durur" % name, player.is_on_floor() and player.global_position.distance_to(climb.target) < 0.2 and player.state == Player.State.MOVE, player.global_position)
+		_check("%s: tutunma ve varis tozu" % name, dust >= effects.climb_dust.count and dust <= effects.climb_dust.count + effects.grab_dust.count, dust)
+		await _frames(2)
+		_check("%s: bitince bekleme, gorsel yerinde" % name, player.visual.clip.clip_name == &"idle" and player.visual.position == Vector2.ZERO, player.visual.clip.clip_name)
+	# Kule: alçak tavanın üstünden
+	await _hop(1274.0 - 20.0, 1.0, 3, 144.0)
+	_check("kuleye tavanin ustunden tutunur", await _grabs() and player.climb.corner == Vector2(1274, 118), player.climb.corner)
+	await _frames(40)
+
+
+func _check_climb_refusals() -> void:
+	var left := BLOCK.position.x - 7.2
+	await _hop(left, 0.0)
+	_check("tutunmaz: yon tusu yok", not await _grabs())
+	await _hop(left, 1.0)
+	Input.action_release(&"move_right")
+	Input.action_press(&"move_left")
+	_check("tutunmaz: ters yon", not await _grabs())
+	await _hop(left, 1.0)
+	Input.action_press(&"move_down")
+	_check("tutunmaz: asagi basili", not await _grabs())
+	await _hop(left, 1.0, 1)
+	_check("tutunmaz: kose cok yukarida", not await _grabs())
+	# Hızla yükselirken köşenin hizasından geçer, tutunmadan üstüne çıkar
+	_release()
+	await _hop(left, 1.0, 30)
+	var rising := false
+	var on_top := false
+	for i in 40:
+		rising = rising or _climbing()
+		on_top = on_top or (player.is_on_floor() and absf(player.global_position.y - BLOCK.position.y) < 0.2)
+		await late.done
+	_check("tam ziplama eskisi gibi dogrudan uste varir", on_top and not rising, [on_top, rising])
+	# İnce platformlar: test odasındaki 12 birimlikler, oyundaki 16 birimlikler
+	await _hop(268.0 - 7.2, 1.0, 5)
+	_check("tutunmaz: ince platform", not await _grabs())
+	var extra := _solid(Rect2(60, 222, 48, 16))
+	await _hop(52.8, 1.0, 1)
+	_check("tutunmaz: bir karoluk alcak basamak", not await _grabs())
+	extra.free()
+	extra = _solid(Rect2(60, 190, 48, 48), true)
+	await _hop(52.8, 1.0)
+	_check("tutunmaz: tek yonlu platform", not await _grabs())
+	extra.free()
+	extra = _solid(Rect2(60, 190, 12, 48))
+	await _hop(52.8, 1.0)
+	_check("tutunmaz: ustu ayaga dar", not await _grabs())
+	extra.free()
+	extra = _solid(Rect2(1112, 150, 40, 12))         # bloğun üstünde 28 birim boşluk kalır
+	await _hop(left, 1.0)
+	_check("tutunmaz: ustte ayakta duracak yer yok", not await _grabs())
+	extra.free()
+	# Vuruş, yere çakış, dash, darbe
+	for action: StringName in [&"attack", &"plunge", &"dash", &"hurt"]:
+		await _hop(left, 1.0)
+		await _until(func() -> bool: return player.velocity.y > -90.0, 30)
+		if action == &"hurt":
+			player.take_damage(1, player.global_position.x - 10.0)
+		elif action == &"plunge":
+			_press_plunge()
+		else:
+			_tap(action)
+		var before := player.state
+		var wrong := false
+		var seen := {}
+		for i in 40:
+			await get_tree().physics_frame
+			seen[player.state] = true
+			wrong = wrong or (_climbing() and before in [Player.State.DASH, Player.State.PLUNGE, Player.State.HURT])
+			before = player.state
+		_check("tutunma %s hareketini kesmez" % action, not wrong and seen.size() >= 2, seen.keys())
+	_release()
+	await _frames(60)
+	player.climb.ledge_climb_enabled = false
+	await _hop(left, 1.0)
+	_check("ayar kapaliyken tutunmaz", not await _grabs())
+	player.climb.ledge_climb_enabled = true
+
+
+func _check_climb_exits() -> void:
+	var left := BLOCK.position.x - 7.2
+	# Üste varınca yön, zıplama ve dash hemen çalışır; daha erken çalışmaz
+	for action: StringName in [&"move_right", &"move_left", &"jump", &"dash"]:
+		await _hop(left, 1.0)
+		await _grabs()
+		_release()
+		var ticks := 0
+		while _climbing() and ticks < 40:
+			if ticks == 13 or (ticks < 13 and action.begins_with("move")):
+				Input.action_press(action)
+			await get_tree().physics_frame
+			ticks += 1
+		await _frames(2)
+		var started := absf(player.velocity.x) > 20.0 if action != &"jump" else player.velocity.y < 0.0
+		_check("cikistan sonra hemen: %s" % action, started and ticks >= 15 and ticks <= 18 and (action != &"move_right" or player.visual.clip.clip_name == &"run"), "%d ms, %s" % [roundi(ticks * 1000.0 / 60.0), player.visual.clip.clip_name])
+	# Darbe her anında keser, gövde sıkışmaz
+	var clean := true
+	for moment: int in [2, 6, 10, 14]:
+		_release()
+		await _frames(70)
+		await _hop(left, 1.0)
+		await _grabs()
+		_release()
+		await _frames(moment)
+		player._iframe_timer = 0.0
+		player.health.fill()
+		player.take_damage(1, player.global_position.x + 10.0)
+		clean = clean and player.state == Player.State.HURT and not _inside_block()
+		await _frames(3)
+		clean = clean and player.visual.clip.clip_name == &"hurt" and player.visual.position == Vector2.ZERO
+		await _frames(60)
+		clean = clean and player.state == Player.State.MOVE and player.is_on_floor() and not _inside_block()
+	_check("darbe cikisi keser, govde sikismaz", clean)
+	# Oda değişimi
+	await _frames(40)
+	await _hop(left, 1.0)
+	await _grabs()
+	_release()
+	await _frames(4)
+	player.place_at(Vector2(140, 238))
+	await _frames(30)
+	_check("isinlanma cikisi birakir", player.state == Player.State.MOVE and player.global_position.distance_to(Vector2(140, 238)) < 1.0, player.global_position)
+
+
 func _check_hurt_and_death() -> void:
 	await _open()
 	player.global_position = Vector2(140.0, 238.0)
@@ -809,7 +1044,7 @@ func _check_missing_clips() -> void:
 	var all := sprites.clips.duplicate()
 	var kept: Array[CharacterClip] = []
 	for clip: CharacterClip in all:
-		if not clip.clip_name in [&"air_attack", &"plunge", &"plunge_land", &"hurt", &"death", &"heavy_windup", &"heavy", &"heavy_rec"]:
+		if not clip.clip_name in [&"air_attack", &"plunge", &"plunge_land", &"hurt", &"death", &"heavy_windup", &"heavy", &"heavy_rec", &"ledge_climb"]:
 			kept.append(clip)
 	sprites.clips = kept
 	await _open()
@@ -831,6 +1066,15 @@ func _check_missing_clips() -> void:
 		shown[player.visual.clip.clip_name] = true
 		await late.done
 	_release()
+	var after := shown.keys()
+	await _hop(BLOCK.position.x - 7.2, 1.0)
+	var hung := await _grabs()
+	_release()
+	await _frames(40)
+	_check("tutunma klibi yoksa da cikar", hung and absf(player.global_position.y - BLOCK.position.y) < 0.2, player.global_position)
+	shown.clear()
+	for clip_name: StringName in after:
+		shown[clip_name] = true
 	_check("agir vurus klibi yoksa 1. vurusunki", struck and shown.keys() == [&"attack_1", &"attack_1_rec"], shown.keys())
 	shown.clear()
 	player.take_damage(1, player.global_position.x + 10.0)

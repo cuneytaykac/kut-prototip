@@ -412,6 +412,8 @@ func _check_all_rooms() -> void:
 	for index: int in game.main_order:
 		await _go_to_room(index)
 		await _skip_menus()
+		if game.loader.level_id(index) == "Room3_SealStone":
+			await _check_climb()
 		_check("oda %s: karakter cizilir, yerde durur" % game.loader.level_id(index), player.visual.is_visible_in_tree() and player.is_on_floor(), _clip())
 	var boss := game._room_boss
 	player._iframe_timer = 1.0
@@ -423,6 +425,27 @@ func _check_all_rooms() -> void:
 	player.visible = true
 	_snap()
 	_check("boss odasi: diyalog gecilir, oyun surer", not get_tree().paused and is_instance_valid(boss))
+
+
+## Oyun odasında 32 birimlik bloğa kısa zıplayışla tutunur (bloğun sol yüzü x 432, üstü y 208)
+func _check_climb() -> void:
+	game._defeat_room_enemies()
+	player._iframe_timer = 5.0
+	player.global_position = Vector2(424, 240)
+	player.velocity = Vector2.ZERO
+	await _frames(10)
+	Input.action_press(&"move_right")
+	await _tap(&"jump", 4)
+	var climbed := await _until(func() -> bool: return player.state == Player.State.CLIMB, 40)
+	await _frames(8)
+	_check("odadaki bloga tutunur", climbed and _clip() == &"ledge_climb", _clip())
+	player.visible = true
+	_snap()
+	Input.action_release(&"move_right")
+	await _until(func() -> bool: return player.state != Player.State.CLIMB, 30)
+	player._iframe_timer = 0.0
+	_check("blogun ustune cikar", player.is_on_floor() and absf(player.global_position.y - 208.0) < 0.2, player.global_position)
+	await _frames(30)
 
 
 func _check_menu_and_back() -> void:

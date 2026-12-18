@@ -18,6 +18,8 @@ const HEAVY_ARC := 4                            ## Ağır vuruşun izi
 @export var run_stop_dust: DustBurst
 @export var dash_dust: DustBurst
 @export var slam_dust: DustBurst                ## Aşağı vuruş yere çarpınca (iniş tozunun yerine)
+@export var grab_dust: DustBurst                ## Engelin kenarına tutununca
+@export var climb_dust: DustBurst               ## Engelin üstüne varınca
 @export var land_min_fall_speed: float = 150.0  ## Daha yavaş inişte toz kalkmaz (animatörün çömelme eşiği)
 @export var still_speed: float = 8.0            ## Bunun altı "duruyor" sayılır (birim/sn)
 @export var still_time: float = 0.08            ## Koşu tozu için önce en az bu kadar durmuş olmalı
@@ -46,6 +48,9 @@ func _ready() -> void:
 	var plunge := player.get_node("Plunge") as PlayerPlunge
 	plunge.dive_started.connect(_on_dive_started)
 	plunge.landed.connect(_on_plunge_landed)
+	var climb := player.get_node("LedgeClimb") as PlayerLedgeClimb
+	climb.grabbed.connect(func(corner: Vector2) -> void: dust.emit_burst(grab_dust, corner, 0.0))
+	climb.arrived.connect(func(foot: Vector2) -> void: dust.emit_burst(climb_dust, foot, 0.0))
 	combat.slash.self_modulate.a = 0.0  # geçici beyaz dikdörtgenin yerini iz alır
 	Events.room_entered.connect(_on_room_entered)
 

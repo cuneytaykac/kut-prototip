@@ -14,7 +14,7 @@ static func paint(image: Image, player: Player, origin: Vector2, zoom: int) -> v
 	_paint_rects(image, (player.get_node("SpeedLines") as SpeedLines).pixels(), offset, zoom)
 	_paint_rects(image, (player.get_node("DiveLines") as SpeedLines).pixels(), offset, zoom)
 	if player.visible:
-		_paint_body(image, player, origin, zoom)
+		_paint_body(image, player, origin + player.visual.position * zoom, zoom)
 	var effects := player.get_node("Effects") as PlayerEffects
 	_paint_rects(image, effects.dust.pixels(), offset, zoom)
 	var trail := effects.trail.pixels()

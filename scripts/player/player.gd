@@ -1,7 +1,7 @@
 class_name Player
 extends CharacterBody2D
 ## R5 — Oyuncu koordinatörü. Durum makinesi + bileşenler:
-##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerPlunge (aşağı vuruş) · PlayerFx (görsel geri bildirim)
+##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerPlunge (aşağı vuruş) · PlayerLedgeClimb (tutunup çıkma) · PlayerFx (görsel geri bildirim)
 ##   PlayerVisual (katmanlı karakter) · PlayerAnimator (hangi hareket oynar)
 ##   Health · CorruptionMeter (Kara İz) · SparkWallet (Kut Kıvılcımı) · Hurtbox
 ## Değişiklikleri Events'e bildirir (HUD vb. oyuncuyu aramaz). Totem etkileri Loadout'tan okunur.
@@ -9,7 +9,7 @@ extends CharacterBody2D
 
 signal died  ## Dünya bağlıysa koşuyu bitirir; bağlı değilse (test odası) yerinde doğulur
 
-enum State { MOVE, DASH, ATTACK, HURT, SOOTHE, DEAD, PLUNGE }
+enum State { MOVE, DASH, ATTACK, HURT, SOOTHE, DEAD, PLUNGE, CLIMB }
 
 @export var use_character_visual: bool = false  ## Açık: demirci çırağı görünür; kapalı: renkli kutu
 
@@ -43,6 +43,7 @@ var _speed_buff_timer: float = 0.0    ## Yel Adımı: dash sonrası hız
 @onready var dash: PlayerDash = $Dash
 @onready var combat: PlayerCombat = $Combat
 @onready var plunge: PlayerPlunge = $Plunge
+@onready var climb: PlayerLedgeClimb = $LedgeClimb
 @onready var fx: PlayerFx = $Fx
 @onready var health: Health = $Health
 @onready var corruption: CorruptionMeter = $Corruption
@@ -53,6 +54,7 @@ var _speed_buff_timer: float = 0.0    ## Yel Adımı: dash sonrası hız
 @onready var _animator: PlayerAnimator = $Animator
 @onready var _body: ColorRect = $Body
 @onready var _eye: ColorRect = $Eye
+@onready var _shape: CollisionShape2D = $CollisionShape2D
 
 
 func _ready() -> void:
@@ -144,6 +146,14 @@ func _physics_process(delta: float) -> void:
 			if is_on_floor():
 				_land_plunge()
 			return
+		State.CLIMB:
+			if not climb.accepts_input() or not (dir != 0.0 or movement.wants_jump() or dash.can_start(on_floor)):
+				if climb.process(self, delta):
+					state = State.MOVE
+				return
+			state = State.MOVE  # ayaklar üstte: aşağıdaki serbest hareket aynı karede başlar
+			if dir != 0.0:
+				facing = signf(dir)
 
 	# MOVE: dash, vuruş ya da serbest hareket
 	if dash.can_start(on_floor):
@@ -167,6 +177,10 @@ func _physics_process(delta: float) -> void:
 		state = State.ATTACK
 		_process_attack(delta, on_floor, dir)
 		move_and_slide()
+		return
+	if not on_floor and not movement.wants_jump() and not Input.is_action_pressed("move_down") and climb.try_start(self, _shape, dir, facing):
+		facing = climb.side
+		state = State.CLIMB
 		return
 	var speed_mult := 1.25 if _speed_buff_timer > 0.0 else 1.0
 	movement.process_free_move(self, delta, on_floor, dir, speed_mult)
@@ -340,6 +354,8 @@ func set_max_hp(value: int) -> void:
 func place_at(pos: Vector2) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
+	if state == State.CLIMB:
+		state = State.MOVE  # çıkış eski odanın köşesine göreydi
 	spawn_position = pos
 	camera.reset_smoothing.call_deferred()
 

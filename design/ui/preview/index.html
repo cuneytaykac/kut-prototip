@@ -18,6 +18,7 @@ time{display:inline-block;background:var(--kusak);color:#fff;font-weight:600;fon
 .bas p{margin:8px 0 0;color:var(--soft);max-width:62ch}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:22px}
 .not{margin:24px 0 0;max-width:62ch;font-size:18px}
+ul{margin:18px 0 0;padding-left:22px;max-width:62ch;font-size:18px}li+li{margin-top:8px}
 figure{margin:0}.genis{grid-column:1/-1}
 figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 img{display:block;width:100%;height:auto;image-rendering:pixelated}
@@ -39,8 +40,17 @@ dialog[open]{display:flex;flex-direction:column}
 <dialog aria-label="Büyük görüntü"><div id="kaydir"><img alt=""></div><button id="kapat" type="button">Kapat</button></dialog>
 <script>{
 // YENİ DEĞİŞİKLİK: bu listenin EN BAŞINA ekle. Dosyayı gorsel/ klasörüne koy.
-// Görüntü: [dosya, en, boy, başlık, tek satır açıklama, geniş mi]
+// Görüntü: [dosya, en, boy, başlık, tek satır açıklama, geniş mi (2: geniş, dokununca gerçek tam boy)]. Görsel yerine liste:[...] de olur.
 const degisiklikler=[
+ {tarih:'2026-12-19',yazi:'19 Aralık 2026, gece',baslik:'İLK DÜŞMAN için üç görünüş seçeneği: SEÇİM BEKLİYOR',gorsel:[
+  ['ilk_dusman_secenekler.png',2160,1600,'A, B, C','A sis kurdu, B demir dağın kurdu, C Erlik’in bekçisi. Altta çırağın yanında oyundaki boyları, koyu zeminde hâlleri ve gölgeleri var. Tam boy için dokun.',2]],
+  not:'Öneri A: koyu zeminde en iyi okunan, rengi çıraktan net ayrılıyor. B’nin koru çırağın Kor’uyla karışıyor; C koyu zeminde kayboluyor. Seçilene göre hareketleri yapılacak.'},
+ {tarih:'2026-12-19',yazi:'19 Aralık 2026, gece',baslik:'Engele tutunup çıkma OYUNDA (test odası çekimi)',gorsel:[
+  ['oyun_tutunma.gif',1080,322,'Gerçek hız','Gerçek hız: önce sağa, sonra sola tutunup çıkış. Yakından görmek için dokun.',1],
+  ['oyun_tutunma_yavas.gif',1080,322,'Yavaş','İlk tutunma, 4 kat yavaş.',1],
+  ['demirci_tutunma_onizleme.png',2250,1950,'Kareler','Videodan seçilen kareler.',1]],
+  not:'Ayrı tuş yok: havadayken bir kenara doğru gidince kendiliğinden tutunup çıkar (0,3 sn). Tam zıplama bu bloklara zaten çıktığı için yalnız kısa ya da geç zıplayışta görünür. Asılı ince platformlara tutunmuyor (karar bekliyor). Tek ayarla kapatılabilir.'},
+ {tarih:'2026-12-19',yazi:'19 Aralık 2026, gece',baslik:'Küçük düzeltmeler',liste:['Darbe alırken karakter artık yanıp sönmüyor, hareket tam görünüyor.','Savrulma bitene kadar darbe duruşu kalıyor.','Yere inince havada vuruş duruşu kesiliyor.','Ayarlara Aşağı tuşu eklendi.']},
  {tarih:'2026-12-19',yazi:'19 Aralık 2026',baslik:'Ağır vuruş OYUNDA (test odası çekimi)',gorsel:[
   ['oyun_agir_vurus.gif',1440,339,'Gerçek hız','Oyundan çekim, gerçek hız: üçlü kombonun son vuruşu, kuklaya koşu, ardından ağır vuruş. Yakından görmek için dokun.',1],
   ['oyun_agir_vurus_yavas.gif',1440,339,'Yavaş','Tuşa basınca çıkan ilk vuruş ve ardından ağır vuruş, 4 kat yavaş.',1],
@@ -75,10 +85,10 @@ const hareketler=[
  ['demirci_jump_video_oyun.gif',640,826,'Zıplama','Yükselme, düşme ve iniş; solda video, sağda oyun.'],
  ['demirci_kombo_video_oyun.gif',940,406,'Vuruşlar','Solda video, sağda oyun; en sondaki ağır vuruş.'],
 ];
-const kart=([d,w,h,b,y,g])=>`<figure${g?' class="genis"':''}><button type="button" aria-label="${b}: büyüt"><img src="gorsel/${d}" width="${w}" height="${h}" loading="lazy" alt="${b}. ${y}"></button><figcaption><b>${b}</b>${y}</figcaption></figure>`;
-document.querySelector('#son').innerHTML=degisiklikler.map(k=>`<article><div class="bas"><time datetime="${k.tarih}">${k.yazi}</time><h2>${k.baslik}</h2>${k.ozet?`<p>${k.ozet}</p>`:''}</div><div class="grid">${k.gorsel.map(kart).join('')}</div>${k.not?`<p class="not">${k.not}</p>`:''}</article>`).join('');
+const kart=([d,w,h,b,y,g])=>`<figure${g?' class="genis"':''}><button type="button"${g>1?' data-tam':''} aria-label="${b}: büyüt"><img src="gorsel/${d}" width="${w}" height="${h}" loading="lazy" alt="${b}. ${y}"></button><figcaption><b>${b}</b>${y}</figcaption></figure>`;
+document.querySelector('#son').innerHTML=degisiklikler.map(k=>`<article><div class="bas"><time datetime="${k.tarih}">${k.yazi}</time><h2>${k.baslik}</h2>${k.ozet?`<p>${k.ozet}</p>`:''}</div>${k.gorsel?`<div class="grid">${k.gorsel.map(kart).join('')}</div>`:''}${k.liste?`<ul>${k.liste.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${k.not?`<p class="not">${k.not}</p>`:''}</article>`).join('');
 document.querySelector('#tum .grid').innerHTML=hareketler.map(kart).join('');
 const pen=document.querySelector('dialog'),buyuk=pen.querySelector('img');
-document.querySelector('main').addEventListener('click',e=>{const i=e.target.closest('figure button')?.firstChild;if(!i)return;buyuk.src=i.src;buyuk.alt=i.alt;const w=+i.getAttribute('width'),serit=w/i.getAttribute('height')>4,k=buyuk.parentNode;buyuk.style.setProperty('--en',Math.min(w,serit?w:1400)+'px');pen.showModal();/* geniş şeritte ortadaki karakterden başla */if(serit)k.scrollLeft=(k.scrollWidth-k.clientWidth)/2});
+document.querySelector('main').addEventListener('click',e=>{const i=e.target.closest('figure button')?.firstChild;if(!i)return;buyuk.src=i.src;buyuk.alt=i.alt;const w=+i.getAttribute('width'),serit=w/i.getAttribute('height')>3,k=buyuk.parentNode;buyuk.style.setProperty('--en',Math.min(w,serit||'tam' in i.parentNode.dataset?w:1400)+'px');pen.showModal();/* geniş şeritte ortadaki karakterden başla */k.scrollTo(serit?(k.scrollWidth-k.clientWidth)/2:0,0)});
 document.querySelector('#kapat').addEventListener('click',()=>pen.close());
 }</script></body></html>
