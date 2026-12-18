@@ -381,11 +381,21 @@ func _check_air_attack() -> void:
 	await _jump_at(140.0, 0.0)
 	await _until(func() -> bool: return player.global_position.y > 238.0 - 22.0 and player.velocity.y > 0.0, 60)
 	_tap(&"attack")
-	await _until(player.is_on_floor, 60)
+	var air_frames := 0
+	while not player.is_on_floor() and air_frames < 60:
+		await late.done
+		air_frames += int(player.visual.clip.clip_name == &"air_attack")
 	var grounded := 0
+	var ground_clips := {}
+	var phases: Array[PlayerCombat.Phase] = []
 	while player.state == Player.State.ATTACK and grounded < 60:
+		ground_clips[player.visual.clip.clip_name] = true
+		if not player.combat.phase in phases:
+			phases.append(player.combat.phase)
 		await late.done
 		grounded += 1
+	_check("inince hava durusu kesilir", ground_clips.keys() == [&"jump_land"] and air_frames > 0, ground_clips.keys())
+	_check("inince havada vurusun asamalari surer", phases.slice(0, 2) == [PlayerCombat.Phase.STARTUP, PlayerCombat.Phase.ACTIVE], phases)
 	_check("inince toparlanma beklenmez", grounded <= 9, "%d ms" % roundi(grounded * 1000.0 / 60.0))
 	await _frames(30)
 	# İsabet
@@ -723,14 +733,41 @@ func _check_hurt_and_death() -> void:
 	_check("darbe: kendi klibi bastan", player.visual.clip.clip_name == &"hurt" and player.visual.frame == 0, player.visual.clip.clip_name)
 	var last := 0
 	var final := 0
+	var hidden := 0
 	while player.state == Player.State.HURT:
+		hidden += int(not player.visible)
 		if player.visual.frame != last:
-			player.visible = true                    # yanıp sönmenin görünen anı
 			_snap_air()
 		last = player.visual.frame
 		final = player.visual.clip.frame_count() - 1
 		await late.done
 	_check("darbe klibi sersemleme suresine sigar", last == final, [last, final])
+	_check("sersemlerken yanip sonme yok", hidden == 0, hidden)
+	var held := {}
+	var air := 0
+	while not player.is_on_floor() and air < 60:
+		held[[player.visual.clip.clip_name, player.visual.frame]] = true
+		await late.done
+		air += 1
+	_check("savrulma bitene kadar darbenin son karesi", air > 3 and held.keys() == [[&"hurt", final]], [air, held.keys()])
+	var blinks := 0
+	var left := roundi(player._iframe_timer * 60.0)
+	for i in 60:
+		var shown := player.visible
+		await late.done
+		blinks += int(player.visible != shown)
+	_check("sonra dokunulmazlik boyunca yanip soner", blinks >= 5 and player.visible, [blinks, left])
+	# Savrulurken kontrol geri gelir: dash ve vuruş hareketi hemen görünür
+	player.take_damage(1, player.global_position.x + 10.0)
+	await _until(func() -> bool: return player.state == Player.State.MOVE, 40)
+	_tap(&"attack")
+	_check("savrulurken vurus gorunur", await _until(func() -> bool: return player.visual.clip.clip_name == &"air_attack", 4), player.visual.clip.clip_name)
+	await _frames(90)
+	# Yüksekten düşerken darbe duruşunda kalmaz
+	player.global_position.y = 120.0
+	player.take_damage(1, player.global_position.x + 10.0)
+	await _until(func() -> bool: return player.visual.clip.clip_name == &"jump_fall", 60)
+	_check("uzun dususte dusme durusu", player.visual.clip.clip_name == &"jump_fall" and not player.is_on_floor(), player.visual.clip.clip_name)
 	await _frames(90)
 	await _watch_death("yerde")
 	await _jump_at(140.0, 60.0)

@@ -14,7 +14,7 @@ enum State { MOVE, DASH, ATTACK, HURT, SOOTHE, DEAD, PLUNGE }
 @export var use_character_visual: bool = false  ## Açık: demirci çırağı görünür; kapalı: renkli kutu
 
 @export_group("Can")
-@export var hurt_iframes: float = 0.8        ## Hasar sonrası dokunulmazlık (karakter yanıp söner)
+@export var hurt_iframes: float = 0.8        ## Hasar sonrası dokunulmazlık (sersemleme bitince karakter yanıp söner)
 @export var hurt_stun: float = 0.25          ## Hasar sonrası kontrolün kısa süre kaybı
 @export var hurt_knockback: Vector2 = Vector2(150, -150)
 @export var respawn_delay: float = 1.3        ## Ölümden doğuşa süre; ölüm klibi kadar (eskisi 0.6)
@@ -254,8 +254,8 @@ func _process(_delta: float) -> void:
 	_body.modulate = tint
 	if visual:
 		visual.set_tint(tint)
-	# Dokunulmazlıkta yanıp sönme
-	visible = state == State.DEAD or _iframe_timer <= 0.0 or int(_iframe_timer * 20.0) % 2 == 0
+	# Dokunulmazlıkta yanıp sönme; sersemlerken değil, darbe hareketi görünsün
+	visible = state == State.DEAD or state == State.HURT or _iframe_timer <= 0.0 or int(_iframe_timer * 20.0) % 2 == 0
 
 
 func is_invulnerable() -> bool:

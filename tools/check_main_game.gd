@@ -43,6 +43,7 @@ func _run() -> void:
 	await _check_dialog()
 	_check_look()
 	await _check_moves()
+	await _check_rebind()
 	await _check_room_exit()
 	await _check_fight()
 	await _check_hurt()
@@ -229,6 +230,46 @@ func _check_moves() -> void:
 	await _frames(60)
 
 
+## Ayarlar ekranındaki "Aşağı" satırı: yeni tuş çalışır, eskisi bırakılır, varsayılana dönülür
+func _check_rebind() -> void:
+	var panel := SettingsPanel.new()
+	panel.tab = SettingsPanel.TABS.find("Kontroller")
+	panel.visible = false                            # başsız kipte tuş adı okunamaz, çizmesin
+	game.add_child(panel)
+	var rows := panel._rows()
+	var index := -1
+	for i in rows.size():
+		if rows[i].id == &"move_down":
+			index = i
+	_check("ayarlarda Asagi satiri var", index >= 0 and Settings.primary_key(&"move_down") == KEY_S, index)
+	_check("satirlar ipucu yazisina binmez", SettingsPanel.ROW_Y + (rows.size() - 1) * SettingsPanel.ROW_H <= 226.0, rows.size())
+	panel._activate(rows[index])
+	await _key(KEY_X)
+	_check("Asagi yeni tusa atanir", Settings.primary_key(&"move_down") == KEY_X and panel._capturing == &"")
+	panel.queue_free()
+	await _frames(30)
+	_check("yeni tusla asagi vurus", await _plunges_with(KEY_X))
+	_check("eski tus artik asagi degil", not await _plunges_with(KEY_S))
+	_check("ok tusu yedek kalir", await _plunges_with(KEY_DOWN))
+	Settings.reset_keys()
+	_check("varsayilana donulur", await _plunges_with(KEY_S))
+
+
+func _plunges_with(code: Key) -> bool:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = true
+	await _tap(&"jump", 18)
+	Input.parse_input_event(event)
+	await _tap(&"attack", 3)
+	var plunged := player.state == Player.State.PLUNGE
+	event = event.duplicate() as InputEventKey
+	event.pressed = false
+	Input.parse_input_event(event)
+	await _frames(70)
+	return plunged
+
+
 ## Koşarak çıkışa girer: yeni odada eski efekt ya da sahte "duruş" tozu kalmamalı
 func _check_room_exit() -> void:
 	var exit: RoomExit = null
@@ -297,19 +338,19 @@ func _check_hurt() -> void:
 	_check("kurt isirir: can azalir, hasar durumu", player.health.hp == hp - 1 and player.state == Player.State.HURT, player.health.hp)
 	_check("karakter kizarir", _overlay() > 0.3, _overlay())
 	await _frames(4)
-	var blinked := player.visible
-	player.visible = true                            # yanıp sönmenin görünen anı
 	_snap()
-	player.visible = blinked
 	var clips := {}
 	var blinks := 0
+	var stunned_hidden := 0
 	var last := player.visible
 	for i in 60:
 		if player.state == Player.State.HURT:
 			clips[_clip()] = true
+			stunned_hidden += int(not player.visible)
 		blinks += int(player.visible != last)
 		last = player.visible
 		await _frames(1)
+	_check("sersemlerken karakter hep gorunur", stunned_hidden == 0, stunned_hidden)
 	_check("hasar sirasinda yalniz darbe hareketi", clips.keys() == [&"hurt"], clips.keys())
 	_check("yanip soner, sonra gorunur kalir", blinks >= 6 and player.visible, blinks)
 	_check("kizarma soner", _overlay() == 0.0, _overlay())

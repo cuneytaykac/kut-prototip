@@ -15,6 +15,7 @@ const BUSES: Array[String] = ["Master", "Music", "SFX"]
 const REBINDABLE: Array[Dictionary] = [
 	{"action": &"move_left", "label": "Sola git"},
 	{"action": &"move_right", "label": "Sağa git"},
+	{"action": &"move_down", "label": "Aşağı"},
 	{"action": &"jump", "label": "Zıpla"},
 	{"action": &"dash", "label": "Dash"},
 	{"action": &"attack", "label": "Vuruş"},

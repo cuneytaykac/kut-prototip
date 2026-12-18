@@ -8,6 +8,7 @@ Kaynak: art_src/character/anim/demirci_{idle,run,gecis}_katman/ (demirci_video_k
         demirci_{attack_1,attack_2,attack_3,heavy}*_katman/ (demirci_kombo_video_katman.py üretir)
         demirci_{air_attack,down_attack,down_land}_katman/ (demirci_hava_video_katman.py üretir)
         demirci_{hurt,death}_katman/ (demirci_darbe_video_katman.py üretir)
+        demirci_ledge_climb_katman/ (demirci_tutunma_video_katman.py üretir)
 Çıktı:  assets/character/player_demirci/ (katman görselleri, klipler, player_sprites.tres)
 Zıplama, düşme ve iniş zıplama videosundandır; yükselme ve düşme son karesinde durur. Eski kam çırağına dokunmaz.
 """
@@ -37,7 +38,7 @@ MOVES = {"idle": ("demirci_idle_katman", 0.0), "run": ("demirci_run_katman", 68.
          "jump_rise": ("demirci_jump_rise_katman", 0.0), "jump_fall": ("demirci_jump_fall_katman", 0.0),
          "jump_land": ("demirci_jump_land_katman", 0.0),
          "dash": ("demirci_dash_katman", 0.0)}      # tek kare, atılma boyunca durur
-# Vuruşlar: hazırlık + isabet bir klip, toparlanma (_rec) ayrı klip. Ağır vuruş ana oyunda henüz yok; klipleri hazır durur
+# Vuruşlar: hazırlık + isabet bir klip, toparlanma (_rec) ayrı klip. Ağır vuruş üç kliptir: kaldırış, isabet, toparlanma
 ATTACKS = ["attack_1", "attack_1_rec", "attack_2", "attack_2_rec", "attack_3", "attack_3_rec", "heavy_windup", "heavy", "heavy_rec"]
 MOVES |= {clip: (f"demirci_{clip}_katman", 0.0) for clip in ATTACKS}
 # Havadaki vuruşlar: havada vuruş, tepeden iniş (son kare düşüş boyunca durur), yere çarpış
@@ -46,6 +47,9 @@ MOVES |= {clip: (source, 0.0) for clip, source in AIR.items()}
 # Darbe alma ve ölüm (ölümün son karesi tutulur; yere düşen kılıç sword ve blade katmanlarındadır)
 HURT = ["hurt", "death"]
 MOVES |= {clip: (f"demirci_{clip}_katman", 0.0) for clip in HURT}
+# Tutunup çıkma: tek klip. Kök klip boyunca bloğun üstündeki son duruş noktasıdır (demirci_tutunma_kod_notu.md)
+CLIMB = ["ledge_climb"]
+MOVES |= {clip: (f"demirci_{clip}_katman", 0.0) for clip in CLIMB}
 
 
 def save(image: base.Image.Image, layer: str, name: str) -> None:
@@ -116,7 +120,7 @@ def main() -> None:
     for layer in LAYERS.values():
         write_skin(layer, {c: m[layer] for c, m in moves.items() if layer in m})
     order = list(LAYERS.values())
-    base.write_set(["idle", "run", "run_start", "run_stop", "jump_rise", "jump_fall", "jump_land", "dash", *ATTACKS, *AIR, *HURT], order)
+    base.write_set(["idle", "run", "run_start", "run_stop", "jump_rise", "jump_fall", "jump_land", "dash", *ATTACKS, *AIR, *HURT, *CLIMB], order)
     print(len(LAYERS), "katman; hareketler", list(moves))
 
 

@@ -10,6 +10,7 @@ const HIT_FRAMES: Array[int] = [2, 3, 2]     ## Vuruş alanı açıldığında g
 const AIR_HIT_FRAME := 2                     ## Havada vuruş: alan açıldığında görünmesi gereken kare
 const HEAVY_HIT_FRAME := 2                   ## Ağır vuruş: alan açıldığında görünmesi gereken kare
 const HEAVY_WINDUP := 0.35                   ## Hazırlık klibinin süresi; hazırlığın göründüğü süreye sığdırılır
+const HURT_FALL_SPEED := 240.0               ## Darbe savrulmasının en hızlı inişi (düz zeminde ~190); aşılırsa düşme duruşu
 const PLUNGE_DIVE_FRAME := 3                 ## Aşağı vuruş: iniş boyunca tutulan kare
 const PLUNGE_WINDUP := 0.19                  ## Ondan önceki karelerin klipteki süresi; asılı kalma süresine sığdırılır
 
@@ -40,7 +41,10 @@ func _process(delta: float) -> void:
 	_was_airborne = not on_floor
 	if not on_floor:
 		_fall_speed = player.velocity.y
-	_landing = _landing and on_floor and player.state == Player.State.MOVE
+	# Havada vuruş sürerken yere indiyse hava duruşu kesilir (vuruş kodda sürer)
+	var air_strike_landed := on_floor and player.state == Player.State.ATTACK and player.combat.move == PlayerCombat.Move.AIR
+	var ground_move := player.state == Player.State.MOVE or air_strike_landed
+	_landing = _landing and on_floor and ground_move
 	if player.state == Player.State.DASH:
 		visual.play(&"dash")  # tek kare; havada da yerde de aynı
 	elif player.state == Player.State.PLUNGE and _has_clip(&"plunge"):
@@ -49,17 +53,19 @@ func _process(delta: float) -> void:
 			visual.skip_to(PLUNGE_DIVE_FRAME)
 	elif player.combat.is_charging() and player.state in [Player.State.MOVE, Player.State.ATTACK] and _has_clip(&"heavy_windup"):
 		visual.play(&"heavy_windup", HEAVY_WINDUP / (player.combat.hold_time - player.combat.charge_show_time))
-	elif player.state == Player.State.ATTACK:
+	elif player.state == Player.State.ATTACK and not air_strike_landed:
 		_show_attack()
 	elif player.state == Player.State.HURT and _has_clip(&"hurt"):
 		visual.play(&"hurt")
 	elif player.state == Player.State.DEAD and _has_clip(&"death") and (on_floor or visual.clip.clip_name == &"death"):
 		visual.play(&"death")  # havada ölen önce düşer, yere değince yığılır
+	elif not on_floor and visual.clip.clip_name == &"hurt" and player.velocity.y >= 0.0 and player.velocity.y <= HURT_FALL_SPEED:
+		pass  # savrulma bitene kadar darbenin son karesi durur
 	elif not on_floor:
 		visual.play(&"jump_rise" if player.velocity.y < 0.0 else &"jump_fall")
 	elif player.state == Player.State.DEAD:
 		visual.hold(&"jump_land", down_frame)
-	elif player.state == Player.State.MOVE:
+	elif ground_move:
 		_show_ground_move(delta, landed)
 	else:
 		visual.hold(&"idle", 0)  # kendi hareketi gelene kadar duruşun tek karesi
