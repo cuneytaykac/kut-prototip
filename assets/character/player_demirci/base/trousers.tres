@@ -23,6 +23,7 @@
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/trousers/plunge_land.png" id="t_plunge_land"]
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/trousers/hurt.png" id="t_hurt"]
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/trousers/death.png" id="t_death"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/trousers/ledge_climb.png" id="t_ledge_climb"]
 
 [sub_resource type="Resource" id="s_idle"]
 script = ExtResource("2_sheet")
@@ -178,7 +179,14 @@ texture = ExtResource("t_death")
 columns = 6
 cell = Rect2i(-8, -145, 156, 149)
 
+[sub_resource type="Resource" id="s_ledge_climb"]
+script = ExtResource("2_sheet")
+clip_name = &"ledge_climb"
+texture = ExtResource("t_ledge_climb")
+columns = 6
+cell = Rect2i(-200, -152, 258, 255)
+
 [resource]
 script = ExtResource("1_skin")
 layer = &"trousers"
-sheets = Array[ExtResource("2_sheet")]([SubResource("s_idle"), SubResource("s_run"), SubResource("s_run_start"), SubResource("s_run_stop"), SubResource("s_jump_rise"), SubResource("s_jump_fall"), SubResource("s_jump_land"), SubResource("s_dash"), SubResource("s_attack_1"), SubResource("s_attack_1_rec"), SubResource("s_attack_2"), SubResource("s_attack_2_rec"), SubResource("s_attack_3"), SubResource("s_attack_3_rec"), SubResource("s_heavy_windup"), SubResource("s_heavy"), SubResource("s_heavy_rec"), SubResource("s_air_attack"), SubResource("s_plunge"), SubResource("s_plunge_land"), SubResource("s_hurt"), SubResource("s_death")])
+sheets = Array[ExtResource("2_sheet")]([SubResource("s_idle"), SubResource("s_run"), SubResource("s_run_start"), SubResource("s_run_stop"), SubResource("s_jump_rise"), SubResource("s_jump_fall"), SubResource("s_jump_land"), SubResource("s_dash"), SubResource("s_attack_1"), SubResource("s_attack_1_rec"), SubResource("s_attack_2"), SubResource("s_attack_2_rec"), SubResource("s_attack_3"), SubResource("s_attack_3_rec"), SubResource("s_heavy_windup"), SubResource("s_heavy"), SubResource("s_heavy_rec"), SubResource("s_air_attack"), SubResource("s_plunge"), SubResource("s_plunge_land"), SubResource("s_hurt"), SubResource("s_death"), SubResource("s_ledge_climb")])
