@@ -88,6 +88,8 @@ func _open() -> void:
 		await get_tree().process_frame
 	Engine.time_scale = 1.0
 	room = (load(ROOM) as PackedScene).instantiate()
+	room.get_node("Kormos2").free()
+	room.get_node("Kormos").free()                     # oyuncuyu kovalar, ölçümü böler; kendi denetimi check_kormos
 	get_tree().root.add_child(room)
 	player = room.get_node("Player") as Player
 	effects = player.get_node("Effects") as PlayerEffects

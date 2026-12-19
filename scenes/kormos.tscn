@@ -1,0 +1,214 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/kormos.gd" id="script"]
+[ext_resource type="Resource" path="res://data/enemies/kormos.tres" id="stats"]
+[ext_resource type="Script" path="res://scripts/enemies/kormos_visual.gd" id="visual"]
+[ext_resource type="Script" path="res://scripts/player/pixel_dust.gd" id="dust"]
+[ext_resource type="Script" path="res://scripts/data/dust_burst.gd" id="burst"]
+[ext_resource type="Shader" path="res://assets/character/player/character_body.gdshader" id="shader"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="hurtbox"]
+[ext_resource type="Script" path="res://scripts/components/ash_dissolve.gd" id="ash_dissolve"]
+[ext_resource type="Script" path="res://scripts/components/target_detector.gd" id="detector"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/idle.png" id="tex_idle"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/hurt.png" id="tex_hurt"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/walk.png" id="tex_walk"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/walk_eye_glow.png" id="tex_walk_glow"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/settle.png" id="tex_settle"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/settle_eye_glow.png" id="tex_settle_eye_glow"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/attack.png" id="tex_attack"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/attack_eye_glow.png" id="tex_attack_eye_glow"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_walk.tres" id="walk"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_settle.tres" id="settle"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_attack.tres" id="attack"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_idle.tres" id="idle"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_hurt.tres" id="hurt"]
+[ext_resource type="Script" path="res://scripts/player/sword_trail.gd" id="trail"]
+[ext_resource type="Script" path="res://scripts/data/sword_trail_arc.gd" id="arc"]
+
+[sub_resource type="ShaderMaterial" id="Material_figure"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/overlay = Color(1, 1, 1, 1)
+shader_parameter/overlay_amount = 0.0
+
+[sub_resource type="Resource" id="Ash_hit"]
+script = ExtResource("burst")
+count = 7
+side_speed = 60.0
+rise_speed = 30.0
+size = 3
+lifetime = 0.3
+
+[sub_resource type="Resource" id="Dust_strike"]
+script = ExtResource("burst")
+count = 9
+side_speed = 55.0
+rise_speed = 75.0
+size = 3
+lifetime = 0.32
+
+[sub_resource type="Resource" id="Arc_axe"]
+resource_name = "Balta: baş arkasından yere (vurus.json, balta_izi)"
+script = ExtResource("arc")
+tip_points = PackedVector2Array(-213, -302, -116, -437, 50, -467, 142, -417, 256, -307, 302, -194, 302, -45, 272, -8)
+hilt_points = PackedVector2Array(-177, -271, -128, -379, 0, -442, 97, -374, 199, -277, 239, -187, 248, -82, 266, -53)
+head_start = 0.0
+head_time = 0.05
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(18, 38)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurt"]
+size = Vector2(22, 38)
+
+[sub_resource type="RectangleShape2D" id="Shape_axe"]
+resource_local_to_scene = true
+size = Vector2(40, 45)
+
+[sub_resource type="RectangleShape2D" id="Shape_sight"]
+resource_local_to_scene = true
+size = Vector2(300, 80)
+
+[node name="Kormos" type="CharacterBody2D"]
+collision_layer = 16
+script = ExtResource("script")
+stats = ExtResource("stats")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -19)
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+hit_ash = SubResource("Ash_hit")
+walk_clip = ExtResource("walk")
+settle_clip = ExtResource("settle")
+attack_clip = ExtResource("attack")
+idle_clip = ExtResource("idle")
+hurt_clip = ExtResource("hurt")
+strike_dust = SubResource("Dust_strike")
+
+[node name="Figure" type="Node2D" parent="Visual"]
+scale = Vector2(0.125, 0.125)
+
+[node name="Stance" type="Node2D" parent="Visual/Figure"]
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Stance"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_idle")
+centered = false
+offset = Vector2(-202, -344)
+hframes = 4
+vframes = 2
+
+[node name="Walk" type="Node2D" parent="Visual/Figure"]
+visible = false
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Walk"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_walk")
+centered = false
+offset = Vector2(-187, -344)
+hframes = 6
+vframes = 4
+
+[node name="EyeGlow" type="Sprite2D" parent="Visual/Figure/Walk"]
+visible = false
+material = SubResource("Material_figure")
+texture = ExtResource("tex_walk_glow")
+centered = false
+offset = Vector2(-187, -344)
+hframes = 6
+vframes = 4
+
+[node name="Settle" type="Node2D" parent="Visual/Figure"]
+visible = false
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Settle"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_settle")
+centered = false
+offset = Vector2(-187, -344)
+hframes = 4
+vframes = 2
+
+[node name="EyeGlow" type="Sprite2D" parent="Visual/Figure/Settle"]
+visible = false
+material = SubResource("Material_figure")
+texture = ExtResource("tex_settle_eye_glow")
+centered = false
+offset = Vector2(-187, -344)
+hframes = 4
+vframes = 2
+
+[node name="Attack" type="Node2D" parent="Visual/Figure"]
+visible = false
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Attack"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_attack")
+centered = false
+offset = Vector2(-314, -509)
+hframes = 4
+vframes = 4
+
+[node name="EyeGlow" type="Sprite2D" parent="Visual/Figure/Attack"]
+visible = false
+material = SubResource("Material_figure")
+texture = ExtResource("tex_attack_eye_glow")
+centered = false
+offset = Vector2(-314, -509)
+hframes = 4
+vframes = 4
+
+[node name="Hurt" type="Node2D" parent="Visual/Figure"]
+visible = false
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Hurt"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_hurt")
+centered = false
+offset = Vector2(-202, -344)
+hframes = 4
+vframes = 1
+
+[node name="AxeTrail" type="Node2D" parent="Visual"]
+script = ExtResource("trail")
+color = Color(0.5, 0.55, 0.62, 0.6)
+arcs = Array[ExtResource("arc")]([SubResource("Arc_axe")])
+duration = 0.13
+
+[node name="Ash" type="Node2D" parent="Visual"]
+script = ExtResource("dust")
+light_color = Color(0.66, 0.66, 0.68, 1)
+dark_color = Color(0.4, 0.4, 0.43, 1)
+
+[node name="AshDissolve" type="Node2D" parent="Visual"]
+script = ExtResource("ash_dissolve")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -19)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("Shape_hurt")
+
+[node name="Axe" type="Area2D" parent="."]
+position = Vector2(-20, -22.5)
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Axe"]
+shape = SubResource("Shape_axe")
+
+[node name="Detector" type="Area2D" parent="."]
+position = Vector2(0, -19)
+script = ExtResource("detector")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Detector"]
+shape = SubResource("Shape_sight")

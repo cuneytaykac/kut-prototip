@@ -2,3 +2,10 @@
 
 # Ham video kareleri (videolardan yeniden cikarilabilir; depoyu sisirmesin)
 art_src/character/anim/*_frames/
+art_src/enemies/**/anim/*_frames/
+
+# Kaynagi bize ait olmayan ornek resimler: depoya gitmez
+art_src/enemies/**/kullanici_ornekleri/
+art_src/enemies/**/ornek/
+art_src/enemies/kul_bozkiri/kormos/olu_savasci_onizleme.png
+art_src/enemies/kul_bozkiri/kormos/olu_savasci_yerel.png

@@ -1,0 +1,247 @@
+{
+ "kareler": [
+  {
+   "kare": 50,
+   "bas": [
+    -41,
+    12
+   ],
+   "aci": -0.92,
+   "kayma": 0,
+   "ayak_hatasi_px": 14
+  },
+  {
+   "kare": 51,
+   "bas": [
+    -40,
+    12
+   ],
+   "aci": -1.22,
+   "kayma": 0,
+   "ayak_hatasi_px": 12
+  },
+  {
+   "kare": 52,
+   "bas": [
+    -39,
+    10
+   ],
+   "aci": -1.44,
+   "kayma": 0,
+   "ayak_hatasi_px": 12
+  },
+  {
+   "kare": 53,
+   "bas": [
+    -39,
+    8
+   ],
+   "aci": -1.53,
+   "kayma": 0,
+   "ayak_hatasi_px": 10
+  },
+  {
+   "kare": 54,
+   "bas": [
+    -38,
+    5
+   ],
+   "aci": -1.14,
+   "kayma": 0,
+   "ayak_hatasi_px": 7
+  },
+  {
+   "kare": 55,
+   "bas": [
+    -38,
+    3
+   ],
+   "aci": -0.39,
+   "kayma": 0,
+   "ayak_hatasi_px": 6
+  },
+  {
+   "kare": 56,
+   "bas": [
+    -38,
+    2
+   ],
+   "aci": 0.52,
+   "kayma": 0,
+   "ayak_hatasi_px": 5
+  },
+  {
+   "kare": 57,
+   "bas": [
+    -38,
+    2
+   ],
+   "aci": 1.49,
+   "kayma": 0,
+   "ayak_hatasi_px": 3
+  },
+  {
+   "kare": 58,
+   "bas": [
+    -40,
+    3
+   ],
+   "aci": 1.84,
+   "kayma": 0,
+   "ayak_hatasi_px": 2
+  },
+  {
+   "kare": 59,
+   "bas": [
+    -41,
+    7
+   ],
+   "aci": 1.4,
+   "kayma": 0,
+   "ayak_hatasi_px": 0
+  },
+  {
+   "kare": 60,
+   "bas": [
+    -42,
+    8
+   ],
+   "aci": 0.61,
+   "kayma": 0,
+   "ayak_hatasi_px": 0
+  },
+  {
+   "kare": 61,
+   "bas": [
+    -43,
+    11
+   ],
+   "aci": -0.26,
+   "kayma": 0,
+   "ayak_hatasi_px": 1
+  },
+  {
+   "kare": 62,
+   "bas": [
+    -44,
+    11
+   ],
+   "aci": -0.88,
+   "kayma": 0,
+   "ayak_hatasi_px": 3
+  },
+  {
+   "kare": 63,
+   "bas": [
+    -44,
+    10
+   ],
+   "aci": -1.05,
+   "kayma": 0,
+   "ayak_hatasi_px": 2
+  },
+  {
+   "kare": 64,
+   "bas": [
+    -44,
+    9
+   ],
+   "aci": -1.14,
+   "kayma": 0,
+   "ayak_hatasi_px": 2
+  },
+  {
+   "kare": 65,
+   "bas": [
+    -45,
+    7
+   ],
+   "aci": -1.22,
+   "kayma": 0,
+   "ayak_hatasi_px": 0
+  },
+  {
+   "kare": 66,
+   "bas": [
+    -45,
+    5
+   ],
+   "aci": -0.96,
+   "kayma": 0,
+   "ayak_hatasi_px": -2
+  },
+  {
+   "kare": 67,
+   "bas": [
+    -45,
+    3
+   ],
+   "aci": -0.31,
+   "kayma": 0,
+   "ayak_hatasi_px": -4
+  },
+  {
+   "kare": 68,
+   "bas": [
+    -45,
+    2
+   ],
+   "aci": 0.66,
+   "kayma": 0,
+   "ayak_hatasi_px": -4
+  },
+  {
+   "kare": 69,
+   "bas": [
+    -45,
+    2
+   ],
+   "aci": 1.71,
+   "kayma": 0,
+   "ayak_hatasi_px": -6
+  },
+  {
+   "kare": 70,
+   "bas": [
+    -44,
+    4
+   ],
+   "aci": 2,
+   "kayma": 0,
+   "ayak_hatasi_px": -4
+  },
+  {
+   "kare": 71,
+   "bas": [
+    -44,
+    7
+   ],
+   "aci": 1.66,
+   "kayma": 0,
+   "ayak_hatasi_px": 3
+  },
+  {
+   "kare": 72,
+   "bas": [
+    -43,
+    10
+   ],
+   "aci": 0.7,
+   "kayma": 0,
+   "ayak_hatasi_px": 7
+  },
+  {
+   "kare": 73,
+   "bas": [
+    -42,
+    12
+   ],
+   "aci": -0.26,
+   "kayma": 0,
+   "ayak_hatasi_px": 12
+  }
+ ],
+ "zemin_y": 383,
+ "tur_birim": 30.5,
+ "sure_payi": "esit"
+}

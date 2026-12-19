@@ -1,0 +1,86 @@
+{
+ "tuval": [
+  539,
+  411
+ ],
+ "zemin_y": 371,
+ "toplam_ms": 300,
+ "dongu": false,
+ "irkilme_karesi": 0,
+ "bekletme_karesi": 1,
+ "not": "bas: v6 başının kayması, açı yok; gozler: uzak, yakın. 0: irkilmede tek başına; 1: en açık kare, uzun sersemlemede bekletilir; 3 duruşa çok yakın, ardından duruş",
+ "kareler": [
+  {
+   "kare": 0,
+   "sure_ms": 60,
+   "bas": [
+    16,
+    2
+   ],
+   "gozler": [
+    [
+     259.7,
+     95.0
+    ],
+    [
+     273.5,
+     93.5
+    ]
+   ]
+  },
+  {
+   "kare": 1,
+   "sure_ms": 120,
+   "bas": [
+    34,
+    12
+   ],
+   "gozler": [
+    [
+     277.7,
+     105.0
+    ],
+    [
+     291.5,
+     103.5
+    ]
+   ]
+  },
+  {
+   "kare": 2,
+   "sure_ms": 60,
+   "bas": [
+    12,
+    8
+   ],
+   "gozler": [
+    [
+     255.7,
+     101.0
+    ],
+    [
+     269.5,
+     99.5
+    ]
+   ]
+  },
+  {
+   "kare": 3,
+   "sure_ms": 60,
+   "bas": [
+    4,
+    2
+   ],
+   "gozler": [
+    [
+     247.7,
+     95.0
+    ],
+    [
+     261.5,
+     93.5
+    ]
+   ]
+  }
+ ]
+}

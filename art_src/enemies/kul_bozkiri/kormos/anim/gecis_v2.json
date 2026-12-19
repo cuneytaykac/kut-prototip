@@ -1,0 +1,169 @@
+{
+ "tuval": [
+  539,
+  411
+ ],
+ "not": "zemin_y: oyunda yere oturan satır (yürüyüş 383, duruş 371); yol_px: kareden sonrakine geçerken gövdenin dünyada ilerlemesi (kaynak px, 8 = 1 birim), basan ayak kaymasın diye",
+ "kareler": [
+  {
+   "kare": 74,
+   "bas": [
+    -40,
+    10
+   ],
+   "gozler": [
+    [
+     203.7,
+     103.0
+    ],
+    [
+     217.5,
+     101.5
+    ]
+   ],
+   "zemin_y": 383,
+   "yol_px": 18,
+   "sure_ms": 56
+  },
+  {
+   "kare": 76,
+   "bas": [
+    -36,
+    8
+   ],
+   "gozler": [
+    [
+     207.7,
+     101.0
+    ],
+    [
+     221.5,
+     99.5
+    ]
+   ],
+   "zemin_y": 381,
+   "yol_px": 36,
+   "sure_ms": 56
+  },
+  {
+   "kare": 78,
+   "bas": [
+    -28,
+    4
+   ],
+   "gozler": [
+    [
+     215.7,
+     97.0
+    ],
+    [
+     229.5,
+     95.5
+    ]
+   ],
+   "zemin_y": 379,
+   "yol_px": 20,
+   "sure_ms": 56
+  },
+  {
+   "kare": 80,
+   "bas": [
+    -20,
+    2
+   ],
+   "gozler": [
+    [
+     223.7,
+     95.0
+    ],
+    [
+     237.5,
+     93.5
+    ]
+   ],
+   "zemin_y": 377,
+   "yol_px": 36,
+   "sure_ms": 56
+  },
+  {
+   "kare": 82,
+   "bas": [
+    -10,
+    0
+   ],
+   "gozler": [
+    [
+     233.7,
+     93.0
+    ],
+    [
+     247.5,
+     91.5
+    ]
+   ],
+   "zemin_y": 375,
+   "yol_px": 18,
+   "sure_ms": 56
+  },
+  {
+   "kare": 84,
+   "bas": [
+    -4,
+    0
+   ],
+   "gozler": [
+    [
+     239.7,
+     93.0
+    ],
+    [
+     253.5,
+     91.5
+    ]
+   ],
+   "zemin_y": 373,
+   "yol_px": 21,
+   "sure_ms": 56
+  },
+  {
+   "kare": 86,
+   "bas": [
+    0,
+    0
+   ],
+   "gozler": [
+    [
+     243.7,
+     93.0
+    ],
+    [
+     257.5,
+     91.5
+    ]
+   ],
+   "zemin_y": 372,
+   "yol_px": 0,
+   "sure_ms": 56
+  },
+  {
+   "kare": 88,
+   "bas": [
+    0,
+    0
+   ],
+   "gozler": [
+    [
+     243.7,
+     93.0
+    ],
+    [
+     257.5,
+     91.5
+    ]
+   ],
+   "zemin_y": 371,
+   "yol_px": 0,
+   "sure_ms": 56
+  }
+ ]
+}

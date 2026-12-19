@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="TimedClip" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/timed_clip.gd" id="1_clip"]
+
+[resource]
+script = ExtResource("1_clip")
+durations = PackedFloat32Array(0.09, 0.09, 0.09, 0.09, 0.09, 0.15, 0.05, 0.05, 0.1, 0.35, 0.15, 0.067, 0.067, 0.066)
+lit_frames = 8

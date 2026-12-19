@@ -18,7 +18,7 @@ var base_color: Color
 var entity_iid: String = ""   ## LDtk varlık kimliği (yükleyici verir)
 var _knock_timer: float = 0.0
 
-@onready var body: ColorRect = $Body
+@onready var body: ColorRect = get_node_or_null(^"Body") as ColorRect   ## Renkli kutu; resimli düşmanda yok
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var detector: TargetDetector = $Detector
 
@@ -26,7 +26,8 @@ var _knock_timer: float = 0.0
 func _ready() -> void:
 	hp = stats.max_hp
 	spawn_position = global_position
-	base_color = body.color
+	if body:
+		base_color = body.color
 	hurtbox.hit_received.connect(take_hit)
 
 
@@ -56,12 +57,29 @@ func take_hit(hit: HitData) -> void:
 	hp -= damage
 	velocity.x = hit.direction * hit.knockback * stats.knockback_mult
 	_knock_timer = 0.12
-	body.color = Color.WHITE
-	var tw := create_tween()
-	tw.tween_property(body, "color", current_color(), 0.12)
+	_show_hit()
 	_on_hit(hit.direction)
 	if hp <= 0:
 		_die()
+
+
+## Görünüş üçlüsü: kutulu düşmanın hâli; resimli düşman kendininkini yazar
+func _show_hit() -> void:
+	body.color = Color.WHITE
+	var tw := create_tween()
+	tw.tween_property(body, "color", current_color(), 0.12)
+
+
+## Dönen tween bitince düşman silinir (respawns kapalıysa)
+func _show_death() -> Tween:
+	var tw := create_tween()
+	tw.tween_property(self, "modulate:a", 0.0, 0.3)
+	return tw
+
+
+func _show_alive() -> void:
+	body.color = base_color
+	modulate.a = 1.0
 
 
 ## Alt sınıflar ihtiyaç duyarsa doldurur
@@ -83,16 +101,14 @@ func _die() -> void:
 	velocity = Vector2.ZERO
 	_drop_sparks()
 	Events.enemy_killed.emit(entity_iid)
-	var tw := create_tween()
-	tw.tween_property(self, "modulate:a", 0.0, 0.3)
+	var tw := _show_death()
 	if not respawns:
 		tw.tween_callback(queue_free)
 		return
 	await get_tree().create_timer(respawn_time).timeout
 	global_position = spawn_position
 	hp = stats.max_hp
-	body.color = base_color
-	modulate.a = 1.0
+	_show_alive()
 	dead = false
 	hurtbox.active = true
 	_on_respawn()

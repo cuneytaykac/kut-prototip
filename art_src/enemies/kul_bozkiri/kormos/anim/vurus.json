@@ -1,0 +1,365 @@
+{
+ "tuval": [
+  640,
+  640
+ ],
+ "v6_kayma": [
+  76,
+  246
+ ],
+ "zemin_y": 617,
+ "govde_orta_x": 346,
+ "isabet_karesi": 6,
+ "balta_izi": {
+  "basla_ms": 570,
+  "bitis_ms": 600,
+  "agiz": [
+   [
+    555,
+    315
+   ],
+   [
+    458,
+    180
+   ],
+   [
+    292,
+    150
+   ],
+   [
+    200,
+    200
+   ],
+   [
+    86,
+    310
+   ],
+   [
+    40,
+    423
+   ],
+   [
+    40,
+    572
+   ],
+   [
+    76,
+    628
+   ]
+  ],
+  "baslik": [
+   [
+    519,
+    346
+   ],
+   [
+    470,
+    238
+   ],
+   [
+    342,
+    175
+   ],
+   [
+    76,
+    564
+   ]
+  ]
+ },
+ "kareler": [
+  {
+   "kare": 0,
+   "video": 5,
+   "sure_ms": 90,
+   "bas_kayma": [
+    4,
+    -2
+   ],
+   "gozler": [
+    [
+     323.7,
+     337.0
+    ],
+    [
+     337.5,
+     335.5
+    ]
+   ],
+   "goz_isigi": true,
+   "erisim_birim": 23.4
+  },
+  {
+   "kare": 1,
+   "video": 8,
+   "sure_ms": 90,
+   "bas_kayma": [
+    10,
+    -4
+   ],
+   "gozler": [
+    [
+     329.7,
+     335.0
+    ],
+    [
+     343.5,
+     333.5
+    ]
+   ],
+   "goz_isigi": true,
+   "erisim_birim": 22.5
+  },
+  {
+   "kare": 2,
+   "video": 11,
+   "sure_ms": 90,
+   "bas_kayma": [
+    16,
+    -4
+   ],
+   "gozler": [
+    [
+     335.7,
+     335.0
+    ],
+    [
+     349.5,
+     333.5
+    ]
+   ],
+   "goz_isigi": true,
+   "erisim_birim": 13.1
+  },
+  {
+   "kare": 3,
+   "video": 12,
+   "sure_ms": 90,
+   "bas_kayma": [
+    20,
+    -6
+   ],
+   "gozler": [
+    [
+     339.7,
+     333.0
+    ],
+    [
+     353.5,
+     331.5
+    ]
+   ],
+   "goz_isigi": true,
+   "erisim_birim": 13.0
+  },
+  {
+   "kare": 4,
+   "video": 18,
+   "sure_ms": 90,
+   "bas_kayma": [
+    28,
+    -8
+   ],
+   "gozler": [
+    [
+     347.7,
+     331.0
+    ],
+    [
+     361.5,
+     329.5
+    ]
+   ],
+   "goz_isigi": true,
+   "erisim_birim": 9.5
+  },
+  {
+   "kare": 5,
+   "video": 30,
+   "sure_ms": 150,
+   "bas_kayma": [
+    32,
+    -8
+   ],
+   "gozler": [
+    [
+     351.7,
+     331.0
+    ],
+    [
+     365.5,
+     329.5
+    ]
+   ],
+   "goz_isigi": true,
+   "erisim_birim": 9.6
+  },
+  {
+   "kare": 6,
+   "video": 45,
+   "sure_ms": 50,
+   "bas_kayma": [
+    -78,
+    84
+   ],
+   "gozler": [
+    [
+     241.7,
+     423.0
+    ],
+    [
+     255.5,
+     421.5
+    ]
+   ],
+   "goz_isigi": true,
+   "erisim_birim": 38.5
+  },
+  {
+   "kare": 7,
+   "video": 46,
+   "sure_ms": 50,
+   "bas_kayma": [
+    -78,
+    84
+   ],
+   "gozler": [
+    [
+     241.7,
+     423.0
+    ],
+    [
+     255.5,
+     421.5
+    ]
+   ],
+   "goz_isigi": true,
+   "erisim_birim": 38.8
+  },
+  {
+   "kare": 8,
+   "video": 48,
+   "sure_ms": 100,
+   "bas_kayma": [
+    -78,
+    84
+   ],
+   "gozler": [
+    [
+     241.7,
+     423.0
+    ],
+    [
+     255.5,
+     421.5
+    ]
+   ],
+   "goz_isigi": false,
+   "erisim_birim": 38.4
+  },
+  {
+   "kare": 9,
+   "video": 56,
+   "sure_ms": 350,
+   "bas_kayma": [
+    -78,
+    84
+   ],
+   "gozler": [
+    [
+     241.7,
+     423.0
+    ],
+    [
+     255.5,
+     421.5
+    ]
+   ],
+   "goz_isigi": false,
+   "erisim_birim": 38.2
+  },
+  {
+   "kare": 10,
+   "video": 72,
+   "sure_ms": 150,
+   "bas_kayma": [
+    -74,
+    80
+   ],
+   "gozler": [
+    [
+     245.7,
+     419.0
+    ],
+    [
+     259.5,
+     417.5
+    ]
+   ],
+   "goz_isigi": false,
+   "erisim_birim": 38.2
+  },
+  {
+   "kare": 11,
+   "video": 76,
+   "sure_ms": 67,
+   "bas_kayma": [
+    -54,
+    60
+   ],
+   "gozler": [
+    [
+     265.7,
+     399.0
+    ],
+    [
+     279.5,
+     397.5
+    ]
+   ],
+   "goz_isigi": false,
+   "erisim_birim": 35.5
+  },
+  {
+   "kare": 12,
+   "video": 80,
+   "sure_ms": 67,
+   "bas_kayma": [
+    -30,
+    28
+   ],
+   "gozler": [
+    [
+     289.7,
+     367.0
+    ],
+    [
+     303.5,
+     365.5
+    ]
+   ],
+   "goz_isigi": false,
+   "erisim_birim": 33.4
+  },
+  {
+   "kare": 13,
+   "video": 86,
+   "sure_ms": 66,
+   "bas_kayma": [
+    -8,
+    4
+   ],
+   "gozler": [
+    [
+     311.7,
+     343.0
+    ],
+    [
+     325.5,
+     341.5
+    ]
+   ],
+   "goz_isigi": false,
+   "erisim_birim": 26.9
+  }
+ ]
+}
