@@ -6,6 +6,7 @@ Bu oturum Şef'in alt oturumudur: işi Şef verir, soru ve rapor Şef'e gider. P
 - **Isı denemesi (ana oyundan bağımsız):** `scenes/trial/heat_trial.tscn`, `scripts/trial/*`. Bütün sayılar `scenes/trial/heat_trial_config.tres` içinde. Geçici sesleri `tools/trial/make_trial_sounds.py` üretir.
 - **Oyuncu efektleri:** `scenes/player_effects.tscn`; `scripts/player/player_effects.gd` doğru anda başlatır, çizen `sword_trail.gd`, `speed_lines.gd`, `pixel_dust.gd`, ortak ızgara `pixel_grid.gd`. Ayar türleri `scripts/data/sword_trail_arc.gd`, `dust_burst.gd`.
 - **Havadaki vuruşlar:** havada vuruş (havada J / sol fare) ve aşağı vuruş (havada S ya da aşağı ok + vuruş; eylem `move_down`, `project.godot`). Vuruş ve çarpış `player_combat.gd` (`Move.AIR`, `Move.SLAM`), iniş `player_plunge.gd` (`State.PLUNGE`). Sayılar: `data/player_air_attack.tres`, `data/player_slam.tres`, `player.tscn` içinde `Plunge`, `DiveLines` ve `Fx` (boşa çarpış hissi). İzi `player_effects.tscn` içinde 4. yay.
+  - Duran oyuncuda çarpıştan sonra ayağa kalkış: `plunge_land` (490 ms) → `plunge_rec` (4 kare, 150 ms) → `idle`. Yalnız görsel (`player_animator.gd`, `_show_ground_move`); oyuncu çarpıştan 200 ms sonra serbesttir, her hareket kalkışı her karede keser. Klip yoksa doğrudan beklemeye geçer.
 - **Ağır vuruş:** vuruş tuşu (J, sol fare, kol X) yerde basılı tutulur. İlk vuruş beklemeden çıkar, 0,2 sn'de hazırlık görünür, 0,35 sn'de ağır vuruş başlar (denemedeki akış). `player_combat.gd`: `Move.HEAVY`, `hold_time`, `charge_show_time`; sayılar `data/player_heavy.tres` (60 / 100 / 300 ms, hasar 3, duraksama 0,12 sn, sarsıntı 3); izi `player_effects.tscn` içinde 5. yay (`Arc_heavy`).
   - Hazırlığı bozanlar: tuşu bırakmak, yeni bir yön basışı, dash, zıplama, darbe. ÖNCEDEN basılı yön bozmaz, oyuncu yürür. Kalkışı (60 ms) dash ve zıplama keser. Toparlanırken yürünür (`walk_out`), ama yeni vuruş 300 ms'in dolmasını bekler.
   - `AttackStep.hitstop` ve `shake`: 0 ise `PlayerFx`'in ortak değeri; yalnız ağır vuruşta dolu.
@@ -20,11 +21,11 @@ Bu oturum Şef'in alt oturumudur: işi Şef verir, soru ve rapor Şef'e gider. P
   - 365 ms; 320 ms'den sonra yön, zıplama ve dash çıkışı bitirir (pratikte 1 kare kazandırır). Gövde 295 ms'de önce yukarı, sonra içeri taşınır, engele hiç girmez; görsel varış noktasında sabit. Darbe ve ışınlanma keser. Toz: tutunurken `Dust_grab` (20 ms), ayak basınca `Dust_climb` (295 ms).
   - Test odası: sol uçta `TallBlock` (x -144…-80, üstü y 148) ve kırmızımsı `NoLedgeBlock` (x -256…-208); ince platformlar `LedgeTooHigh` (74 birim), `StepHigh`, `Stair3`. Oda bunun için sola 256 birim uzadı, kamera sınırı da (`Player/Camera2D`, yalnız bu odada).
 - **Darbe görünüşü:** sersemlerken (`hurt_stun`) yanıp sönmez, dokunulmazlığın kalanında söner. Havada kalırsa `hurt`'ün son karesi savrulma bitene kadar durur (`player_animator.gd`, `HURT_FALL_SPEED`); daha uzun düşüşte düşme duruşuna geçer.
-- **Dash rengi:** dash boyunca gövdeye açık kahverengi biner; bilerek, kutu döneminden kalma (`player.gd` `DASH_COLOR` ve `_start_dash`, güç `PlayerFx.overlay_strength` 0.55). Hayalet iz değil (`ghost_trail` kapalı). `overlay_strength = 0` darbe ve Ocak parlamasını da kapatır; yalnız dash için `_start_dash` içindeki `fx.set_color(DASH_COLOR)` satırı kalkar. Karar kullanıcının.
+- **Dash rengi:** KAPALI (kullanıcı kararı). Kutu döneminden kalan açık kahverengi boyama `PlayerFx.dash_tint = true` ile geri açılır (renk `player.gd` `DASH_COLOR`, güç `overlay_strength` 0.55). Darbe ve Ocak parlaması bundan etkilenmez; hız çizgileri, toz ve duruş aynı.
 - **Darbe ve ölüm:** `hurt` ve `death` klipleri `player_animator.gd` içinde bağlı; klip yoksa eski duruş. Ölen havaya savrulmaz; havada ölen önce düşer, yere değince yığılır. Ölümden doğuşa süre `player.gd` içinde `respawn_delay = 1.3` (eskisi 0.6; KULLANICIYA SORULACAK, tek satırla geri alınır), yere değince başlar, oyun duraklatılınca durur.
 - **Ana oyun bağlantısı:** `scenes/player.tscn` içinde `use_character_visual = true`. Oyuncuyu yalnız `scripts/world/game_world.gd` yaratır. Oda değişince efektler silinir (`Events.room_entered`).
 - **Denetim:** `tools/check_main_game`, `tools/check_player_effects` (`.gd` + `.tscn`), `tools/trial/check_heat_trial.gd`; ortak çizim `tools/player_snapshot.gd`. `tools/trial/measure_heat_pace.gd` ısı hızını robotlarla kıyaslar.
-- **Tanıtım videosu:** `tools/demo_moves` (31,8 sn, yalnız hareketler, test odası; ağır vuruş için tek kukla; sonunda darbe, yüksek bloğa iki yandan ve ince platforma tutunma, işaretli bloğa tutunamama ve ölüm, doğuştan önce biter), `tools/demo_gameplay` (33,9 sn, dövüşlü, ana oyun). Kısa olan uzun olanın girdi yardımcılarını kullanır.
+- **Tanıtım videosu:** `tools/demo_moves` (32,5 sn, yalnız hareketler, test odası; ağır vuruş için tek kukla; sonunda darbe, yüksek bloğa iki yandan ve ince platforma tutunma, işaretli bloğa tutunamama ve ölüm, doğuştan önce biter), `tools/demo_gameplay` (33,9 sn, dövüşlü, ana oyun). Kısa olan uzun olanın girdi yardımcılarını kullanır.
 
 ## 2. Çalışma kuralları
 - GDScript 2.0, statik tipli; betik başına tek iş, bileşen + sinyal. Kod ve dosya adı İngilizce, yorum Türkçe.
@@ -43,7 +44,7 @@ k i --import
 k 1 res://tools/check_main_game.tscn & k 2 res://tools/check_player_effects.tscn & k 3 --script res://tools/trial/check_heat_trial.gd & k 4 res://tools/demo_moves.tscn & wait
 grep -hE "SONUC|KALDI|ERROR" "$T"/[1-4].log
 ```
-Beklenen: hepsi çıkış 0; 56, 186 ve 57 geçti, 0 kaldı; demo 31,8 sn, darbe 2 (ikisi de bilerek). `check_main_game` klasörde kayıt bulursa, demolar yolda `kut_demo` yoksa çalışmayı reddeder.
+Beklenen: hepsi çıkış 0; 56, 190 ve 57 geçti, 0 kaldı; demo 32,5 sn, darbe 2 (ikisi de bilerek). `check_main_game` klasörde kayıt bulursa, demolar yolda `kut_demo` yoksa çalışmayı reddeder.
 
 ## 4. Bugünkü durum ve bilinen kusurlar
 - Karakter ana oyunda açık (`9ddaad7`), havadaki vuruşlar `7481bee`. Film kaydını ve pencereli görüntüyü bu oturum denemedi.
@@ -51,7 +52,7 @@ Beklenen: hepsi çıkış 0; 56, 186 ve 57 geçti, 0 kaldı; demo 31,8 sn, darbe
 - Ağır vuruşta isabetten önceki karede kılıç baş üstünde, isabette yerde: arası iz ile doldurulur. Hazırlık klibi (350 ms) 150 ms'ye sıkışır, çünkü önünde ilk vuruş oynar. İzin 37 birimden yüksek tepesi vurmaz.
 - Kombo basışını 0,2 sn'den uzun tutan oyuncuda hazırlık görünür, bırakınca kesilir.
 - Havada vuruş aynı zıplamada yinelenir (düz zıplamada 2 kez); inince toparlanması kesilir. Kurt alçak (14 birim): ayak yerden 7 birimden yüksekse havada vuruş ona değmez, bu eskiden de böyleydi; üstten vurmanın yolu aşağı vuruş.
-- Havada vuruş yere değerken yapılırsa iniş duruşuna geçilir, ama vuruş kodda sürer: ~120 ms boyunca iz ve hasar çömelmiş karakterden çıkabilir. `plunge_land` son karesinden beklemeye doğrudan geçer.
+- Havada vuruş yere değerken yapılırsa iniş duruşuna geçilir, ama vuruş kodda sürer: ~120 ms boyunca iz ve hasar çömelmiş karakterden çıkabilir.
 - Aşağı tuşu ayarlarda atanabilir ("Aşağı"). Ayarlar aynı tuşun iki işe atanmasını engellemez (bütün tuşlarda böyle).
 - Bazı platformların altı 32 birim, karakter yaklaşık 37: saçı platforma biniyor, geçiş engellenmiyor.
 - Asılıp çıkma: 2. → 3. karede baş 14 birim öne atlar ve kılıç kından bir karede ele geçer; sonunda durulursa kılıç bir anda kına döner. 51–60 birimlik engelde yerden kalkar kalkmaz asılır. Çıkış sırasında hasar alınabilir. Tutunma sesi yok.

@@ -22,6 +22,8 @@ ul{margin:18px 0 0;padding-left:22px;max-width:62ch;font-size:18px}li+li{margin-
 figure{margin:0}.genis{grid-column:1/-1}
 figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 img{display:block;width:100%;height:auto;image-rendering:pixelated}
+/* kırpma: yüzdeler görüntünün kendi boyuna göre, karakter sayfada büyük görünsün diye */
+.kirp{aspect-ratio:16/9;overflow:hidden}.kirp img{width:calc(100%*var(--o));max-width:none;transform:translate(calc(100%*var(--x)),calc(100%*var(--y)))}
 figcaption{margin-top:8px;color:var(--soft)}figcaption b{display:block;color:var(--ink);font:600 20px/1.25 "Zilla Slab",Georgia,serif}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 article+article{border-top:1px solid #4a5066;margin-top:40px;padding-top:32px}
@@ -40,12 +42,25 @@ dialog[open]{display:flex;flex-direction:column}
 <dialog aria-label="Büyük görüntü"><div id="kaydir"><img alt=""></div><button id="kapat" type="button">Kapat</button></dialog>
 <script>{
 // YENİ DEĞİŞİKLİK: bu listenin EN BAŞINA ekle. Dosyayı gorsel/ klasörüne koy.
-// Görüntü: [dosya, en, boy, başlık, tek satır açıklama, geniş mi (2: geniş, dokununca gerçek tam boy)]. Görsel yerine liste:[...] de olur.
+// Görüntü: [dosya, en, boy, başlık, tek satır açıklama, geniş mi (2: geniş, dokununca gerçek tam boy), kırpma [x, y, en]: sayfada yalnız bu 16:9 bölge görünür, dokununca bütünü]. Görsel yerine liste:[...] de olur.
 const degisiklikler=[
+ {tarih:'2026-12-19',yazi:'19 Aralık 2026, gündüz',baslik:'Yere çakıştan ayağa kalkış: ONAY BEKLİYOR',gorsel:[
+  ['oyun_cakis_kalkis.gif',960,540,'Gerçek hız','Gerçek hız: önce durarak kalkış, sonra hemen koşuya kesme.',1,[240,270,480]],
+  ['oyun_cakis_kalkis_yavas.gif',960,540,'Yavaş','Kalkış, 4 kat yavaş.',1,[240,270,480]],
+  ['demirci_cakis_kalkis_onizleme.png',1980,790,'Kareler','Kullanılan dört kare.',1]],
+  not:'Eskiden çömelmiş duruştan bir karede ayağa geçiyordu. Şimdi 150 ms’lik doğrulma var; yürüme, dash, zıplama ve vuruş bunu her an kesebiliyor. Kusur: ilk adımda baş biraz hızlı yükseliyor, sonunda kılıç bir karede kına dönüyor. Kredisiz.'},
+ {tarih:'2026-12-19',yazi:'19 Aralık 2026, gündüz',baslik:'Dash’teki kahverengi boyama kapatıldı: ONAY BEKLİYOR',gorsel:[
+  ['oyun_dash_renksiz.gif',960,540,'Gerçek hız','Yerde ve havada dash; karakter kendi renklerinde.',1,[240,270,480]]],
+  not:'Kutu döneminden kalan boyama çizimin üstüne biniyordu. Duruş, hız çizgileri ve toz aynı. Ayar duruyor, istenirse geri açılır.'},
+ {tarih:'2026-12-19',yazi:'19 Aralık 2026, gündüz',baslik:'Elle asılıp çıkma, her kenarda (OYUNDA, commit’li)',gorsel:[
+  ['oyun_tutunma3.gif',960,540,'Gerçek hız','Yüksek bloğa iki yandan, işaretli (kırmızı) bloğa tutunamama, ince platforma tutunma.',1,[40,135,720]],
+  ['oyun_tutunma2_yavas.gif',960,540,'Yavaş','Asılıp çıkış, 4 kat yavaş.',1,[160,216,480]],
+  ['demirci_tutunma2_onizleme.png',2070,2224,'Kareler','Kareler.',1]],
+  not:'Zıplama 50 birim; tutunmayla 96 birime kadar çıkılıyor. Elin yetiştiği her kenarda çalışır: duvar, blok, ince platform. İstenmeyen yüzey tek işaretle kapatılır.'},
  {tarih:'2026-12-19',yazi:'19 Aralık 2026, gece',baslik:'İLK DÜŞMAN için üç görünüş seçeneği: SEÇİM BEKLİYOR',gorsel:[
   ['ilk_dusman_secenekler.png',2160,1600,'A, B, C','A sis kurdu, B demir dağın kurdu, C Erlik’in bekçisi. Altta çırağın yanında oyundaki boyları, koyu zeminde hâlleri ve gölgeleri var. Tam boy için dokun.',2]],
   not:'Öneri A: koyu zeminde en iyi okunan, rengi çıraktan net ayrılıyor. B’nin koru çırağın Kor’uyla karışıyor; C koyu zeminde kayboluyor. Seçilene göre hareketleri yapılacak.'},
- {tarih:'2026-12-19',yazi:'19 Aralık 2026, gece',baslik:'Engele tutunup çıkma OYUNDA (test odası çekimi)',gorsel:[
+ {tarih:'2026-12-19',yazi:'19 Aralık 2026, gece',baslik:'Engele tutunup çıkma OYUNDA (test odası çekimi) (eski hâli)',gorsel:[
   ['oyun_tutunma.gif',1080,322,'Gerçek hız','Gerçek hız: önce sağa, sonra sola tutunup çıkış. Yakından görmek için dokun.',1],
   ['oyun_tutunma_yavas.gif',1080,322,'Yavaş','İlk tutunma, 4 kat yavaş.',1],
   ['demirci_tutunma_onizleme.png',2250,1950,'Kareler','Videodan seçilen kareler.',1]],
@@ -85,10 +100,10 @@ const hareketler=[
  ['demirci_jump_video_oyun.gif',640,826,'Zıplama','Yükselme, düşme ve iniş; solda video, sağda oyun.'],
  ['demirci_kombo_video_oyun.gif',940,406,'Vuruşlar','Solda video, sağda oyun; en sondaki ağır vuruş.'],
 ];
-const kart=([d,w,h,b,y,g])=>`<figure${g?' class="genis"':''}><button type="button"${g>1?' data-tam':''} aria-label="${b}: büyüt"><img src="gorsel/${d}" width="${w}" height="${h}" loading="lazy" alt="${b}. ${y}"></button><figcaption><b>${b}</b>${y}</figcaption></figure>`;
+const kart=([d,w,h,b,y,g,c])=>`<figure${g?' class="genis"':''}><button type="button"${g>1?' data-tam':''}${c?` class="kirp" data-orta style="--o:${w/c[2]};--x:${-c[0]/w};--y:${-c[1]/h}"`:''} aria-label="${b}: büyüt"><img src="gorsel/${d}" width="${w}" height="${h}" loading="lazy" alt="${b}. ${y}"></button><figcaption><b>${b}</b>${y}</figcaption></figure>`;
 document.querySelector('#son').innerHTML=degisiklikler.map(k=>`<article><div class="bas"><time datetime="${k.tarih}">${k.yazi}</time><h2>${k.baslik}</h2>${k.ozet?`<p>${k.ozet}</p>`:''}</div>${k.gorsel?`<div class="grid">${k.gorsel.map(kart).join('')}</div>`:''}${k.liste?`<ul>${k.liste.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${k.not?`<p class="not">${k.not}</p>`:''}</article>`).join('');
 document.querySelector('#tum .grid').innerHTML=hareketler.map(kart).join('');
 const pen=document.querySelector('dialog'),buyuk=pen.querySelector('img');
-document.querySelector('main').addEventListener('click',e=>{const i=e.target.closest('figure button')?.firstChild;if(!i)return;buyuk.src=i.src;buyuk.alt=i.alt;const w=+i.getAttribute('width'),serit=w/i.getAttribute('height')>3,k=buyuk.parentNode;buyuk.style.setProperty('--en',Math.min(w,serit||'tam' in i.parentNode.dataset?w:1400)+'px');pen.showModal();/* geniş şeritte ortadaki karakterden başla */k.scrollTo(serit?(k.scrollWidth-k.clientWidth)/2:0,0)});
+document.querySelector('main').addEventListener('click',e=>{const i=e.target.closest('figure button')?.firstChild;if(!i)return;buyuk.src=i.src;buyuk.alt=i.alt;const w=+i.getAttribute('width'),serit=w/i.getAttribute('height')>3,k=buyuk.parentNode;buyuk.style.setProperty('--en',Math.min(w,serit||'tam' in i.parentNode.dataset?w:1400)+'px');pen.showModal();/* geniş şeritte ortadaki karakterden başla */k.scrollTo(serit||'orta' in i.parentNode.dataset?(k.scrollWidth-k.clientWidth)/2:0,0)});
 document.querySelector('#kapat').addEventListener('click',()=>pen.close());
 }</script></body></html>

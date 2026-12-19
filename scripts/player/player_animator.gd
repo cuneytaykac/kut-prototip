@@ -125,7 +125,9 @@ func _show_ground_move(delta: float, landed: bool) -> void:
 	if _landing:
 		visual.play(&"jump_land", land_rate)
 	elif shown == &"plunge_land" and not visual.is_finished():
-		visual.play(&"plunge_land")  # doğrulma, duran oyuncuda sonuna kadar oynar
+		visual.play(&"plunge_land")  # çarpış, duran oyuncuda sonuna kadar oynar
+	elif (shown == &"plunge_land" and _has_clip(&"plunge_rec")) or (shown == &"plunge_rec" and not visual.is_finished()):
+		visual.play(&"plunge_rec")   # ayağa kalkış; yalnız görsel, her hareket her karede keser
 	elif was_running or (shown == &"run_stop" and not visual.is_finished()):
 		visual.play(&"run_stop")
 	else:

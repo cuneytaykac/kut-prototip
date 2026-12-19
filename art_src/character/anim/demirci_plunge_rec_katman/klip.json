@@ -1,0 +1,58 @@
+{
+ "sira": [
+  "uzak_kol",
+  "kin",
+  "cizme",
+  "pantolon",
+  "bas",
+  "yuz",
+  "gomlek",
+  "onluk",
+  "kilic",
+  "namlu",
+  "kusak",
+  "kor",
+  "kol"
+ ],
+ "video": "demirci_kombo_v1.mp4 (48, 54, 56), demirci_darbe_olum_v1.mp4 (28)",
+ "video_kareleri": [
+  48,
+  54,
+  56,
+  28
+ ],
+ "dizi": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "ms": [
+  35,
+  35,
+  35,
+  45
+ ],
+ "kayma": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   0
+  ],
+  [
+   -35,
+   0
+  ]
+ ],
+ "ayak": [
+  232,
+  542
+ ]
+}

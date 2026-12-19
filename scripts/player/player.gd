@@ -245,7 +245,7 @@ func _start_dash(on_floor: bool, dir: float) -> void:
 	dash.start(on_floor, dir, facing)
 	facing = dash.direction
 	state = State.DASH
-	fx.set_color(DASH_COLOR)
+	fx.set_dash_color(DASH_COLOR)
 
 
 func _end_dash() -> void:

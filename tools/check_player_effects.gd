@@ -273,10 +273,25 @@ func _check_dash() -> void:
 	await _until(func() -> bool: return player.state == Player.State.DASH, 10)
 	await _frames(7)
 	_check("siluet izi ayarla geri acilir", _ghosts() >= 2, _ghosts())
+	_check("dash govdeyi boyamaz", player.state == Player.State.DASH and _overlay() == 0.0, _overlay())
+	await _frames(60)
+	player.fx.dash_tint = true
+	_tap(&"dash")
+	await _until(func() -> bool: return player.state == Player.State.DASH, 10)
+	await _frames(3)
+	var tinted := _overlay()
+	await _until(func() -> bool: return player.state != Player.State.DASH, 60)
+	_check("dash boyamasi ayarla geri acilir, bitince silinir", tinted == player.fx.overlay_strength and _overlay() == 0.0, [tinted, _overlay()])
+	player.fx.dash_tint = false
 	await _frames(40)
 	player.take_damage(1, player.global_position.x + 10.0)
 	await _frames(60)
 	_check("darbe alinca cizgi kalmaz", not effects.speed_lines.is_playing())
+
+
+func _overlay() -> float:
+	var amount: Variant = ((player.visual.get_node("Body") as Sprite2D).material as ShaderMaterial).get_shader_parameter(&"overlay_amount")
+	return 0.0 if amount == null else amount
 
 
 ## Bir dash'i baştan sona izler: çizgi sayısı, yeri ve ömrü; baş, orta, son ve sönme görüntüleri
@@ -465,8 +480,20 @@ func _check_plunge() -> void:
 	await _frames(10)
 	_check("duran oyuncuda dogrulma surer, oyuncu serbest", player.state == Player.State.MOVE and player.visual.clip.clip_name == &"plunge_land", player.visual.clip.clip_name)
 	_check("sarsinti ve duraksama biter", Engine.time_scale == 1.0 and player.camera.offset == Vector2.ZERO)
-	await _frames(40)
-	_check("dogrulmadan sonra bekleme", player.visual.clip.clip_name == &"idle", player.visual.clip.clip_name)
+	var rise := {}
+	var rise_ticks := 0
+	var order: Array[StringName] = []
+	for i in 40:
+		var clip := player.visual.clip.clip_name
+		if not clip in order:
+			order.append(clip)
+		if clip == &"plunge_rec":
+			rise_ticks += 1
+			if not rise.has(player.visual.frame):
+				_snap_air()
+			rise[player.visual.frame] = true
+		await late.done
+	_check("carpistan sonra kalkis (4 kare, ~150 ms), sonra bekleme", order == [&"plunge_land", &"plunge_rec", &"idle"] and rise.size() == 4 and absf(rise_ticks / 60.0 - 0.15) < 0.025, [order, roundi(rise_ticks * 1000.0 / 60.0)])
 	# İsabet: iki yandaki hedef, dışa savrulur
 	for side: float in [-1.0, 1.0]:
 		var hits: Array[HitData] = []
@@ -502,6 +529,21 @@ func _check_plunge_exits() -> void:
 		_release()
 		_check("carpistan cikis: %s" % action, waited <= 12, "%d ms" % roundi(waited * 1000.0 / 60.0))
 		await _frames(60)
+	# Ayağa kalkış her karesinde kesilir
+	var stuck := {}
+	for action: StringName in [&"move_right", &"dash", &"jump", &"attack"]:
+		for target: int in 4:
+			await _plunge_down()
+			var reached := await _until(func() -> bool: return player.visual.clip.clip_name == &"plunge_rec" and player.visual.frame == target, 60)
+			Input.action_press(action)
+			await _frames(3)
+			var shown := player.visual.clip.clip_name
+			var expected: StringName = {&"move_right": &"run", &"dash": &"dash", &"jump": &"jump_rise", &"attack": &"attack_1"}[action]
+			if not reached or shown != expected:
+				stuck[[action, target]] = [reached, shown]
+			_release()
+			await _frames(60)
+	_check("kalkisi yurume, dash, ziplama ve vurus her karede keser", stuck.is_empty(), stuck)
 	# Havada vuruşun toparlanması aşağı vuruşa bağlanır
 	await _jump_at(140.0, 260.0)
 	_tap(&"attack")
@@ -1149,7 +1191,7 @@ func _check_missing_clips() -> void:
 	var all := sprites.clips.duplicate()
 	var kept: Array[CharacterClip] = []
 	for clip: CharacterClip in all:
-		if not clip.clip_name in [&"air_attack", &"plunge", &"plunge_land", &"hurt", &"death", &"heavy_windup", &"heavy", &"heavy_rec", &"ledge_climb"]:
+		if not clip.clip_name in [&"air_attack", &"plunge", &"plunge_land", &"plunge_rec", &"hurt", &"death", &"heavy_windup", &"heavy", &"heavy_rec", &"ledge_climb"]:
 			kept.append(clip)
 	sprites.clips = kept
 	await _open()
@@ -1189,6 +1231,14 @@ func _check_missing_clips() -> void:
 		await late.done
 		shown[player.visual.clip.clip_name] = true
 	_check("darbe ve olum klibi yoksa eski cokmus durus", shown.has(&"jump_land") and not shown.has(&"death") and player.visual.frame == 2, shown.keys())
+	sprites.clips.assign(all.filter(func(clip: CharacterClip) -> bool: return clip.clip_name != &"plunge_rec"))
+	await _open()
+	await _plunge_down()
+	shown.clear()
+	for i in 45:
+		shown[player.visual.clip.clip_name] = true
+		await late.done
+	_check("kalkis klibi yoksa carpistan beklemeye", shown.keys() == [&"plunge_land", &"idle"], shown.keys())
 	sprites.clips.assign(all)
 
 

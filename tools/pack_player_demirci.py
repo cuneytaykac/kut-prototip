@@ -42,7 +42,8 @@ MOVES = {"idle": ("demirci_idle_katman", 0.0), "run": ("demirci_run_katman", 68.
 ATTACKS = ["attack_1", "attack_1_rec", "attack_2", "attack_2_rec", "attack_3", "attack_3_rec", "heavy_windup", "heavy", "heavy_rec"]
 MOVES |= {clip: (f"demirci_{clip}_katman", 0.0) for clip in ATTACKS}
 # Havadaki vuruşlar: havada vuruş, tepeden iniş (son kare düşüş boyunca durur), yere çarpış
-AIR = {"air_attack": "demirci_air_attack_katman", "plunge": "demirci_down_attack_katman", "plunge_land": "demirci_down_land_katman"}
+AIR = {"air_attack": "demirci_air_attack_katman", "plunge": "demirci_down_attack_katman", "plunge_land": "demirci_down_land_katman",
+       "plunge_rec": "demirci_plunge_rec_katman"}      # çakıştan ayağa kalkış (demirci_cakis_kalkis_kod_notu.md)
 MOVES |= {clip: (source, 0.0) for clip, source in AIR.items()}
 # Darbe alma ve ölüm (ölümün son karesi tutulur; yere düşen kılıç sword ve blade katmanlarındadır)
 HURT = ["hurt", "death"]

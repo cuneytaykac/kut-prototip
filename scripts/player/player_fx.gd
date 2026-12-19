@@ -15,6 +15,7 @@ const GHOST_COLOR := Color(1.0, 0.7, 0.35, 0.5)
 @export var shake_slam: float = 2.0          ## Boşa çarpışta kamera sarsıntısı (piksel)
 @export var shake_slam_time: float = 0.1
 @export var ghost_trail: bool = false        ## Dash'te karakterin siluet kopyaları (yerini hız çizgileri aldı); renkli kutuyu etkilemez
+@export var dash_tint: bool = false          ## Dash boyunca gövdeye binen renk (kutu döneminden); renkli kutuyu etkilemez
 @export_range(0.0, 1.0) var overlay_strength: float = 0.55  ## Katmanlı görselde parlama renginin gücü
 
 var visual: PlayerVisual                     ## Katmanlı karakter; kutu kullanılıyorsa null (oyuncu verir)
@@ -27,9 +28,9 @@ func _ready() -> void:
 	_host = get_parent() as Node2D
 
 
-func set_color(c: Color) -> void:
+func set_dash_color(c: Color) -> void:
 	body.color = c
-	if visual:
+	if visual and dash_tint:
 		visual.set_overlay(c, overlay_strength)
 
 

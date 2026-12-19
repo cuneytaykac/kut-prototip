@@ -1,5 +1,5 @@
 extends "res://tools/demo_gameplay.gd"
-## Kısa tanıtım (~34 sn): test odasında yalnız karakterin hareketleri; düşman yok, ağır vuruş için tek kukla var.
+## Kısa tanıtım (~32 sn): test odasında yalnız karakterin hareketleri; düşman yok, ağır vuruş için tek kukla var.
 ## Çalıştırma ve kullanıcı klasörü koşulu demo_gameplay.gd ile aynı.
 
 const ROOM := "res://scenes/test_room.tscn"
@@ -76,9 +76,13 @@ func _play() -> void:
 	await _until(player.is_on_floor)
 	await _wait(0.6)
 	_stage("asagi vurus")
-	for i in 2:
-		await _plunge()
-		await _wait(0.8)
+	await _plunge()
+	_stage("  yerde, kalkis")
+	await _wait(1.1)                                 # duran oyuncu: çarpış, kalkış, bekleme
+	await _plunge()
+	_stage("  yerde, hemen kosu")
+	await _run_to(player.global_position.x - 70.0)
+	await _wait(0.5)
 	_stage("darbe alma")
 	player.take_damage(1, player.global_position.x + 10.0)
 	await _wait(1.6)
