@@ -43,7 +43,7 @@ Seçilmeyen: patlamanın çevreye hasar vermesi (önerim buydu).
 
 ### 4. Yeni yön (18 Aralık 2026 gecesi, hepsi Şef'in aktardığı biçimiyle)
 
-- **Hikâye:** kahraman demirci ("Evet, demirci olsun"), ana düşman "Doğrudan Erlik Han". Onaylı metin: [hikaye-demirci.md](../story/hikaye-demirci.md) ("Evet, bu olsun").
+- **Hikâye:** kahraman demirci ("Evet, demirci olsun"), ana düşman "Doğrudan Erlik Han". Onaylı metin: [senaryo.md](../story/senaryo.md) ("Evet, bu olsun").
 - **Ölçü:** "asıl önemli olan oynanış mekanikleri ve hissiyattı olacak".
 - **Silah ağacı var, silah kapma yok:** "silah kapma yerine silahlarımı geliştirebilecegim bir tree olsa"; "silah çeşitleri olur, onları upgrade ederim sonra ne biliyim rün felan takarm".
 - **Silaha kazınan işaretin adı Damga:** "DAmga olabilir tamam". "Rün" sözcüğü kullanılmaz. Damga artık düşmana basılmaz.
@@ -76,14 +76,45 @@ Fiyatlar, kazanç miktarları ve boss ödülü bizim önerimiz; denenmedi, onayl
 - Öteki 2D oyunlara bakıldıktan sonra: "kalkan olmasın ya, vazgeçtim"; ardından "oynanış ve senaryo belgelerini de güncellet".
 
 **Kesinleşen:**
-- Kalkan, blok ve örs (parry) yok. Savunma dash ve zıplamadır; eğilme ve kayma kararı (3. karar) duruyor.
+- Kalkan, blok ve örs (kalkanla parry) yok. **Silahla parry var, 9. karar.** Savunma o gün dash ve zıplama olarak yazıldı; eğilme ve kayma kararı (3. karar) duruyor.
 - Dash ödülsüz: kıl payı kaçış ısı ya da başka bir şey vermez. Akkorken dash'in içinden geçtiğini kesmesi kalır.
 - Silahı yalnız isabet ısıtır.
 - Ölçüt akıcılık: hiçbir hareket oyuncuyu yerinde bekletmez.
 
-Aşağıda kalkana ya da parry'ye dayanan bütün kayıtlar geçersizdir. Yerlerine yazılan düşman kaçışları, işaret renkleri, Boğa Tözü ve benzerleri bizim önerimiz, onaylanmadı.
+Aşağıda kalkana ya da kalkanla parry'ye dayanan bütün kayıtlar geçersizdir. Yerlerine yazılan düşman kaçışları, işaret renkleri, Boğa Tözü ve benzerleri bizim önerimiz, onaylanmadı.
+
+### 8. Isı rafta, çeşitlilik düzeni, Kül Bozkırı (19 Aralık 2026, Şef'in aktardığı biçimiyle)
+
+- **Isı (ısıt, döv, su ver) rafta.** Kullanıcı denemeyi oynadı: "bana tam geçmedi". Merkezden çıktı; ileride tek bir silahın ya da Töz'ün özelliği olabilir. Sayıları tasarim.md Ek A'da. Yukarıdaki kayıtlarda ısıya dayanan maddeler de rafta.
+- **Silahlar küçük:** hareket, dash, tutunma, havada vuruş, yere çakış ortak. Silaha özel olan yerdeki kombo ve ağır vuruş. Koşuya ocakta seçilen tek silahla inilir.
+- **Damga bir harekete takılır:** kombo vuruşu, ağır vuruş, dash, havadan yere çakış. Aynı boydan ikisi güçlenir, farklı boylar birleşir.
+- **Boylar:** Gün (ateş), Gök (şimşek), Deniz (don). Kullanıcının sözleri (senaryo.md'den): "Olsun", "bunlar iyi olsun".
+- **Beş bölge:** Kül Bozkırı, Kemik Ormanı, Kara Irmak, Ruhlar Yurdu, Demir Saray. Prototip yalnız Kül Bozkırı.
+- **Kül Bozkırı'nın kadrosu:** Körmös, Kül Domuzu, Kül Kuşu (ad taslak), Okçu Körmös, elit Baş Körmös, boss Aldaçı (önce yerde, canı yarıya inince havada, körmös çağırır). Elit basamağı var.
+- **Kurt düşman değil.** Nasıl kullanılacağı açık ([kurt.md](../acik-konular/kurt.md)). Dash'e ya da vuruşa eklenen kurt efektini kullanıcı "saçma" buldu; Kurt Tözü kullanılmıyor.
+- **Dash'teki renk boyaması kapalı.**
+
+**Öneri olarak kalanlar:** prototip hedefi (3 silah, 3 Töz, 3 boy, 12 Damga), boss kuralları, on iki Damganın ve çiftlerin etkisi, düşman kaçış tablosu, Aldaçı'nın hamleleri, Körmös ve Kül Domuzu dövüş tarifi.
+
+### 9. Parry var (19 Aralık 2026 akşamı, Şef'in aktardığı biçimiyle)
+
+**Kullanıcının sözü:** "parry kalkmadı, kim dedi kalktı diye, onu kaldırdın mı sen? o olucak"
+
+- Parry oyunda var. Kalkan ve blok yok (7. karar, "kalkan olmasın ya, vazgeçtim").
+- Belgelere yazılan "parry yok" Şef'in hatasıydı, kullanıcının kararı değildi.
+- **Şef'in çıkarımı:** kalkan olmadığına göre parry silahla karşılamadır.
+- Kalkanla yapılan eski parry (örs) kayıtları geçersiz kalır.
+- Tuşu, penceresi, ödülü ve neyi karşıladığı bizim önerimiz, onaylanmadı (tasarim.md, 4. bölüm).
+
+### 10. Şef kararları (19 Aralık 2026 akşamı, kullanıcının sözü değil)
+
+- Açılıştaki körmösler 4 canlı, ötekiler 6.
+- İlk sürümde her düşman tek hamleyle çizilir (Körmös balta, Kül Domuzu koşu). Yer süpürme ve diş sonra.
+- Körmös'ün hızı 60 birim/sn, hamle arası 200 ms (kullanıcı iki Körmös'le oynadı, "Böyle iyi", 20 Aralık). Şimdilik tek vuruşla kalır.
 
 ## Yeni düzen: öneri, ayrıntı onayı yok (18 Aralık 2026 gecesi)
+
+> 1. ve 3. madde ısıyla birlikte **RAFTA** (8. karar). 4. maddede Damga artık harekete takılır.
 
 Çatı Şef'in, ayrıntılar bu oturumun. Kullanıcı düzeni genel olarak beğendi; ayrıntılar [tasarim.md](tasarim.md) içinde.
 
@@ -134,16 +165,16 @@ Aşağıda kalkana ya da parry'ye dayanan bütün kayıtlar geçersizdir. Yerler
 
 ## Açık
 
-- **Kılıçla karşılama (parry) olsun mu?** Kullanıcı kalkansız denemeyi oynadıktan sonra karar verecek; o zamana kadar tasarıma eklenmez.
-- Bütün sayılar. Isı denemesininkiler robotla ölçüldü, his ölçülmedi.
-- Kalkansız ısıtmanın keyifli olup olmadığı (kullanıcı kalkanlı denemeyi beğendi, kalkansızı oynamadı).
-- Mor ve turkuaz işaretin anlamı, düşmanların kaçış ve ceza tablosu, Aldaçı'nın üç saldırısı.
-- Su verme kalsın mı: 1. adımda oynayınca karar verilecek.
-- Erlik tekliflerinin içeriği.
-- Ekonominin sayıları.
-- Sondan sonra oyun nasıl sürer (kullanıcı sonraya bıraktı).
-- Damganın görünen adı: etki adı mı, boy adı mı (sonraya bırakıldı).
-- Öbür silahların tasarımı: kullanıcı ayrıca açacak.
-- Karakterin görünüşü: çizim kam çırağı, hikâye demirci çırağı. Kullanıcı: "4. bunlardan sonra konusalım".
-- Hikâyeyle çelişen yerler (tasarim.md, 12. bölüm).
-- Koda geçiş onayı.
+- **Töz'ler ne olacak:** konu bütünüyle açık; yalnız koşu başında bir tane olduğu kesin.
+- **Kurt nasıl kullanılacak** ([kurt.md](../acik-konular/kurt.md)).
+- **İkinci ve üçüncü silah** (çekiç aday).
+- **Isı geri gelecek mi,** gelirse hangi silahta ya da Töz'de.
+- **Parry'nin biçimi:** ayrı tuş mu (önerimiz), vuruşla karşılama mı; penceresi ve ödülü; beşinci Damga yuvası olup olmayacağı.
+- **Damga nereden gelir:** yalnız kurtarılan can mı kazır, tezgâhta kıvılcımla da alınır mı.
+- Yukarıda 8. kararda "öneri olarak kalanlar".
+- Mor ve turkuaz işaretin anlamı.
+- Erlik tekliflerinin içeriği, ekonominin sayıları.
+- Damganın görünen adı: etki adı mı, boy adı mı (kullanıcı sonraya bıraktı).
+- Sondan sonra oyun (kullanıcı sonraya bıraktı).
+- Kül Kuşu'nun adı.
+- Eğilme ve kayma: karar duruyor, yapılmadı.

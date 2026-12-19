@@ -1,10 +1,108 @@
 # Yol haritası: tam oyun
 
-Son güncelleme: 18 Aralık 2026 · Yol haritası sohbeti tutar; Şef değişiklikleri ona iletir. Bu dosya durumun tek özetidir.
-Geçerli belgeler: [hikâye](story/hikaye-demirci.md) (onaylı), [oynanış tasarımı](oynanis/tasarim.md) (3. sürüm, kalkansız), [oynanış kararları](oynanis/kararlar.md), [eksik listesi](gap/oyun-eksikleri.md) (eski tasarıma göre, beklemede).
-Eskiyen, yalnız geçmiş olarak duranlar: story/hikaye-tek-sayfa.md, kara-iz-*.md, hikaye-yonleri.md, yeni-yonler.md, senaryo.md (mitoloji tablosu hâlâ kaynak).
+Son güncelleme: 19 Aralık 2026 akşamı · Yol haritası sohbeti tutar; Şef değişiklikleri ona iletir. Bu dosya durumun tek özetidir.
 
-## Yapılacaklar
+**Geçerli belgeler:** [hikâye](story/senaryo.md) · [Kül Bozkırı'nın düşman görünüşleri](story/dusman-gorunus-kul-bozkiri.md) · [açık konular](acik-konular/OKU.md) · [kod devir notu](kod/DEVIR.md) · [harcama](../art_src/harcama.md)
+**19 Aralık kararları henüz işlenmedi:** [oynanış tasarımı](oynanis/tasarim.md) ve [oynanış kararları](oynanis/kararlar.md) hâlâ ısıyı merkeze koyuyor. Çelişirse bu dosya ve hikâye geçerlidir.
+**Yalnız geçmiş:** `story/eski/` ve [eksik listesi](gap/oyun-eksikleri.md).
+
+## Şu an neredeyiz
+
+Demirci çırağı ana oyunda, hareketlerinin çoğu bitti ve commit'li. Sırada Kül Bozkırı'nın ilk iki düşmanı var: Körmös ve Kül Domuzu. Görünüşleri yazıldı, resimleri üretilmedi. Kalan kredi 6.422.
+
+## Sıradaki işler (Şef'in önerdiği sıra)
+
+İşaretler: [x] bitti, [~] sürüyor, [ ] başlamadı.
+
+1. [ ] Üç figürlü sahne resmi: çırak, Körmös ve Kül Domuzu yan yana · **kullanıcı onayı bekliyor**
+2. [ ] İki düşmanın kavram resimleri ve hareket videoları · kredi onayı ister
+3. [ ] Düşmanların koda bağlanması
+4. [ ] Dört Damga, tek boydan
+5. [ ] İkinci silah · hangisi olacağı [açık konu](acik-konular/OKU.md)
+6. [ ] Aldaçı
+
+**Kredi:** Bir video yaklaşık 1.700, bir Seedream 5 Lite resmi 106. Kalan 6.422 en çok üç videoya ve birkaç resme yeter; iki düşmanın bütün hareketlerine yetmeyebilir.
+
+## Ana karakter
+
+- [x] Oyunda ve commit'li: bekleme, koşu, zıplama, dash, üçlü kombo, ağır vuruş, havada vuruş, yere çakış ve kalkış, darbe alma, ölüm, elle asılıp çıkma (her kenarda). Dash boyaması kapalı.
+- [ ] Yapılmayan: kılıcı çekme ve sokma, eğilme, eğik yürüme, kayma, ses.
+
+## Bölgeler
+
+| | Bölge | Boss | Ne zaman |
+|---|---|---|---|
+| 1 | Kül Bozkırı | Aldaçı | Prototip |
+| 2 | Kemik Ormanı | Avcı (ad taslak) | Sonradan |
+| 3 | Kara Irmak | Yelbegen | İlk çıkış |
+| 4 | Ruhlar Yurdu | Kara kam (ad taslak) | Sonradan |
+| 5 | Demir Saray | Erlik Han | İlk çıkış |
+
+**Kül Bozkırı'nın düşmanları**
+
+| Düşman | Dövüşte | Durum |
+|---|---|---|
+| Körmös | Yürüyen dövüşçü | Görünüşü yazıldı, resim yok |
+| Kül Domuzu | Atılır | Görünüşü yazıldı, resim yok |
+| Kül Kuşu (ad taslak) | Uçar | Sırası gelmedi |
+| Okçu Körmös | Uzaktan atar | Sırası gelmedi |
+| Baş Körmös (elit) | İri, zırhlı | Sırası gelmedi |
+| Aldaçı (boss) | Yerde savurur, canı yarıya inince havalanır | Sırası gelmedi |
+
+## Çalışma düzeni (19 Aralık)
+
+- Ayrıntı tasarım kararlarını Şef verir, işleri alt sohbetlere sormadan dağıtır.
+- Kullanıcı onayı isteyenler: üretim (kredi), commit, push ve büyük yön kararları.
+- Sonraya kalan kararlar "açık konular" sohbetinde toplanır: [liste](acik-konular/OKU.md).
+
+## Kesinleşenler
+
+| Konu | Karar | Kullanıcının sözü |
+|---|---|---|
+| Ana düşman | Erlik Han; kötü değil, alacaklı yargıç; öldürülmez | "Doğrudan Erlik Han"; "Erlik daha kötü olsun" seçilmedi |
+| Kahraman | Erlik'in demir dağına inen demirci çırağı | "Evet, demirci olsun" |
+| Hikâye | story/senaryo.md oyunun temeli | "Evet, bu olsun" |
+| Silahlar | Çeşit çeşit; ocakta kalıcı yükseltilir; silah kapma yok. 19 Aralık: silahlar küçük, yalnız kombo ve ağır vuruş silaha özel, öbür hareketler ortak | "silah çeşitleri olur, onları upgrade ederim" |
+| Damga | Silaha kazınan işaret; "rün" denmez. 19 Aralık: dört harekete takılır (kombo, ağır vuruş, dash, yere çakış) | "Damga olabilir tamam" |
+| Boylar (19 Aralık) | Gün (ateş), Gök (şimşek), Deniz (don). Aynı boydan iki Damga güçlenir, farklı boylar birleşip yeni etki doğurur | "Olsun" |
+| Isı (19 Aralık) | "Isıt, döv, su ver" rafta, oyunun merkezi değil | Şef'in aktardığı karar |
+| Bölgeler (19 Aralık) | Beş bölge; prototip 1, ilk çıkış 3 (1, 3 ve 5), hedef 5 | "ver" |
+| Düşman ve Töz (19 Aralık) | Düşman kara körmös, Töz aru körmös (uyarlama). Kurt düşman değil, ayı kullanılmıyor | Şef'in aktardığı karar |
+| Ceza göstergesi | Yok; yalnız isteğe bağlı Erlik teklifleri | "oyuncuyu neden cezalandırıyoruz"; "erlik teklifleri" |
+| Kayma | Eğikken dash alçaktan kayar | "3. evet" |
+| Kazanç | Demir kalıcı (ölünce kalır, silaha dal dövdürür); Kıvılcım koşuluk (şifa ve damga alır, ölünce gider). Eski Ocak ağacı ve eski birimler kalkar | Seçim: "İki şey: Demir ve Kıvılcım" |
+| Oba | Uyananlar ocakta durur ve konuşur; hiçbir şey açmaz. Bütün açılımlar demirle | Seçim: "Yalnız hikâye olsun" |
+| Silah sayısı | Koşuya tek silahla girilir, ocakta seçilir; geçiş yok | Seçim: "Tek silah, ocakta seçilir" |
+| İyeler | Yeraltında iye yok. Orman İyesi'nin dövüşü Aldaçı'ya; şifa Od Ana'nın közünden | Seçim: "İyeler kalksın" |
+| Eğilme | Var | 17 Aralık |
+| Savunma | Kalkan ve blok yok. PARRY VAR (19 Aralık, kullanıcı: "parry kalkmadı, o olacak"; silahla karşılama, biçimi öneri: oynanis/tasarim.md 4. bölüm). Savunma dash, zıplama ve parry. Önceki "kalkan var" kararı geçersiz | 18 Aralık, ısı denemesini oynadıktan sonra: "kalkan olmasın ya, vazgeçtim" |
+| Dash ödülü | Yok; kıl payı kaçış ödül vermez (Şef'in aktardığı yorum) | "herşeyde de kullanıcıyı ödüllendirmek bilemedim, dash te olabilir" |
+| Üretim modeli | Durağan görsel Seedream; akan hareket için video serbest (Seedance 2.0 Mini 480p, 4 sn, yaklaşık 1.706 kredi). Kredi çok dikkatli harcanır; her onayda model adı ve bedel yazılır. Önceki "yalnız Seedream" kuralı geçersiz | 18 Aralık akşamı: "resimlerle yapamıyoruz, mecbur videoya döneceğiz" |
+| Kare denetimi | Üretilen kareler oyuna alınmadan önce Şef bakar | "kontrol etmeden alma" |
+| Karakter düzeni | Bekleme sade (tek nefes); 12 katmanlı modüler düzen sürer | "mevcut şekilde devam edelim, elleme" |
+| Akıcılık | Ölçüt: hiçbir hareket oyuncuyu yerinde bekletmez (ölçütün açılımı Şef'in) | "akıcılık önemli bu arada" |
+| Sabitler | Türk mitolojisi; 2D pixel art; davul yok; Töz ve Kor adları; her şey modüler; 294→147 px | Önceki günler |
+
+**Genel olarak beğenilen, ayrıntısı onaylanmamış:** Töz = koşu başında seçilen ata ruhu; Damga koşuda toplanır; yükseltmeler sayı değil yeni vuruş verir ("çok güzel gidiyoruz").
+**19 Aralık'ta değişti:** "Isıt, döv, su ver" denemedeydi, rafa kalktı.
+
+## Çerçeve (kullanıcının sözleri)
+
+- "iskeleti çıkart değil de sen yine bugünkü gibi tasarla, oyunun çıkış süresi uzasın hiç önemli değil." Oyun küçültülmez; harita sırayı gösterir. Tarih yok, geçiş şartı var. Kredi oyunu küçültme gerekçesi değil; ama dikkatli harcanır, her üretim onaylanır.
+- "hades tarzı bir çok oyun var; bizim farkımız 1. türk mitolojisinden gelme, ikinci ve asıl önemli olan oynanış mekanikleri ve hissiyatı."
+- Oynanış önce gelir; hikâye kısa.
+
+## 19 Aralık'ta değişti: eski bölümler
+
+Aşağısı 18 Aralık'ın kaydıdır. Yukarıyla çelişen yerde yukarısı geçerli. Başlıca değişenler:
+- Isı ana hareket değil; B1 ve ona bağlı sıra geçersiz.
+- Düşman listesi değişti: Albastı, Demir Gömlekli, Cüruf Atan, Obur, çırak körmösler ve Kalfa yerine yukarıdaki liste.
+- Üç bölge yerine beş bölge var.
+- Ana karakterde "yok" ya da "geçici" yazan hareketlerin güncel hâli yukarıda.
+
+Hâlâ geçerli olabilecek açık işler: ses, arayüz, boss ödülü, Erlik tekliflerinin içeriği, sondan sonra oyun.
+
+### Yapılacaklar (18 Aralık)
 
 Sıra kararı (18 Aralık 2026): önce ana karakter, sonra düşmanlar, sonra ötekiler. Kullanıcının sözü: "Önce anakarakteri yapalım da düşmanlara vs geçeriz [...] artık anakarakteri oyunda görmek istiyorum".
 İşaretler: [x] bitti, [~] sürüyor, [ ] başlamadı.
@@ -28,7 +126,7 @@ Sıra kararı (18 Aralık 2026): önce ana karakter, sonra düşmanlar, sonra ö
 - [ ] Vuruştan sonra kılıcı kınına sokma hareketi yok
 - [ ] Isı, kılıç kındayken görünmüyor · öneri: kabza ve kın ağzı da kızarsın; kullanıcı onaylamadı
 - [ ] Alın bağının rengi · yanıt gelene kadar olduğu gibi
-- Kredi: kalan 12.132 (gün başı 24.165). Plan: art_src/character/anim/kredi_plani.md
+- Kredi: o gün kalan 12.132 (gün başı 24.165); güncel sayı yukarıda. Plan: art_src/character/anim/kredi_plani.md
 - [ ] Kılıcın üç hâli ayrı katman: soğuk, kızıl, akkor · sahibi yok
 - [ ] Kor'un parlaması · sahibi yok
 - [ ] Eski kam çırağını oyundan kaldır · sahibi yok
@@ -48,61 +146,28 @@ Sıra kararı (18 Aralık 2026): önce ana karakter, sonra düşmanlar, sonra ö
 - [ ] Arayüz
 - [ ] Ses
 
-## Çerçeve (kullanıcının sözleri)
+### Eksikler ve açık kararlar (18 Aralık sabah taraması)
 
-- "iskeleti çıkart değil de sen yine bugünkü gibi tasarla, oyunun çıkış süresi uzasın hiç önemli değil." Oyun küçültülmez; harita sırayı gösterir. Tarih yok, geçiş şartı var. Kredi engel değil, not.
-- "hades tarzı bir çok oyun var; bizim farkımız 1. türk mitolojisinden gelme, ikinci ve asıl önemli olan oynanış mekanikleri ve hissiyatı."
-- Oynanış önce gelir; hikâye kısa.
-
-## Kesinleşenler
-
-| Konu | Karar | Kullanıcının sözü |
-|---|---|---|
-| Ana düşman | Erlik Han; kötü değil, alacaklı yargıç; öldürülmez | "Doğrudan Erlik Han"; "Erlik daha kötü olsun" seçilmedi |
-| Kahraman | Erlik'in demir dağına inen demirci çırağı | "Evet, demirci olsun" |
-| Hikâye | hikaye-demirci.md oyunun temeli | "Evet, bu olsun" |
-| Silahlar | Çeşit çeşit; ocakta kalıcı yükseltilir; silah kapma yok | "silah çeşitleri olur, onları upgrade ederim" |
-| Damga | Silaha kazınan işaret; "rün" denmez | "Damga olabilir tamam" |
-| Ceza göstergesi | Yok; yalnız isteğe bağlı Erlik teklifleri | "oyuncuyu neden cezalandırıyoruz"; "erlik teklifleri" |
-| Kayma | Eğikken dash alçaktan kayar | "3. evet" |
-| Kazanç | Demir kalıcı (ölünce kalır, silaha dal dövdürür); Kıvılcım koşuluk (şifa ve damga alır, ölünce gider). Eski Ocak ağacı ve eski birimler kalkar | Seçim: "İki şey: Demir ve Kıvılcım" |
-| Oba | Uyananlar ocakta durur ve konuşur; hiçbir şey açmaz. Bütün açılımlar demirle | Seçim: "Yalnız hikâye olsun" |
-| Silah sayısı | Koşuya tek silahla girilir, ocakta seçilir; geçiş yok | Seçim: "Tek silah, ocakta seçilir" |
-| İyeler | Yeraltında iye yok. Orman İyesi'nin dövüşü Aldaçı'ya; şifa Od Ana'nın közünden | Seçim: "İyeler kalksın" |
-| Eğilme | Var | 17 Aralık |
-| Savunma | Kalkan, blok ve örs (kalkanla parry) yok. Savunma yalnız dash ve zıplama. Önceki "kalkan var" kararı geçersiz | 18 Aralık, ısı denemesini oynadıktan sonra: "kalkan olmasın ya, vazgeçtim" |
-| Dash ödülü | Yok; kıl payı kaçış ısı vermez (Şef'in aktardığı yorum) | "herşeyde de kullanıcıyı ödüllendirmek bilemedim, dash te olabilir" |
-| Üretim modeli | Durağan görsel Seedream; akan hareket için video serbest (Seedance 2.0 Mini 480p, 4 sn, yaklaşık 1.706 kredi). Kredi çok dikkatli harcanır; her onayda model adı ve bedel yazılır. Önceki "yalnız Seedream" kuralı geçersiz | 18 Aralık akşamı: "resimlerle yapamıyoruz, mecbur videoya döneceğiz" |
-| Kare denetimi | Üretilen kareler oyuna alınmadan önce Şef bakar | "kontrol etmeden alma" |
-| Karakter düzeni | Bekleme sade (tek nefes); 12 katmanlı modüler düzen sürer | "mevcut şekilde devam edelim, elleme" |
-| Akıcılık | Ölçüt: hiçbir hareket oyuncuyu yerinde bekletmez (ölçütün açılımı Şef'in) | "akıcılık önemli bu arada" |
-| Sabitler | Türk mitolojisi; 2D pixel art; davul yok; Töz ve Kor adları; her şey modüler; 294→147 px | Önceki günler |
-
-**Genel olarak beğenilen, ayrıntısı onaylanmamış:** Töz = koşu başında seçilen ata ruhu; Damga koşuda toplanır; yükseltmeler sayı değil yeni vuruş verir ("çok güzel gidiyoruz").
-**Denemeye bırakılan:** ana hareket "ısıt, döv, su ver" ve su verme ("denemede bakalım").
-
-## Eksikler ve açık kararlar (18 Aralık sabah taraması)
-
-### Kapananlar (18 Aralık sabah)
+#### Kapananlar (18 Aralık sabah)
 Kazanç ve para birimleri, obanın işlevi, koşudaki silah sayısı, iyeler. Kararlar yukarıdaki tabloda. Ekonominin sayıları (bir dal kaç demir) öneri olarak tasarıma yazılıyor, denenmedi.
 
-### Kullanıcının sonraya bıraktıkları
+#### Kullanıcının sonraya bıraktıkları
 1. **Sondan sonra oyun** ("Sonraya bırakalım"): 3. bölge tasarlanırken.
 2. **Damganın adı** ("Sonraya bırakalım"): etki adı mı (Od), boy adı mı; damgaların tam listesi yazılırken. Aynı anda netleşecek: hikâyede damgayı kurtarılan can kazıyor, oyunda damga kıvılcımla da alınıyor (öneri: can kazır, kıvılcım bedeldir).
 
-### Sırası gelince konuşulacak boşluklar
+#### Sırası gelince konuşulacak boşluklar
 3. **Ses.** Oyunda hiç ses yok; tasarımın yarısı seste. Yön hiç konuşulmadı; ilk denemeye bile 8 geçici ses gerek (B1 açılınca).
 4. **Arayüz.** Eski üç yön eski konsepte göreydi. Yeni ihtiyaç: ısı çubuğu yok, damga yuvaları, Töz, teklif işareti, demir ve kıvılcım sayacı (A7).
 5. **Boss ödülü.** Oba bir şey açmadığı için boss yenmenin oyundaki ödülü ayrıca düşünülmeli.
 
-### Karar bekleyenler
-0. **Kılıçla karşılama (parry) olsun mu?** Kalkan kalkınca doğdu; Şef kullanıcıya soracak, yanıt gelmedi.
+#### Karar bekleyenler
+0. **Kılıçla karşılama (parry) olsun mu?** YANITLANDI (19 Aralık): olacak. Açık kalan: ayrı tuşla mı, vuruşla mı.
 6. **Karakterin görünüşü: karar verildi (18 Aralık).** Demirci çırağı, çekiçsiz ("Çekiçsiz olsun"); yaş genç kalır ("Yaş böyle kalsın"); oyundaki çırağın piksel ölçütünde. Hedef: art_src/character/player_demirci/hedef_294.png, katmanlar parca/ (govde, onluk, kusak; cekic.png kapalı duruyor, betik rotus.py çekiçli kurar, yeniden çalıştırılırsa çekiç çıkarılmalı). Görünüş için harcama 318 kredi. Kalan iş ve güncel durum: Yapılacaklar, Ana karakter. Çekiç ocakta ve ileride silah olarak kullanılabilir (öneri).
 7. **Oyunun adı:** Kut / DEMİR DAĞ / KOR. Marka kontrolü yapılmadı.
 8. **Erlik tekliflerinin içeriği** (7 örnek yazıldı, onaylanmadı).
 9. **Hikâyenin taslak yerleri:** replikler, iki sonun ayrıntısı, Koca Demirci'nin rolü.
 
-### Oynanış önerileri (3. sürümde yazılı, kullanıcı onaylamadı)
+#### Oynanış önerileri (3. sürümde yazılı, kullanıcı onaylamadı)
 - İşaret renkleri: turkuaz = içinden dash geçer, mor = dash yetmez.
 - Düşman kaçış tablosu: her düşman "nasıl kaçılır, nasıl cezalandırılır" diye tanımlı.
 - Aldaçı'nın üç saldırısı.
@@ -110,27 +175,27 @@ Kazanç ve para birimleri, obanın işlevi, koşudaki silah sayısı, iyeler. Ka
 - Boğa Tözü'nün yeni etkisi.
 - Uzun ateş teklifinin bedeli.
 
-### Doğrulanmayanlar
+#### Doğrulanmayanlar
 10. Töz'lerin hayvan adları, Yelbegen ve Tepegöz ayrıntıları kaynaktan doğrulanmadı.
 
-### Oynanmadan bilinemeyenler
+#### Oynanmadan bilinemeyenler
 11. Kızan silah keyifli mi, su verme gerçek bir seçim mi. İlk deneme kalkanlı oynandı, izlenim olumlu ("bu tamam güzel"); kalkansız hâli oynanmadı.
 
-### Eskiyen kayıtlar (temizlik)
+#### Eskiyen kayıtlar (temizlik)
 12. Koddaki adlar: Totem, Kara İz, yatıştırma, Sis Kurdu, Orman İyesi.
 13. Notion "Oyun Merkezi" eski hikâyeyi ve eski sistemleri anlatıyor.
 14. Proje skill notu: "model pixel art" ve "eğilme ertelendi" yazıyor, ikisi de eski.
 15. 33 maddelik eksik listesi eski tasarıma göre; yeniden elenmeli.
-16. design/ ve art_src/ klasörleri git'te izlenmiyor; hiçbir tasarım dosyası commit edilmedi.
+16. design/ ve art_src/ artık git'te izleniyor (18 Aralık'ta commit edildi); 19 Aralık belge değişiklikleri henüz commit edilmedi.
 
-### Kalkan kararından doğan iş: bitti (18 Aralık)
-tasarim.md 3. sürüm ve hikaye-demirci.md kalkansız yazıldı; Şef ikisini de doğruladı. Savunma dash, zıplama, eğilme ve kayma. Isı sayıları denemeden alındı (+12/+12/+18/+27, soğuma 2,5 sn). Akkorun sersemletmesi kalktı.
+#### Kalkan kararından doğan iş: bitti (18 Aralık)
+tasarim.md 3. sürüm ve senaryo.md (eski adı hikaye-demirci.md) kalkansız yazıldı; Şef ikisini de doğruladı. Savunma dash, zıplama, eğilme ve kayma. Isı sayıları denemeden alındı (+12/+12/+18/+27, soğuma 2,5 sn). Akkorun sersemletmesi kalktı.
 
-### Bir sonraki güncellemede düzeltilecek küçükler
+#### Bir sonraki güncellemede düzeltilecek küçükler
 - kararlar.md, "Açık" listesi: "Karakterin görünüşü" satırı eskidi; karar verildi (demirci çırağı, çekiçsiz).
 - Oynanış sohbetinin kendi eklediği değişiklik (onay bekliyor): "Demir payı" teklifinin demiri ikinci dalga yenilince verilir.
 
-## A. Tasarım kolu
+### A. Tasarım kolu
 
 | # | Tasarım | Durum |
 |---|---|---|
@@ -143,7 +208,7 @@ tasarim.md 3. sürüm ve hikaye-demirci.md kalkansız yazıldı; Şef ikisini de
 | A7 | Görünüş: karakter, mekân, düşman, efekt, arayüz | Karakterin görünüşü karara bağlandı (demirci çırağı, çekiçsiz, genç; art_src/character/player_demirci/hedef_294.png), hareketleri üretilmedi; gerisi başlamadı |
 | A8 | Ses ve müzik (davul yok) | Başlamadı |
 
-## B. Yapım kolu
+### B. Yapım kolu
 
 | # | Yapım | Geçiş şartı | Kredi |
 |---|---|---|---|
@@ -167,6 +232,6 @@ Oynarken bakılacaklar:
 
 **B1 erken yapılmalı:** bütün silahlar, damgalar ve düşmanlar ısı hareketine dayanıyor. Keyifli değilse kâğıttaki her şey değişir. Düşman ve mekân çizimine B5'ten önce geçilmez; ana karakter istisna (18 Aralık, kullanıcı önce onu oyunda görmek istiyor).
 
-## Kenarda bekleyen çizim işleri
+### Kenarda bekleyen çizim işleri
 
 Kın katmanı, eğilme hareketi (üretimi onaylıydı, üretilmedi). Hepsi karakterin yeni görünüşle yeniden üretilmesine bağlı. Savunma (kalkan) videosunun katmanlanması düştü: kalkan kalktı.

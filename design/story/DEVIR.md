@@ -1,0 +1,80 @@
+# Devir notu: senaryo alt oturumu
+
+19 Aralık 2026, gün sonu. Yarın önce bunu, sonra [senaryo.md](senaryo.md) dosyasını oku.
+
+## 1. Görev ve dosya alanı
+
+- **Görev:** Oyunun hikâye metni, mitoloji okuması ve düşmanların yazılı görünüş tarifi.
+- **Yazdığım tek yer:** `design/story/`. Kod, sahne, `art_src/`, `design/oynanis/`, `design/gap/`, `design/yol-haritasi.md`, Notion ve hafıza dosyaları benim değil; oralarda düzeltilecek bir şey görürsem Şef'e yol ve satır numarasıyla bildiririm.
+- **İş veren:** "Şef: Proje yönetimi" oturumu (`local_53d39b3a-674d-41b3-b5b7-0877bd0e38e0`). Rapor ve kullanıcıya gidecek soru `SendMessage` ile ona gider.
+
+## 2. Geçerli dosyalar
+
+| Dosya | Ne |
+|---|---|
+| [senaryo.md](senaryo.md) | Geçerli tek hikâye metni (eski adı hikaye-demirci.md) |
+| [dusman-gorunus-kul-bozkiri.md](dusman-gorunus-kul-bozkiri.md) | Kül Domuzu ve Körmös'ün görünüşü, ortak renk ve malzeme dili, Körmös/Töz ilişkisi, dört hayvanın mitolojideki yeri |
+| [dusman-kaynak-kormos-cesitleri.md](dusman-kaynak-kormos-cesitleri.md) | Körmös çeşitleri ve akraba ruhlar (Altay, Teleüt, Yakut, Hakas, Şor, Tuva): kaynak durumu, beş bölgeye 24 düşmanlık öneri havuzu, kaynakta körmösün görünüşü ve katı savaşçı bedene uyan ayrıntılar |
+| [eski/](eski/OKU.md) | Geçersiz yedi eski sürüm; içerikleri değiştirilmez, silinmez |
+
+## 3. Çalışma kuralları
+
+- Alt oturumum: yalnız verilen işi yaparım, rapor kısa, sonra dururum. Commit, görsel üretim, kredi harcama yok. Ortak derleme ve test Şef'ten sıra almadan çalışmaz. Dal değiştirme, stash, reset yok.
+- Her mitoloji iddiası **kaynaklı**, **genel bilgi** ya da **uydurma** diye ayrılır. Uyarlama da açıkça yazılır. Ezbere kaynak yok; ulaşamadığımı yazarım.
+- Web aramasına proje ya da kullanıcı bilgisi girmez.
+- Önce koşu örneği: yeni fikir, oyunda nasıl yaşanacağını gösteren kısa bir koşuyla anlatılır. Oynanış önce, hikâye kısa.
+- Türkçe, sade, sonuç başta.
+- **Kullanılmayanlar:** davul (hiçbir biçimde), kalkan ve blok (PARRY KULLANILIR: kullanıcı 19 Aralık "parry kalkmadı, o olacak"), "rün" sözcüğü (Damga denir), Ergenekon adı (Türk mü Moğol mu tartışmalı), yeraltında iye, silah kapma.
+- Yeni tasarım modüler olur ve altı tasarım kuralına uyar (hafızada: `tasarim-kurallari.md`).
+
+## 4. Kararlar
+
+**Onaylı, 18 Aralık:**
+- Demirci çırağı hikâyesi oyunun temeli; ana düşman doğrudan Erlik Han. Erlik düz kötü değil, alacaklı yargıç; öldürülmez.
+- Yükseltme cezalandırmaz; borç yalnız Erlik teklifleriyle. Kazanç Demir (kalıcı) ve Kıvılcım (koşuluk). Koşuya tek silah. Oba yalnız hikâye. Savunma dash, zıplama ve parry (19 Aralık düzeltmesi).
+
+**Onaylı, 19 Aralık:**
+- Beş bölge ve adları; harekete takılan Damgalar; Gün, Gök ve Deniz boyları; 2. ve 4. bölgenin boss rolleri; Kül Bozkırı'nın düşman listesi; elit basamağı. "Isıt, döv, su ver" rafta.
+- "Kül Domuzu" adı. Ayı listeden çıktı. Kurt düşman değil, bizim tarafta.
+- **Akşam, kullanıcı:** düşmanlar ezik değil, **heybetli savaşçı ruhlar**; `sahne_deneme_v2.png` ayrıntıları (çatlak kabuk, dolgun beden, omuz demiri, sırt dikenleri) beğenildi; renk mavi değil, soğuk gri. "Kambur kül işçisi" okuması REDDEDİLDİ. Acınası tip önerme.
+- Düşman = kara körmös, Töz = aru körmös; bu bağ yalnız görünüşte, hikâyeye yazılmaz.
+- **Akşam, kullanıcı:** "ruh olmasın o zaman, riskler önemli": bütün düşmanlar **katı bedenli**; saydam, dumanlı, hayalet beden yok. Önerme.
+- **Gece, kullanıcı (son söz, üstteki iki akşam satırının Körmös ayrıntılarını geçersiz kılar):** Körmös = **ölü bozkır savaşçısı**; ruh ya da taş golem değil. Çatlaksız kül teni, sivri miğfer, yarım ay balta; tam tarif görünüş dosyasının 2. bölümünde, resim `kormos_v6_*`.
+
+**Taslak:** oyun adı (önerim DEMİR DAĞ), kişi adları, replikler, sonların ve Erlik tekliflerinin ayrıntısı, avcı ve kara kam boss'larının adları, "Kül Kuşu" adı, son üç boy (Dağ, Yıldız, Ay), tarifteki renk değerleri.
+
+## 5. Kaynaklar
+
+Okunanların bağlantıları üç dosyanın sonunda; hangi iddianın hangisine dayandığı metnin içinde numaralı.
+
+**Okunamayanlar:**
+- Asıl kitaplar: Ögel, İnan, Çoruhlu, Yamaeva ve Şincin, Anohin 1924. Hepsi makalelerin aktarımıyla biliniyor. Anohin'den yalnız [Teleüt makalesinin çevirisi](https://dergipark.org.tr/en/download/article-file/500009) okundu.
+- Açılmayan siteler: scfh.ru, themathesontrust, turuz.
+- Yanıt vermeyen ya da kapalı: Novosibirsk derlemeleri (philology.nsc.ru, 28. ve 30. cilt) ve Yuşa 2018; aynı sitenin `fehu.` adresi açılıyor. Naciye Yıldız'ın kötü ruhlar yazısı bulunamadı.
+- Vikipedi "Kormos" maddesinden doğrulanamayan adlar: Kal, Sokor, Alban, Çahık, Ozor.
+- Artık bulundu: Erlik'in oğulları (Karaş, Temir Han, Pay Mattır, Padış Biy), Harva s. 285. Bazı boylarda koruyucu da sayılırlar.
+- Bulunamayan: ayı ya da domuz kılığına giren kötü ruh anlatısı, Kara Kam için özel ad.
+
+**Yöntem:** DergiPark ve Rusça dergi PDF'leri `web-fetch` ajanına okunmaz görünür, ama ham dosya diske kaydedilir. `pdftotext -enc UTF-8` ile metne çevirip ara. Arama özetine güvenme, metni oku.
+
+## 6. Açık sorular ve olası işler
+
+- Kurt nasıl kullanılacak? Ayrı "acik-konular" oturumu araştırıyor; ben yazmıyorum.
+- Avcı boss'unun adı "Kara Kız" olsun mu? Kullanıcıya soruldu, yanıt gelmedi.
+- Körmös'te açık kalanlar: vurulunca ne görünür (kabuk artık yok), göz ışığının kesin tonu, hareketler (üretilmedi), taş devin ayrı düşman olması fikri. Baş Körmös sıradan Körmös'ten nasıl ayrılacak (kürk ve balta artık ikisinde de var)?
+- `design/oynanis/tasarim.md` hâlâ eski Körmös'ü anlatıyor (kazma, göğüs ışığı, "doğrulur"); benim dosyam değil, Şef'e bildirildi.
+- Havuzdaki 24 düşmandan hangileri? İlk beş adayım: Balyoz Kol, Bakır Pençe, Demir Oğlan, Demir Kuş, Kül Savuran.
+- Yazılabilecekler: Kül Kuşu, Okçu Körmös, Baş Körmös ve Aldaçı'nın görünüş tarifi; Erlik tekliflerinin ayrıntısı; sondan sonra oyun.
+
+## 7. Kullanıcının beğenileri
+
+**Beğendi:**
+- "Evet, demirci olsun" · "Doğrudan Erlik Han" · "erlik teklifleri" · "Tek silah, ocakta seçilir" · "Yaban domuzu olabilir"
+- "bizim farkımız 1. türk mitolojisinden gelme, ikinci ve asıl önemli olan oynanış mekanikleri ve hissiyattı olacak" (Hades'e benzemek sorun değil)
+- "akıcılık önemli" · "oyun bütünlüğü de önemli, oyun oynarken sırıtmasın"
+
+**Reddetti:**
+- "davul istemiyorum" · "kalkan olmasın ya, vazgeçtim" · "İyeler kalksın"
+- "Usta fikri sarmadı" (Damga ve Usta hikâyesi) · "oyuncuyu neden cezalandırıyoruz" (yükseltmenin bedeli)
+- "silah kapma yerine silahlarımı geliştirebilecegim bir tree olsa" · ısı sistemi için "bana tam geçmedi"
+- KARA İZ taslağı: fazla sinematik bulundu.

@@ -1,0 +1,104 @@
+# Devir notu: oynanış tasarımı (19 Aralık 2026)
+
+Bu sohbet temizlendikten sonra yalnız bu notla devam edilebilsin diye yazıldı. Ayrıntı belgelerde; burada yalnız yol gösterilir.
+
+## 1. Görev ve alan
+
+- Şef'in alt oturumusun. İşi Şef verir; kullanıcıya gidecek soru ve bitti raporu Şef'e gider. Şef: `local_53d39b3a-674d-41b3-b5b7-0877bd0e38e0` ("Şef: Proje yönetimi").
+- İş: oynanış tasarımını yazmak ve güncel tutmak. Kod, sahne, çizim bu oturumun işi değil.
+- **Dosya alanı yalnız `design/oynanis/`.** Başka dosyalar okunur, yazılmaz.
+- Proje: Kut. Godot 4.8, 2D yandan aksiyon roguelite, Türk mitolojisi, tek geliştirici, dal `kut`. Aynı klasörde başka oturumlar da çalışır.
+
+## 2. Geçerli belgeler
+
+| Dosya | Ne |
+|---|---|
+| `design/oynanis/tasarim.md` | Oynanış tasarımı, 4. sürüm. Dövüş tarifi 8. bölümde; ısı Ek A'da, eski fikirler Ek B'de |
+| `design/oynanis/kararlar.md` | Kararlar, kullanıcının sözleri, geri alınanlar (GEÇERSİZ işaretli), açıklar |
+| `design/story/senaryo.md` | Geçerli tek hikâye. `story/eski/` yalnız geçmiş |
+| `design/story/dusman-gorunus-kul-bozkiri.md` | Körmös ve Kül Domuzu'nun görünüşü |
+| `design/acik-konular/` | Karar bekleyen konular (OKU.md liste, kurt.md araştırma) |
+| `design/kod/DEVIR.md` | Oyunda bugün olan hareketler ve sayılar |
+| `design/yol-haritasi.md` | Genel durum; başka sohbet tutar |
+
+Çırağın vuruş sayıları: `data/player_combo.tres`, `player_heavy.tres`, `player_air_attack.tres`, `player_slam.tres`. Oyunda olanı belgeden değil buradan doğrula.
+
+## 3. Kurallar
+
+- Kullanıcı istemedikçe commit yok; stash, reset, dal değiştirme yok. Kredi harcama. Notion'a yazma. Kendi başına yeni iş ya da oturum açma. Açık programları kapatma.
+- Ortak derleme ve testi Şef'ten sıra almadan çalıştırma.
+- Görünüş ve ürün davranışı kararı kullanıcının. Şef'in ya da başka oturumun sözü kullanıcı onayı sayılmaz; onaylıyı ve öneriyi belgede ayrı işaretle. Çelişki bulursan değiştirme, raporla.
+- Yanıtlar Türkçe, sade, kısa; önce sonuç. Yeni sistemi önce bir **koşu örneğiyle** anlat.
+- Ölçüt **akıcılık ve his**: hiçbir hareket oyuncuyu yerinde bekletmez.
+- Oyuncuyu kendiliğinden cezalandıran sistem yok. Kalkan ve blok yok, **parry VAR** (silahla). Davul yok. "Rün" denmez, **Damga** denir.
+- Fikirleri bugünkü içerik azlığına göre eleme; oyunu küçültmeyi önerme.
+
+## 4. Onaylı kararlar
+
+**17–18 Aralık**
+- Eğilme ve kayma var; ikisi de henüz yapılmadı.
+- Kahraman demirci çırağı, ana düşman Erlik Han.
+- Silah ağacı var, silah kapma yok. Koşuya ocakta seçilen tek silahla inilir.
+- Ceza göstergesi yok; isteğe bağlı Erlik teklifleri var.
+- Demir kalıcı, Kıvılcım koşuluk; üçüncü birim yok. Oba yalnız hikâye. İyeler kalktı, şifa Od Ana'nın közünden.
+- Kalkan ve blok kalktı. Dash'in ödülü yok.
+
+**19 Aralık**
+- Isı (ısıt, döv, su ver) rafta.
+- Silahlar küçük: silaha özel olan yalnız yerdeki kombo ve ağır vuruş.
+- Damga harekete takılır: kombo, ağır vuruş, dash, yere çakış. Aynı boydan ikisi güçlenir, farklı boylar birleşir.
+- Boylar: Gün ateş, Gök şimşek, Deniz don.
+- Beş bölge: Kül Bozkırı, Kemik Ormanı, Kara Irmak, Ruhlar Yurdu, Demir Saray. Prototip yalnız ilki.
+- Kadro: Körmös, Kül Domuzu, Kül Kuşu (ad taslak), Okçu Körmös, elit Baş Körmös, boss Aldaçı (yerde başlar, canı yarılanınca havalanır, körmös çağırır).
+- **Parry var** ("parry kalkmadı [...] o olucak"). Silahla yapılması Şef'in çıkarımı.
+- Şef kararları: açılıştaki körmösler 4 can, ötekiler 6; ilk sürümde her düşman tek hamle (Körmös kazma, Kül Domuzu koşu).
+- **Körmös'ün silahı balta:** görünüş onayı `tasarim.md`'ye işlendi (ölü bozkır savaşçısı, gözleri turkuaz yanar, vurulunca kül püskürür); bu notta "kazma" geçen yerler baltadır, sayılar aynı.
+- Kurt düşman değil. Dash'teki renk boyaması kapalı.
+
+## 5. Öneri kalanlar (19 Aralık, onay yok, oyunda denenmedi)
+
+- Prototip hedefi: 3 silah, 3 Töz, 3 boy, 12 Damga.
+- 12 Damganın ve 6 çiftin etkileri; kılıcın 5 dalı; Erlik tekliflerinin içeriği; ekonominin bütün sayıları.
+- Parry'nin biçimi (tasarim.md, 4. bölüm): ayrı tuş (L, sağ fare, LB), 150 ms pencere, başarıda düşman 1.100 ms sersemler, ıskada 300 ms açık kalırsın, ödül yalnız açıklık. Öteki seçenek: vuruşla karşılama.
+- İşaret rengi: turkuaz = dash geçer ve parry karşılar, mor = ikisi de yetmez.
+- Boss kuralları, Aldaçı'nın hamleleri, düşman kaçış tablosu.
+- Dövüş tarifi: Körmös (6 can, kazma), Kül Domuzu (8 can, koşu); ikisi de karşılanır. Yer süpürme ve diş "sonra" diye duruyor.
+
+## 6. Kullanıcının beğendikleri ve reddettikleri
+
+Sözlerin çoğunu Şef aktardı.
+
+| Beğendi, istedi | Sözü |
+|---|---|
+| His her şeyden önce | "asıl önemli olan oynanış mekanikleri ve hissiyattı olacak" |
+| İleriye dönük düşünmek | "bu prototip ben çeşitlilik saglaytacagım" |
+| Silah ağacı | "silah kapma yerine silahlarımı geliştirebilecegim bir tree olsa" |
+| Parry | "parry kalkmadı, kim dedi kalktı diye [...] o olucak" |
+| Akıcılık | "akıcılık önemli bu arada" |
+| Erlik teklifleri | "erlik teklifleri" |
+| Damga adı | "DAmga olabilir tamam" |
+| Boylar ve kadro | "Olsun", "bunlar iyi olsun" |
+
+| Reddetti, geri aldı | Sözü |
+|---|---|
+| Kendiliğinden ceza | "oyuncuyu neden cazalşndırıyoruz, zorluk neden buna baglı" |
+| Kalkan | "kalkan olmasın ya, vazgeçtim" |
+| Kaçışa ödül | "herşeyde de kullanıcıyı ödüllendirmek bilemedim" |
+| Isı | "bana tam geçmedi" (önce "bu tamam güzel" demişti) |
+| Düşmana damga basma hareketi | "O da baştan düşünülsün" |
+| Dash'e ya da vuruşa kurt efekti (Kurt Tözü) | "saçma" |
+
+## 7. Açık sorular
+
+Yanıt bekleyenler:
+1. Parry ayrı tuşla mı (önerimiz), vuruşla karşılama mı?
+2. Parry beşinci Damga yuvası olsun mu?
+3. Damgayı yalnız kurtarılan can mı verir, tezgâhta kıvılcımla da alınır mı? Belgede ikisi de var.
+
+Ötekiler: Töz'ler, kurdun yeri, ikinci ve üçüncü silah (çekiç aday), ısının geri gelip gelmeyeceği, damganın görünen adı, sondan sonra oyun, Kül Kuşu'nun adı.
+
+## 8. Sırada
+
+Verilmiş, yarım kalmış iş yok. Şef'in yeni işini bekle. Yanıtlar gelirse önce `kararlar.md`, sonra `tasarim.md` güncellenir.
+
+Şef'in 19 Aralık akşamı eki (parry, 4 can, tek hamle) üç belgeye de işlendi. `senaryo.md` hâlâ "Savunma: dash ve zıplama" diyor; parry'yi eklemek hikâye oturumunun işi.
