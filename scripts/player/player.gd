@@ -178,7 +178,7 @@ func _physics_process(delta: float) -> void:
 		_process_attack(delta, on_floor, dir)
 		move_and_slide()
 		return
-	if not on_floor and not movement.wants_jump() and not Input.is_action_pressed("move_down") and climb.try_start(self, _shape, dir, facing):
+	if not on_floor and not movement.wants_jump() and not Input.is_action_pressed("move_down") and climb.try_start(self, _shape, dir, facing, movement.rise_left(self, delta)):
 		facing = climb.side
 		state = State.CLIMB
 		return

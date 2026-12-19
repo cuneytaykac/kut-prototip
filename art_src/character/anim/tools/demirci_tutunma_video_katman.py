@@ -1,7 +1,7 @@
 """Tutunup çıkma videosunun seçilen karelerini 13 katmana ayırır. Katmanlar üst üste gelince kare birebir aynıdır; denetlenir. Hiçbir piksel silinmedi ya da boyanmadı.
 
 Kök bütün karelerde aynıdır: bitişte blok üstünde durulan nokta. Kare kaydırılmadı, blok klip boyunca yerinde durur (demirci_tutunma_kod_notu.md).
-Çıktı: demirci_ledge_climb_katman/, demirci_tutunma_video_etiket.png. Çalıştır (anim klasöründe):  python tools/demirci_tutunma_video_katman.py
+Çıktı: demirci_ledge_climb_katman_v1/ (eski klip; yenisi demirci_tutunma2_katman.py), demirci_tutunma_video_etiket.png. Çalıştır (anim klasöründe):  python tools/demirci_tutunma_video_katman.py
 """
 import json, os
 from multiprocessing import Pool
@@ -12,7 +12,7 @@ from demirci_ortak import sm, kr
 from demirci_kombo_video_katman import A, SIRA, Z, poly
 from demirci_tutunma_video_kare import W, H
 from demirci_tutunma_video_sinir import B, KOR
-O.W, O.H = W, H; D = f"{A}/demirci_ledge_climb_katman"
+O.W, O.H = W, H; D = f"{A}/demirci_ledge_climb_katman_v1"
 KOSE = (217, 503)                                              # bloğun sol üst köşesi, tuvalde
 KARE, MS = [16, 22, 26, 34, 42, 47, 51, 63, 67, 71], [40, 25, 45, 30, 35, 25, 30, 25, 25, 20]
 SON = (296, 503)                                               # kök: bitişte (71) iki ayağın ortası, blok üstünde; bütün kareler buna göre

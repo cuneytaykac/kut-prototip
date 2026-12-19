@@ -9,7 +9,7 @@ A = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); Z = (214, 21
 K = {}
 def klip(ad):
     if ad not in K:
-        D = f"{A}/demirci_{ad}_katman"; j = json.load(open(f"{D}/klip.json")); R = []
+        D = f"{A}/demirci_{ad}_katman".replace("_v1_katman", "_katman_v1"); j = json.load(open(f"{D}/klip.json")); R = []
         for i in range(max(j["dizi"]) + 1):
             o = None
             for t in j["sira"]:

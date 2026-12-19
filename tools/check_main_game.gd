@@ -427,25 +427,45 @@ func _check_all_rooms() -> void:
 	_check("boss odasi: diyalog gecilir, oyun surer", not get_tree().paused and is_instance_valid(boss))
 
 
-## Oyun odasında 32 birimlik bloğa kısa zıplayışla tutunur (bloğun sol yüzü x 432, üstü y 208)
+## Odanın 32 birimlik bloğuna (sol yüzü x 432, üstü y 208) zıplanır, asılınmaz. Odalarda daha yüksek duvar yok:
+## asılma, geçici bir duvarla sınanır
 func _check_climb() -> void:
 	game._defeat_room_enemies()
-	player._iframe_timer = 5.0
-	player.global_position = Vector2(424, 240)
+	player._iframe_timer = 8.0
+	var hung := await _leap_right(424.0)
+	_check("odadaki alcak bloga ziplanir, asilinmaz", not hung and player.is_on_floor() and absf(player.global_position.y - 208.0) < 0.2, player.global_position)
+	var wall := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(48, 90)
+	shape.shape = box
+	wall.add_child(shape)
+	wall.position = Vector2(384, 195)
+	game.add_child(wall)
+	hung = await _leap_right(352.0)
+	_check("yuksek duvara asilip cikar", hung and player.is_on_floor() and absf(player.global_position.y - 150.0) < 0.2, player.global_position)
+	wall.free()
+	player._iframe_timer = 0.0
+	await _frames(60)
+
+
+## Duvara dayalı tam zıplar; yolda asıldıysa true
+func _leap_right(x: float) -> bool:
+	player.global_position = Vector2(x, 240)
 	player.velocity = Vector2.ZERO
 	await _frames(10)
 	Input.action_press(&"move_right")
-	await _tap(&"jump", 4)
-	var climbed := await _until(func() -> bool: return player.state == Player.State.CLIMB, 40)
-	await _frames(8)
-	_check("odadaki bloga tutunur", climbed and _clip() == &"ledge_climb", _clip())
-	player.visible = true
-	_snap()
+	Input.action_press(&"jump")
+	var hung := await _until(func() -> bool: return player.state == Player.State.CLIMB, 30)
+	if hung:
+		await _frames(5)
+		player.visible = true
+		_snap()
+	Input.action_release(&"jump")
 	Input.action_release(&"move_right")
 	await _until(func() -> bool: return player.state != Player.State.CLIMB, 30)
-	player._iframe_timer = 0.0
-	_check("blogun ustune cikar", player.is_on_floor() and absf(player.global_position.y - 208.0) < 0.2, player.global_position)
-	await _frames(30)
+	await _frames(20)
+	return hung
 
 
 func _check_menu_and_back() -> void:

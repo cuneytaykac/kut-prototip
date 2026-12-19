@@ -184,7 +184,7 @@ script = ExtResource("2_sheet")
 clip_name = &"ledge_climb"
 texture = ExtResource("t_ledge_climb")
 columns = 6
-cell = Rect2i(-226, -65, 276, 254)
+cell = Rect2i(-153, -65, 203, 443)
 
 [resource]
 script = ExtResource("1_skin")

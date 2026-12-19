@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/player_movement.gd" id="2_movement"]
@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://data/player_slam.tres" id="17_slam"]
 [ext_resource type="Resource" path="res://data/player_heavy.tres" id="18_heavy"]
 [ext_resource type="Script" path="res://scripts/player/player_ledge_climb.gd" id="19_climb"]
+[ext_resource type="Resource" path="res://data/player_ledge.tres" id="20_ledge"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(14, 30)
@@ -135,6 +136,7 @@ script = ExtResource("15_plunge")
 
 [node name="LedgeClimb" type="Node" parent="."]
 script = ExtResource("19_climb")
+settings = ExtResource("20_ledge")
 
 [node name="Fx" type="Node" parent="." node_paths=PackedStringArray("body", "camera")]
 script = ExtResource("6_fx")

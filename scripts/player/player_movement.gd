@@ -52,6 +52,12 @@ func apply_gravity(body: CharacterBody2D, delta: float, on_floor: bool) -> void:
 	body.velocity.y = minf(body.velocity.y + g * delta, max_fall_speed)
 
 
+## Yükselen gövde tuş basılı kalırsa daha ne kadar çıkar (birim)
+func rise_left(body: CharacterBody2D, delta: float) -> float:
+	var speed := maxf(-body.velocity.y, 0.0)
+	return maxf(speed * speed / (2.0 * _gravity) - speed * delta / 2.0, 0.0)
+
+
 func decelerate(body: CharacterBody2D, delta: float, factor: float = 1.0) -> void:
 	body.velocity.x = move_toward(body.velocity.x, 0.0, ground_decel * factor * delta)
 

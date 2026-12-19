@@ -13,7 +13,7 @@ const VIEW := Rect2(-34, -54, 76, 60)            ## Yere son basılan noktaya g�
 const DASH_VIEW := Rect2(-46, -46, 144, 54)      ## Dash'in başladığı noktaya göre
 const AIR_VIEW := Rect2(-44, -106, 88, 114)      ## Havadaki vuruşların altındaki zemine göre
 const AIR_ARC := PlayerEffects.AIR_ARC
-const CLIMB_VIEW := Rect2(-38, -50, 76, 80)       ## Tutunulan köşeye göre
+const CLIMB_VIEW := Rect2(-44, -42, 88, 96)       ## Tutunulan köşeye göre
 const HEAVY_ARC := PlayerEffects.HEAVY_ARC
 
 ## Karenin sonunda haber verir (animatör, görsel ve efektler işledikten sonra)
@@ -57,7 +57,9 @@ func _run() -> void:
 	await _check_heavy_exits()
 	await _check_climb()
 	await _check_climb_refusals()
+	await _check_thin_ledges()
 	await _check_climb_exits()
+	await _check_heights()
 	await _check_hurt_and_death()
 	await _check_missing_clips()
 	await _check_gameplay_unchanged()
@@ -732,14 +734,17 @@ func _moved_on(action: StringName) -> bool:
 
 # ---------------- Tutunup çıkma ----------------
 
-const BLOCK := Rect2(1108, 190, 64, 48)          ## Test odasındaki yüksek blok
+const BLOCK := Rect2(1108, 190, 64, 48)          ## Tam zıplamayla çıkılan blok
+const RUN_UP := 36.0                             ## İnce platforma bu kadar uzaktan koşup zıplanır
+const RUN_UP_ONE_WAY := 26.0                     ## Tek yönlü platform gövdeyi yanda tutmaz: daha yakından
+const TALL := Rect2(-144, 148, 64, 90)           ## Yalnız asılarak çıkılan blok
 
 
 func _climbing() -> bool:
 	return player.state == Player.State.CLIMB
 
 
-## Engele dayanıp kısa zıplar; toward 0: yön tuşu yok. Tuş basılı kalır.
+## Engele dayanıp zıplar, asılınca ya da süre dolunca döner; toward 0: yön tuşu yok. Tuşlar basılı kalır.
 func _hop(x: float, toward: float, frames: int = 8, floor_y: float = 238.0) -> void:
 	_release()
 	await _frames(20)
@@ -749,8 +754,7 @@ func _hop(x: float, toward: float, frames: int = 8, floor_y: float = 238.0) -> v
 	if toward != 0.0:
 		Input.action_press(&"move_right" if toward > 0.0 else &"move_left")
 	Input.action_press(&"jump")
-	await _frames(frames)
-	Input.action_release(&"jump")
+	await _until(_climbing, frames)
 
 
 ## Tutundu mu; tutunmadıysa yere inene kadar bekler
@@ -781,7 +785,7 @@ func _snap_climb() -> void:
 	var corner := player.climb.corner
 	var panel := Image.create_empty(int(CLIMB_VIEW.size.x) * ZOOM, int(CLIMB_VIEW.size.y) * ZOOM, false, Image.FORMAT_RGBA8)
 	panel.fill(Color(0.16, 0.18, 0.24))
-	var block := Rect2((Vector2(0.0 if player.climb.side > 0.0 else -64.0, 0.0) - CLIMB_VIEW.position) * ZOOM, Vector2(64, 48) * ZOOM)
+	var block := Rect2((Vector2(0.0 if player.climb.side > 0.0 else -64.0, 0.0) - CLIMB_VIEW.position) * ZOOM, Vector2(64, 90) * ZOOM)
 	Snapshot.blend(panel, block, Color(0.42, 0.43, 0.45))
 	Snapshot.paint(panel, player, (player.global_position - corner - CLIMB_VIEW.position) * ZOOM, ZOOM)
 	climb_panels.append(panel)
@@ -789,7 +793,7 @@ func _snap_climb() -> void:
 
 func _inside_block() -> bool:
 	var box := Rect2(player.global_position + Vector2(-7, -30), Vector2(14, 30)).grow(-0.2)
-	return box.intersects(BLOCK)
+	return box.intersects(TALL)
 
 
 func _check_climb() -> void:
@@ -800,19 +804,12 @@ func _check_climb() -> void:
 	var climb := player.climb
 	for toward: float in [1.0, -1.0]:
 		var name := "saga" if toward > 0.0 else "sola"
-		var wall := BLOCK.position.x if toward > 0.0 else BLOCK.end.x
-		await _hop(wall - 7.2 * toward, toward)
-		var speed := [0.0, 0.0]
-		for i in 60:
-			speed[0] = player.velocity.y
-			speed[1] = player.global_position.y
-			if _climbing():
-				break
-			await get_tree().physics_frame
+		var wall := TALL.position.x if toward > 0.0 else TALL.end.x
+		await _hop(wall - 7.2 * toward, toward, 30)
 		_check("%s: tutunur" % name, _climbing(), player.state)
 		_release()
-		var height: float = speed[1] - BLOCK.position.y
-		_check("%s: kose 10-22 birim yukaridayken" % name, climb.corner == Vector2(wall, BLOCK.position.y) and height >= climb.min_height - 2.0 and height <= climb.max_height + 2.0, "%.1f" % height)
+		var height: float = climb._start.y - TALL.position.y
+		_check("%s: kose ~46 birim yukaridayken, yukselirken" % name, climb.corner == Vector2(wall, TALL.position.y) and height >= climb.settings.max_height - 4.0 and height <= climb.settings.max_height, "%.1f" % height)
 		await late.done
 		var frames := {}
 		var inside := false
@@ -820,34 +817,42 @@ func _check_climb() -> void:
 		var jumped := 0.0
 		var last := player.global_position
 		var dust := 0
+		var grab_grains := 0
 		var ticks := 0
 		while _climbing() and ticks < 60:
 			if not frames.has(player.visual.frame):
 				_snap_climb()
 			frames[player.visual.frame] = true
 			inside = inside or _inside_block()
-			if climb._elapsed >= climb.blend_time:
+			if climb._elapsed >= climb.settings.blend_time:
 				anchored = anchored and player.visual.global_position.is_equal_approx(climb.target)
 			dust = maxi(dust, _grains())
+			if ticks < 6:
+				grab_grains = maxi(grab_grains, _grains())
 			jumped = maxf(jumped, player.global_position.distance_to(last))
 			last = player.global_position
 			await late.done
 			ticks += 1
-		_check("%s: klip bastan sona, ~300 ms" % name, player.visual.clip.clip_name != &"jump_fall" and frames.size() >= 9 and frames.has(0) and frames.has(9) and absf(ticks / 60.0 - 0.3) < 0.04, [frames.keys(), roundi(ticks * 1000.0 / 60.0)])
-		_check("%s: gorsel kokte sabit, govde engele girmez, kamera sicramaz" % name, anchored and not inside and jumped < 5.0, "%.1f birim/kare" % jumped)
+		_check("%s: klip bastan sona, ~365 ms" % name, frames.size() == 11 and absf(ticks / 60.0 - 0.365) < 0.04, [frames.keys(), roundi(ticks * 1000.0 / 60.0)])
+		_check("%s: gorsel kokte sabit, govde engele girmez, kamera sicramaz" % name, anchored and not inside and jumped < 6.5, "%.1f birim/kare" % jumped)
 		_check("%s: blogun ustunde durur" % name, player.is_on_floor() and player.global_position.distance_to(climb.target) < 0.2 and player.state == Player.State.MOVE, player.global_position)
-		_check("%s: tutunma ve varis tozu" % name, dust >= effects.climb_dust.count and dust <= effects.climb_dust.count + effects.grab_dust.count, dust)
+		_check("%s: tutunma aninda ve varista toz" % name, grab_grains == effects.grab_dust.count and dust >= effects.climb_dust.count, [grab_grains, dust])
 		await _frames(2)
 		_check("%s: bitince bekleme, gorsel yerinde" % name, player.visual.clip.clip_name == &"idle" and player.visual.position == Vector2.ZERO, player.visual.clip.clip_name)
-	# Kule: alçak tavanın üstünden
-	await _hop(1274.0 - 20.0, 1.0, 3, 144.0)
-	_check("kuleye tavanin ustunden tutunur", await _grabs() and player.climb.corner == Vector2(1274, 118), player.climb.corner)
+	# Kule: alçak tavanın sağındaki boşluğa düşerken
+	_release()
+	player.global_position = Vector2(1266, 130)
+	player.velocity = Vector2.ZERO
+	Input.action_press(&"move_right")
+	await _frames(2)
+	_check("kuleye yanindan duserken tutunur", await _grabs() and player.climb.corner == Vector2(1274, 118), player.climb.corner)
+	_release()
 	await _frames(40)
 
 
 func _check_climb_refusals() -> void:
-	var left := BLOCK.position.x - 7.2
-	await _hop(left, 0.0)
+	var left := TALL.position.x - 7.2
+	await _hop(left, 0.0, 30)
 	_check("tutunmaz: yon tusu yok", not await _grabs())
 	await _hop(left, 1.0)
 	Input.action_release(&"move_right")
@@ -856,41 +861,19 @@ func _check_climb_refusals() -> void:
 	await _hop(left, 1.0)
 	Input.action_press(&"move_down")
 	_check("tutunmaz: asagi basili", not await _grabs())
-	await _hop(left, 1.0, 1)
-	_check("tutunmaz: kose cok yukarida", not await _grabs())
-	# Hızla yükselirken köşenin hizasından geçer, tutunmadan üstüne çıkar
-	_release()
-	await _hop(left, 1.0, 30)
-	var rising := false
-	var on_top := false
-	for i in 40:
-		rising = rising or _climbing()
-		on_top = on_top or (player.is_on_floor() and absf(player.global_position.y - BLOCK.position.y) < 0.2)
-		await late.done
-	_check("tam ziplama eskisi gibi dogrudan uste varir", on_top and not rising, [on_top, rising])
-	# İnce platformlar: test odasındaki 12 birimlikler, oyundaki 16 birimlikler
-	await _hop(268.0 - 7.2, 1.0, 5)
-	_check("tutunmaz: ince platform", not await _grabs())
-	var extra := _solid(Rect2(60, 222, 48, 16))
-	await _hop(52.8, 1.0, 1)
-	_check("tutunmaz: bir karoluk alcak basamak", not await _grabs())
-	extra.free()
-	extra = _solid(Rect2(60, 190, 48, 48), true)
-	await _hop(52.8, 1.0)
-	_check("tutunmaz: tek yonlu platform", not await _grabs())
-	extra.free()
-	extra = _solid(Rect2(60, 190, 12, 48))
-	await _hop(52.8, 1.0)
-	_check("tutunmaz: ustu ayaga dar", not await _grabs())
-	extra.free()
-	extra = _solid(Rect2(1112, 150, 40, 12))         # bloğun üstünde 28 birim boşluk kalır
 	await _hop(left, 1.0)
+	Input.action_release(&"jump")
+	_check("tutunmaz: kisa ziplayista kose cok yukarida", not await _grabs())
+	await _hop(BLOCK.position.x - 7.2, 1.0)
+	Input.action_release(&"jump")
+	_check("alcak bloga kisa ziplayista asilinmaz", not await _grabs())
+	var ceiling := _solid(Rect2(-140, 108, 40, 12))  # bloğun üstünde 28 birim boşluk kalır
+	await _hop(left, 1.0, 30)
 	_check("tutunmaz: ustte ayakta duracak yer yok", not await _grabs())
-	extra.free()
+	ceiling.free()
 	# Vuruş, yere çakış, dash, darbe
 	for action: StringName in [&"attack", &"plunge", &"dash", &"hurt"]:
-		await _hop(left, 1.0)
-		await _until(func() -> bool: return player.velocity.y > -90.0, 30)
+		await _hop(left, 1.0, 11)
 		if action == &"hurt":
 			player.take_damage(1, player.global_position.x - 10.0)
 		elif action == &"plunge":
@@ -909,33 +892,124 @@ func _check_climb_refusals() -> void:
 	_release()
 	await _frames(60)
 	player.climb.ledge_climb_enabled = false
-	await _hop(left, 1.0)
+	await _hop(left, 1.0, 30)
 	_check("ayar kapaliyken tutunmaz", not await _grabs())
 	player.climb.ledge_climb_enabled = true
 
 
+## Boş zeminde geçici bir platform kurar, yandan zıplar; asıldı ve üstünde durduysa true
+func _climbs_onto(rect: Rect2, one_way: bool, toward: float, closed: bool = false) -> bool:
+	var extra := _solid(rect, one_way)
+	if closed:
+		extra.add_to_group(PlayerLedgeClimb.NO_LEDGE_GROUP)
+	var edge := rect.position.x if toward > 0.0 else rect.end.x
+	await _hop(edge - (RUN_UP_ONE_WAY if one_way else RUN_UP) * toward, toward, 40)       # dibinden zıplayan ince platformun altına girer
+	var hung := await _grabs()
+	_release()
+	if hung:
+		await _until(func() -> bool: return not _climbing(), 60)
+		await _frames(10)
+		hung = player.is_on_floor() and absf(player.global_position.y - rect.position.y) < 0.3
+	else:
+		await _frames(40)
+	extra.free()
+	return hung
+
+
+func _check_thin_ledges() -> void:
+	const X := -36.0
+	for item: Array in [["4 kalin", 4.0, false], ["12 kalin", 12.0, false], ["oyunun asili platformu (16)", 16.0, false], ["tek yonlu 4", 4.0, true],
+			["tek yonlu 12", 12.0, true], ["tek yonlu 80", 80.0, true], ["dolu 80", 80.0, false]]:
+		for toward: float in [1.0, -1.0]:
+			_check("tutunur, ustunde durur: %s, %s" % [item[0], "saga" if toward > 0.0 else "sola"], await _climbs_onto(Rect2(X, 158, 36, item[1]), item[2], toward))
+	_check("tutunur: bir karo genis (16) platform", await _climbs_onto(Rect2(X, 158, 16, 16), false, 1.0))
+	_check("tutunmaz: ustu ayaga dar (8)", not await _climbs_onto(Rect2(X, 158, 8, 16), false, 1.0))
+	for one_way: bool in [false, true]:
+		_check("tutunmaz: no_ledge grubunda%s" % (" (tek yonlu)" if one_way else ""), not await _climbs_onto(Rect2(X, 158, 36, 12), one_way, 1.0, true))
+		var low := true
+		for height: float in [40.0, 44.0, 48.0, 50.0]:    # zıplayarak çıkılan ince platform
+			low = low and not await _climbs_onto(Rect2(X, 238.0 - height, 36, 12), one_way, 1.0)
+		_check("tutunmaz: ziplayarak cikilan ince platform (40-50)%s" % (" tek yonlu" if one_way else ""), low)
+	var roof := _solid(Rect2(X, 118, 36, 12))          # platformun üstünde 28 birim boşluk
+	_check("tutunmaz: ince platformun ustunde yer yok", not await _climbs_onto(Rect2(X, 158, 36, 12), false, 1.0))
+	roof.free()
+	# Altından ya da içinden geçerken: her kalkış yeri, her yön
+	var through := {}
+	for one_way: bool in [true, false]:
+		for lift: float in [44.0, 60.0, 76.0]:
+			var thin := _solid(Rect2(X, 238.0 - lift, 36, 12), one_way)
+			for x: float in [X - 5.0, X + 2.0, X + 12.0, X + 20.0, X + 26.0, X + 34.0, X + 41.0]:
+				for toward: float in [1.0, -1.0]:
+					if (x < X and toward > 0.0) or (x > X + 36.0 and toward < 0.0):
+						await _hop(x, 0.0, 40)                # kenarın altında, dik zıplar
+					else:
+						Input.action_press(&"jump")
+						await _hop(x, toward, 14)             # platformdan çıkmadan
+					if _climbing():
+						through[[one_way, lift, x, toward]] = player.global_position
+			_release()
+			thin.free()
+	_check("altindan ve icinden gecerken tutunmaz", through.is_empty(), through)
+	# Boşluğun üstünde aynı yükseklikteki platforma yetişemeyen, düşerken kenarını yakalar
+	var far := _solid(Rect2(X, 158, 36, 16))
+	_release()
+	player.global_position = Vector2(X - 7.5, 185)
+	player.velocity = Vector2.ZERO
+	Input.action_press(&"move_right")
+	await _frames(1)
+	_check("duserken ince platformun kenarini yakalar", await _grabs() and player.climb.corner == Vector2(X, 158), player.climb.corner)
+	_release()
+	await _frames(60)
+	far.free()
+	# 32'lik basamaktan 80'lik platforma (arada bir karo): zıplama yetiyorsa karışmaz, yetmiyorsa yakalar
+	var step := _solid(Rect2(X - 40.0, 206, 24, 32))
+	far = _solid(Rect2(X, 158, 36, 16))
+	for full: bool in [true, false]:
+		await _hop(X - 24.0, 1.0, 1, 206.0)
+		await _frames(1 if full else 5)
+		if not full:
+			Input.action_release(&"jump")
+		var hung := await _grabs()
+		_check("basamaktan platforma: %s" % ("tam ziplama kesilmez" if full else "kisa ziplama kenari yakalar"), hung != full and (not full or player.global_position.y < 159.0), player.global_position)
+		_release()
+		await _frames(40)
+	step.free()
+	far.free()
+	# Test odasının kendi platformları
+	for item: Array in [["LedgeTooHigh", Vector2(48, 164), 1.0], ["LedgeTooHigh", Vector2(112, 164), -1.0], ["StepHigh", Vector2(404, 160), -1.0]]:
+		var edge: Vector2 = item[1]
+		await _hop(edge.x - RUN_UP * item[2], item[2], 40)
+		_check("odadaki ince platforma tutunur: %s, %s" % [item[0], "saga" if item[2] > 0.0 else "sola"], await _grabs() and player.climb.corner == edge, player.climb.corner)
+		_release()
+		await _frames(40)
+	await _hop(-208.0 + 7.2, -1.0, 30)
+	_check("odadaki isaretli bloga (NoLedgeBlock) tutunmaz", not await _grabs())
+	_release()
+	await _frames(40)
+
+
 func _check_climb_exits() -> void:
-	var left := BLOCK.position.x - 7.2
+	var left := TALL.position.x - 7.2
 	# Üste varınca yön, zıplama ve dash hemen çalışır; daha erken çalışmaz
 	for action: StringName in [&"move_right", &"move_left", &"jump", &"dash"]:
-		await _hop(left, 1.0)
+		await _hop(left, 1.0, 30)
 		await _grabs()
 		_release()
 		var ticks := 0
 		while _climbing() and ticks < 40:
-			if ticks == 13 or (ticks < 13 and action.begins_with("move")):
+			if ticks == 17 or (ticks < 17 and action.begins_with("move")):
 				Input.action_press(action)
 			await get_tree().physics_frame
 			ticks += 1
 		await _frames(2)
 		var started := absf(player.velocity.x) > 20.0 if action != &"jump" else player.velocity.y < 0.0
-		_check("cikistan sonra hemen: %s" % action, started and ticks >= 15 and ticks <= 18 and (action != &"move_right" or player.visual.clip.clip_name == &"run"), "%d ms, %s" % [roundi(ticks * 1000.0 / 60.0), player.visual.clip.clip_name])
+		_check("cikistan sonra hemen: %s" % action, started and ticks >= 21 and ticks <= 22 and (action != &"move_right" or player.visual.clip.clip_name == &"run"), "%d ms, %s" % [roundi(ticks * 1000.0 / 60.0), player.visual.clip.clip_name])
 	# Darbe her anında keser, gövde sıkışmaz
 	var clean := true
-	for moment: int in [2, 6, 10, 14]:
+	for moment: int in [2, 6, 10, 14, 17]:
 		_release()
 		await _frames(70)
-		await _hop(left, 1.0)
+		await _hop(left, 1.0, 30)
 		await _grabs()
 		_release()
 		await _frames(moment)
@@ -950,13 +1024,44 @@ func _check_climb_exits() -> void:
 	_check("darbe cikisi keser, govde sikismaz", clean)
 	# Oda değişimi
 	await _frames(40)
-	await _hop(left, 1.0)
+	await _hop(left, 1.0, 30)
 	await _grabs()
 	_release()
 	await _frames(4)
 	player.place_at(Vector2(140, 238))
 	await _frames(30)
 	_check("isinlanma cikisi birakir", player.state == Player.State.MOVE and player.global_position.distance_to(Vector2(140, 238)) < 1.0, player.global_position)
+
+
+## 44'ten 100 birime bütün yükseklikler: zıplayarak ya da asılarak çıkılır, arada boşluk kalmaz
+func _check_heights() -> void:
+	for run_up: float in [0.0, 30.0]:
+		var name := "dayali" if run_up == 0.0 else "kosarak"
+		var best := {"zipla": 0.0, "asil": 0.0}
+		var lowest_hang := 999.0
+		var gaps: Array[float] = []
+		var heights: Array = range(44, 101, 1 if run_up == 0.0 else 3)
+		heights.append_array([49.75, 50.25, 50.5, 50.75, 51.5, 94.5, 95.5])
+		heights.sort()
+		for height: float in heights:
+			var wall := _solid(Rect2(-20.0, 238.0 - height, 60.0, height))
+			await _hop(-27.2 - run_up, 1.0, 60 if run_up == 0.0 else 1)
+			var hung := await _grabs()
+			if not hung and player.global_position.y > 237.0 and run_up > 0.0:
+				gaps.append(height)
+			_release()
+			await _until(func() -> bool: return not _climbing() and player.is_on_floor(), 60)
+			if absf(player.global_position.y - (238.0 - height)) < 0.3:
+				var how := "asil" if hung else "zipla"
+				best[how] = maxf(best[how], height)
+				if hung:
+					lowest_hang = minf(lowest_hang, height)
+			elif not gaps.has(height):
+				gaps.append(height)
+			wall.free()
+		var top: float = best["asil"]
+		_check("%s: cikilan en yuksek engel en az 90" % name, top >= 90.0, "ziplayarak %.2f, asilarak %.2f-%.2f" % [best["zipla"], lowest_hang, top])
+		_check("%s: arada cikilamayan yukseklik yok" % name, gaps.all(func(h: float) -> bool: return h > top), gaps)
 
 
 func _check_hurt_and_death() -> void:
@@ -1067,11 +1172,11 @@ func _check_missing_clips() -> void:
 		await late.done
 	_release()
 	var after := shown.keys()
-	await _hop(BLOCK.position.x - 7.2, 1.0)
+	await _hop(TALL.position.x - 7.2, 1.0, 30)
 	var hung := await _grabs()
 	_release()
 	await _frames(40)
-	_check("tutunma klibi yoksa da cikar", hung and absf(player.global_position.y - BLOCK.position.y) < 0.2, player.global_position)
+	_check("tutunma klibi yoksa da cikar", hung and absf(player.global_position.y - TALL.position.y) < 0.2, player.global_position)
 	shown.clear()
 	for clip_name: StringName in after:
 		shown[clip_name] = true

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LedgeClimbSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ledge_climb_settings.gd" id="1_settings"]
+
+[resource]
+resource_name = "Asılıp çıkma"
+script = ExtResource("1_settings")
+min_height = 36.0
+max_height = 46.0
+reach = 3.0
+min_drift_speed = 20.0
+min_drop = 50.7
+min_thickness = 4.0
+climb_time = 0.365
+input_time = 0.32
+grab_time = 0.02
+body_time = 0.295
+rise_share = 0.7
+stand_inset = 9.9
+first_pose = Vector2(-3.4, 45.6)
+blend_time = 0.06

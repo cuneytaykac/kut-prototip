@@ -14,19 +14,24 @@
   "kor",
   "kol"
  ],
- "video": "demirci_tutunma_v1.mp4",
- "video_kareleri": [
-  16,
-  22,
-  26,
-  34,
-  42,
-  47,
-  51,
-  63,
-  67,
-  71
+ "kaynaklar": [
+  "resim 0",
+  "zip 20",
+  "zip 22",
+  "tut 26",
+  "tut 34",
+  "tut 42",
+  "tut 47",
+  "tut 51",
+  "tut 63",
+  "tut 67",
+  "tut 71"
  ],
+ "kaynak_dosyalari": {
+  "resim": "demirci_tutunma2_asili_v1.png",
+  "zip": "demirci_jump_v1.mp4",
+  "tut": "demirci_tutunma_v1.mp4"
+ },
  "dizi": [
   0,
   1,
@@ -37,14 +42,16 @@
   6,
   7,
   8,
-  9
+  9,
+  10
  ],
  "ms": [
-  40,
-  25,
+  60,
   45,
-  30,
   35,
+  40,
+  30,
+  30,
   25,
   30,
   25,

@@ -9,7 +9,7 @@ from demirci_darbe_video_onizleme import F, siluet
 from demirci_hava_video_gif import klip, an, yuk
 from demirci_resim_kare import A
 from demirci_tutunma_video_katman import KARE, MS, KOSE, SON
-Z, ZG, BLOK = (150, 151, 156), (214, 216, 221), (104, 112, 128); R0 = klip("ledge_climb")[0]; AD = "uzanış|kenara varış|TUTUNMA|çekiş|kollar düz|diz atma|diz üstte|kılıcı kaldırır|doğrulma|ayakta".split("|")
+Z, ZG, BLOK = (150, 151, 156), (214, 216, 221), (104, 112, 128); R0 = klip("ledge_climb_v1")[0]; AD = "uzanış|kenara varış|TUTUNMA|çekiş|kollar düz|diz atma|diz üstte|kılıcı kaldırır|doğrulma|ayakta".split("|")
 KOTU = [(13, "bulanık, kılıç izi"), (23, "çift kılıç, bulanık"), (24, "el dağınık, kılıç saydam"), (33, "yüz bulanık"), (39, "yanakta sarı leke"), (49, "hafif bulanık"), (62, "yüz bulanık"), (65, "yüz bulanık"), (69, "hafif bulanık")]
 
 
@@ -31,7 +31,7 @@ def gif():
         t = 0
         while yuk(t / 1000) < B - 15.7: x = min(-7, -22 + 130 * t / 1000); ekle(*an("jump_rise", t), x, yuk(t / 1000), "zıplama"); t += 20
         h = yuk(t / 1000); gx, gy = x + 2.6, h - (B - 15.7); n = sum(MS)
-        for q in range(0, n, 20): e = max(0, 1 - q / 40); ekle(*an("ledge_climb", q), KX + gx * e, B + gy * e, "TUTUNUP ÇIKMA (300 ms)")
+        for q in range(0, n, 20): e = max(0, 1 - q / 40); ekle(*an("ledge_climb_v1", q), KX + gx * e, B + gy * e, "TUTUNUP ÇIKMA (300 ms)")
         for q in range(0, 400 if kos else 600, 20): ekle(*an("run" if kos else "idle", q % sum(klip("run")[2]) if kos else q), KX + (130 * q / 1000 if kos else 0), B, "koşu" if kos else "bekleme")
     s = Image.new("RGB", (W, H * 2)); s.paste(R[25], (0, 0)); s.paste(R[42], (0, H)); p = s.quantize(255, dither=0); Q = [z.quantize(palette=p, dither=0) for z in R]
     for ad, ms in (("aday", 20), ("aday_yavas", 80)): Q[0].save(f"{A}/demirci_tutunma_{ad}.gif", save_all=True, append_images=Q[1:], duration=ms, loop=0, disposal=1); print(ad, len(Q), len(Q) * ms, "ms")

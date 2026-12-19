@@ -1,3 +1,5 @@
+> ESKİ: klip yenilendi, güncel not `demirci_tutunma2_kod_notu.md`.
+
 # Engele tutunup çıkma: kod oturumu için not (19 Aralık 2026)
 
 Klip paketlendi: `ledge_climb` (tek klip, döngüsüz, 10 kare, 300 ms). Kaynak: `demirci_ledge_climb_katman/`. Animatöre ve oyuncu koduna bağlı DEĞİL; Godot'da içe aktarma ve oyunda sınama yapılmadı.

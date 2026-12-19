@@ -1,10 +1,14 @@
 extends "res://tools/demo_gameplay.gd"
-## Kısa tanıtım (~31 sn): test odasında yalnız karakterin hareketleri; düşman yok, ağır vuruş için tek kukla var.
+## Kısa tanıtım (~34 sn): test odasında yalnız karakterin hareketleri; düşman yok, ağır vuruş için tek kukla var.
 ## Çalıştırma ve kullanıcı klasörü koşulu demo_gameplay.gd ile aynı.
 
 const ROOM := "res://scenes/test_room.tscn"
 const START_X := 112.0
 const DUMMY_X := 548.0                           ## Dash'in bittiği yerin ilerisi; kombo boşa çıkar, ağır vuruş kuklaya değer
+
+const TALL := Vector2(-144.0, -80.0)             ## Yüksek bloğun sol ve sağ yüzü (test odasının sol ucu)
+const CLOSED_FACE := -208.0                      ## Tutunmaya kapalı (no_ledge) bloğun sağ yüzü
+const THIN_FACE := 48.0                          ## Asılı ince platformun (LedgeTooHigh) sol ucu
 
 
 func _play() -> void:
@@ -78,19 +82,26 @@ func _play() -> void:
 	_stage("darbe alma")
 	player.take_damage(1, player.global_position.x + 10.0)
 	await _wait(1.6)
-	_stage("engele kosu")
-	await _run_and_jump(546.0, 0.42)                 # alçak basamak yolu kapatır, üstünden geçer
-	await _run_to(1080.0)
-	_stage("tutunup cikma (saga)")
-	await _climb(&"move_right")
-	_press(&"move_right")                            # öbür yandan iner
-	await _until(player.is_on_floor)
+	player.place_at(Vector2(TALL.y + 110.0, 238.0)) # odanın öbür ucu: yürünmez, kesmeyle geçilir
+	await _wait(0.5)
+	_stage("yuksek bloga tutunma (sola)")
+	await _climb(&"move_left", TALL.y)
+	_press(&"move_left")                             # öbür yandan iner
 	await _until(func() -> bool: return not player.is_on_floor())
 	await _until(player.is_on_floor)
-	_release(&"move_right")
+	_release(&"move_left")
+	await _wait(0.4)
+	_stage("isaretli bloga tutunamama")
+	await _leap(&"move_left", CLOSED_FACE)
+	await _until(func() -> bool: return player.state == Player.State.CLIMB or player.is_on_floor())
+	_stage("  TUTUNDU, YANLIS" if player.state == Player.State.CLIMB else "  tutunmadi")
+	_release(&"jump")
+	_release(&"move_left")
 	await _wait(0.5)
-	_stage("tutunup cikma (sola)")
-	await _climb(&"move_left")
+	_stage("yuksek bloga tutunma (saga)")
+	await _climb(&"move_right", TALL.x)
+	_stage("ince platforma yandan tutunma")
+	await _climb(&"move_right", THIN_FACE, 36.0)     # dibinden zıplarsa altına girer
 	_stage("olum")
 	var collapse := player.respawn_delay
 	player.respawn_delay = 60.0                      # film, doğuştan önce yerde biter
@@ -100,17 +111,23 @@ func _play() -> void:
 	get_tree().quit()
 
 
-## Engele dayanana kadar koşar, kısa zıplar; köşeye tutununca tuşları bırakır
-func _climb(direction: StringName) -> void:
+## Dik yüze doğru koşar, önünde tam zıplar; tuşlar basılı kalır
+func _leap(direction: StringName, face: float, gap: float = 22.0) -> void:
 	_press(direction)
-	await _until(func() -> bool: return player.is_on_wall() and player.is_on_floor())
+	await _until(func() -> bool: return player.is_on_floor() and absf(face - player.global_position.x) < gap)
 	_press(&"jump")
-	await _wait(0.13)
-	_release(&"jump")
+	await _until(func() -> bool: return not player.is_on_floor())
+
+
+## Zıplayıp köşeye tutunur, tutununca tuşları bırakır
+func _climb(direction: StringName, face: float, gap: float = 22.0) -> void:
+	await _leap(direction, face, gap)
 	await _until(func() -> bool: return player.state == Player.State.CLIMB)
 	_stage("  tutundu")
+	_release(&"jump")
 	_release(direction)
 	await _until(func() -> bool: return player.state != Player.State.CLIMB)
+	_stage("  ustte")
 	await _wait(0.8)
 
 

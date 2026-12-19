@@ -8,7 +8,7 @@ Kaynak: art_src/character/anim/demirci_{idle,run,gecis}_katman/ (demirci_video_k
         demirci_{attack_1,attack_2,attack_3,heavy}*_katman/ (demirci_kombo_video_katman.py üretir)
         demirci_{air_attack,down_attack,down_land}_katman/ (demirci_hava_video_katman.py üretir)
         demirci_{hurt,death}_katman/ (demirci_darbe_video_katman.py üretir)
-        demirci_ledge_climb_katman/ (demirci_tutunma_video_katman.py üretir)
+        demirci_ledge_climb_katman/ (demirci_tutunma2_katman.py üretir)
 Çıktı:  assets/character/player_demirci/ (katman görselleri, klipler, player_sprites.tres)
 Zıplama, düşme ve iniş zıplama videosundandır; yükselme ve düşme son karesinde durur. Eski kam çırağına dokunmaz.
 """
@@ -47,7 +47,7 @@ MOVES |= {clip: (source, 0.0) for clip, source in AIR.items()}
 # Darbe alma ve ölüm (ölümün son karesi tutulur; yere düşen kılıç sword ve blade katmanlarındadır)
 HURT = ["hurt", "death"]
 MOVES |= {clip: (f"demirci_{clip}_katman", 0.0) for clip in HURT}
-# Tutunup çıkma: tek klip. Kök klip boyunca bloğun üstündeki son duruş noktasıdır (demirci_tutunma_kod_notu.md)
+# Tutunup çıkma: tek klip. Kök klip boyunca bloğun üstündeki son duruş noktasıdır (demirci_tutunma2_kod_notu.md)
 CLIMB = ["ledge_climb"]
 MOVES |= {clip: (f"demirci_{clip}_katman", 0.0) for clip in CLIMB}
 
