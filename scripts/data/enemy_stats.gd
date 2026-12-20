@@ -7,4 +7,5 @@ extends Resource
 @export var knockback_mult: float = 0.6
 @export var uses_gravity: bool = true
 @export var gravity: float = 900.0
+@export var parry_feel: ParrySettings     ## Vuruşu karşılanınca çarpmanın ağırlığı. Boşsa PlayerParry.settings: sert; hafif istenirse data/player_parry.tres
 @export var is_corruption_creature: bool = false  ## Çatlak Kıran bu yaratıklara +1 hasar verir

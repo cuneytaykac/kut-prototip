@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://data/player_heavy.tres" id="18_heavy"]
 [ext_resource type="Script" path="res://scripts/player/player_ledge_climb.gd" id="19_climb"]
 [ext_resource type="Resource" path="res://data/player_ledge.tres" id="20_ledge"]
+[ext_resource type="PackedScene" path="res://scenes/player_parry.tscn" id="21_parry"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(14, 30)
@@ -137,6 +138,9 @@ script = ExtResource("15_plunge")
 [node name="LedgeClimb" type="Node" parent="."]
 script = ExtResource("19_climb")
 settings = ExtResource("20_ledge")
+
+[node name="Parry" parent="." instance=ExtResource("21_parry")]
+enabled = true
 
 [node name="Fx" type="Node" parent="." node_paths=PackedStringArray("body", "camera")]
 script = ExtResource("6_fx")

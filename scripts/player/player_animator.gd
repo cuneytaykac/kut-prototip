@@ -14,6 +14,10 @@ const HURT_FALL_SPEED := 240.0               ## Darbe savrulmasının en hızlı
 const PLUNGE_DIVE_FRAME := 3                 ## Aşağı vuruş: iniş boyunca tutulan kare
 const PLUNGE_WINDUP := 0.19                  ## Ondan önceki karelerin klipteki süresi; asılı kalma süresine sığdırılır
 
+const PARRY_CLIP := &"attack_2_rec"          ## Parry duruşu: 2. vuruşun bitişi, kılıç baş üstünde yatay
+const PARRY_GUARD_FRAME := 2
+const PARRY_PASS_FRAME := 1                  ## Duruşa girerken ve çıkarken: kılıç önde yukarıda
+
 @export var player: Player
 @export var visual: PlayerVisual
 
@@ -55,6 +59,8 @@ func _process(delta: float) -> void:
 		visual.play(&"plunge", PLUNGE_WINDUP / player.plunge.hang_time)
 		if player.plunge.diving:
 			visual.skip_to(PLUNGE_DIVE_FRAME)
+	elif _shows_parry(on_floor):
+		visual.hold(PARRY_CLIP, PARRY_GUARD_FRAME if player.parry.pose() == PlayerParry.Pose.GUARD else PARRY_PASS_FRAME)
 	elif player.combat.is_charging() and player.state in [Player.State.MOVE, Player.State.ATTACK] and _has_clip(&"heavy_windup"):
 		visual.play(&"heavy_windup", HEAVY_WINDUP / (player.combat.hold_time - player.combat.charge_show_time))
 	elif player.state == Player.State.ATTACK and not air_strike_landed:
@@ -73,6 +79,14 @@ func _process(delta: float) -> void:
 		_show_ground_move(delta, landed)
 	else:
 		visual.hold(&"idle", 0)  # kendi hareketi gelene kadar duruşun tek karesi
+
+
+## Dönüş karesi yürüyüşü bekletmez
+func _shows_parry(on_floor: bool) -> bool:
+	var pose := player.parry.pose()
+	if pose == PlayerParry.Pose.NONE or player.state != Player.State.MOVE or not on_floor:
+		return false
+	return pose != PlayerParry.Pose.RELEASE or Input.get_axis("move_left", "move_right") == 0.0
 
 
 ## Klip süreleri player_combo.tres ile aynı; aşama yine de koddan okunur ki hareket isabetten geri kalmasın

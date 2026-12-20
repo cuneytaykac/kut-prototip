@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_parry.gd" id="1_parry"]
+[ext_resource type="Resource" path="res://data/player_parry_hard.tres" id="2_settings"]
+[ext_resource type="Script" path="res://scripts/player/parry_sparks.gd" id="3_sparks"]
+[ext_resource type="Script" path="res://scripts/player/parry_audio.gd" id="4_audio"]
+[ext_resource type="AudioStream" path="res://assets/trial/parry_swing.wav" id="5_swing"]
+
+[node name="Parry" type="Node"]
+script = ExtResource("1_parry")
+settings = ExtResource("2_settings")
+
+[node name="Sparks" type="Node2D" parent="."]
+z_index = 1
+script = ExtResource("3_sparks")
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("4_audio")
+
+[node name="Swing" type="AudioStreamPlayer" parent="Audio"]
+stream = ExtResource("5_swing")
+bus = &"SFX"
+
+[node name="Clash" type="AudioStreamPlayer" parent="Audio"]
+bus = &"SFX"
+
+[connection signal="clashed" from="." to="Sparks" method="burst"]
+[connection signal="clashed" from="." to="Audio" method="play_clash"]
+[connection signal="cleared" from="." to="Sparks" method="clear"]
+[connection signal="cleared" from="." to="Audio" method="stop"]
+[connection signal="started" from="." to="Audio" method="play_swing"]

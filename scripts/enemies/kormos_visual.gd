@@ -5,6 +5,8 @@ extends Node2D
 ## Yürüyüşü ve vuruşu davranış yürütür (gidilen yol, hamlenin süresi); ötekiler kendi süresiyle oynar, hiçbir şeyi bekletmez.
 ## Kaynak resim sola bakar; sağa bakış ayna çevirmeyle.
 
+const CLASH_FLASH := 0.75                    ## Parry parlamasının gücü; hasarınki tam beyazdan başlar
+
 @export var walk_clip: WalkCycle
 @export var settle_clip: TimedClip
 @export var attack_clip: TimedClip
@@ -16,9 +18,12 @@ extends Node2D
 
 @export_group("Balta")
 @export var strike_frame: int = 6            ## İsabet karesi
-@export var trail_lead: float = 0.035        ## İz isabetten bu kadar önce başlar; inişin ara karesi yok, aradaki yolu iz gösterir
+@export var trail_lead: float = 0.0        ## İz isabetten bu kadar önce başlar. 0: balta yere indiği karede, gerisinde tam iz; erken başlarsa balta daha arkadayken önde görünür
 @export var strike_dust: DustBurst           ## Balta saplanınca sıçrayan toprak
 @export var axe_tip: float = 33.0            ## Saplanan ağzın kökten uzaklığı (birim)
+@export var clash_frame: int = 1             ## Parry yiyince donan kare: balta önde, baş hizasında
+
+@export var skid_interval: float = 0.05      ## Parry'den sonra geri savrulurken toz aralığı (sn)
 
 @export_group("Vurulunca")
 @export var flash_time: float = 0.12
@@ -39,6 +44,8 @@ var _idle_delay: float = 0.0
 var _hurt_time: float = 0.0
 var _hurt_extra: float = 0.0                 ## Sersemleme klipten uzunsa artanı
 var _flinch_left: float = 0.0                ## Artıysa hafif irkilme: yalnız ilk darbe karesi
+var _skid_time: float = 0.0
+var _clashing: bool = false                  ## Silahlar değdi, oyun duruyor; duraksama bitince darbeye geçer
 var _flash_tween: Tween
 var _death_tween: Tween
 var _hit_direction: float = 0.0
@@ -74,6 +81,11 @@ func eyes_lit() -> bool:
 
 
 func _process(delta: float) -> void:
+	if _clashing:
+		if Engine.time_scale == 0.0:
+			return
+		_clashing = false
+		_show(hurt_figure)
 	if walk_figure.visible and _finishing:
 		_travel = fposmod(_travel + finish_speed * delta, walk_clip.distance)
 		_set_frame(walk_figure, walk_clip.frame_at(_travel))
@@ -144,11 +156,42 @@ func swing(time: float) -> void:
 ## Ağır darbe. Klipten uzun sürerse artan süre en açık karede (hurt_clip.hold_frame) geçer
 func stagger(duration: float) -> void:
 	axe_trail.stop()
+	_clashing = false
 	_flinch_left = 0.0
 	_hurt_time = 0.0
 	_hurt_extra = maxf(duration - hurt_clip.length(), 0.0)
 	_set_frame(hurt_figure, 0)
 	_show(hurt_figure)
+
+
+## Baltası karşılandı: duraksama boyunca silahlar değer, sonra darbe klibi: balta geriye ve aşağı iner
+func clash(duration: float, rules: ParrySettings) -> void:
+	stagger(duration)
+	_set_frame(attack_figure, clash_frame)
+	(attack_figure.get_node("EyeGlow") as Sprite2D).visible = false
+	ash.clear()                              # geç karşılandıysa balta yere değip toprak sıçratmıştı
+	_show(attack_figure)
+	_clashing = true
+	if rules.enemy_flash > 0.0:
+		_flash_frozen(rules.enemy_flash)
+
+
+## Kısa, düz beyaz: duraksamada da söner (oyunun saati durur)
+func _flash_frozen(duration: float) -> void:
+	_set_flash(CLASH_FLASH)
+	if _flash_tween:
+		_flash_tween.kill()
+	_flash_tween = create_tween().set_ignore_time_scale(true)
+	_flash_tween.tween_interval(duration)
+	_flash_tween.tween_callback(_set_flash.bind(0.0))
+
+
+## Geri savrulurken ayağından toz kaldırır
+func skid(burst: DustBurst, direction: float, delta: float) -> void:
+	_skid_time -= delta
+	if _skid_time <= 0.0:
+		_skid_time = skid_interval
+		ash.emit_burst(burst, global_position, direction)
 
 
 ## Hafif darbe: yalnız dururken. Yürürken ve geçişte bacaklar duruşunkine atlayıp dönerdi; orada parlama yeter

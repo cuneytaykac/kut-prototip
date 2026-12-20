@@ -9,16 +9,14 @@ const GAME := "res://scenes/game.tscn"
 const FPS := 60
 const TIME_LIMIT := 70.0                 ## Bir yerde takılırsa kayıt sonsuza gitmesin (sn)
 const STOP_DISTANCE := 5.0               ## Tuşu bırakınca kayılan yol
-const BITE_REACH := 28.0                 ## Isırığın oyuncuya değdiği uzaklık
 const STRIKE_RANGE := 30.0
 const SHADE_RANGE := 42.0               ## Gölge dokununca yakıyor; ona biraz uzaktan vurulur
-const STRIKE_ROOM := 0.25                ## Kurt sinerken bir vuruşa daha yetecek süre (sn)
+const FIGHT_X := 326.0                   ## 2. odada Körmös burada beklenir: üstü açık zemin
 
 var game: GameWorld
 var player: Player
 var _elapsed: int = 0
 var _hurts: int = 0
-var _dodged: bool = false                 ## Kurdun ilk atılışından kaçıldı mı; ondan sonra üstüne gidilir
 
 
 func _ready() -> void:
@@ -50,13 +48,13 @@ func _play() -> void:
 	await _show_movement()
 	await _show_dash_and_combo()
 	await _leave_room("oda gecisi")
-	var killed := await _fight_wolf()
+	var killed := await _fight_kormos()
 	await _cross_room()
 	await _leave_room("ikinci oda gecisi")
 	_stage("bitis")
 	await _run_to(player.global_position.x + 30.0)
 	await _wait(2.2)
-	print("SONUC: %.1f sn, kurt %s, alinan darbe %d" % [_elapsed / float(FPS), "oldu" if killed else "YASIYOR", _hurts])
+	print("SONUC: %.1f sn, kormos %s, alinan darbe %d" % [_elapsed / float(FPS), "oldu" if killed else "YASIYOR", _hurts])
 	get_tree().quit(0 if killed else 1)
 
 
@@ -122,21 +120,21 @@ func _leave_room(label: String) -> void:
 	await _wait(0.9)
 
 
-## Basamaktan platforma, oradan açık zemine iner; kurdu orada bekler
-func _fight_wolf() -> bool:
-	_stage("basamak ve platform")
+## Basamağı aşar, platformun altından açığa çıkar; Körmös'ün baltasını karşılar, vurup ağır vuruşla bitirir
+func _fight_kormos() -> bool:
+	_stage("basamak")
 	await _run_and_jump(134.0, 0.12)
-	await _run_and_jump(180.0, 0.4)
-	await _run_to(400.0)                             # platformdan atlamadan iner
-	await _until(player.is_on_floor)
+	await _run_to(FIGHT_X)
 	_stage("dovus")
-	var wolf := _first(MistWolf) as MistWolf
-	_dodged = false
-	while is_instance_valid(wolf) and not wolf.dead:
-		await _fight_step(wolf)
+	var kormos := _first(Kormos) as Kormos
+	await _parry_at(kormos, 0.5)
+	await _wait(0.15)
+	await _strike()
+	await _heavy()
 	_release_all()
-	_stage("kurt oldu")
-	await _wait(1.0)
+	await _until(func() -> bool: return not is_instance_valid(kormos) or kormos.dead)
+	_stage("kormos oldu")
+	await _wait(1.2)
 	return true
 
 
@@ -156,42 +154,6 @@ func _cross_room() -> void:
 
 
 # ---------------- Dövüş ----------------
-
-## Kurt sinince bekler, ısırık gelirken içinden atılır; kurt toparlanırken yetişip kombo yapar
-func _fight_step(wolf: MistWolf) -> void:
-	var gap := wolf.global_position.x - player.global_position.x
-	var toward := &"move_right" if gap > 0.0 else &"move_left"
-	var ready := player.dash._cooldown_timer <= 0.0 and player.state == Player.State.MOVE
-	if wolf.state == MistWolf.State.TELEGRAPH or wolf.state == MistWolf.State.LUNGE:
-		_release(&"move_left")
-		_release(&"move_right")
-		if ready and _time_to_bite(wolf) < 0.05:
-			_stage("dash ile kacis")
-			_dodged = true
-			await _dash_toward(toward)
-		elif _dodged and absf(gap) <= STRIKE_RANGE and signf(gap) == player.facing and _time_to_bite(wolf) > STRIKE_ROOM:
-			await _strike()
-		else:
-			await _frames(1)
-	elif not _dodged:
-		# Kurt görene kadar üstüne yürür, görünce durup sinmesini bekler
-		_release(&"move_left" if gap > 0.0 else &"move_right")
-		if wolf.target() == null:
-			_press(toward)
-		else:
-			_release(toward)
-		await _frames(1)
-	elif absf(gap) > STRIKE_RANGE or signf(gap) != player.facing:
-		_release(&"move_left" if gap > 0.0 else &"move_right")
-		if ready and absf(gap) > 95.0 and wolf.state == MistWolf.State.RECOVER:
-			await _dash_toward(toward)
-		else:
-			_press(toward)
-			await _frames(1)
-	else:
-		_release(toward)
-		await _strike()
-
 
 ## Tuş basılı kalır: aynı yöne art arda iki kısa basış dash sayılır. En çok 1 sn yürür.
 func _walk_until(direction: StringName, arrived: Callable) -> void:
@@ -227,11 +189,6 @@ func _dash_toward(direction: StringName) -> void:
 	_release(direction)
 
 
-func _time_to_bite(wolf: MistWolf) -> float:
-	var travel := maxf(absf(wolf.global_position.x - player.global_position.x) - BITE_REACH, 0.0) / wolf.lunge_speed
-	return travel + (maxf(wolf._timer, 0.0) if wolf.state == MistWolf.State.TELEGRAPH else 0.0)
-
-
 func _first(type: Variant) -> Enemy:
 	for item: Variant in game._room_enemies:     # ölenler listede silinmiş olarak kalır
 		if is_instance_valid(item) and is_instance_of(item, type):
@@ -248,6 +205,24 @@ func _strike() -> void:
 		await _frames(1)
 	await _until(func() -> bool: return player.combat.in_recovery() or not player.combat.is_attacking())
 	await _wait(0.05)
+
+
+## Hamlenin `at` saniyesinde karşılar; baltanın inişi 0,6'da
+func _parry_at(kormos: Kormos, at: float) -> void:
+	await _until(func() -> bool: return kormos.state == Kormos.State.RAISE or kormos.state == Kormos.State.HOLD)
+	await _until(func() -> bool: return kormos._swing_time() >= at)
+	_stage("parry")
+	await _tap(&"parry")
+	await _wait(0.1)
+	await _until(func() -> bool: return not player.parry.frozen)
+
+
+## Basılı tutar: ilk vuruş beklemeden çıkar, ardından ağır vuruş iner
+func _heavy() -> void:
+	_press(&"attack")
+	await _until(func() -> bool: return player.combat.move == PlayerCombat.Move.HEAVY and player.combat.phase == PlayerCombat.Phase.ACTIVE)
+	await _until(func() -> bool: return player.combat.in_recovery() or not player.combat.is_attacking())
+	_release(&"attack")
 
 
 # ---------------- Girdi ----------------

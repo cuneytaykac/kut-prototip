@@ -53,8 +53,8 @@ resource_name = "Balta: baş arkasından yere (vurus.json, balta_izi)"
 script = ExtResource("arc")
 tip_points = PackedVector2Array(-213, -302, -116, -437, 50, -467, 142, -417, 256, -307, 302, -194, 302, -45, 272, -8)
 hilt_points = PackedVector2Array(-177, -271, -128, -379, 0, -442, 97, -374, 199, -277, 239, -187, 248, -82, 266, -53)
-head_start = 0.0
-head_time = 0.05
+head_start = 1.0
+head_time = 0.0
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 size = Vector2(18, 38)

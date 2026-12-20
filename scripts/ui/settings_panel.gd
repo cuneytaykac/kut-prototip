@@ -10,6 +10,7 @@ signal closed
 const PANEL := Rect2(40, 24, 400, 222)
 const ROW_Y := 60.0
 const ROW_H := 18.0
+const ROWS_HEIGHT := 178.0   ## Uzun listede satırlar sıklaşır, alttaki ipucuna binmez
 const LABEL_X := 58.0
 const VALUE_RIGHT := 422.0
 const SLIDER_SEGMENTS := 10
@@ -107,9 +108,14 @@ func _switch_tab(direction: int) -> void:
 	_reset_armed = false
 
 
+func _row_height(count: int) -> float:
+	return minf(ROW_H, floorf(ROWS_HEIGHT / count))
+
+
 func _row_at(p: Vector2, count: int) -> int:
+	var height := _row_height(count)
 	for i in count:
-		if Rect2(PANEL.position.x + 8, ROW_Y + i * ROW_H - 12, PANEL.size.x - 16, ROW_H).has_point(p):
+		if Rect2(PANEL.position.x + 8, ROW_Y + i * height - 12, PANEL.size.x - 16, height).has_point(p):
 			return i
 	return -1
 
@@ -188,7 +194,7 @@ func _draw() -> void:
 	var rows := _rows()
 	for i in rows.size():
 		var row: Dictionary = rows[i]
-		var y := ROW_Y + i * ROW_H
+		var y := ROW_Y + i * _row_height(rows.size())
 		var selected := i == sel
 		var disabled: bool = row.get("disabled", false)
 		var label_color := MenuStyle.EMBER if selected else (MenuStyle.DISABLED if disabled else MenuStyle.TEXT)

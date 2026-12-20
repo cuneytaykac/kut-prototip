@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://scripts/ui/dialog_controller.gd" id="22_dialogs"]
 [ext_resource type="Script" path="res://scripts/ui/chapter_end_screen.gd" id="23_end"]
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="24_pause"]
+[ext_resource type="PackedScene" path="res://scenes/kormos.tscn" id="25_kormos"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_world")
@@ -39,6 +40,7 @@ entity_scenes = {
 "DetourDoor": ExtResource("17_door"),
 "ForestSpirit": ExtResource("19_boss"),
 "Hearth": ExtResource("16_hearth"),
+"Kormos": ExtResource("25_kormos"),
 "LesserSpirit": ExtResource("15_spirit"),
 "MistWolf": ExtResource("12_wolf"),
 "TrainingDummy": ExtResource("14_dummy")

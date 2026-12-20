@@ -1,12 +1,13 @@
 class_name Kormos
 extends Enemy
-## Körmös: ağır adımlı baltalı dövüşçü (tasarim.md, 8. bölüm; yalnız balta indirme, parry ve yer süpürme yok).
+## Körmös: ağır adımlı baltalı dövüşçü (tasarim.md, 8. bölüm; yalnız balta indirme, yer süpürme yok). Baltası parry ile karşılanır.
 ## Görür → yürür → gözleri yanar, baltayı kaldırır → indirir → balta saplı kalır (açığı) → yeniden yürür.
 ## Yönü hazırlık başında kilitlenir: içinden dash atan arkasında kalır.
 
 signal state_changed(state: State)
 
 const GROUP := &"kormos"
+const SKID_SPEED := 60.0                     ## Geri savrulurken bunun altında toz kalkmaz
 const SPACING_SLACK := 8.0                   ## Duran, arkadaşı bu kadar daha uzaklaşınca yürür: sınırda titremesin
 
 enum State { IDLE, WALK, RAISE, HOLD, STRIKE, STUCK, PULL, STAGGER }
@@ -15,6 +16,8 @@ var state: State = State.IDLE
 var facing: float = -1.0
 var _timer: float = 0.0
 var _cooldown: float = 0.0
+var _offered: bool = false                   ## Bu hamle parry'ye sunuldu (bir kez)
+var _parry: ParrySettings                    ## Doluysa baltası karşılandı, sersem: yediği vuruş süreyi kısaltmaz
 
 @onready var visual: KormosVisual = $Visual
 @onready var axe: Area2D = $Axe
@@ -46,8 +49,11 @@ func _physics_process(delta: float) -> void:
 			_advance(State.HOLD)
 		State.HOLD:
 			_advance(State.STRIKE)
+			if not _offered and (_timer <= TimedClip.TOLERANCE or state == State.STRIKE):
+				_offered = true
+				damage_overlapping(axe, 0, 0, self, true)  # parry, balta yerde görünmeden tutar (resim iniş karesine bu payla geçer)
 		State.STRIKE:
-			damage_overlapping(axe, _data.axe_damage)
+			damage_overlapping(axe, _data.axe_damage, 0, self)
 			# Alan değişikliği bir sonraki karede geçerli olur: o kare için ayarla
 			if _data.axe_active_time - _timer + delta > _data.axe_high_time + delta / 2.0:
 				_fit_axe(_data.axe_low_height)
@@ -57,6 +63,8 @@ func _physics_process(delta: float) -> void:
 		State.PULL:
 			_advance(State.IDLE)
 		State.STAGGER:
+			if _parry and _parry.push_dust and delta > 0.0 and absf(velocity.x) > SKID_SPEED:
+				visual.skid(_parry.push_dust, signf(velocity.x), delta)
 			if _timer <= 0.0:
 				_cooldown = 0.0  # ayılınca beklemeden yeni hamle
 				_enter(State.IDLE)
@@ -73,8 +81,27 @@ func _physics_process(delta: float) -> void:
 
 func take_hit(hit: HitData) -> void:
 	super(hit)
-	if not dead and hit.knockback >= _data.stagger_knockback:
+	if dead:
+		return
+	var strong := hit.knockback >= _data.stagger_knockback
+	if _parry:
+		velocity.x *= _parry.hit_push_share
+		_timer = maxf(_timer, _data.stagger_time if strong else 0.0)
+		visual.stagger(_timer)
+	elif strong:
 		_enter(State.STAGGER)
+
+
+## Baltası karşılandı: silahlar değerken donar, geri teper, uzun süre açık kalır
+func parried(by: Node2D, rules: ParrySettings) -> void:
+	_parry = rules
+	var gap := global_position.x - by.global_position.x
+	var side := signf(gap) if gap != 0.0 else -facing
+	move_and_collide(Vector2(side * clampf(absf(gap), rules.clash_gap.x, rules.clash_gap.y) - gap, 0.0))
+	_enter(State.STAGGER)
+	_timer = rules.stagger_time
+	visual.clash(_timer, rules)
+	velocity.x = side * ParrySettings.launch_speed(rules.push, _data.push_friction)
 
 
 ## Yürüyüş yönünü verir (0: durur); oyuncu yakınsa hamleyi başlatır
@@ -88,7 +115,7 @@ func _approach() -> float:
 	if _knock_timer > 0.0:
 		return 0.0
 	if absf(gap.x) > _data.axe_trigger_range:
-		if _ally_ahead():
+		if _ally_ahead() or _blocked():
 			_enter(State.IDLE)
 			return 0.0
 		_enter(State.WALK)
@@ -97,6 +124,11 @@ func _approach() -> float:
 	if _cooldown <= 0.0 and -gap.y < _data.axe_reach.y:
 		_enter(State.RAISE)
 	return 0.0
+
+
+## Duvara, basamağa ya da altına sığmadığı platforma dayandı: adımının ortasında donmaz, durur
+func _blocked() -> bool:
+	return test_move(global_transform, Vector2(facing, 0.0))
 
 
 ## Yürüyeceği yönde çok yakın bir Körmös var mı
@@ -133,9 +165,12 @@ func _enter(next: State) -> void:
 		return
 	var previous := state
 	state = next
+	if next != State.STAGGER:
+		_parry = null
 	match next:
 		State.RAISE:
 			_timer = _data.axe_raise_time
+			_offered = false
 			_fit_axe(_data.axe_reach.y)
 		State.HOLD:
 			_timer = _data.axe_hold_time

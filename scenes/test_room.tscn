@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" path="res://scenes/corruption_shade.tscn" id="4_shadow"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="5_hud"]
 [ext_resource type="PackedScene" path="res://scenes/kormos.tscn" id="6_kormos"]
+[ext_resource type="Script" path="res://scripts/trial/parry_feel_switch.gd" id="7_feel"]
+[ext_resource type="Script" path="res://scripts/data/parry_settings.gd" id="8_rules"]
+[ext_resource type="Resource" path="res://data/player_parry.tres" id="9_normal"]
+[ext_resource type="Resource" path="res://data/player_parry_hard.tres" id="10_hard"]
 
 [sub_resource type="RectangleShape2D" id="Shape_Ground"]
 size = Vector2(1696, 32)
@@ -422,5 +426,22 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("5_hud")
+
+[node name="ParryFeel" type="Label" parent="HUDLayer" node_paths=PackedStringArray("parry")]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -130.0
+offset_top = -16.0
+offset_right = -6.0
+offset_bottom = -3.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 2
+script = ExtResource("7_feel")
+parry = NodePath("../../Player/Parry")
+feels = Array[ExtResource("8_rules")]([ExtResource("9_normal"), ExtResource("10_hard")])
 
 [editable path="Player"]

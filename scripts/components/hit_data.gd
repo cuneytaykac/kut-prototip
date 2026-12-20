@@ -7,6 +7,8 @@ var direction: float = 1.0      ## Vuruş yönü (-1 sol, 1 sağ)
 var knockback: float = 0.0
 var source_x: float = 0.0       ## Saldıranın x konumu (savrulma yönü için)
 var corruption: int = 0         ## Hasar işlenirse eklenecek Kara İz
+var attacker: Enemy             ## Vuruşu parry ile karşılanabilen düşman; boşsa karşılanamaz
+var parry_only: bool = false    ## Vuruşun ilk karesi: yalnız karşılanabilir, hasarı sonraki karede gelir
 
 
 static func create(p_damage: int, p_direction: float, p_knockback: float, p_source_x: float, p_corruption: int = 0) -> HitData:

@@ -12,6 +12,7 @@ const SPARK_SCENE := preload("res://scenes/kut_spark.tscn")
 @export var respawn_time: float = 3.0
 
 var hp: int
+var max_hp: int = 0           ## 0: stats.max_hp. Yükleyici ağaca girmeden önce değiştirebilir (LDtk "Hp")
 var dead: bool = false
 var spawn_position: Vector2
 var base_color: Color
@@ -24,7 +25,9 @@ var _knock_timer: float = 0.0
 
 
 func _ready() -> void:
-	hp = stats.max_hp
+	if max_hp <= 0:
+		max_hp = stats.max_hp
+	hp = max_hp
 	spawn_position = global_position
 	if body:
 		base_color = body.color
@@ -40,12 +43,16 @@ func apply_gravity(delta: float) -> void:
 		velocity.y = minf(velocity.y + stats.gravity * delta, 400.0)
 
 
-func damage_overlapping(area: Area2D, amount: int, corruption: int = 0) -> void:
+## attacker verilirse vuruş parry ile karşılanabilir
+func damage_overlapping(area: Area2D, amount: int, corruption: int = 0, attacker: Enemy = null, parry_only: bool = false) -> void:
 	# Saldırı alanına giren Hurtbox'lara vuruş gönder
 	for a: Area2D in area.get_overlapping_areas():
 		var hb := a as Hurtbox
 		if hb:
-			hb.receive_hit(HitData.create(amount, signf(hb.global_position.x - global_position.x), 0.0, global_position.x, corruption))
+			var hit := HitData.create(amount, signf(hb.global_position.x - global_position.x), 0.0, global_position.x, corruption)
+			hit.attacker = attacker
+			hit.parry_only = parry_only
+			hb.receive_hit(hit)
 
 
 func take_hit(hit: HitData) -> void:
@@ -82,6 +89,11 @@ func _show_alive() -> void:
 	modulate.a = 1.0
 
 
+## Vuruşu karşılandı; karşılanabilen düşman doldurur
+func parried(_by: Node2D, _rules: ParrySettings) -> void:
+	pass
+
+
 ## Alt sınıflar ihtiyaç duyarsa doldurur
 func _on_hit(_dir: float) -> void:
 	pass
@@ -107,7 +119,7 @@ func _die() -> void:
 		return
 	await get_tree().create_timer(respawn_time).timeout
 	global_position = spawn_position
-	hp = stats.max_hp
+	hp = max_hp
 	_show_alive()
 	dead = false
 	hurtbox.active = true

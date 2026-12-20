@@ -223,7 +223,7 @@ func _check_swing() -> void:
 		_check("%s: 14 kare, isabet karesi vurusla ayni anda" % name, at.size() == 14 and absf(at[6] - strike) < 0.018 and absf(at[8] - stuck) < 0.018, "%d, %.3f, %.3f" % [at.size(), at[6] - strike, at[8] - stuck])
 		_check("%s: figur yatmaz, kaymaz" % name, straight)
 		_check("%s: goz 0-7 arasi yanar" % name, lit)
-		_check("%s: balta izi inisten hemen once, biter" % name, strike - trail_at > 0.0 and strike - trail_at < 0.06 and not visual.axe_trail.is_playing(), "%.3f" % (strike - trail_at))
+		_check("%s: balta izi balta indigi karede baslar, biter" % name, absf(trail_at - at[6]) < 0.001 and not visual.axe_trail.is_playing(), "%.3f" % (trail_at - at[6]))
 		_check("%s: saplaninca toprak sicrar" % name, dust >= visual.strike_dust.count, dust)
 		_check("%s: sonra durus" % name, _shown() == "Stance", _shown())
 	# Saplanan balta alçaktan vurur: üstünden geçen kurtulur, yere basan ve içine koşan vurulur. [yükseklik, vuruştan sonra, değer mi]

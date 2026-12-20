@@ -21,11 +21,23 @@ const GHOST_COLOR := Color(1.0, 0.7, 0.35, 0.5)
 var visual: PlayerVisual                     ## Katmanlı karakter; kutu kullanılıyorsa null (oyuncu verir)
 
 var _hitstop_running: bool = false
+var _hitstop_id: int = 0
+var _shake_id: int = 0                       ## reset() süren sarsıntıları bununla durdurur
 var _host: Node2D
 
 
 func _ready() -> void:
 	_host = get_parent() as Node2D
+
+
+## Oda değişti: süren duraksama ve sarsıntı yeni odaya taşınmasın
+func reset() -> void:
+	_hitstop_id += 1
+	_shake_id += 1
+	camera.offset = Vector2.ZERO
+	if _hitstop_running:
+		_hitstop_running = false
+		Engine.time_scale = 1.0
 
 
 func set_dash_color(c: Color) -> void:
@@ -65,13 +77,18 @@ func on_slammed(hit_any: bool) -> void:
 	shake(shake_slam, shake_slam_time)
 
 
-func hitstop(duration: float) -> void:
+## override: süren duraksamanın yerini alır, yoksa süren varken yenisi yok sayılır
+func hitstop(duration: float, override: bool = false) -> void:
 	# Oyunu çok kısa dondur: vuruşun "oturma" hissi
-	if _hitstop_running:
+	if _hitstop_running and not override:
 		return
 	_hitstop_running = true
+	_hitstop_id += 1
+	var id := _hitstop_id
 	Engine.time_scale = 0.0
 	await get_tree().create_timer(duration, true, false, true).timeout
+	if id != _hitstop_id:
+		return
 	Engine.time_scale = 1.0
 	_hitstop_running = false
 
@@ -79,11 +96,30 @@ func hitstop(duration: float) -> void:
 func shake(strength: float, duration: float) -> void:
 	if not Settings.screen_shake:
 		return  # Ayarlar > Oyun > Ekran sarsıntısı kapalı
+	var id := _shake_id
 	var t := 0.0
 	while t < duration:
 		camera.offset = Vector2(randf_range(-strength, strength), randf_range(-strength, strength)).round()
 		await get_tree().create_timer(0.02, true, false, true).timeout
+		if id != _shake_id:
+			return
 		t += 0.02
+	camera.offset = Vector2.ZERO
+
+
+## Yönlü sarsıntı: görüntü önce `direction` yönüne itilir, geri sallanarak söner
+func jolt(direction: Vector2, strength: float, duration: float) -> void:
+	if not Settings.screen_shake:
+		return
+	var id := _shake_id
+	var t := 0.0
+	while t < duration:
+		var left := 1.0 - t / duration
+		camera.offset = (-direction.normalized() * strength * left * cos(t / duration * PI * 3.0)).round()
+		await get_tree().create_timer(0.016, true, false, true).timeout
+		if id != _shake_id:
+			return
+		t += 0.016
 	camera.offset = Vector2.ZERO
 
 

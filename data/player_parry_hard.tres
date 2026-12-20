@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="ParrySettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/parry_settings.gd" id="1_parry"]
+[ext_resource type="Script" path="res://scripts/data/dust_burst.gd" id="2_dust"]
+[ext_resource type="AudioStream" path="res://assets/trial/parry_hard_1.wav" id="3_one"]
+[ext_resource type="AudioStream" path="res://assets/trial/parry_hard_2.wav" id="4_two"]
+[ext_resource type="AudioStream" path="res://assets/trial/parry_hard_3.wav" id="5_three"]
+
+[sub_resource type="Resource" id="Dust_player"]
+script = ExtResource("2_dust")
+count = 7
+side_speed = 70.0
+rise_speed = 22.0
+size = 2
+lifetime = 0.26
+
+[sub_resource type="Resource" id="Dust_enemy"]
+script = ExtResource("2_dust")
+count = 4
+side_speed = 45.0
+rise_speed = 24.0
+size = 2
+lifetime = 0.3
+
+[resource]
+script = ExtResource("1_parry")
+windows = PackedFloat32Array(0.2, 0.1, 0.06)
+forgive_time = 0.5
+miss_lock = 0.1
+buffer_time = 0.1
+protect_time = 0.15
+hitstop = 0.18
+shake = 5.0
+shake_time = 0.16
+shake_push = true
+slide = 6.5
+slide_dust = SubResource("Dust_player")
+contact = Vector2(13, -38)
+riposte_gap = 36.0
+riposte_max_speed = 560.0
+riposte_lead = 0.05
+stagger_time = 1.9
+push = 22.0
+push_dust = SubResource("Dust_enemy")
+enemy_flash = 0.034
+clash_gap = Vector2(27, 32)
+hit_push_share = 0.3
+raise_time = 0.016
+release_time = 0.07
+grain_count = 30
+streak_count = 10
+spark_speed = Vector2(80, 350)
+spark_lifetime = Vector2(0.14, 0.34)
+spark_spread = 80.0
+flash_radius = 8.0
+flash_time = 0.1
+clash_db = -4.0
+clash_sounds = Array[AudioStream]([ExtResource("3_one"), ExtResource("4_two"), ExtResource("5_three")])
+swing_db = -20.0
+pitch_spread = 0.04

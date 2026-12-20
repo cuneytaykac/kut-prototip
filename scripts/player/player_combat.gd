@@ -63,6 +63,17 @@ func tick(delta: float, on_floor: bool) -> void:
 	_grace_timer -= delta
 
 
+## Vuruş şimdi çıkamıyorsa (parry penceresi) basılan tuş eskimesin
+func keep_buffer(delta: float) -> void:
+	if _buffer_timer + delta > 0.0:
+		_buffer_timer += delta
+
+
+## Son komut geçerlidir: parry'den önce basılmış vuruş sonradan çıkmaz
+func drop_buffer() -> void:
+	_buffer_timer = 0.0
+
+
 func wants_attack() -> bool:
 	return _buffer_timer > 0.0 and _rest_timer <= 0.0
 
@@ -168,6 +179,10 @@ func end(completed: bool, chain_facing: float = 0.0, can_chain: bool = true) -> 
 func walk_out() -> void:
 	_rest_timer = _phase_timer
 	end(false)
+
+
+func startup_time() -> float:
+	return _step().startup
 
 
 func _step() -> AttackStep:

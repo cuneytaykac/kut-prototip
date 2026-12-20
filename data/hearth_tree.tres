@@ -37,7 +37,7 @@ script = ExtResource("3_node")
 id = &"calm_breath"
 display_name = "Sakin Nefes"
 cost = 2
-description = "Yatıştırma (Q) bedeli 2 yerine 1 kıvılcım."
+description = "Yatıştırma (R) bedeli 2 yerine 1 kıvılcım."
 
 [sub_resource type="Resource" id="Node_pure_fire"]
 script = ExtResource("3_node")

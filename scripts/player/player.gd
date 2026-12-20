@@ -1,11 +1,11 @@
 class_name Player
 extends CharacterBody2D
 ## R5 — Oyuncu koordinatörü. Durum makinesi + bileşenler:
-##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerPlunge (aşağı vuruş) · PlayerLedgeClimb (tutunup çıkma) · PlayerFx (görsel geri bildirim)
+##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerPlunge (aşağı vuruş) · PlayerLedgeClimb (tutunup çıkma) · PlayerParry (karşılama) · PlayerFx (görsel geri bildirim)
 ##   PlayerVisual (katmanlı karakter) · PlayerAnimator (hangi hareket oynar)
 ##   Health · CorruptionMeter (Kara İz) · SparkWallet (Kut Kıvılcımı) · Hurtbox
 ## Değişiklikleri Events'e bildirir (HUD vb. oyuncuyu aramaz). Totem etkileri Loadout'tan okunur.
-## Parça 3.6 can/hasar · 4.2 kıvılcım · 4.3 Ocak · 4.4 Kara İz, yatıştırma (Q) · 4.6 Son Nefes · 4.7 Totemler
+## Parça 3.6 can/hasar · 4.2 kıvılcım · 4.3 Ocak · 4.4 Kara İz, yatıştırma (R) · 4.6 Son Nefes · 4.7 Totemler
 
 signal died  ## Dünya bağlıysa koşuyu bitirir; bağlı değilse (test odası) yerinde doğulur
 
@@ -44,6 +44,7 @@ var _speed_buff_timer: float = 0.0    ## Yel Adımı: dash sonrası hız
 @onready var combat: PlayerCombat = $Combat
 @onready var plunge: PlayerPlunge = $Plunge
 @onready var climb: PlayerLedgeClimb = $LedgeClimb
+@onready var parry: PlayerParry = $Parry
 @onready var fx: PlayerFx = $Fx
 @onready var health: Health = $Health
 @onready var corruption: CorruptionMeter = $Corruption
@@ -102,9 +103,13 @@ func _physics_process(delta: float) -> void:
 	combat.tick(delta, on_floor)
 	if combat.is_charging() and (Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right")):
 		combat.cancel_charge()  # hazırlık yeni bir yön basışıyla bozulur; zaten basılı yönde yürünür
+	if parry.blocks_attack():
+		combat.keep_buffer(delta)
 	_iframe_timer -= delta
 	_speed_buff_timer -= delta
 	_update_totem_modifiers()
+	if parry.frozen:
+		return  # parry çarpması: basılan tuşlar tamponda, duraksama bitince çıkar
 
 	if Input.is_action_just_pressed("soothe") and state == State.MOVE and corruption.value > 0:
 		_try_soothe()
@@ -162,7 +167,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 	var heavy := combat.wants_heavy()
-	if heavy or combat.wants_attack():
+	if not parry.blocks_attack() and (heavy or combat.wants_attack()):
 		if dir != 0.0:
 			facing = signf(dir)  # vuruşa basarken yön tuşuna basılıyorsa o yöne vur
 		if _wants_plunge(on_floor):
@@ -174,6 +179,8 @@ func _physics_process(delta: float) -> void:
 			combat.start_next(facing)
 		else:
 			combat.start_air(facing)
+		if on_floor:
+			velocity.x = facing * maxf(velocity.x * facing, parry.riposte_speed(combat.startup_time()))
 		state = State.ATTACK
 		_process_attack(delta, on_floor, dir)
 		move_and_slide()
@@ -221,6 +228,22 @@ func _start_plunge(delta: float) -> void:
 	plunge.start()
 	plunge.process(self, delta)
 	move_and_slide()
+
+
+## Parry vuruşun hazırlığını ve toparlanmasını keser, isabet karelerini kesmez
+func can_parry() -> bool:
+	return is_on_floor() and (state == State.MOVE or (state == State.ATTACK and combat.phase != PlayerCombat.Phase.ACTIVE))
+
+
+func begin_parry() -> void:
+	combat.cancel_charge()
+	combat.drop_buffer()
+	if state == State.ATTACK:
+		combat.end(false)
+	state = State.MOVE
+	var dir := Input.get_axis("move_left", "move_right")
+	if dir != 0.0:
+		facing = signf(dir)
 
 
 func _land_plunge() -> void:
@@ -273,12 +296,14 @@ func _process(_delta: float) -> void:
 
 
 func is_invulnerable() -> bool:
-	return (state == State.DASH and dash.invulnerable) or _iframe_timer > 0.0 or state == State.DEAD
+	return (state == State.DASH and dash.invulnerable) or _iframe_timer > 0.0 or state == State.DEAD or parry.is_protected()
 
 
 # ---------------- Hasar ----------------
 
 func _on_hit_received(hit: HitData) -> void:
+	if parry.try_parry(hit) or hit.parry_only:
+		return
 	if take_damage(hit.damage, hit.source_x) and hit.corruption > 0:
 		add_corruption(hit.corruption)
 
@@ -362,6 +387,8 @@ func place_at(pos: Vector2) -> void:
 
 func on_room_entered() -> void:
 	last_breath_used = false
+	parry.reset()
+	fx.reset()
 
 
 func set_camera_limits(size: Vector2i) -> void:

@@ -115,6 +115,14 @@ func _add_block(r: Rect2, root: Node2D) -> void:
 
 # ---------------- Varlıklar ----------------
 
+## Varlığın LDtk'daki alanı; alan yoksa ya da boşsa fallback
+func _field(entity: Dictionary, field_name: String, fallback: Variant) -> Variant:
+	for field: Dictionary in entity["fieldInstances"]:
+		if field["__identifier"] == field_name and field["__value"] != null:
+			return field["__value"]
+	return fallback
+
+
 func _build_entities(layer: Dictionary, root: Node2D, skip_iids: Dictionary) -> void:
 	for e: Dictionary in layer["entityInstances"]:
 		var id := String(e["__identifier"])
@@ -140,5 +148,6 @@ func _build_entities(layer: Dictionary, root: Node2D, skip_iids: Dictionary) -> 
 				var enemy := node as Enemy
 				if enemy:
 					enemy.entity_iid = iid
+					enemy.max_hp = int(_field(e, "Hp", 0))
 				root.add_child(node)
 				entity_spawned.emit(id, node)

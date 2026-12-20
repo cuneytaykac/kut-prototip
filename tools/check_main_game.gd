@@ -45,8 +45,14 @@ func _run() -> void:
 	await _check_moves()
 	await _check_rebind()
 	await _check_room_exit()
+	_check_placement()
+	await _check_blocked()
 	await _check_fight()
 	await _check_hurt()
+	await _check_parry()
+	await _check_shade()
+	await _check_paused_parry()
+	await _check_detour()
 	await _check_soothe()
 	await _check_death()
 	await _check_hearth()
@@ -125,10 +131,10 @@ func _enemies() -> Array[Enemy]:
 	return alive
 
 
-func _wolf() -> MistWolf:
+func _kormos() -> Kormos:
 	for enemy: Enemy in _enemies():
-		if enemy is MistWolf:
-			return enemy as MistWolf
+		if enemy is Kormos:
+			return enemy as Kormos
 	return null
 
 
@@ -242,7 +248,7 @@ func _check_rebind() -> void:
 		if rows[i].id == &"move_down":
 			index = i
 	_check("ayarlarda Asagi satiri var", index >= 0 and Settings.primary_key(&"move_down") == KEY_S, index)
-	_check("satirlar ipucu yazisina binmez", SettingsPanel.ROW_Y + (rows.size() - 1) * SettingsPanel.ROW_H <= 226.0, rows.size())
+	_check("satirlar ipucu yazisina binmez", SettingsPanel.ROW_Y + (rows.size() - 1) * panel._row_height(rows.size()) <= 226.0, rows.size())
 	panel._activate(rows[index])
 	await _key(KEY_X)
 	_check("Asagi yeni tusa atanir", Settings.primary_key(&"move_down") == KEY_X and panel._capturing == &"")
@@ -293,49 +299,49 @@ func _check_room_exit() -> void:
 
 
 func _check_fight() -> void:
-	await _until(func() -> bool: return _wolf() != null, 5)
-	var wolf := _wolf()
-	var id := wolf.entity_iid
+	await _until(func() -> bool: return _kormos() != null, 5)
+	var kormos := _kormos()
+	var id := kormos.entity_iid
 	var landed := [0]
 	var count := func(_step: AttackStep) -> void: landed[0] += 1
 	player.combat.hit_landed.connect(count)
 	var trails := {}
 	var snapped := false
 	for frame in 600:
-		if not is_instance_valid(wolf) or wolf.dead:
+		if not is_instance_valid(kormos) or kormos.dead:
 			break
 		player._iframe_timer = 0.05                 # dövüş sınaması hasarla bölünmesin
-		var gap := wolf.global_position.x - player.global_position.x
+		var gap := kormos.global_position.x - player.global_position.x
 		if absf(gap) > 26.0 and player.state == Player.State.MOVE:
-			player.global_position.x = wolf.global_position.x - 22.0 * signf(gap)
+			player.global_position.x = kormos.global_position.x - 22.0 * signf(gap)
 			player.facing = signf(gap)
 		if frame % 10 == 0:
 			_tap(&"attack")
 		if _effects().trail.is_playing():
 			trails[_effects().trail._index] = true
-			if _effects().trail._index > 0 and landed[0] > 0 and not snapped and absf(wolf.global_position.x - player.global_position.x) < 60.0:
+			if _effects().trail._index > 0 and landed[0] > 0 and not snapped and absf(kormos.global_position.x - player.global_position.x) < 60.0:
 				snapped = true
 				player.visible = true
 				_snap()
 		await _frames(1)
 	_release()
 	player.combat.hit_landed.disconnect(count)
-	_check("kurt kombo ile oldurulur", game.killed_iids.has(id), "%d isabet" % landed[0])
+	_check("Kormos kombo ile oldurulur", game.killed_iids.has(id), "%d isabet" % landed[0])
 	_check("uc vurusun izi de cikar", trails.size() == 3, trails.keys())
 	await _frames(60)
 
 
 func _check_hurt() -> void:
 	game.load_level(game.current_index)
-	if _wolf() == null:
+	if _kormos() == null:
 		await _go_to_room(game.main_order[2])
 	await _frames(10)
-	var wolf := _wolf()
+	var kormos := _kormos()
 	player._iframe_timer = 0.0
-	player.global_position = wolf.global_position + Vector2(-70, -2)
+	player.global_position = kormos.global_position + Vector2(-70, -2)
 	var hp := player.health.hp
 	await _until(func() -> bool: return player.health.hp < hp, 240)
-	_check("kurt isirir: can azalir, hasar durumu", player.health.hp == hp - 1 and player.state == Player.State.HURT, player.health.hp)
+	_check("Kormos balta vurur: can azalir, hasar durumu", player.health.hp == hp - 1 and player.state == Player.State.HURT, player.health.hp)
 	_check("karakter kizarir", _overlay() > 0.3, _overlay())
 	await _frames(4)
 	_snap()
@@ -377,6 +383,10 @@ func _check_soothe() -> void:
 
 
 func _check_death() -> void:
+	for i in 3:
+		await _key(KEY_Q)
+		await _until(func() -> bool: return player.parry._parry_lock <= 0.0 and not player.parry.is_open(), 60)
+	var misses := player.parry._misses
 	var run := Meta.run_count
 	player._iframe_timer = 0.0
 	player.take_damage(player.health.hp, player.global_position.x + 20.0)
@@ -391,6 +401,7 @@ func _check_death() -> void:
 		clips[_clip()] = true
 		return Meta.run_count > run, 120)
 	_check("olunce kosu bastan baslar", Meta.run_count == run + 1 and game.current_index == game.main_order[0], Meta.run_count)
+	_check("parry cezasi yeni kosuya tasinmaz", misses == 3 and player.parry._misses == 0 and player.parry._parry_lock <= 0.0 and not player.parry.is_open() and Engine.time_scale == 1.0, misses)
 	await _frames(70)
 	_check("yeniden dogan karakter saglam: can dolu, renk temiz, bekleme", player.health.is_full() and _overlay() == 0.0
 			and player.visible and player.state == Player.State.MOVE and _clip() == &"idle", [player.health.hp, _overlay(), _clip()])
@@ -481,6 +492,231 @@ func _check_menu_and_back() -> void:
 	_check("ana menuye donulur", get_tree().current_scene is MainMenu)
 	player = null
 	await _start_from_menu("ikinci giris")
+
+
+# ---------------- Körmös ve parry ----------------
+
+## Bütün odalar: kurt yok, Körmös'ler yerinde, engele binmiyor, girişte oyuncuyu görmüyor
+func _check_placement() -> void:
+	var expected := {"Room2_FirstMistLine": [4], "Room3_SealStone": [6, 6], "Room3b_Detour": [6, 6]}
+	var wolves := 0
+	for level: Dictionary in game.loader.levels:
+		var name := String(level["identifier"])
+		var solid: Dictionary = {}
+		var boxes: Array[Rect2] = []              # kapı, sunak, çıkış, Ocak
+		var foots: Array[Vector2] = []
+		var hps: Array[int] = []
+		var start := Vector2.ZERO
+		for layer: Dictionary in level["layerInstances"]:
+			if layer["__identifier"] == "Collision":
+				for i in (layer["intGridCsv"] as Array).size():
+					if int(layer["intGridCsv"][i]) == 1:
+						solid[Vector2i(i % int(layer["__cWid"]), floori(i / float(layer["__cWid"])))] = true
+			for entity: Dictionary in layer["entityInstances"]:
+				var at := Vector2(entity["px"][0], entity["px"][1])
+				match String(entity["__identifier"]):
+					"MistWolf":
+						wolves += 1
+					"PlayerStart":
+						start = at
+					"Kormos":
+						foots.append(at)
+						hps.append(int(game.loader._field(entity, "Hp", 6)))
+					"DetourDoor", "DetourAltar", "Exit", "Hearth":
+						boxes.append(Rect2(at.x - float(entity["width"]) / 2.0, at.y - float(entity["height"]), entity["width"], entity["height"]))
+		_check("%s: Kormos sayisi ve canlari" % name, hps == Array(expected.get(name, []), TYPE_INT, &"", null), hps)
+		for foot: Vector2 in foots:
+			var body := Rect2(foot.x - 9.0, foot.y - 38.0, 18.0, 37.9)
+			var clear := not boxes.any(func(box: Rect2) -> bool: return box.intersects(body))
+			for x in range(floori(body.position.x / 16.0), floori(body.end.x / 16.0) + 1):
+				for y in range(floori(body.position.y / 16.0), floori(body.end.y / 16.0) + 1):
+					clear = clear and not solid.has(Vector2i(x, y))
+			_check("  x %d: bos yerde, zeminde, giristen gormez" % int(foot.x), clear and solid.has(Vector2i((foot / 16.0).floor())) and foot.x - start.x > 150.0 + 7.0, foot.x - start.x)
+	_check("hicbir odada kurt yok", wolves == 0, wolves)
+
+
+## Baltanın inişinden `early` sn önce gerçek Q tuşuyla karşılar
+func _meet(kormos: Kormos, early: float = 0.08) -> bool:
+	player._iframe_timer = 0.0
+	player.state = Player.State.MOVE
+	player.global_position = kormos.global_position + Vector2(-30, 0)
+	player.velocity = Vector2.ZERO
+	player.facing = 1.0
+	var clashes := player.parry.get_node("Audio") as ParryAudio
+	var before := clashes.clash_count
+	kormos._cooldown = 0.0
+	kormos._enter(Kormos.State.IDLE)
+	await _until(func() -> bool: return kormos.state == Kormos.State.HOLD and kormos._timer <= early, 200)
+	_key(KEY_Q)
+	await _until(func() -> bool: return clashes.clash_count > before or kormos.state == Kormos.State.STUCK, 30)
+	return clashes.clash_count > before
+
+
+func _check_parry() -> void:
+	var parry := player.parry
+	var audio := parry.get_node("Audio") as ParryAudio
+	_check("parry acik ve sert", parry.enabled and parry.is_physics_processing() and parry.settings.resource_path.ends_with("player_parry_hard.tres") and parry.feel_override == null)
+	await _key(KEY_F2)
+	_check("F2 ve kose yazisi yok", parry.feel_override == null and get_tree().root.find_children("*", "ParryFeelSwitch", true, false).is_empty())
+	game.load_level(game.current_index)
+	await _frames(10)
+	var kormos := _kormos()
+	var id := kormos.entity_iid
+	var hp := player.health.hp
+	var met := await _meet(kormos)
+	_check("Q: balta karsilanir, can gitmez, Kormos sersemler", met and player.health.hp == hp and kormos.state == Kormos.State.STAGGER, kormos.state)
+	_check("  carpmada oyun donar", parry.frozen and Engine.time_scale == 0.0)
+	await _until(func() -> bool: return not parry.frozen, 30)
+	_check("  donma biter", Engine.time_scale == 1.0 and not parry.frozen)
+	var sparks := _level_sparks()
+	await _until(func() -> bool:
+		if player.state == Player.State.MOVE and not kormos.dead:
+			_tap(&"attack")
+		return kormos.dead, 300)
+	_release()
+	_check("  karsilik vuruslariyla olur", kormos.dead and game.killed_iids.has(id))
+	await _frames(2)
+	_check("  3 kivilcim duser", _level_sparks() == sparks + 3, _level_sparks() - sparks)
+	await _frames(60)
+	game.load_level(game.current_index)
+	await _frames(5)
+	_check("odaya donunce dirilmez, oteki durur", _enemies().filter(func(e: Enemy) -> bool: return e is Kormos).size() == 1 and _enemies().all(func(e: Enemy) -> bool: return e.entity_iid != id))
+	# Çarpma donmuşken oda değişir: hiçbir şey taşınmaz, yeni odadaki parry de yarım kalmaz
+	met = await _meet(_kormos())
+	await _frames(2)
+	var was_frozen := parry.frozen
+	game.load_level(game.current_index)
+	var view := parry.get_node("Sparks") as ParrySparks
+	var clean := Engine.time_scale == 1.0 and not parry.frozen and player.camera.offset == Vector2.ZERO and not view.is_playing() and not (audio.get_node("Clash") as AudioStreamPlayer).playing and parry.pose() == PlayerParry.Pose.NONE
+	_check("donmusken oda degisir: saat, kamera, kivilcim, ses temiz", met and was_frozen and clean, [met, was_frozen, clean])
+	var leftovers := 0
+	for i in 24:
+		await _frames(1)
+		leftovers += int(Engine.time_scale != 1.0 or player.camera.offset != Vector2.ZERO or view.is_playing() or parry.frozen or _effects().dust._grains.size() > 0)
+	_check("  sonraki karelerde de artik yok", leftovers == 0, leftovers)
+	_check("  eski odanin kulu ve izi silindi", game.get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("Level_") or n.name.contains("@Node2D")).size() == 1)
+	await _meet(_kormos())
+	await _frames(1)
+	game.load_level(game.current_index)           # eski donmanın zamanlayıcısı hâlâ sürerken yeni çarpma
+	await _frames(1)
+	var fresh := _kormos()
+	player.global_position = fresh.global_position + Vector2(-30, 0)
+	player.facing = 1.0
+	parry.try_parry(_axe_hit(fresh))              # pencere kapalı: karşılamaz
+	_check("  kapali pencere karsilamaz", not parry.frozen)
+	_key(KEY_Q)
+	await _until(parry.is_open, 5)
+	player.hurtbox.receive_hit(_axe_hit(fresh))
+	var frozen := 0
+	while parry.frozen and frozen < 60:
+		frozen += 1
+		await _frames(1)
+	_check("  yeni odadaki carpma tam surer", frozen >= 9 and frozen <= 13 and Engine.time_scale == 1.0, frozen)
+	await _frames(40)
+	# Karşılanamayan vuruş (gölge, ruh, boss) açık pencerede de işler
+	player._iframe_timer = 0.0
+	parry.reset()
+	hp = player.health.hp
+	_key(KEY_Q)
+	await _until(parry.is_open, 5)
+	var opened := parry.is_open()
+	player.hurtbox.receive_hit(HitData.create(1, -1.0, 0.0, player.global_position.x + 20.0))
+	_check("golge, ruh ve boss vurusu karsilanmaz, hasar isler", opened and player.health.hp == hp - 1 and not parry.frozen, player.health.hp)
+	await _frames(60)
+	player.health.fill()
+
+
+func _axe_hit(kormos: Kormos) -> HitData:
+	var hit := HitData.create(1, -1.0, 0.0, kormos.global_position.x)
+	hit.attacker = kormos
+	return hit
+
+
+func _level_sparks() -> int:
+	return game._level_root.get_children().filter(func(n: Node) -> bool: return n is KutSpark).size()
+
+
+## Gerçek gölgenin dokunuşu: pencere açıkken de yakar
+func _check_shade() -> void:
+	var shade: CorruptionShade = null
+	for enemy: Enemy in _enemies():
+		if enemy is CorruptionShade:
+			shade = enemy as CorruptionShade
+	player.health.fill()
+	player.parry.reset()
+	player._iframe_timer = 1.0
+	player.global_position = shade.global_position + Vector2(-34, -2)
+	player.facing = 1.0
+	await _frames(20)
+	player._iframe_timer = 0.0
+	_key(KEY_Q)
+	await _until(player.parry.is_open, 5)
+	player.global_position.x = shade.global_position.x - 10.0
+	await _until(func() -> bool: return player.state == Player.State.HURT, 8)
+	_check("golge dokununca Q ise yaramaz", player.health.hp == player.health.max_hp - 1 and player.state == Player.State.HURT, player.health.hp)
+	await _frames(60)
+	player.health.fill()
+	player.corruption.set_value(0)
+
+
+## Duraklatma ve diyalogda Q: ne o an ne kapanınca parry çıkar
+func _check_paused_parry() -> void:
+	game._defeat_room_enemies()
+	var audio := player.parry.get_node("Audio") as ParryAudio
+	await _frames(40)
+	for dialog: bool in [false, true]:
+		var swings := audio.swing_count
+		if dialog:
+			Events.dialog_requested.emit(game.intro_dialog)
+			await _frames(3)
+		else:
+			await _key(KEY_ESCAPE)
+		var paused := get_tree().paused
+		await _key(KEY_Q)
+		if dialog:
+			await _skip_menus()
+		else:
+			await _key(KEY_ESCAPE)
+		var opened := false
+		for i in 15:
+			opened = opened or player.parry.is_open()
+			await _frames(1)
+		_check("%s sirasinda Q is yapmaz" % ("diyalog" if dialog else "duraklatma"), paused and not get_tree().paused and not opened and audio.swing_count == swings)
+
+
+## Alçak platforma dayanan Körmös adımının ortasında donmaz
+func _check_blocked() -> void:
+	var kormos := _kormos()
+	player._iframe_timer = 8.0
+	player.global_position = Vector2(258, 240)    # platformun altı
+	player.velocity = Vector2.ZERO
+	await _until(func() -> bool: return kormos.target() != null and kormos.state == Kormos.State.IDLE, 200)
+	await _frames(40)
+	var states := {}
+	kormos.state_changed.connect(func(s: Kormos.State) -> void: states[s] = true)
+	await _frames(30)
+	_check("platforma dayanan Kormos durur", kormos.global_position.x > 304.0 and kormos.global_position.x < 318.0 and states.is_empty() and kormos.visual.stance.visible, [kormos.global_position.x, states.keys()])
+	game.load_level(game.current_index)
+	await _frames(10)
+
+
+## Sapma Odası: sayaç Körmös ölümleriyle iner; geliştirme kısayolu (6) hepsini yener
+func _check_detour() -> void:
+	var back := game.current_index
+	game.load_level(game.detour.detour_index)
+	await _frames(20)
+	var altar := game.detour._altar
+	_check("sapma odasi: sayac 3", game.detour._remaining == 3, game.detour._remaining)
+	for enemy: Enemy in _enemies():
+		_check("  %s yerinde durur, oyuncuyu gormez" % enemy.name, not enemy is Kormos or (enemy.is_on_floor() and enemy.target() == null and absf(enemy.global_position.x - enemy.spawn_position.x) < 1.0), enemy.global_position)
+	var kormos := _kormos()
+	kormos.take_hit(HitData.create(99, 1.0, 0.0, kormos.global_position.x - 10.0))
+	_check("  Kormos olunce sayac iner", game.detour._remaining == 2, game.detour._remaining)
+	await _key(KEY_6)
+	_check("  6 tusu kalanlari yener", game.detour._remaining == 0 and _enemies().is_empty() and altar != null, game.detour._remaining)
+	await _frames(60)
+	game.load_level(back)
+	await _frames(10)
 
 
 # ---------------- Önizleme ----------------

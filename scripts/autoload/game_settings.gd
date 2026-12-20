@@ -19,6 +19,7 @@ const REBINDABLE: Array[Dictionary] = [
 	{"action": &"jump", "label": "Zıpla"},
 	{"action": &"dash", "label": "Dash"},
 	{"action": &"attack", "label": "Vuruş"},
+	{"action": &"parry", "label": "Karşıla"},
 	{"action": &"interact", "label": "Etkileşim"},
 	{"action": &"soothe", "label": "Yatıştır"},
 ]
@@ -174,6 +175,14 @@ func load_settings() -> void:
 			if _default_keys.has(action):
 				_key_overrides[action] = int(cfg.get_value("input", key))
 				_set_primary_key(action, _key_overrides[action])
+		_free_parry_key()
+
+
+## Yatıştır eskiden Q'daydı, Q artık Karşıla'nın: eski kayıt ikisini aynı tuşa koyarsa Yatıştır varsayılanına döner
+func _free_parry_key() -> void:
+	if _key_overrides.has(&"soothe") and primary_key(&"soothe") == primary_key(&"parry"):
+		_key_overrides.erase(&"soothe")
+		_set_primary_key(&"soothe", _default_keys[&"soothe"])
 
 
 func _save_and_notify() -> void:

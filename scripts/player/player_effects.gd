@@ -51,6 +51,7 @@ func _ready() -> void:
 	var climb := player.get_node("LedgeClimb") as PlayerLedgeClimb
 	climb.grabbed.connect(func(corner: Vector2) -> void: dust.emit_burst(grab_dust, corner, 0.0))
 	climb.arrived.connect(func(foot: Vector2) -> void: dust.emit_burst(climb_dust, foot, 0.0))
+	(player.get_node("Parry") as PlayerParry).released.connect(_on_parry_released)
 	combat.slash.self_modulate.a = 0.0  # geçici beyaz dikdörtgenin yerini iz alır
 	Events.room_entered.connect(_on_room_entered)
 
@@ -81,6 +82,12 @@ func _on_dash_started() -> void:
 	speed_lines.start(dash.direction, dash.dash_duration)
 	if player.is_on_floor():
 		dust.emit_burst(dash_dust, player.global_position, -dash.direction)
+
+
+## Çırak geri kayar: toz kaydığı yöne, topuğunun ardına
+func _on_parry_released(feel: ParrySettings) -> void:
+	if feel.slide_dust:
+		dust.emit_burst(feel.slide_dust, player.global_position, -player.facing)
 
 
 func _on_dive_started() -> void:
