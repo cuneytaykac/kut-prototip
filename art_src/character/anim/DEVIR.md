@@ -1,57 +1,46 @@
-# Demirci çırağı animasyonları: devir notu (19 Aralık 2026)
+# Demirci çırağı animasyonları: devir notu (20 Aralık 2026)
 
 Kullanıcı videoya sadık görünüşü beğendi; son isteği beklemenin sade olmasıydı. Sade bekleme (2,80 sn) kullanıcıya gösterildi ve ONAYLANDI: "Olmuş, devam".
 
-## BURADAN BAŞLA (19 Aralık 2026, gün sonu)
+## BURADAN BAŞLA (20 Aralık 2026)
 
 Sohbetin geçmişi silindi. Bu not ve `kut-karakter-hareketi` skill'i yeter; ayrıntı için yazan dosyaya git. Aşağıdaki eski bölümlerle çelişirse bu bölüm geçerlidir.
 
-**Durum:** Çırağın bütün hareketleri pakette, oyunda ve commit'li (son commit 769e8c3). Bu sohbette yarım iş yok. Yapılmayan hareketler: kılıcı çekme ve sokma, eğilme, eğik yürüme, kayma, su verme. Hiçbiri istenmedi; Şef söylemeden başlama.
+**Durum:** Çırağın bütün hareketleri pakette, oyunda ve commit'li (çırağın son commit'i 769e8c3). Körmös'ün planlanan bütün hareketleri de oyunda, test odasında, ve kullanıcı kabul etti (commit 5e9e812). **Yarım iş ve bekleyen karar yok.** Yapılmayan hareketler: kılıcı çekme ve sokma, eğilme, eğik yürüme, kayma, su verme. Hiçbiri istenmedi; Şef söylemeden başlama.
 
-### Sıradaki olası iş: ilk düşmanlar Körmös ve Kül Domuzu
-- Görünüş tarifi: `design/story/dusman-gorunus-kul-bozkiri.md`. İstem yazmadan önce tamamını oku. Genel sıra: `design/yol-haritasi.md`.
-- **İlk adım YAPILDI (19 Aralık, 106 kredi, tek resim):** `art_src/enemies/kul_bozkiri/sahne_deneme_v1.png`; istem, kusurlar ve sonraki istem için öneriler yanındaki `sahne_deneme_v1_istem.md`'de. Kullanıcının kararı bekleniyor; yeni üretim ayrı onay ister.
-  - Tuttu: çizgi, gölge ve piksel iriliği üçünde yakın; çırak korundu (referans düğümü `vv68b5pCfEo6L1MIcDyi` = `hedef_294`, aynı duruşta kopyalıyor); üç gölge ayrı okunuyor.
-  - Tutmadı: Körmös sıradan iskelet oldu, göğüs ışığı ve omuz demiri yok, boyu %85. Domuz kısa (uzunluk %81, istenen %131), gözü turkuaz parlıyor, dişleri kemik. Kül pembemsi bej, demir lacivert.
-  - **İkinci deneme (106 kredi):** `sahne_deneme_v2.png`, sonuç `sahne_deneme_v2_istem.md`. Düzelen: dolgun Körmös, boyu (%106), omuz demiri, domuzun yalnız alnında zırh. Tutmayan: kül MAVİ çıktı, göğüs ışığı büyük ve parlak, domuzun dişleri kemik, uzunluğu %103. Kullanıcının kararı bekleniyor.
-  - **GEÇERLİ TASLAK (19 Aralık, kredisiz):** şablon `art_src/enemies/SABLON_dusman_tasarim.md`; doldurulmuşları `kul_bozkiri/kormos_tasarim.md` ve `kul_domuzu_tasarim.md` (kesin istemler içinde); görsel `kul_bozkiri/taslak_v1.png`; gri ve ışık karşılaştırması `kul_bozkiri/tasarim_netlestirme.png`. Kullanıcının yönü: temel v2, mavi yok, heybetli savaşçı, KATI beden (ruh, duman, saydamlık yok), gergedan değil gerçek yaban domuzu. Kambur işçi ve yukarıdaki görünüş maddelerinden bununla çelişenler GEÇERSİZ.
-  - **KÖRMÖS C YOLUYLA ÜRETİLDİ, KULLANICININ GÖRMESİ BEKLENİYOR (19 Aralık, 3 resim, 318 kredi, kalan 5.892):** `kul_bozkiri/kormos/`; önizleme `kormos_birlesik_onizleme.png`, sonuç ve istemler `kormos_uretim_v1.md`. Gövde kullanılabilir ama ayakta kahve çizme çıktı; silah temiz ama balta ağzı yok (kazma); omuz demiri oturuyor; çizmeler demir değil, deri kopyası. Yeniden üretim onaysız yapılmaz. Kullanıcı elle hazırlanmış referans istemiyor (`kul_bozkiri/referans/` kullanılmıyor); üretilmiş resim referans olabilir, ama kusurunu da taşır. Birleşik dördüncü resim ve video onaylı değil. Domuz sonra, istemi yeniden yazılacak (kafa D1).
-  - **KÖRMÖS YÖN DEĞİŞTİRDİ (19 Aralık gecesi, kredisiz; KULLANICININ GÖRMESİ BEKLENİYOR):** taş dev bırakıldı; Körmös, Erlik'in ölü bozkır savaşçısı. Geçerli belge `kul_bozkiri/kormos_tasarim.md` (yeni bölümler başta). Kullanıcının örneği yerelde düzenlendi: `kormos/olu_savasci_onizleme.png`. Plan C yolu: gövde+giysi, balta, miğfer+omuzluk; en az 106, en çok 318 kredi; **üretim onayı yok**. Üstteki C sonucu ve `mit_yonu.*` geçersiz, kayıt.
-  - **Ölü savaşçı Körmös, karşılaştırma (106 kredi, kalan 5.786; KULLANICININ SEÇMESİ BEKLENİYOR):** `kormos/karsilastirma_v1.png`: solda kullanıcının ürettirdiği, sağda bizimki (`olu_savasci_v1_ham.png`). Bizimkinin uzak eli sapı tutmuyor, duruş yarı dönük, miğfer ucu yana kaymış; kullanıcınınki daha iyi. Parçalı üretim ayrıca onaylanacak.
-  - **KÖRMÖS KULLANICININ GEMİNİ DURUŞLARIYLA DEVAM (19 Aralık gecesi, kredisiz):** Seedream denemeleri bırakıldı. 8 duruş kesildi, 312 px'e ve 56 renge indirildi, hizalandı: `kul_bozkiri/kormos/gemini/` (`degerlendirme.md`, `gemini_degerlendirme.png`, `gif_*.gif`). Beden tutarlı, balta boyu değil. Saldırı ve sersemleme denenebilir; yürüme yok; darbe ve yerde yeniden istenmeli. Miğfer sadeleştirmesi bir karede yerelde tuttu. Oyuna alınmadı, commit yok.
-  - **Körmös silahsız yan gövde, ElevenLabs denemesi (110 kredi: resim 106, referans yükleme 4; kalan 5.676; KARAR BEKLİYOR):** `kormos/el_govde_v1_ham.png`, `el_govde_v1.png`, `el_govde_karsilastirma.png`, betik `tools/el_govde.py 246 2526`. Tam yan görünüş, kimlik ve boş eller tuttu; boynuz ve tuğ referanstan kopyalandı, duruş dar ve dimdik, baş iri (boyun 1/4'ü), piksel çıraktan kaba (yaklaşık 180 piksel boy). Öneri: bu gövdeyle balta ve miğfere geçme. Referans yükleme yolu: küçük AVIF, base64, sandbox (düğüm 9vT3R5D5OdeTOK41cQ7k akışta duruyor).
-  - **Körmös gövdesi v2-v5 (4 deneme, 432 kredi, kalan 5.244; TAVAN DOLDU, KARAR BEKLİYOR):** en iyisi `kormos/el_govde_v5.png` (ham `el_govde_v5_ham.png`); sayfa `kormos/el_govde_denemeler.png`. v5: tam yandan, sade miğfer, boş el, soğuk renk, heybetli duruş tuttu; ince piksel kısmen (ham ızgara çıraktan kaba). Ders: model referansın duruşunu ve açısını kopyalar; iki referansta öne çıkanı aynen alır (v3). İşe yarayan yol: yerelde düzeltilmiş tam yan referans (boynuz silinmiş, baş %78) + duruşu yazıyla istemek (v4), sonra çıkan resmi referans verip yalnız kusuru düzelttirmek (v5). Betikler `tools/el_ref_yan.py`, `el_ref_bas.py`, `el_dene.py N KUBBE AYAK` (v5: 336 2544), `el_sayfa.py`.
-  - **Körmös YEREL TASLAK (0 kredi; KARAR BEKLİYOR, oyuna alınmaz):** kullanıcı taş devin gövdesini beğendi; kafa, kazma ve çatlaklar gitti, kimlik ölü insan. `kormos/yerel_ornek_v1.png`; A = çıplak gövde + eski omuzluk, B = kürk yaka + dikenli omuzluk. Katmanlar `kormos/yerel_ornek_{govde,orgu,bas,omuz,kurk,balta,eller}.png`, sıra `tools/yerel_ornek.py` içinde SA / SB; sayfa `tools/yerel_sayfa.py`. Baş ve kürk Deneme 2'den, balta başı Gemini karesinden, sap eski kazmadan. Ayrı balta üretimi İPTAL edildi.
-  - **Körmös yerel taslak v2 (0 kredi; yön kullanıcı tarafından ONAYLANDI: taş dev gövdesi + ölü ten + Deneme 2 başı + yarım ay balta):** bıyık altındaki sakal gibi duran koyu alan silindi, çene ten oldu, örgüler çeneden ayrıldı, B'nin öndeki kürk parçası atıldı. Sayfa `kormos/yerel_ornek_v2.png` (`tools/yerel_sayfa2.py`). Eski katmanlar `yerel_ornek_{govde,orgu,bas,kurk}_v1.png`.
-  - **Körmös yerel taslak v3 (0 kredi). KARAR: Körmös'te SAÇ ÖRGÜSÜ YOK (kalıcı; temize çekerken de istenmez).** İki örgü silindi, çene ucu yuvarlandı. Sayfa `kormos/yerel_ornek_v3.png` (`tools/yerel_sayfa3.py`). Önceki katmanlar `yerel_ornek_{govde,orgu,bas}_v2.png`; `yerel_sayfa.py` ve `yerel_sayfa2.py` eski sayfalar içindir, yeniden çalıştırılmaz.
-  - **Körmös yerel taslak v4 (0 kredi). KARAR: KÖRMÖS GÖRÜNÜŞÜ v4 ONAYLI (19 Aralık, "Evet, v4 olsun"); taslak oyuna alınmaz:** v3 B üstüne ölü ten (kaburga, 3 yara, kül), çapraz kayış, yanda düğümlü bez kuşak, iki kelepçe, bacak sargısı, kayışın altına giren kürk; baş ve balta gövdenin tonuna indirildi. A'nın yuvarlak omuzluğu bırakıldı. Sayfa `kormos/yerel_ornek_v4.png` (`tools/yerel_sayfa4.py`). Katmanlar `kormos/yerel_ornek_v4_{beden,giyim,bas,silah,eller,goz_isik}.png`, sıra bu; `eller` bedenin sapın önüne gelen parçası. `tools/yerel_v4.py` yeniden üretir. Projede tanımlı bir turkuaz kodu bulunamadı; göz ışığı tonu (38,190,196) geçici.
-  - **Körmös v5 = onaylı v4 + toparlama (0 kredi; yalnız Adım 1 onaylandı ve üretildi, v6):** kül silindi (omuzda birkaç gri piksel), kayış göğsü izliyor, kelepçe halka oldu, ten bir basamak açıldı. `kormos/kormos_v5_taslak.png`, katmanlar `kormos_v5_{beden,giyim,bas,silah,eller,goz_isik}.png`, referanslar `kormos_v5_ref_silahsiz.png` ve `kormos_v5_ref_balta.png` (düz yeşil zemin), sayfa `kormos_v5_onizleme.png`, istemler `kormos/kormos_v5_uretim_plani.md`. Araç `tools/kormos_v5.py`.
-  - **Körmös v6 = üretilen silahsız gövde (108 kredi; KABUL EDİLDİ, 19 Aralık: "Kabul, bu olsun"):** `kormos/kormos_v6_govde_ham.png` (2560 px), `kormos_v6_govde.png` (539x411 tuval, uçla 328 px, v5 katmanlarıyla aynı yerde), sayfa `kormos_v6_karsilastirma.png`, araç `tools/kormos_v6.py`. Silüet referansla %99,9 örtüşüyor; yerel balta iki yumruğa kaydırmadan oturuyor. Kuşağın laciverti griye döndü. Tek parça resim: baş ve giyim ayrılmadı. Adım 2 (balta) ve 3 için onay YOK.
-  - **Körmös v6 düzeltildi ve katmanlara ayrıldı (0 kredi):** kuşak lacivert, bacak lekeleri silindi, sol kelepçe halka ve ondan sarkan tek zincir. Tek parça `kormos/kormos_v6_duzgun.png`; katmanlar `kormos_v6_{beden,giyim,bas,silah,eller,goz_isik}.png` (539x411, sıra bu), birleşik `kormos_v6_birlesik.png`, sayfa `kormos_v6_katmanlar.png`, araç `tools/kormos_v6_katman.py`. Birleşim tek parçayla 0 piksel farklı. Çizme bedende kaldı. Giysi altı ten kaba: ön kol, baldır, bel, iç bacak; göğüste kayış gölgesi bedende kalıyor. Giysi oyunda çıkarılacaksa önce bunlar elden geçmeli.
-  - **Körmös sol bilek zinciri (0 kredi). KARAR: ilmek biçimli zincir ("Eski ilmek dönsün").** İki ucu kelepçeye bağlı; halka net kaldı, bilekteki eski zincir izi silindi. Aynı `kormos_v6_*` dosyaları güncellendi; bırakılan tek zincirli hâl `kormos_v6_duzgun_tek_zincir.png`.
-  - **Körmös yürüyüşü: hazırlık bitti, VİDEO ÜRETİLMEDİ, ONAY YOK (19 Aralık):** plan ve istem `art_src/enemies/kul_bozkiri/kormos/anim/kormos_yurume_plani.md`, sayfa `kormos_yurume_hazirlik.png`, başlangıç karesi `kormos_yurume_bas.png`. Seedance 2.0 Mini 480p 1:1 4 sn = 1.629 kredi (tahmin). `kormos_yurume_kaba_*.png` kaba duruşlardır, oyuna girmez. Balta vuruşu ikinci sırada; onun için dosya yapılmadı.
-  - **Körmös yürüme videosu ÜRETİLDİ (19 Aralık, 1.631 kredi; kalan 3.505): KISMEN kullanılır, KULLANICI KARARI BEKLİYOR.** `art_src/enemies/kul_bozkiri/kormos/anim/`: `kormos_yurume_v1.mp4`, ham kareler `kormos_yurume_v1_frames/`, oyun boyunda `yurume_kare/`, döngü 50–73 (`dongu.json`), sayfa `kormos_yurume_serit.png`, `kormos_yurume_45.gif`, `_36.gif`. Tek büyük kusur: yüz 8. kareden sonra bıyıklıdan kurukafaya döndü ve öyle kaldı. Adımlar eşit değil (20 ve 10 birim). Katmanlara ayrılmadı, oyuna girmedi.
-  - **Körmös yürüyüşüne v6 başı oturtuldu (20 Aralık, kredisiz; kullanıcı "Bıyıklı yüzü yerleştir" dedi, Şef üzerinden): GÖRÜŞ BEKLİYOR.** Aynı klasörde `yurume_kare_v2/` (videonun yumuşaklığı) ve `yurume_kare_v2_keskin/` (v6 keskinliği, önerilen), `yurume_goz_isik/`, `yurume_goz_yeri.json`, `bas_yeri.json`, sayfa `kormos_yurume_v2_serit.png`, `kormos_yurume_v2_45.gif`. Betikler `tools/kormos_yuz.py`, `tools/kormos_yurume_v2_sayfa.py`. 69 yerine 70. kare kondu (`dongu.json` yenilendi). Sağ zincirin uçan ucu silindi; peştamalın arkasındaki parça duruyor. Oyuna girmedi.
-  - **Körmös balta vuruşu: hazırlık bitti, VİDEO ÜRETİLMEDİ, ONAY YOK (20 Aralık, kredisiz):** `art_src/enemies/kul_bozkiri/kormos/anim/`: plan ve istem `kormos_vurus_plani.md`, önizleme `kormos_vurus_hazirlik.png`, girdi karesi `kormos_vurus_bas.png` (yüzü yalnız video için belirginleştirildi, oyuna girmez). Bedel 1.629, kalan 3.505. Yürüyüşten duruşa atlama için videodan geçiş kareleri çıkarıldı: `gecis_kare/`, deneme `kormos_gecis_deneme.gif`; oyuna bağlanmadı. Betikler `tools/kormos_vurus.py`, `tools/kormos_vurus_sayfa.py`.
-  - **Körmös yürüyüşü "robotik" teşhisi ve v3 (20 Aralık, kredisiz): GÖRÜŞ BEKLİYOR.** Asıl neden oyuna koyuş: kareler tek tek ayağa hizalanınca baş inip çıkması kırılıyor, 24 kareden 16'sı eşit olmayan sürelerle oynuyor. `art_src/enemies/kul_bozkiri/kormos/anim/`: `yurume_kare_v3/` (24 kare), teşhis ve Kodlama notu `kormos_yurume_v3_notu.md`, `kormos_robot_karsilastirma.gif`, `kormos_robot_bob.png`. Oyuna bağlanmadı.
-  - **Körmös yürüyüşü v4 (20 Aralık, kredisiz): GÖRÜŞ BEKLİYOR.** Kullanıcı E için "az titreme iyi, kafa çok titriyor" dedi; baş sabit resim ve düzgün yol oldu, gövde aynı. `yurume_kare_v4/`, `yurume_goz_isik_v4/`, `yurume_v4.json`, `kormos_yurume_v4.gif`; not `kormos_yurume_v3_notu.md` v4'e güncellendi. Oyuna bağlanmadı.
-  - **Körmös balta vuruşu ÜRETİLDİ (20 Aralık, 1.631 kredi; kalan 1.874): KULLANILIR, GÖRÜŞ BEKLİYOR.** `art_src/enemies/kul_bozkiri/kormos/anim/`: `kormos_vurus_v1.mp4`, ham kareler `kormos_vurus_v1_frames/`, 14 kare `vurus_kare/`, `vurus_goz_isik/`, `vurus.json`, GIF `kormos_vurus_v1.gif`, not `kormos_vurus_v1_notu.md`. Menzil 38,5 birim; inişin ara karesi yok. Yürüyüşten duruşa geçiş `gecis_kare_v2/` temizlendi. Oyuna bağlanmadı.
-  - **Körmös vuruş düzeltmesi (20 Aralık, kredisiz): BİTTİ; vuruş kabul edildi ("Oyuna al"), Kodlama'ya Şef verecek.** Balta ağzı, boyun ve kürk toparlandı; kuşak yürüyüş v4, geçiş ve vuruşta v6 laciverdi. Balta izi yolu `vurus.json` ve notta. `kormos_vurus_v1_duzeltme.png`, eski kareler `yedek_duzeltme_oncesi/`.
-  - **Körmös boşta durma ve darbe kareleri v1 (20 Aralık, kredisiz): HAZIR, kullanıcı görmedi, oyuna bağlı değil.** `bosta_v1.json` (8 kare, 1,8 sn), `darbe_v1.json` (4 kare, 300 ms). Not: `art_src/enemies/kul_bozkiri/kormos/anim/kormos_bosta_darbe_v1_notu.md`.
-  - Dersler: model referansı kopyalar, içinde istenmeyen şey olan resmi verme; renk ve ışık yerelde düzelir, onlar için üretme; ışık resme çizilmez, oyunda ayrı katmandır; figürler ayrı ayrı üretilir.
-  - Tasarım onaylanmadan tek tek resimlere ve videoya geçilmez.
-- Renk dili: düşman soğuktur (kül grisi, kemik beyazı, kara demir, sönük buz grisi ışık). Sıcak renk yalnız çırağın ve Töz'ün. Gözdeki ya da göğüsteki ışık yalnız saldırı hazırlığında turkuaz parlar; kavram resminde sönük buz grisi olmalı.
-- Bütünlük: çırakla aynı ince koyu çizgi (#120E0D), aynı yumuşak gölge ve ışık yönü, benzer renk sayısı (çırakta 57). İki düşmanda aynı kaburga, demir ve çekiç izi.
-- Boy (çizim, ekranın iki katı): Körmös kambur 294 px, doğrulunca 336 px. Domuz sırtta 224 px, uzunluk 384 px.
-- Sırıtma riskleri. Domuz: gerçekçi kıl ve et; gri zeminde kaybolma (sırtta kemik beyazı çizgi şart); abartılı diş (en çok kafa boyunun yarısı). Körmös: çok ince kol ve omurga (çizimde en az 24 px); sıradan iskelete benzeme (kül kabuğu ve gözsüz yüz belirgin); keçenin kahverengiye kayıp çırakla karışması.
-- Düşman da katmanlı olacak. Domuz: gövde, demir, sırt kılları, göz ışığı, kül efekti. Körmös: gövde, keçe, demir, silah, göğüs ışığı, kül efekti.
-- **Kurt artık düşman DEĞİL.** 19 Aralık gecesi üretilen üç kurt resmi (`art_src/enemies/mist_wolf/`) kullanılmayacak, ama silme.
-- Kurt resimlerinden dersler: insan referansı yalnız çizim üslubu için verilip "Do NOT draw the boy" yazılınca resme insan karışmadı. Duman yeşile kaçtı, yeşil zeminle karışır; düşmanın rengine en uzak düz zemini seç. Küçük siluet ayrıntısı (duman pati, delik karın, alçak baş) tam tutmadı. İstemler: `art_src/enemies/mist_wolf/concepts/prompts.md`.
+### Sırada ne var?
+- **Kül Domuzu: kullanıcı "Şimdi değil" dedi. Şef söylemeden başlama.** Taslak `art_src/enemies/kul_bozkiri/kul_domuzu_tasarim.md`; resmi üretilmedi, istemi yeniden yazılacak (kafa D1).
+- Körmös'e yeni hamle yok; tek vuruşla kalıyor.
+
+### Körmös: bitti, oyunda
+Kaynaklar `art_src/enemies/kul_bozkiri/kormos/`, kareler ve notlar onun `anim/` klasöründe, betikler `art_src/enemies/kul_bozkiri/tools/` (o klasörün bir üstünden çalışır). Kod tarafı: `design/kod/DEVIR.md`.
+- **Görünüş (onaylı v6):** Erlik'in ölü bozkır savaşçısı. Katmanlar `kormos_v6_{beden,giyim,bas,silah,eller,goz_isik}.png`, birleşik `kormos_v6_birlesik.png`; betik `kormos_v6_katman.py`. Uçla 328 px, uçsuz 312 px.
+- **Kalıcı kararlar:** sakal ve saç örgüsü yok; bilekte ilmek zincir; kuşak lacivert; baş her karede aynı resim, dönmez; göz yalnız saldırı hazırlığında turkuaz yanar (ayrı katman).
+- **Yürüyüş v4:** `yurume_kare_v4/`, `yurume_v4.json`; betik `kormos_yurume_v4.py`; not `kormos_yurume_v3_notu.md`. **Duruşa geçiş v2:** `gecis_kare_v2/`, `gecis_v2.json`; betik `kormos_gecis_v2.py`.
+- **Balta vuruşu v1:** `vurus_kare/`, `vurus.json` (balta izinin yolu da içinde); betik `kormos_vurus_v1.py`; not `kormos_vurus_v1_notu.md`.
+- **Boşta ve darbe v1 (kredisiz):** `bosta_kare_v1/`, `darbe_kare_v1/`, `bosta_v1.json`, `darbe_v1.json`; betik `kormos_bosta_darbe.py`; not `kormos_bosta_darbe_v1_notu.md`. Darbe "geriye itilme" olarak kabul edildi: "bence de bu yakışıyor".
+- **Ölüm:** çizim yok; en açık darbe karesi kodla küle döner (`AshDissolve`).
+- **Paket:** proje kökünde `tools/pack_kormos_anim.py` → `assets/character/kormos/`, `data/enemies/kormos_*.tres` (üretilir, elle değiştirme).
+- **Dikkat:** yürüyüş, geçiş ya da vuruş kareleri yeniden üretilirse ardından `kormos_kusak.py yaz` koşmalı, yoksa kuşak grileşir. `vurus_kare/` yeniden yazılınca doğrudan koşar; yürüyüş ve geçişte betik girdiyi `yedek_duzeltme_oncesi/`den okur, yeni kareler önce oraya kopyalanmalı.
+- **Bilinen kusurlar:** balta inişinin ara karesi yok, boşluğu iz kapatır; saplı balta zemin çizgisinin 13 px altına iner; darbenin 1. ve 2. karesi v6'dan biraz yumuşak, zinciri ince; yürüyüşün 58 ve 69. karelerinde çizme bulanık; omuz ve balta az sallanır. v6'da giysi altındaki ten kaba: giysi çıkarılacaksa önce elden geçmeli.
+- **Bırakıldı, dosyalar duruyor:** sahne denemeleri v1 ve v2, taş dev (C yolu), `mit_yonu`, `olu_savasci`, Gemini duruşları, `el_govde` v1–v5, yerel taslak v1–v3, yürüyüş v1–v3. `yerel_ornek_v4` ve `kormos_v5` v6'nın öncülü. `referans/` kullanılmaz.
+
+### Düşmanlara taşınacak dersler
+Ayrıntısı skill'in "Düşman hareketi" bölümünde; her yeni düşmanın şablonu `art_src/enemies/SABLON_dusman_tasarim.md`.
+- Tasarım onaylanmadan üretime geçilmez. Önce kredisiz yerel taslak; kredi yalnız yürüyüş ve saldırı videosuna.
+- Model referansı kopyalar, duruşu ve açıyı da. İstenmeyen parça önce yerelde silinir, sonra çıkan resim referans verilip yalnız kusuru düzelttirilir. Figürler ayrı üretilir; renk ve ışık yerelde düzeltilir, onlar için üretilmez.
+- Video yüzü bozar: onaylı baş her kareye aynı resim olarak oturtulur ve düzgün yol izler. Kareler tek tek ayağa hizalanmaz.
+- Palete indirme zayıf renkleri yutar (kuşak griye döndü): her set onaylı görünüşle yan yana denetlenir.
+- Toprağa giren silahın ağzı bozuk çıkar; aynı videonun temiz karesinden tamamlanır.
+- Düşman soğuk renktedir (kül grisi, kemik beyazı, kara demir); sıcak renk yalnız çırağın ve Töz'ün. Katı beden: ruh, duman, saydamlık yok. Heybetli, acınası değil.
+- Çırakla aynı ince koyu çizgi (#120E0D), yumuşak gölge, ışık yönü ve benzer renk sayısı (çırakta 57).
+- Domuz için ölçü: sırtta 224 px, uzunluk 384 px (çizim). Riskleri: gerçekçi kıl ve et; gri zeminde kaybolma (sırtta kemik beyazı çizgi şart); abartılı diş (en çok kafa boyunun yarısı); gergedana benzeme.
+- **Kurt artık düşman DEĞİL.** `art_src/enemies/mist_wolf/` kullanılmayacak, ama silme. Dersleri: insan referansı yalnız üslup için verilip "Do NOT draw the boy" yazılınca resme insan karışmadı; duman yeşil zeminle karıştı, düşmanın rengine en uzak düz zemini seç; küçük siluet ayrıntısı tam tutmadı. İstemler orada, `concepts/prompts.md`.
 
 ### Kredi ve üretim kuralları
-- Son bilinen kalan: **6.210** (19 Aralık, sayaç 33.154). Araçtan yeniden oku, buna güvenme. Son bilinen yenilenme: 17 Ocak 2027.
-- Ödenen: Seedream 5 Lite, 1 görsel 106 (indirimli hak son okumada 27; `estimate_only` yine liste fiyatını, 212, gösterir; bitince liste 212). Seedance 2.0 Mini, 480p, sessiz: 1:1 4 sn 1.629; 9:16 4 sn 1.706; 1:1 5 sn 2.036. 720p 4 sn 3.665, gereksiz. Sandbox'ta kare hazırlama çalıştırma başına yaklaşık 2–4.
-- 6.210 en çok üç video ve birkaç resim eder; iki düşmanın bütün hareketlerine yetmeyebilir. Önce resim, sonra en gerekli hareketler.
+- Son bilinen kalan: **1.874** (20 Aralık, sayaç 37.490 / 39.364). Araçtan yeniden oku, buna güvenme. Yenilenme: 17 Ocak 2027.
+- Ödenen: Seedream 5 Lite, 1 görsel 106 (indirimli hak 19 Aralık'ta 17; `estimate_only` yine liste fiyatını, 212, gösterir; bitince liste 212). Seedance 2.0 Mini, 480p, sessiz: 1:1 4 sn 1.629; 9:16 4 sn 1.706; 1:1 5 sn 2.036. 720p 4 sn 3.665, gereksiz. Sandbox'ta kare hazırlama çalıştırma başına yaklaşık 2–4.
+- Bir video yüklemeyle yaklaşık 1.631: kalan kredi pratikte **tek video** eder. Önce eldeki videolara ve kredisiz yola bak.
 - Onaysız üretim YOK. Soruda modelin ADI ve BEDELİ açık yazılır; önce `estimate_only`. Onay yalnız söylenen üretim içindir (asılı duruş resmine onay, videosuna onay değildi).
 - Çağrı ASLA yinelenmez; sonuç gelmezse durumuna bakılır. Adet 1, `model_id` her çağrıda yazılır, model habersiz değişmez.
 - Üretimden önce ve sonra sayaç okunur; aynı gün `art_src/harcama.md`'ye (bedel, düğüm ve üretim kimliği) ve `art_src/character/concepts/prompts.md`'ye (istem, sonuç) yazılır.
@@ -70,7 +59,7 @@ Yeni üretim istemeden önce bunlara bak. Dosyalar `demirci_<ad>.mp4`, kareleri 
 | `darbe_olum_v1` | 97 | darbe 6, 7, 9, 10, 12; ölüm 43, 46, 48, 50, 51, 56, 64, 66, 68, 70, 96; `plunge_rec` 28 |
 | `tutunma_v1` | 97 | `ledge_climb` 26, 34, 42, 47, 51, 63, 67, 71 |
 
-Resimden gelenler: dash (`demirci_dash_v1.png`) ve asılı duruş (`demirci_tutunma2_asili_v1.png`). Önekleri `demirci_` olmayan `.mp4` dosyaları eski karakterindir.
+Resimden gelenler: dash (`demirci_dash_v1.png`) ve asılı duruş (`demirci_tutunma2_asili_v1.png`). Önekleri `demirci_` olmayan `.mp4` dosyaları eski karakterindir. Körmös'ün iki videosu kendi `anim/` klasöründe: `kormos_yurume_v1.mp4` (yürüyüş 50–73, geçiş 74–88), `kormos_vurus_v1.mp4` (vuruş kareleri `vurus.json` içinde).
 
 ### 19 Aralık'ta yapılanlar ve dersleri
 1. **Tutunma, ilk hâl** (video, 1.706): el kenarı kavramadı, çünkü istemde "hiç asılı kalmasın" yazıyordu ve blok alçaktı. Ders: istenen anahtar duruşu açıkça tarif et, mümkünse başlangıç karesi yap. Düz mavi blok ve yeşil zemin, engeli figürden ayırmaya yaradı.
@@ -85,16 +74,8 @@ Resimden gelenler: dash (`demirci_dash_v1.png`) ve asılı duruş (`demirci_tutu
 - `plunge_rec`: ilk adımda baş ekranda 33 px yükselir ve iki elden tek ele geçilir; kılıç beklemeye geçerken bir karede kına girer; ilk üç kare 3. vuruşun toparlanmasıyla aynı; 28'de yüz biraz bulanık, ön ayak kalkık.
 - Öteki kliplerin kusurları aşağıda, "Bilinen kusurlar"da.
 
-### Skill'e henüz işlenmemiş ekler
-Skill'i Şef istemeden değiştirme. İstenirse eklenecekler:
-1. Farklı videoların ve bir resmin kareleri tek klipte birleştirilebilir; koşulu kareyi bütün hâlinde köke oturtmak ve baş adımını ölçmek.
-2. Engelli hareket: düz mavi blok (#285AE6), yeşil zemin, hem `start_frame` hem `end_frame`. Tutunma kareleri `KLBNlsa95bxfYOmuqmem` (baş) ve `cRCogTRapHsJymiwA32K` (son).
-3. Asılma gibi anahtar duruş istemde açık yazılmazsa model onu kendiliğinden yapmaz; resim bunu başlangıç karesiyle çözer. Seedream'in tuttuğu yerlere asılı duruş eklenmeli.
-4. Geçiş klibi ölçütü: ayak yerinde kalır, baş her karede düzenli ilerler, klip her karede kesilebilir, ayrı klip olur ki eski süreler bozulmasın.
-5. Seedream blok gibi nesneleri üç boyutlu ve canlı renkle çizer; palete oturtmak gerekir.
-6. Düşman üretimi: üslup referansı, soğuk renk kuralı, önce ortak sahne resmi, düşmana özel katman listesi (bugünkü 13 katman yalnız çırağın).
-7. `kaynaklar.md`: indirimli hak 33 değil 27; tutunma, asılma ve kalkış betikleri listede yok.
-8. Ölçü: karakter 37 birim boyunda; uzanan el ayağın 44 birim üstünde.
+### Skill
+Biriken ekler 20 Aralık'ta işlendi. Skill'i Şef günceller; yeni dersi ona bildir.
 
 ## Geçerli dosyalar (bu klasörde)
 - Kaynak: `demirci_idle_v1.mp4`, `demirci_run_v2.mp4`; kareleri `demirci_idle_v1_frames/`, `demirci_run_v2_frames/` (silme, değiştirme).
@@ -121,7 +102,7 @@ Proje kökünde: `python tools/pack_player_demirci.py`, sonra bu klasörde `pyth
 - Koşu: video 42–93, üç tam tur; 52 kare, 48 ms. `reference_speed` 68; 130 hızda yaklaşık 1,9 kat oynar.
 - Geçiş: koşu videosu 5 ve 6; `run_start`, ters sırayla `run_stop`; 84 ms, girdiyi bekletmez.
 - Zıplama, düşme, iniş: VİDEODAN (`demirci_jump_v1.mp4`, 18 Aralık). Betikler: `demirci_jump_video_kare.py` → `demirci_jump_video_katman.py` (sınırlar elle, 12 katman, kare ile birebir denetim; bacak arasında kalan zemin artığı silinir) → paket → `demirci_jump_video_oyun.py` (kanıt ve ölçü). Kareler: yükselme 22, 23, 24, 26, 28, 31; düşme 42, 43, 44, 46, 47, 48 (ikisi de son karede durur; 48'den sonrası bacak uzadığı için alınmadı); iniş 62, 66, 70, 76, 81 (oyunda 150 ms). Havada baş, beklemedeki yükseklikte durur; figür uzayınca taban yere göre sabit kalır, baş yükselir.
-- Eski (`_v3_resim`, oyunda değil): Zıplama, düşme, iniş: görselden (Seedream; yükselme ve iniş `demirci_jump_resim_v2.png`, düşme `demirci_jump_resim_v3.png`; eski düşme `_v1`, kullanıcının reddettiği yükselme (eller havada, oturur gibi) `_v2_red` ekiyle duruyor), her biri tek duruş. Betikler: `demirci_resim_kare.py` → `demirci_resim_katman.py` → paket → `demirci_resim_oyun.py` (kanıt ve ölçü). Yer ve ölçek: `demirci_jump_resim.json`. Kullanıcı onayı bekliyor.
+- Eski (`_v3_resim`, oyunda değil): Zıplama, düşme, iniş: görselden (Seedream; yükselme ve iniş `demirci_jump_resim_v2.png`, düşme `demirci_jump_resim_v3.png`; eski düşme `_v1`, kullanıcının reddettiği yükselme (eller havada, oturur gibi) `_v2_red` ekiyle duruyor), her biri tek duruş. Betikler: `demirci_resim_kare.py` → `demirci_resim_katman.py` → paket → `demirci_resim_oyun.py` (kanıt ve ölçü). Yer ve ölçek: `demirci_jump_resim.json`. Yerini videodan gelen hâl aldı.
 - Görünüşü tutan referans: oyundaki bekleme ve koşu kareleri yan yana (akışta sandbox düğümü AVcDRqHf4trrXFqzpkwT, yeniden kullanılabilir). Eski duruş (hedef_294) referans olunca yüz ve renk tutmadı (`_v1`).
 - Yeni görseller Godot'da bir kez içe aktarılmalı; sınama projenin ayrı kopyasında yapıldı.
 - Vuruşlar: VİDEODAN (`demirci_kombo_v1.mp4`, 18 Aralık). Betikler: `demirci_kombo_video_kare.py` → `demirci_kombo_video_katman.py` (sınırlar `demirci_kombo_video_sinir.py` içinde, elle) → paket → `demirci_kombo_video_oyun.py` (kanıt: `demirci_kombo_video_oyun.gif`). Sınama: `demirci_sinama_vurus.gd`. Etiket denetimi: `demirci_kombo_video_etiket_{0,1,2}.png`.
@@ -139,11 +120,11 @@ Proje kökünde: `python tools/pack_player_demirci.py`, sonra bu klasörde `pyth
 - ESKİ hâl (artık `demirci_ledge_climb_katman_v1/`, pakette değil), engele tutunup çıkma: VİDEODAN (19 Aralık, `demirci_tutunma_v1.mp4`, 97 kare), PAKETLENDİ, KODA BAĞLI DEĞİL: `ledge_climb` (16, 22, 26, 34, 42, 47, 51, 63, 67, 71; 300 ms, döngüsüz). `demirci_tutunma_video_kare.py` (tuval 440x770, bloğun köşesi (217, 503)) → `demirci_tutunma_video_katman.py` (sınırlar `demirci_tutunma_video_sinir.py`, denetim `demirci_tutunma_video_etiket.png`) → paket. Kök sabit: köşe + (9,9, 0) birim. Silinen ya da boyanan piksel yok, yalnız zemin ve blok çıkarıldı. Önizleme `demirci_tutunma_onizleme.png`, GIF `demirci_tutunma_aday.gif`, `_aday_yavas.gif`. Kod notu `demirci_tutunma_kod_notu.md`. Kusurlar: el kenarı kavramaz, üste dayanır; 1 → 2'de kılıç arkadan öne atlar; namlu ilk karede 129 px, sonra 107–121; `scabbard` katmanında kın yok, beldeki çanta var; önlük arkada pelerin gibi; 2 ve 4'te Kor örtülü; bitişten beklemeye geçişte baş 20 px geri atlar.
 - Atılma (`dash`): GÖRSELDEN (`demirci_dash_v1.png`, Seedream, 18 Aralık), tek kare, yerde ve havada dash boyunca durur. `demirci_dash_katman.py` (sınırlar elle, 12 katman, birebir denetim) → paket. Renkler: her katman yalnız kendi parçasının bekleme ve koşudaki renklerine eşlenir. Denetim: `demirci_dash_katman_onizleme.png`; ölçü: `demirci_dash_olc.py`; sınama: `demirci_sinama_dash.gd`. Eski hâl (koşunun 1. karesi): `demirci_dash_katman_v1_kosu/`, oyunda değil.
 
-## Oyuna alınmamış, karar bekleyen
+## Oyuna alınmamış ve eski kayıtlar (bekleyen karar yok)
 - ESKİ (18 Aralık, darbe ve ölüm bağlanmadan önceki kod; artık geçerli değil): `hurt_stun` 0,25 sn, `hurt_iframes` 0,8 sn (yanıp söner), savrulma (150, -150): oyuncu havaya kalkar, 0,4 sn'de iner; 0,25 sn'den sonra düşme karesi görünür. Ölüm `respawn_delay` 0,6 sn ve aynı savrulma. Animatörde HURT: yerde beklemenin ilk karesi, havada zıplama/düşme; DEAD: `jump_land`'in tek karesi.
 - Kılıcı çekmenin yalnız ikinci yarısı için aday: aynı videoda 24 (kılıç belde, alçak), 28, 30, 32 (duruş). Kından çıkış yok.
 - Reddedilen iki resim (Seedream) ve katmanları `_red` adıyla duruyor: `demirci_hava_vurus_v1_red.png`, `demirci_asagi_vurus_v1_red.png`, `demirci_{air,down}_attack_katman_v1_red/`, betik `demirci_hava_vurus_v1_red.py`.
-- Kod (18 Aralık, yalnız okundu): havada vuruş yerdeki kombonun aynısı, ayrı durum ya da alan yok; aşağı vuruş için tuş, durum ve alan yok; kılıç kında/elde bilgisi yok. Kod işi olmadan aşağı vuruş bağlanamaz.
+- ESKİ (18 Aralık; havada ve aşağı vuruş artık oyunda): havada vuruş yerdeki kombonun aynısı, ayrı durum ya da alan yok; aşağı vuruş için tuş, durum ve alan yok; kılıç kında/elde bilgisi yok. Kod işi olmadan aşağı vuruş bağlanamaz.
 - Kılıcı çekme ve kınına sokma: `demirci_kombo_v1.mp4`'te YOK (kılıç 0–120 arası her karede elde); katman yapılmadı. `demirci_kilic_cek_sok.py` → `demirci_kilic_cek_sok.gif` iki kesmeyi ve kombodan sonra kılıç elde bekleyişi (113, 115, 118) gösterir. 1. vuruşun hazırlığı 50 ms; 100 ms'lik çekiş vuruşu geciktirmeden sığmaz.
 
 ## Bilinen kusurlar
@@ -156,7 +137,7 @@ Proje kökünde: `python tools/pack_player_demirci.py`, sonra bu klasörde `pyth
 - Ayak kayması 52 karelik koşuda ölçülmedi (eski 13 karede ortalama %6). Oyun penceresinde gözle bakılmadı.
 
 ## Sırada (Şef'in onayıyla)
-- Körmös ve Kül Domuzu: en üstteki "BURADAN BAŞLA" bölümü. Su verme hareketi ısı kararına bağlı. Hangisi ve hangi bedelle, Şef söyler.
+- En üstteki "BURADAN BAŞLA" bölümü geçerli. Su verme hareketi ısı kararına bağlı. Hangisi ve hangi bedelle, Şef söyler.
 
 ## Şef'in eki (sohbet temizlendikten sonra okunacak)
 - Bu sohbetin geçmişi kullanım süresini korumak için temizlendi; bu not ve aşağıdaki dosyalar yeterlidir, eski konuşmayı arama.

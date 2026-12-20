@@ -1,5 +1,7 @@
 # Körmös: Gemini duruşları (19 Aralık 2026 gecesi, kredisiz)
 
+> **BIRAKILDI:** Körmös bu duruşlarla değil, v6 ile yapıldı ve oyunda. Aşağısı kayıttır.
+
 **Karar (kullanıcı):** "benimkiyle devam". Seedream denemeleri (taş dev, `olu_savasci_v1`) bırakıldı. Görsel: `gemini_degerlendirme.png`, hareket: `gif_*.gif`.
 Asıl dosyalar duruyor; `kormos_g_*.jpg` adlı kopyaları, `kormos_g_*.png` saydam ve piksele indirilmiş hâlleri (520×440, ayak çizgisi y 356). 02 ve 03 yürüme için boş. Betikler: `tools/gemini_kes.py`, `gemini_kare.py`, `gemini_sayfa.py`.
 

@@ -103,8 +103,10 @@ Aşağıda kalkana ya da kalkanla parry'ye dayanan bütün kayıtlar geçersizdi
 - Parry oyunda var. Kalkan ve blok yok (7. karar, "kalkan olmasın ya, vazgeçtim").
 - Belgelere yazılan "parry yok" Şef'in hatasıydı, kullanıcının kararı değildi.
 - **Şef'in çıkarımı:** kalkan olmadığına göre parry silahla karşılamadır.
+- **20 Aralık, ayrı tuş (kullanıcı):** "ayrı bir tuş olsun, hissiyatı güzel olması lazım, araştırmanı yap". Tuşu **Q** (kullanıcı: "tuşu q olsa daha iyi olur"); sağ fare, L ve kolda LB yedek. Denemenin sayıları (200 ms pencere, art arda basınca daralma, kombo ve ağır vuruş sığan sersemlik) Şef'in önerisi.
+- **20 Aralık, hissi sert (kullanıcı):** iki hâli görüntüden karşılaştırdı, "Hep sert olsun" dedi. Şef yalnız elit ve boss'ta sert önermişti, seçilmedi. Sonra test odası açıldı ve "serti begendim anaoyuna ekle bunları" dedi. Ana oyunda karşılanacak düşman olmadığı için Şef, eski kurtların yerine Körmös konmasına karar verdi (kurt düşman değil, Körmös onaylı).
 - Kalkanla yapılan eski parry (örs) kayıtları geçersiz kalır.
-- Tuşu, penceresi, ödülü ve neyi karşıladığı bizim önerimiz, onaylanmadı (tasarim.md, 4. bölüm).
+- Penceresi, ödülü ve neyi karşıladığı bizim önerimiz, onaylanmadı (tasarim.md, 4. bölüm).
 
 ### 10. Şef kararları (19 Aralık 2026 akşamı, kullanıcının sözü değil)
 
@@ -169,7 +171,7 @@ Aşağıda kalkana ya da kalkanla parry'ye dayanan bütün kayıtlar geçersizdi
 - **Kurt nasıl kullanılacak** ([kurt.md](../acik-konular/kurt.md)).
 - **İkinci ve üçüncü silah** (çekiç aday).
 - **Isı geri gelecek mi,** gelirse hangi silahta ya da Töz'de.
-- **Parry'nin biçimi:** ayrı tuş mu (önerimiz), vuruşla karşılama mı; penceresi ve ödülü; beşinci Damga yuvası olup olmayacağı.
+- **Parry'nin sayıları** (ayrı tuş ve sert his kesinleşti, 20 Aralık): penceresi ve ödülü; beşinci Damga yuvası olup olmayacağı.
 - **Damga nereden gelir:** yalnız kurtarılan can mı kazır, tezgâhta kıvılcımla da alınır mı.
 - Yukarıda 8. kararda "öneri olarak kalanlar".
 - Mor ve turkuaz işaretin anlamı.

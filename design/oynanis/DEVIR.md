@@ -59,7 +59,7 @@ Bu sohbet temizlendikten sonra yalnız bu notla devam edilebilsin diye yazıldı
 
 - Prototip hedefi: 3 silah, 3 Töz, 3 boy, 12 Damga.
 - 12 Damganın ve 6 çiftin etkileri; kılıcın 5 dalı; Erlik tekliflerinin içeriği; ekonominin bütün sayıları.
-- Parry'nin biçimi (tasarim.md, 4. bölüm): ayrı tuş (L, sağ fare, LB), 150 ms pencere, başarıda düşman 1.100 ms sersemler, ıskada 300 ms açık kalırsın, ödül yalnız açıklık. Öteki seçenek: vuruşla karşılama.
+- Parry'nin sayıları (tasarim.md, 4. bölüm): 200 ms pencere, 1.900 ms sersemlik, ödül yalnız açıklık. Ayrı tuş (Q) ve sert his KESİN (kullanıcı, 20 Aralık).
 - İşaret rengi: turkuaz = dash geçer ve parry karşılar, mor = ikisi de yetmez.
 - Boss kuralları, Aldaçı'nın hamleleri, düşman kaçış tablosu.
 - Dövüş tarifi: Körmös (6 can, kazma), Kül Domuzu (8 can, koşu); ikisi de karşılanır. Yer süpürme ve diş "sonra" diye duruyor.
@@ -91,13 +91,15 @@ Sözlerin çoğunu Şef aktardı.
 ## 7. Açık sorular
 
 Yanıt bekleyenler:
-1. Parry ayrı tuşla mı (önerimiz), vuruşla karşılama mı?
+1. (Yanıtlandı, 20 Aralık: parry ayrı tuşla, Q, bütün düşmanlarda sert.)
 2. Parry beşinci Damga yuvası olsun mu?
 3. Damgayı yalnız kurtarılan can mı verir, tezgâhta kıvılcımla da alınır mı? Belgede ikisi de var.
 
 Ötekiler: Töz'ler, kurdun yeri, ikinci ve üçüncü silah (çekiç aday), ısının geri gelip gelmeyeceği, damganın görünen adı, sondan sonra oyun, Kül Kuşu'nun adı.
 
 ## 8. Sırada
+
+**20 Aralık (Şef'in eki):** Körmös oyunda (yalnız test odası) ve kullanıcı kabul etti: 6 can, 60 birim/sn, hamle arası 200 ms, yalnız balta. Yer süpürme eklenmeyecek ("şimdilik tek vurus kalsın"); dövüş tekdüze gelirse ilk aday o. Parry ve Körmös ana oyunda: Q, sert (kullanıcı seçti). Kül Domuzu bekliyor. Geçerli sayılar `data/enemies/kormos.tres` ve `tasarim.md`.
 
 Verilmiş, yarım kalmış iş yok. Şef'in yeni işini bekle. Yanıtlar gelirse önce `kararlar.md`, sonra `tasarim.md` güncellenir.
 

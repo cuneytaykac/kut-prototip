@@ -1,4 +1,4 @@
-# Devir notu: yol haritası sohbeti (19 Aralık 2026, gün sonu)
+# Devir notu: yol haritası sohbeti (20 Aralık 2026)
 
 Yarın yalnız bunu okuyup devam et. Önce `design/yol-haritasi.md` dosyasını aç.
 
@@ -31,7 +31,10 @@ Yarın yalnız bunu okuyup devam et. Önce `design/yol-haritasi.md` dosyasını 
 - Kalan kararlar belgenin Kesinleşenler tablosunda.
 
 ## 5. Açık uyarılar
-- **Kredi:** kalan 6.422, en çok üç video (tanesi yaklaşık 1.700) ve birkaç resim (tanesi 106). İki düşmanın bütün hareketlerine yetmeyebilir; 2. işten önce video sayısı belirlenmeli.
-- **Tasarım belgeleri:** `tasarim.md` ve `kararlar.md` 19 Aralık'ta hâlâ ısıyı merkeze koyuyordu; oynanış sohbetinde düzeltiliyor. Bitince belgenin başındaki "19 Aralık kararları henüz işlenmedi" uyarısını kaldır.
-- **İlk iş onay bekliyor:** üç figürlü sahne resmi (çırak, Körmös, Kül Domuzu).
-- **Commit:** 19 Aralık'ın belge değişiklikleri bu not yazılırken commit edilmemişti; `git status` ile bak.
+- **Kredi:** kalan 1.874, yenilenme 17 Ocak 2027. Bir video yaklaşık 1.631, yani pratikte tek video. Kalan düşmanlarda önce kredisiz yol denenir (Körmös'ün boşta durması, darbesi ve ölümü böyle yapıldı).
+- **Körmös bitti** (3e77963, 5e9e812), ama yalnız test odasında; ana oyunun odalarında yok. Tek vuruşla kalır ("şimdilik tek vurus kalsın").
+- **Kül Domuzu bekliyor:** kullanıcı "Şimdi değil" dedi; kendisi açmadan başlatılmaz.
+- **Konuşulacak:** Damga ve parry. Parry olacak, konuşması sonraya bırakıldı.
+- **Sıradaki işler öneridir,** kullanıcı sırayı onaylamadı.
+- **Tasarım belgeleri:** `tasarim.md` ve `kararlar.md` 19 Aralık kararlarına göre güncel (ısı rafta, parry var); belgenin başındaki uyarı kaldırıldı.
+- **Commit:** 19 Aralık'ın belge değişiklikleri commit'li (5e9e812). 20 Aralık'ın bu iki dosyadaki güncellemesi bu not yazılırken commit edilmemişti; `git status` ile bak.

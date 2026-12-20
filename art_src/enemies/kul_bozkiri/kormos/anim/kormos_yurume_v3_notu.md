@@ -1,6 +1,6 @@
 # Körmös yürüyüşü: neden robotik, ne değişti
 
-**Geçerli kareler: `yurume_kare_v4/`** (v3 = deneme E, eski hâl). 20 Aralık 2026, kredisiz. Kullanıcı: "yürüyüş sanki biraz robotik, ana karakter öyle değil". E'yi gördü: "az titreme iyi, ama kafa çok titriyor". v4 bunun düzeltmesi; **Şef söylemeden oyuna girmez.**
+**Geçerli kareler: `yurume_kare_v4/`** (v3 = deneme E, eski hâl). 20 Aralık 2026, kredisiz. Kullanıcı: "yürüyüş sanki biraz robotik, ana karakter öyle değil". E'yi gördü: "az titreme iyi, ama kafa çok titriyor". v4 bunun düzeltmesi. **Durum (20 Aralık 2026): kullanıcı kabul etti, oyunda (test odası).**
 Karşılaştırma: `kormos_robot_karsilastirma.gif` (A–E ve çırak), `kormos_robot_once_sonra.gif`, eğri `kormos_robot_bob.png`. Betikler `tools/kormos_robot.py` (ölçüm), `tools/kormos_yurume_v3.py` (denemeler), `tools/kormos_yurume_v4.py` (geçerli kareler). Önce/sonra: `kormos_yurume_v4.gif`.
 
 ## Teşhis
@@ -33,13 +33,13 @@ Karşılaştırma: `kormos_robot_karsilastirma.gif` (A–E ve çırak), `kormos_
 - Başın yeri gövdedeki asıl yerinden en çok 2 px ayrılır; boyun kapalı.
 - Kuşak, peştamal ve sol zincir videodaki gibi sallanıyor. Sağ zincirin uçan ucu silindi. 58 ve 69'un çizmesi videodan bulanık; her biri 28 ms göründüğü için bırakıldı.
 
-## Kodlama'ya (Şef verince)
+## Kodlama'ya verilen not (uygulandı; güncel hâli `design/kod/DEVIR.md`)
 
 1. Kare sayısı 16 yerine **24**; `travel` hepsinde eşit: 30,5 / 24 = **1,271 birim**.
 2. **Kareler tek tek ayağa hizalanmasın.** Hepsi aynı kaymayla konsun: tuvalin **383. satırı** zemin çizgisi. Yatay da eskisi gibi sabit.
 3. Bunun bedeli: yakın ayak çizginin en çok 14 px (7 ekran px) altına basar, uzak ayak en çok 6 px (3 ekran px) üstünde kalır. Yarı dönük durduğu için bu derinlik gibi okunur; düz zeminde göze batarsa yazın. Ayak düzeltmesini denedim: yavaş bir kaydırma bile iki dalgayı bozuyor.
 4. `heights` yeniden ölçülür. Duruşa en benzeyen kare eskisiyle aynı: video 60, yeni sırada **10**.
-5. Göz ışığı `yurume_goz_isik_v4/`, göz ve baş yerleri `yurume_v4.json`. Eski `yurume_goz_yeri.json` bugün oyundaki 16 karenindir, ona dokunulmadı.
+5. Göz ışığı `yurume_goz_isik_v4/`, göz ve baş yerleri `yurume_v4.json`. Eski `yurume_goz_yeri.json` oyundan çıkan 16 karelik ilk hâlindir.
    Çizim 2 kat küçülürken hücre kenarı bütün karelerde aynı kalmalı; kare başına kaydırma başı yeniden titretir.
 6. Ayrı deneme: `walk_speed` 36. Tur 0,85 sn olur, ağırlık artar.
 

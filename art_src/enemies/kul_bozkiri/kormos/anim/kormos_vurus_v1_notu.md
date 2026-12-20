@@ -1,6 +1,6 @@
 # Körmös balta vuruşu v1: sonuç ve Kodlama notu
 
-20 Aralık 2026. Video `kormos_vurus_v1.mp4` (tek çağrı). **Kullanıcı kabul etti ("Oyuna al").** Sonra üç küçük düzeltme yapıldı (aşağıda). Kodlama'ya Şef verir. Oyunda denenmedi.
+20 Aralık 2026. Video `kormos_vurus_v1.mp4` (tek çağrı). **Durum (20 Aralık 2026): kullanıcı kabul etti, oyunda (test odası).** Kabul sözü: "Oyuna al". Sonra üç küçük düzeltme yapıldı (aşağıda). Geçiş v2 de oyunda.
 Bakılacaklar: `kormos_vurus_v1.gif` (oyun hızı ve yarı hız), `kormos_vurus_v1_serit.png` (üstte video, altta işlenmiş), `kormos_vurus_v1_bas.png`, `kormos_gecis_v2.gif`.
 
 ## Kabulden sonraki düzeltmeler (20 Aralık, kredisiz)
@@ -45,7 +45,7 @@ Yapılanlar: yürüyüş v4 ile aynı keskinlik ve palet; videonun başı yerine
 - İsabet karesinde balta zaten yerde, çırağın ayak hizasında. Plan "önde, uzanmış" istiyordu. Vuruş alanı 45 birim yüksek: zıplayan oyuncu baltayı görmeden vurulabilir. Oyunda bakılmalı.
 - Videodaki yüz (gözü gölgeli, etli) v6'dan daha az kafatası gibi. Karar gereği v6 başı kondu.
 
-## Kodlama'ya (Şef verince)
+## Kodlama'ya verilen not (uygulandı; güncel hâli `design/kod/DEVIR.md`)
 
 1. `vurus.json`: `zemin_y` 617, `govde_orta_x` 346, `v6_kayma` (76, 246). v6 duruş resmi bu kaymayla aynı tuvale oturur.
 2. Çizim 2 kat küçülürken hücre kenarı bütün karelerde aynı kalsın; kare başına kaydırma yok.

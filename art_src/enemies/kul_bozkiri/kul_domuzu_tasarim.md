@@ -23,6 +23,7 @@ Alçak, ağır bir koçbaşı; kafasını indirmiş, üstüne koşmak için yer 
 
 ## 4. Beden ve malzeme
 - **[K]** İkinci resmin çatlak kabuğu, iri sırt dikenleri, kaburga oyuğu. **[K]** Mavi yok. Gri A **[K]**, Körmös'le aynı.
+- **[?] Domuz işi açılınca önce bu sorulur (Şef, 20 Aralık):** çatlak kabuk kararı, kullanıcının Körmös için "sadece taştan olması hoşuma gitmemişti" demesinden önce verildi. Gerçek yaban domuzu yönüyle çelişebilir; `design/story/dusman-gorunus-kul-bozkiri.md` de kabuğu anlatıyor.
 - Çapraz kemikler kalkar, yerine kapalı kabuk gelir **[Ö]**. Toynak kara.
 
 **Gerçek yaban domuzu kafası [K: "domuz gergedana benzemiş"]:**

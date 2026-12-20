@@ -1,5 +1,7 @@
 # Körmös: Gemini için ikinci istek (19 Aralık 2026 gecesi)
 
+> **BIRAKILDI:** Gemini yolu kullanılmadı; geçerli görünüş `kormos_v6_birlesik.png`. Kayıt.
+
 Kullanım: her istekte ekteki **boşta** resmini (`gemini/Gemini_Generated_Image.jpeg`) referans ver, "1. Sabit bölüm"ü başa yapıştır, sonra "2. Kareler"den TEK satır ekle. Her kare ayrı istek. PNG olarak indir.
 
 ## 1. Sabit bölüm (her istekte)

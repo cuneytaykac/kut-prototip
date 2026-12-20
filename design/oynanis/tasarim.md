@@ -34,7 +34,7 @@
 - Koşuya ocakta seçilen tek silahla inilir. Kalıcı her açılım demirle alınır.
 - Hareket, dash, tutunma, havada vuruş ve yere çakış bütün silahlarda ortaktır. Silaha özel olan yalnız yerdeki kombo ve ağır vuruştur.
 - Damga bir harekete takılır. Yeni içerik yeni tuş istemez.
-- Kalkan ve blok yok. **Parry var** (onaylı; biçimi öneri, 4. bölüm). Dash'in ve zıplamanın ödülü yok. Hiçbir hareket oyuncuyu yerinde bekletmez.
+- Kalkan ve blok yok. **Parry var** (onaylı; ayrı tuş Q, hissi sert; 4. bölüm). Dash'in ve zıplamanın ödülü yok. Hiçbir hareket oyuncuyu yerinde bekletmez.
 - Kaçılamayan düşman hamlesi yok.
 
 | Yeni | Yanıtlaması gerekenler |
@@ -64,7 +64,7 @@
 | Etkileşim | E | Y | Oyunda |
 | Eğilme, kayma | S; eğikken dash | Aşağı; B | **Yapılmadı** (karar duruyor) |
 | Kılıç çekme, sokma | – | – | **Yapılmadı** |
-| Parry | L, sağ fare (öneri) | LB | **Yapılmadı**; 4. bölüm |
+| Parry | Q; yedek L, sağ fare | LB | *Oyunda*; 4. bölüm |
 | Boşta | Q | LT | Koddaki yatıştırma kalkacak |
 
 Dash'te karakteri boyayan renk kapalı (onaylı). Çift basışla dash ayarlardan kapatılabilmeli.
@@ -97,41 +97,32 @@ Tam kombo 0,99 saniyedir ve 4 hasar verir; son vuruşu 0,63 saniyede değer. Dü
 
 ### Parry: silahla karşılama
 
-**Kesin olan:** Parry var, kalkan ve blok yok (kullanıcı, 19 Aralık: "parry kalkmadı [...] o olucak"). Kalkan olmadığı için silahla yapılması **Şef'in çıkarımı**. Aşağısı **öneri**, denenmedi.
+**Kesin olan (kullanıcı):** Parry var, kalkan ve blok yok (19 Aralık: "parry kalkmadı [...] o olucak"). Ayrı tuşla yapılır, tuşu Q (20 Aralık: "ayrı bir tuş olsun, hissiyatı güzel olması lazım"). Çarpmanın hissi bütün düşmanlarda **sert** ("Hep sert olsun"). Silahla karşılama Şef'in çıkarımı.
 
-**Bir an.** İki Körmös arasındasın. Öndeki baltasını iki eliyle başının arkasına kaldırıyor, gözleri turkuaz yanıyor. Dash atarsan arkadakinin yanına düşersin. Bekliyorsun; balta inerken karşılama tuşuna basıyorsun. Kılıcın yukarı kalkıyor, çelik çınlıyor, oyun bir an donuyor. Balta geri tepiyor, Körmös sendeliyor. Sen yerindesin ve serbestsin: tam kombo, üstüne bir vuruş daha.
+**Durum:** Ana oyunda açık (20 Aralık, kullanıcı: "serti begendim anaoyuna ekle bunları"); eski kurtların yerinde beş Körmös var. Aşağıdaki sayılar denemenin sayılarıdır, kullanıcı kararı değildir. Geçerli kaynak: `data/player_parry_hard.tres` (sert), `data/player_parry.tres` (şimdi kullanılmayan yumuşak hâl), `design/kod/DEVIR.md`.
 
-**İki seçenek:**
+**Bir an.** İki Körmös arasındasın. Öndeki baltasını iki eliyle başının arkasına kaldırıyor, gözleri turkuaz yanıyor. Dash atarsan arkadakinin yanına düşersin. Bekliyorsun; balta inerken karşılama tuşuna basıyorsun. Kılıcın yukarı kalkıyor, çelik çınlıyor, oyun bir an donuyor. Balta geri tepiyor, Körmös sendeliyor. Sen yerindesin ve serbestsin: tam kombo, üstüne bir ağır vuruş.
 
-| | A. Ayrı tuş (önerim) | B. Vuruşla karşılama |
-|---|---|---|
-| Nasıl | L, sağ fare ya da LB'ye isabetten hemen önce bas | Vuruşun tam düşmanın vuruşuna denk gelirse karşılar |
-| Artısı | Bilerek yapılır, öğrenilir, hissi net | Yeni tuş ve video istemez, çok akıcı |
-| Eksisi | Bir tuş ve bir video | Tuşa basıp durunca rastgele olur; basılı tutunca gelen ağır vuruşla karışır |
-| Benzeri | Nine Sols (2D, parry merkezde), Sekiro | Hollow Knight'ta iğnelerin çarpışması |
-
-Oyun örnekleri genel bilgidir, kaynak açılmadı. **A'yı öneriyorum:** parry bir beceri anı olmalı, tesadüf değil. Boşalan kalkan tuşuna oturuyor.
-
-| A'nın kuralları | Değer |
+| Kural | Bugünkü deneme |
 |---|---|
-| Pencere | Basınca hemen açılır, 150 ms |
-| Başarı | Saldırı kesilir, can gitmez. Düşman 1.100 ms sersemler; sen hemen serbestsin, yeni parry hazır. 80 ms duraksama, çınlama, kıvılcım |
+| Tuş | Q; yedek sağ fare, L, kolda LB |
+| Pencere | Basınca hemen açılır, 200 ms. Art arda basınca 100, sonra 60 ms; 500 ms bekleyince ya da başarınca yine 200 |
+| Başarı | Saldırı kesilir, can gitmez. Düşman 1.900 ms sersemler: tam kombo ve bir ağır vuruş sığar. Sen hemen serbestsin |
+| His (sert) | 180 ms duraksama, yönlü sarsıntı, düşman 22 birim savrulur, kıvılcım, parlama, çınlama ve tok darbe |
 | Ödül | **Yalnız açıklık.** Can, kıvılcım ya da gösterge vermez |
-| Iska | 300 ms ne vurabilirsin ne karşılayabilirsin. Yürür, zıplar, dash atarsın. Başka bedel yok |
+| Iska | 100 ms ne vurabilirsin ne karşılayabilirsin. Art arda ıskada yalnız parry'nin beklemesi 300, sonra 450 ms'ye uzar. Yürüme, zıplama, dash hep serbest |
 | Yön ve yer | Yalnız baktığın yönden, yalnız yerde |
-| Karşılanan | Turkuaz yakın saldırılar; ok kırılıp düşer, Okçu uzakta olduğu için sersemlemez |
+| Karşılanan | Bugün yalnız Körmös'ün baltası. Tasarımda turkuaz yakın saldırılar; ok kırılıp düşer, Okçu sersemlemez |
 | Karşılanmayan | Mor saldırılar, yer dalgası, arkadan gelen |
-| Boss ve elit | Hamle kesilir, sersemlik 500 ms. Baş Körmös'ün zırhını kırmaz |
+| Boss ve elit (öneri) | Hamle kesilir, sersemlik 500 ms. Baş Körmös'ün zırhını kırmaz. Orman İyesi bugün karşılanamaz, ayrı kod ister |
 
-- **Neden 150 ms:** Pencere ile ıska beklemesi birlikte 450 ms. Tuşa basıp durmak saldırıların ancak üçte birini karşılar. Zor gelirse önce pencere 200'e çıkar.
-- **Dash'ten farkı:** Dash güvenlidir ve kalabalıktan çıkarır; balta indikten sonra tam komboya (4 hasar) yer açar. Parry yerinde tutar, tam kombo ve bir vuruşa (5 hasar) yer açar. Fark bilerek küçük: parry bilmeyen oyuncu da oyunu bitirebilmeli.
-- **Akıcılık:** Parry vuruşu her an keser; yürürken yapılır; basılı tutmanın işi yok, yani bekleme duruşu doğmaz. Başarılı parry'den sonra her hareket hemen çıkar.
+- **Tuşa basıp durmak:** Robot ölçümünde saldırıların en çok beşte birini karşılar; doğru anda basan 30'da 30 tutturur. Yarım saniyede bir basan hâlâ yarıya yakınını karşılar.
+- **Dash'ten farkı:** Dash güvenlidir ve kalabalıktan çıkarır; balta indikten sonra tam komboya yer açar. Parry yerinde tutar ve daha çok yer açar (tam kombo ve ağır vuruş 6 canlı Körmös'ü öldürür). Parry bilmeyen oyuncu da oyunu bitirebilmeli; fark denemede tartılacak.
+- **Akıcılık:** Parry vuruşu her an keser; yürürken yapılır; basılı tutmanın işi yok. Başarılı parry'den sonra her hareket hemen çıkar. Sert his uzun dondurduğu için kalabalık dövüşte akıcılığa bakılacak.
 - **Ağaç ve silahlar:** Parry bütün silahlarda ortaktır.
-- **Damga, yalnız soru:** Parry beşinci yuva olsun mu? Olursa 12 Damga 15'e çıkar; onaylı düzen dört yuva, o yüzden eklemedim.
+- **Damga, yalnız soru:** Parry beşinci yuva olsun mu? Olursa 12 Damga 15'e çıkar; onaylı düzen dört yuva, o yüzden eklenmedi.
 
-**Gereken karakter hareketi:** Tek kısa hareket: kılıç yukarı kalkar, çarpma karesi, vuruşa hazır duruş. Bir video, yaklaşık 1.700 kredi. Eski savunma videoları kalkanlı ve eski karakterle, kullanılamaz. Önce videosuz, var olan bir kombo karesiyle denenebilir.
-
-**Kod işi:** Yeni tuş eylemi ve oyuncuda ayrı bir parry bileşeni. Asıl iş vuruş iletiminde: bugün düşmanın vuruşu yalnız hasar, yön ve konum taşıyor. "Karşılanabilir mi" bilgisi ve vuranın kendisi eklenmeli ki düşman sersemletilebilsin. Düşmanda sersemleme durumu da yok, o yazılacak.
+**Karakter hareketi:** Bugün ikinci vuruşun var olan bir karesi kullanılıyor, çizim üretilmedi. Yürürken basınca ayaklar kısa süre kayar, kılıç duruşa girerken ve çıkarken bir karede belirip kaybolur. Kendi hareketi istenirse bir video gerekir, ayrı onay.
 
 ## 5. Silahlar ve silah ağacı
 
@@ -289,13 +280,13 @@ Düşman videolarının istemine temel olacak. Görünüşleri: [dusman-gorunus-
 |---|---|
 | Her isabet | Küçük kül püskürmesi (Şef kararı); bedenden parça kopmaz |
 | Kombo 1 ve 2, havada vuruş | Kısa irkilme (120 ms), 2 birim itilir. Hamlesi **kesilmez** |
-| Parry | Hamlesi kesilir, 1.100 ms sersemler. Bu sırada yediği kombo süreyi kısaltmaz |
+| Parry | Hamlesi kesilir, 1.900 ms sersemler (deneme sayısı). Bu sırada yediği kombo süreyi kısaltmaz |
 | Kombo 3, ağır vuruş, yere çakış | Hamlesi **kesilir**, 300 ms sersemler, 17–20 birim itilir; ayılınca beklemeden yeni hamleye başlar |
 | Ölünce | Beden ve zırh küle dağılır; yukarı kaçan ışık yok |
 
 İlk sürümde arkasına geçersen yalnız döner ve yeniden balta kaldırır.
 
-**Hesap:** Parry'den sonra tam kombonun ardındaki ilk vuruş 1,04 saniyede değer, 1,1 saniyeye sığar. Kombonun son vuruşu Körmös'ü ittiği için bu vuruşun erişimi sınırda; denemede bakılacak. Dash + tam kombonun son vuruşu 0,79 saniyede değer; Körmös isabetten sonra 0,8 sn toparlandığı için sığar. Sersemleyen Körmös, sen durmadan vursan da ikinci kombonun son vuruşundan 0,09 sn önce indirir: tuşa basıp durmak onu kilitlemez.
+**Hesap:** Parry'den sonra tam kombo ve ağır vuruş 1,48 saniyede biter (hemen başlayana); 1,9 saniyelik sersemliğe sığar (robotla ölçüldü). Dash + tam kombonun son vuruşu 0,79 saniyede değer; Körmös isabetten sonra 0,8 sn toparlandığı için sığar. Sersemleyen Körmös, sen durmadan vursan da ikinci kombonun son vuruşundan 0,09 sn önce indirir: tuşa basıp durmak onu kilitlemez.
 
 ### Kül Domuzu
 

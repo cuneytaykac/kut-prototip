@@ -61,8 +61,8 @@ Okunanların bağlantıları üç dosyanın sonunda; hangi iddianın hangisine d
 
 - Kurt nasıl kullanılacak? Ayrı "acik-konular" oturumu araştırıyor; ben yazmıyorum.
 - Avcı boss'unun adı "Kara Kız" olsun mu? Kullanıcıya soruldu, yanıt gelmedi.
-- Körmös'te açık kalanlar: vurulunca ne görünür (kabuk artık yok), göz ışığının kesin tonu, hareketler (üretilmedi), taş devin ayrı düşman olması fikri. Baş Körmös sıradan Körmös'ten nasıl ayrılacak (kürk ve balta artık ikisinde de var)?
-- `design/oynanis/tasarim.md` hâlâ eski Körmös'ü anlatıyor (kazma, göğüs ışığı, "doğrulur"); benim dosyam değil, Şef'e bildirildi.
+- Körmös'te açık kalanlar: hareketleri bitti ve oyunda (20 Aralık: yürüme, boşta, tek balta vuruşu, darbe, küle dönerek ölüm); açık olan yalnız taş devin ayrı düşman olması fikri. Baş Körmös sıradan Körmös'ten nasıl ayrılacak (kürk ve balta artık ikisinde de var)?
+- `design/oynanis/tasarim.md` yeni Körmös'e göre güncellendi (balta, ölü savaşçı). Kül Domuzu bekliyor: kullanıcı 20 Aralık'ta "Şimdi değil" dedi.
 - Havuzdaki 24 düşmandan hangileri? İlk beş adayım: Balyoz Kol, Bakır Pençe, Demir Oğlan, Demir Kuş, Kül Savuran.
 - Yazılabilecekler: Kül Kuşu, Okçu Körmös, Baş Körmös ve Aldaçı'nın görünüş tarifi; Erlik tekliflerinin ayrıntısı; sondan sonra oyun.
 

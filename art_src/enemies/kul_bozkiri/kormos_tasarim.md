@@ -1,9 +1,11 @@
 # Körmös: tasarım (19 Aralık 2026 gecesi, yeni yön)
 
+> **Durum (20 Aralık 2026): bitti, oyunda (test odası), kullanıcı kabul etti.** Onaylı görünüş `kormos/kormos_v6_birlesik.png`; bu belgedeki tarif ondan önce yazıldı, çelişirse v6 geçerli (sakal ve saç örgüsü yok, çıplak gövde, kaftan yok). Özet: `art_src/character/anim/DEVIR.md`.
+
 **Körmös, Erlik'in yeraltında savaşan ÖLÜ bozkır savaşçısıdır.** Taş dev bırakıldı; o sürüm bu belgenin sonunda, kayıt olarak duruyor.
 Önizleme: `kormos/olu_savasci_onizleme.png`. Kullanıcının örneği: `kormos/ornek/`. Şablon: `../SABLON_dusman_tasarim.md`.
 
-**[K]** kullanıcının sözü · **[Ş]** Şef kararı (kullanıcı ayrıntıyı bıraktı) · **[Ö]** benim önerim. **Üretim onayı yok.**
+**[K]** kullanıcının sözü · **[Ş]** Şef kararı (kullanıcı ayrıntıyı bıraktı) · **[Ö]** benim önerim. Üretim bitti; aşağıdaki plan kayıttır.
 
 **Kullanıcı:** "pixel olacak"; "fazla insansı olmadan; elindeki orak mıydı neydi, o olsun; detaylarımız iyiydi, sadece taştan olması hoşuma gitmemişti"; "Ölü savaşçı olmalı sanki".
 

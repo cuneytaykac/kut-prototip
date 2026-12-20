@@ -1,27 +1,25 @@
 # Yol haritası: tam oyun
 
-Son güncelleme: 19 Aralık 2026 akşamı · Yol haritası sohbeti tutar; Şef değişiklikleri ona iletir. Bu dosya durumun tek özetidir.
+Son güncelleme: 20 Aralık 2026 · Yol haritası sohbeti tutar; Şef değişiklikleri ona iletir. Bu dosya durumun tek özetidir.
 
-**Geçerli belgeler:** [hikâye](story/senaryo.md) · [Kül Bozkırı'nın düşman görünüşleri](story/dusman-gorunus-kul-bozkiri.md) · [açık konular](acik-konular/OKU.md) · [kod devir notu](kod/DEVIR.md) · [harcama](../art_src/harcama.md)
-**19 Aralık kararları henüz işlenmedi:** [oynanış tasarımı](oynanis/tasarim.md) ve [oynanış kararları](oynanis/kararlar.md) hâlâ ısıyı merkeze koyuyor. Çelişirse bu dosya ve hikâye geçerlidir.
+**Geçerli belgeler:** [hikâye](story/senaryo.md) · [oynanış tasarımı](oynanis/tasarim.md) · [oynanış kararları](oynanis/kararlar.md) · [Kül Bozkırı'nın düşman görünüşleri](story/dusman-gorunus-kul-bozkiri.md) · [açık konular](acik-konular/OKU.md) · [kod devir notu](kod/DEVIR.md) · [harcama](../art_src/harcama.md)
 **Yalnız geçmiş:** `story/eski/` ve [eksik listesi](gap/oyun-eksikleri.md).
 
 ## Şu an neredeyiz
 
-Demirci çırağı ana oyunda, hareketlerinin çoğu bitti ve commit'li. Sırada Kül Bozkırı'nın ilk iki düşmanı var: Körmös ve Kül Domuzu. Görünüşleri yazıldı, resimleri üretilmedi. Kalan kredi 6.422.
+Demirci çırağı ana oyunda, hareketlerinin çoğu bitti. İlk düşman Körmös de bitti ve kullanıcı kabul etti ("Böyle iyi", "bence de bu yakışıyor"): yürüme, boşta durma, tek balta vuruşu, darbe, ölüm. Hepsi commit'li. Körmös yalnız test odasında (iki tane); ana oyunun odalarında henüz yok. Kalan kredi 1.874.
 
-## Sıradaki işler (Şef'in önerdiği sıra)
+## Sıradaki işler (öneri, 20 Aralık; kullanıcı onaylamadı)
 
 İşaretler: [x] bitti, [~] sürüyor, [ ] başlamadı.
 
-1. [ ] Üç figürlü sahne resmi: çırak, Körmös ve Kül Domuzu yan yana · **kullanıcı onayı bekliyor**
-2. [ ] İki düşmanın kavram resimleri ve hareket videoları · kredi onayı ister
-3. [ ] Düşmanların koda bağlanması
-4. [ ] Dört Damga, tek boydan
-5. [ ] İkinci silah · hangisi olacağı [açık konu](acik-konular/OKU.md)
-6. [ ] Aldaçı
+1. [~] Damga ve parry kararı · parry: ayrı tuş Q, bütün düşmanlarda sert (kullanıcı, 20 Aralık), kullanıcı beğendi ("serti begendim anaoyuna ekle bunları"), ana oyunda. Damga konuşulacak
+2. [x] Körmös'ü ana oyunun odasına koymak · kredisiz; eski kurtların yerine beş Körmös, parry ile birlikte
+3. [ ] Kül Domuzu · **bekliyor**, kullanıcı: "Şimdi değil"
+4. [ ] İkinci silah · hangisi olacağı [açık konu](acik-konular/OKU.md)
+5. [ ] Aldaçı
 
-**Kredi:** Bir video yaklaşık 1.700, bir Seedream 5 Lite resmi 106. Kalan 6.422 en çok üç videoya ve birkaç resme yeter; iki düşmanın bütün hareketlerine yetmeyebilir.
+**Kredi:** Kalan 1.874, yenilenme 17 Ocak 2027. Bir video yaklaşık 1.631, yani o güne kadar pratikte tek video. Körmös'ün boşta durması, darbesi ve ölümü kredisiz yapıldı; kalan düşmanlarda da önce bu yol denenir.
 
 ## Ana karakter
 
@@ -42,8 +40,8 @@ Demirci çırağı ana oyunda, hareketlerinin çoğu bitti ve commit'li. Sırada
 
 | Düşman | Dövüşte | Durum |
 |---|---|---|
-| Körmös | Yürüyen dövüşçü | Görünüşü yazıldı, resim yok |
-| Kül Domuzu | Atılır | Görünüşü yazıldı, resim yok |
+| Körmös | Yürüyen dövüşçü; yarım ay ağızlı baltayla tek vuruş | Bitti, ana oyunda (2. oda 1, 3. oda 2, sapma odası 2) |
+| Kül Domuzu | Atılır | Bekliyor ("Şimdi değil"); yönü katı, gerçek bir yaban domuzu, resmi yok |
 | Kül Kuşu (ad taslak) | Uçar | Sırası gelmedi |
 | Okçu Körmös | Uzaktan atar | Sırası gelmedi |
 | Baş Körmös (elit) | İri, zırhlı | Sırası gelmedi |
@@ -68,6 +66,7 @@ Demirci çırağı ana oyunda, hareketlerinin çoğu bitti ve commit'li. Sırada
 | Isı (19 Aralık) | "Isıt, döv, su ver" rafta, oyunun merkezi değil | Şef'in aktardığı karar |
 | Bölgeler (19 Aralık) | Beş bölge; prototip 1, ilk çıkış 3 (1, 3 ve 5), hedef 5 | "ver" |
 | Düşman ve Töz (19 Aralık) | Düşman kara körmös, Töz aru körmös (uyarlama). Kurt düşman değil, ayı kullanılmıyor | Şef'in aktardığı karar |
+| Sıradan düşmanın hamlesi (20 Aralık) | Çok hamle eklenmez; Körmös tek vuruşla kalır. Çeşitlilik Okçu Körmös ve Baş Körmös'ten gelir | "şimdilik tek vurus kalsın" |
 | Ceza göstergesi | Yok; yalnız isteğe bağlı Erlik teklifleri | "oyuncuyu neden cezalandırıyoruz"; "erlik teklifleri" |
 | Kayma | Eğikken dash alçaktan kayar | "3. evet" |
 | Kazanç | Demir kalıcı (ölünce kalır, silaha dal dövdürür); Kıvılcım koşuluk (şifa ve damga alır, ölünce gider). Eski Ocak ağacı ve eski birimler kalkar | Seçim: "İki şey: Demir ve Kıvılcım" |
@@ -77,7 +76,7 @@ Demirci çırağı ana oyunda, hareketlerinin çoğu bitti ve commit'li. Sırada
 | Eğilme | Var | 17 Aralık |
 | Savunma | Kalkan ve blok yok. PARRY VAR (19 Aralık, kullanıcı: "parry kalkmadı, o olacak"; silahla karşılama, biçimi öneri: oynanis/tasarim.md 4. bölüm). Savunma dash, zıplama ve parry. Önceki "kalkan var" kararı geçersiz | 18 Aralık, ısı denemesini oynadıktan sonra: "kalkan olmasın ya, vazgeçtim" |
 | Dash ödülü | Yok; kıl payı kaçış ödül vermez (Şef'in aktardığı yorum) | "herşeyde de kullanıcıyı ödüllendirmek bilemedim, dash te olabilir" |
-| Üretim modeli | Durağan görsel Seedream; akan hareket için video serbest (Seedance 2.0 Mini 480p, 4 sn, yaklaşık 1.706 kredi). Kredi çok dikkatli harcanır; her onayda model adı ve bedel yazılır. Önceki "yalnız Seedream" kuralı geçersiz | 18 Aralık akşamı: "resimlerle yapamıyoruz, mecbur videoya döneceğiz" |
+| Üretim modeli | Durağan görsel Seedream; akan hareket için video serbest (Seedance 2.0 Mini 480p, 4 sn, yaklaşık 1.631 kredi). Önce kredisiz yol denenir (20 Aralık, Şef'in aktardığı düzen). Kredi çok dikkatli harcanır; her onayda model adı ve bedel yazılır. Önceki "yalnız Seedream" kuralı geçersiz | 18 Aralık akşamı: "resimlerle yapamıyoruz, mecbur videoya döneceğiz" |
 | Kare denetimi | Üretilen kareler oyuna alınmadan önce Şef bakar | "kontrol etmeden alma" |
 | Karakter düzeni | Bekleme sade (tek nefes); 12 katmanlı modüler düzen sürer | "mevcut şekilde devam edelim, elleme" |
 | Akıcılık | Ölçüt: hiçbir hareket oyuncuyu yerinde bekletmez (ölçütün açılımı Şef'in) | "akıcılık önemli bu arada" |
@@ -161,7 +160,7 @@ Kazanç ve para birimleri, obanın işlevi, koşudaki silah sayısı, iyeler. Ka
 5. **Boss ödülü.** Oba bir şey açmadığı için boss yenmenin oyundaki ödülü ayrıca düşünülmeli.
 
 #### Karar bekleyenler
-0. **Kılıçla karşılama (parry) olsun mu?** YANITLANDI (19 Aralık): olacak. Açık kalan: ayrı tuşla mı, vuruşla mı.
+0. **Kılıçla karşılama (parry) olsun mu?** YANITLANDI: olacak (19 Aralık), ayrı tuşla, Q, sert (20 Aralık).
 6. **Karakterin görünüşü: karar verildi (18 Aralık).** Demirci çırağı, çekiçsiz ("Çekiçsiz olsun"); yaş genç kalır ("Yaş böyle kalsın"); oyundaki çırağın piksel ölçütünde. Hedef: art_src/character/player_demirci/hedef_294.png, katmanlar parca/ (govde, onluk, kusak; cekic.png kapalı duruyor, betik rotus.py çekiçli kurar, yeniden çalıştırılırsa çekiç çıkarılmalı). Görünüş için harcama 318 kredi. Kalan iş ve güncel durum: Yapılacaklar, Ana karakter. Çekiç ocakta ve ileride silah olarak kullanılabilir (öneri).
 7. **Oyunun adı:** Kut / DEMİR DAĞ / KOR. Marka kontrolü yapılmadı.
 8. **Erlik tekliflerinin içeriği** (7 örnek yazıldı, onaylanmadı).
@@ -186,7 +185,7 @@ Kazanç ve para birimleri, obanın işlevi, koşudaki silah sayısı, iyeler. Ka
 13. Notion "Oyun Merkezi" eski hikâyeyi ve eski sistemleri anlatıyor.
 14. Proje skill notu: "model pixel art" ve "eğilme ertelendi" yazıyor, ikisi de eski.
 15. 33 maddelik eksik listesi eski tasarıma göre; yeniden elenmeli.
-16. design/ ve art_src/ artık git'te izleniyor (18 Aralık'ta commit edildi); 19 Aralık belge değişiklikleri henüz commit edilmedi.
+16. design/ ve art_src/ artık git'te izleniyor (18 Aralık'ta commit edildi); 19 Aralık belge değişiklikleri de commit'li (5e9e812).
 
 #### Kalkan kararından doğan iş: bitti (18 Aralık)
 tasarim.md 3. sürüm ve senaryo.md (eski adı hikaye-demirci.md) kalkansız yazıldı; Şef ikisini de doğruladı. Savunma dash, zıplama, eğilme ve kayma. Isı sayıları denemeden alındı (+12/+12/+18/+27, soğuma 2,5 sn). Akkorun sersemletmesi kalktı.

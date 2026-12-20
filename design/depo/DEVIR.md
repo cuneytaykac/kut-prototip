@@ -27,6 +27,7 @@ LF/CRLF uyarıları (`LF will be replaced by CRLF`) zararsız, raporlama.
 
 ## 4. Depo durumu (20 Aralık 2026)
 - Başlangıç ucu `769e8c3` (dal `kut`, `origin/kut`'a göre 1 önde). 19–20 Aralık işi iki commit olarak eklendi: (1) Körmös, oyun ve çizim (.gitignore, art_src, assets, data, scenes, scripts, tools); (2) tasarım belgeleri (design/ ve devir notları). Kimlikler için `git log`. Push'u kullanıcı yapar.
+- 20 Aralık ikinci tur: uç `5e9e812` üstüne iki commit daha: (3) oyun, parry ana oyunda (project.godot, data, levels, scenes, scripts, tools, assets/trial); (4) belgeler (design, art_src, .claude/skills/kut-karakter-hareketi, parry GIF'leri). `design/ui/preview/gorsel/*.mp4` (20 MB, yeniden çekilebilir) .gitignore ile dışarıda, diskte duruyor. Push'u kullanıcı yapar.
 - .gitignore genişledi: `art_src/enemies/**/anim/*_frames/`, `**/kullanici_ornekleri/`, `**/ornek/`, `olu_savasci_onizleme.png`, `olu_savasci_yerel.png` dışarıda (diskte duruyor, depoya girmez). `kormos/yerel_ornek_*.png` bizim 0 kredilik taslaklarımız, depoda.
 - Eski commit listesi: ilk büyük commit `67d90c7` (8101 dosya), sonra `769e8c3`'e kadar 12 commit.
 - Paket yaklaşık 269 MiB (ilk commit sonrası); yeni en büyük tek dosya ~8 MB.

@@ -9,3 +9,6 @@ art_src/enemies/**/kullanici_ornekleri/
 art_src/enemies/**/ornek/
 art_src/enemies/kul_bozkiri/kormos/olu_savasci_onizleme.png
 art_src/enemies/kul_bozkiri/kormos/olu_savasci_yerel.png
+
+# Sesli parry videolari (20 MB, yeniden cekilebilir)
+design/ui/preview/gorsel/*.mp4

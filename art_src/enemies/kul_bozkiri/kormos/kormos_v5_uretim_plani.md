@@ -1,4 +1,6 @@
-# Körmös v5: üretim planı (TASLAK, üretilmedi)
+# Körmös v5: üretim planı (kayıt)
+
+> **Durum (20 Aralık 2026):** yalnız Adım 1 (silahsız gövde) üretildi ve v6 olarak kabul edildi. Adım 2 ve 3 gerekmedi. Geçerli görünüş: `kormos_v6_birlesik.png`.
 
 Görünüş kararı: v4 onaylı (19 Aralık 2026). v5 onun toparlanmış hâli. **Her çağrı için kullanıcı onayı gerekir.**
 

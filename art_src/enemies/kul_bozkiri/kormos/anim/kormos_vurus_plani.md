@@ -1,6 +1,6 @@
 # Körmös balta vuruşu: plan
 
-Durum (20 Aralık 2026): **video üretildi (kullanıcı onayı "Üret", Şef üzerinden).** Sonuç: `kormos_vurus_v1_notu.md`. Aşağısı üretimden önceki plandır.
+Durum (20 Aralık 2026): **video üretildi (kullanıcı onayı "Üret", Şef üzerinden).** Sonuç: `kormos_vurus_v1_notu.md`. Vuruş kabul edildi ve oyunda; aşağısı üretimden önceki plandır, kayıt.
 Önizleme: `kormos_vurus_hazirlik.png`. Betikler: `tools/kormos_vurus.py`, `tools/kormos_vurus_sayfa.py`.
 
 ## 1. Başlangıç karesi

@@ -1,5 +1,7 @@
 # Körmös: Gemini için istem (19 Aralık 2026)
 
+> **BIRAKILDI:** Gemini yolu kullanılmadı; geçerli görünüş `kormos_v6_birlesik.png`. Kayıt.
+
 Kullanım: önce "1. Karakter" metnini ve beğenilen Körmös resmini (boşta duruş) birlikte ver. Sonra "2. Duruşlar" bölümündeki her satırı AYRI bir istek olarak gönder; her seferinde aynı karakter resmini yeniden ekle. Tek seferde hepsini istemek karakteri bozar.
 
 ## 1. Karakter (her istekte başa yapıştır)

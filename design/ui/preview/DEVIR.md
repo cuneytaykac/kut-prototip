@@ -1,4 +1,4 @@
-# Önizleme sayfası: devir notu (19 Aralık 2026, gün sonu)
+# Önizleme sayfası: devir notu (20 Aralık 2026, 11:55)
 
 Yeni oturum yalnız bunu okuyarak devam edebilir.
 
@@ -11,12 +11,12 @@ Yeni oturum yalnız bunu okuyarak devam edebilir.
 ## 2. Sayfalar
 | Sayfa | Adres | Slug | Kaynak | Erişim |
 |---|---|---|---|---|
-| Kut – Ana karakter önizleme | https://claude.ai/artifact/6n76FDaqka1to3rYxuHyCJ | `2ec9ea93-7808-483d-b813-456ded87bfcf` | `design/ui/preview/index.html` ve `gorsel/` (33 görsel) | yalnız kullanıcı (`read: owner`) |
+| Kut – Ana karakter önizleme | https://claude.ai/artifact/6n76FDaqka1to3rYxuHyCJ | `2ec9ea93-7808-483d-b813-456ded87bfcf` | `design/ui/preview/index.html` ve `gorsel/` (35 görsel, 2 video) | yalnız kullanıcı (`read: owner`) |
 | Kut – Tasarım Tuvali | https://claude.ai/artifact/MoY63LJdgWnqmsCTdtNQtE | `a8762504-b0c5-47c9-841d-b8f9c444dbcf` | bu klasörde yok | DOKUNMA |
 
-Önizleme sayfasının son sürümü `1797678689-2887`, 34 dosya. 19 Aralık'ta sunucudaki özetler yereldekilerle aynıydı.
+Önizleme sayfasının son sürümü `1797756795-edc3`, 38 dosya. 20 Aralık'ta sunucudaki özetler yereldekilerle aynıydı.
 
-Bölüm sırası: Yere çakıştan kalkış (ONAY BEKLİYOR) · Dash boyaması kapalı (ONAY BEKLİYOR) · Elle asılıp çıkma · İlk düşman (SEÇİM BEKLİYOR) · Engele tutunma (eski hâli) · Küçük düzeltmeler · Ağır vuruş · Darbe ve ölüm · Havada ve aşağı vuruş · aynısı (kareler) · İkinci vuruş · en altta sabit "Bütün hareketler".
+Bölüm sırası: Parry: sert olan seçildi · Yere çakıştan kalkış (OYUNDA) · Dash boyaması kapalı (OYUNDA) · Elle asılıp çıkma · İlk düşman (seçildi: Körmös) · Engele tutunma (eski hâli) · Küçük düzeltmeler · Ağır vuruş · Darbe ve ölüm · Havada ve aşağı vuruş · aynısı (kareler) · İkinci vuruş · en altta sabit "Bütün hareketler".
 
 ## 3. Yeni bölüm ekleme
 1. `date` ile günü doğrula. Görseller çoğunlukla `art_src/character/anim/` içinde (düşman: `art_src/enemies/…/concepts/`). Kopyasını `gorsel/` içine koy, kaynağı değiştirme, yeni görüntü üretme.
@@ -29,10 +29,11 @@ Bölüm sırası: Yere çakıştan kalkış (ONAY BEKLİYOR) · Dash boyaması k
    ```
    - 6. alan: 1 = tam satır, 2 = tam satır ve dokununca gerçek tam boy; boş = yarım satır.
    - 7. alan, kırpma `[x, y, en]`: 16:9 oyun çekiminde karakter telefonda çok küçük kalır; sayfada yalnız bu bölge büyür, dokununca çekimin bütünü ortadan açılır. Dosya değişmez. Karakterin HER karede bölgede kaldığını ölç.
+   - Dosya `.mp4` ise kendiliğinden oynatıcı çıkar (ses kendiliğinden çalmaz, büyütme yok, kırpma uygulanmaz). Sınır: dosya 32 MB, tek güncelleme 64 MB.
    - Görsel yerine `liste:['…']` olabilir. Metinde kesme işareti `’` olsun; düz `'` JS dizgisini kapatır.
    - Yeni bölüm eskisini geçersiz kılıyorsa eski başlığa "(eski hâli)" ekle, çelişen notu Şef'e bildir.
 4. Yerelde dene: bu klasörde arka planda `python -m http.server 8793 --bind 127.0.0.1`; uygulama içi tarayıcıda 375 px ve 1280x900. Bak: yatay taşma yok (`scrollWidth` 375), her görsel doğru ölçüyle yükleniyor, başlık sırası doğru, konsol temiz, dokununca büyüyor. Sonra sunucuyu kapat.
-5. Güncelle: `get_artifact` ile canlı sürümü al; kendi son sürümünse `publish_files` (slug, `base_version`, yalnız değişen dosyalar; `as`: `index.html`, `gorsel/…`). `remove`, `mode: replace`, `title` verme. Başka sürüm çıkarsa önce oku, üstüne yazma.
+5. Güncelle: `get_artifact` ile canlı sürümü al; kendi son sürümünse `publish_files` (slug, `base_version`, yalnız değişen dosyalar; `as`: `index.html`, `gorsel/…`). `mode: replace`, `title` verme; `remove` yalnız Şef adını verdiği dosyayı kaldırmanı isterse. Başka sürüm çıkarsa önce oku, üstüne yazma.
 6. `list_files` ile sha256'ları yereldeki `sha256sum` ile karşılaştır. `read` hâlâ `owner` olmalı; erişim ayarına hiç dokunma.
 7. Şef'e tek satır rapor ver, dur. "Yayınladım" deme, "güncelledim" de.
 
@@ -45,7 +46,9 @@ Bölüm sırası: Yere çakıştan kalkış (ONAY BEKLİYOR) · Dash boyaması k
 
 ## 5. Pürüzler ve hatalar
 - Canlı sayfa hiç açılıp görülmedi (uygulama içi tarayıcıda claude.ai oturumu yok); gerçek telefonda da denenmedi.
-- Kalkış ve dash bölümleri "ONAY BEKLİYOR" diyor, oysa 19 Aralık 17:59'da `769e8c3` ile commit'lendi. Onaylandıysa başlık güncellenmeli: Şef'e sor.
+- Parry videoları (10'ar MB) yalnız yerelde, masaüstü tarayıcısında yüklendi; telefonda ve canlı sayfada oynatılıp ses dinlenmedi. Açılmazsa üstteki iki GIF yeterli.
+- Parry bölümünde "şimdiki", seçimden önceki hâl demek (yazı görüntünün içinde). Sert seçildi, 20 Aralık'ta yalnız test odasında; oyuna girince not güncellenmeli.
+- "İlk düşman" resmi A, B, C seçeneklerini gösterir; notu, seçilen Körmös'ün son görünüşünün sonradan değiştiğini söyler.
 - "Havada vuruş OYUNDA" notu "ayağa kalkış karesi yok", "Darbe alma" notu "karakter yanıp sönüyor" diyor; ikisi de o günün çekimi için doğru, sonra düzeldi.
 - Yazı tipleri Google Fonts'tan geliyor, sayfadaki tek dış bağlantı bu; yüklenmezse yedek yazı tipi görünür.
 - Yapılmış hatalar: Şef'in yazdığı 20 Aralık tarihi 19 Aralık'tı (saatten yakalandı); "yarı hız" denen GIF 4 kat yavaştı; kukladaki sayı tek vuruşun değil toplam hasarmış; tutunma kırpması 46 karede karakteri kesiyordu; büyük görünüm eski kaydırma yerinde açılıyordu. Hepsi düzeltildi.

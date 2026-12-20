@@ -1,6 +1,6 @@
 # Körmös yürüyüşü: plan
 
-Durum (19 Aralık 2026): **video üretildi, kısmen kullanılır; sonuç 7. bölümde.** Balta vuruşu ikinci sırada, onayı yok.
+Durum (20 Aralık 2026): **yürüyüş v4 kabul edildi ve oyunda; geçerli not `kormos_yurume_v3_notu.md`.** Balta vuruşu da oyunda. Aşağısı üretimden önceki plan ve ilk sonuçtur, kayıt.
 Önizleme: `kormos_yurume_hazirlik.png`. Betikler: `tools/kormos_yurume.py`, `tools/kormos_yurume_sayfa.py`.
 
 ## 1. Ölçüler

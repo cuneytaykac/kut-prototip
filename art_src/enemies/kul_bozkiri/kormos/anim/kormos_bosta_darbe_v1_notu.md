@@ -1,6 +1,6 @@
 # Körmös: boşta durma ve darbe kareleri v1 (20 Aralık, kredisiz)
 
-Kullanıcı daha görmedi; oyuna bağlı değil. Üreten betik: `tools/kormos_bosta_darbe.py kare gif sayfa fark`. Onaylı dosyalara dokunmaz.
+**Durum (20 Aralık 2026): kullanıcı kabul etti, oyunda (test odası).** Darbe "geriye itilme" olarak kaldı ("bence de bu yakışıyor"). Üreten betik: `tools/kormos_bosta_darbe.py kare gif sayfa fark`. Onaylı dosyalara dokunmaz.
 
 Biçim `gecis_v2.json` ile aynı: tuval 539×411, ayak `zemin_y` 371 (duruşun çizgisi; yürüyüşte 383, vuruşta 617). `bas` ve `gozler` da aynı anlamda. Göz ışığı `*_goz_isik_v1/`; ikisi de saldırı olmadığı için **oyunda yakılmaz.**
 
@@ -18,7 +18,7 @@ Biçim `gecis_v2.json` ile aynı: tuval 539×411, ayak `zemin_y` 371 (duruşun �
 | 2 | 60 ms | Toparlanma |
 | 3 | 60 ms | Duruşa 4 px kala; ardından duruş |
 
-Kod bugün sersemlemede resmi 8 derece yatırıyor; bu kareler bağlanınca o yatış kalkmalı, yoksa iki kat yatar.
+Kareler bağlanırken koddaki eski yatırma kaldırıldı. Oyundaki kullanım: `design/kod/DEVIR.md`.
 
 ## Yöntem
 
@@ -27,6 +27,5 @@ Figür parça parça değil, tek parça hâlinde yumuşak eğildi; altta boşluk
 ## Bilinen kusurlar
 
 - Darbede 1 ve 2, video kaynaklı olduğu için v6'dan biraz yumuşak ve zinciri daha ince. Vuruşta da aynı fark var.
-- Kollar gövdeden bağımsız açılmıyor, iki el de sapta kalıyor: "savrulma" değil "geriye itilme" okunur. Daha büyük savrulma için video gerekir.
+- Kollar gövdeden bağımsız açılmıyor, iki el de sapta kalıyor: "savrulma" değil "geriye itilme" okunur. Böyle kabul edildi; daha büyük savrulma video ister.
 - Yüz ifadesi ve başın açısı değişmez.
-- Oyunda denenmedi.
