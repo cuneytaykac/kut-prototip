@@ -1,0 +1,37 @@
+KARAKTER: açıklık (L*, 0-100) figür / arkası / fark ; kenar: siluet kenarının açıklık ya da renk farkı 15 üstü olan payı
+  h1       çırak   L   29 /   47 / fark   18 | kenar: açıklık  55%, renkle birlikte  91%
+  h1       Körmös  L   37 /   50 / fark   13 | kenar: açıklık  63%, renkle birlikte  88%
+  h1       domuz   L   32 /   45 / fark   13 | kenar: açıklık  67%, renkle birlikte  89%
+  h2       çırak   L   30 /   61 / fark   30 | kenar: açıklık  79%, renkle birlikte  96%
+  h2       Körmös  L   38 /   57 / fark   19 | kenar: açıklık  67%, renkle birlikte  83%
+  h2       domuz   L   33 /   56 / fark   23 | kenar: açıklık  76%, renkle birlikte  84%
+  orman    çırak   L   30 /   51 / fark   21 | kenar: açıklık  73%, renkle birlikte  98%
+  irmak    çırak   L   31 /   64 / fark   34 | kenar: açıklık  87%, renkle birlikte  99%
+  yurt_bal çırak   L   31 /   51 / fark   20 | kenar: açıklık  61%, renkle birlikte  71%
+  yurt_mor çırak   L   30 /   49 / fark   19 | kenar: açıklık  60%, renkle birlikte  99%
+  saray    çırak   L   29 /   46 / fark   17 | kenar: açıklık  62%, renkle birlikte  88%
+KARE ORTALAMASI: açıklık, doygunluk, ton açısı, sıcaklık (artı sıcak, eksi soğuk)
+  h1        açıklık   41  doygunluk   27  ton  331  sıcaklık   +2
+  h2        açıklık   59  doygunluk   18  ton  106  sıcaklık   +8
+  orman     açıklık   47  doygunluk   17  ton  140  sıcaklık   +1
+  irmak     açıklık   52  doygunluk   20  ton  282  sıcaklık  -14
+  yurt_bal  açıklık   59  doygunluk   26  ton   71  sıcaklık  +22
+  yurt_mor  açıklık   52  doygunluk   32  ton  321  sıcaklık   -2
+  saray     açıklık   36  doygunluk   27  ton    6  sıcaklık  +15
+KOMŞULAR (eşik: ton 30 derece, açıklık 8, doygunluk 8, sıcaklık 12)
+  A h1       -orman     ton 169+ açıklık 6- doygunluk 10+ sıcaklık 1- | ayrılan 2
+  A orman    -irmak     ton 142+ açıklık 5- doygunluk 3- sıcaklık 15+ | ayrılan 2
+  A irmak    -yurt_bal  ton 149+ açıklık 6- doygunluk 5- sıcaklık 36+ | ayrılan 2
+  A yurt_bal -saray     ton 65+ açıklık 22+ doygunluk 2- sıcaklık 7- | ayrılan 2
+  B h2       -orman     ton 34+ açıklık 12+ doygunluk 1- sıcaklık 6- | ayrılan 2
+  B orman    -irmak     ton 142+ açıklık 5- doygunluk 3- sıcaklık 15+ | ayrılan 2
+  B irmak    -yurt_mor  ton 39+ açıklık 0- doygunluk 12+ sıcaklık 12- | ayrılan 2
+  B yurt_mor -saray     ton 45+ açıklık 16+ doygunluk 5- sıcaklık 17+ | ayrılan 3
+LEKELER: açıklık farkı / toplam renk farkı
+  h1        o.ateş 27/78 o.şimşek 51/96 o.buz 45/54 o.saldırı 25/57 g.ateş 32/95 g.şimşek 52/111 g.buz 46/58 g.saldırı 31/66
+  h2        o.ateş 12/54 o.şimşek 41/73 o.buz 35/52 o.saldırı 13/55 g.ateş 4/64 g.şimşek 24/60 g.buz 19/47 g.saldırı 5/44
+  orman     o.ateş 20/78 o.şimşek 39/70 o.buz 27/54 o.saldırı 18/40 g.ateş 39/91 g.şimşek 58/95 g.buz 50/55 g.saldırı 30/44
+  irmak     o.ateş 7/87 o.şimşek 25/89 o.buz 18/25 o.saldırı 5/37 g.ateş 20/104 g.şimşek 39/109 g.buz 31/35 g.saldırı 13/42
+  yurt_bal  o.ateş 23/60 o.şimşek 38/68 o.buz 44/62 o.saldırı 28/63 g.ateş 4/47 g.şimşek 15/42 g.buz 10/60 g.saldırı 6/61
+  yurt_mor  o.ateş 23/92 o.şimşek 39/104 o.buz 45/56 o.saldırı 28/65 g.ateş 5/83 g.şimşek 25/97 g.buz 19/43 g.saldırı 3/60
+  saray     o.ateş 23/67 o.şimşek 31/72 o.buz 25/62 o.saldırı 25/61 g.ateş 37/73 g.şimşek 56/96 g.buz 51/72 g.saldırı 37/78
