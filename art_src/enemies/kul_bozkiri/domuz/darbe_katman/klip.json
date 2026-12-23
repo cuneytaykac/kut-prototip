@@ -1,0 +1,26 @@
+{
+ "ad": "darbe",
+ "kare": 4,
+ "sure_ms": [
+  60,
+  80,
+  80,
+  80
+ ],
+ "dongu": false,
+ "kok": [
+  214,
+  311
+ ],
+ "katman": [
+  "uzak_bacak",
+  "kuyruk",
+  "govde",
+  "yele",
+  "diken",
+  "tasma",
+  "bas",
+  "demir",
+  "dis"
+ ]
+}

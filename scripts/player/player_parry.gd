@@ -137,7 +137,8 @@ func try_parry(hit: HitData) -> bool:
 	_target.parried(_player, _feel)
 	_player.velocity.x = -_player.facing * ParrySettings.launch_speed(_feel.slide, _player.movement.ground_decel)
 	_sliding = true
-	clashed.emit(_player.global_position + Vector2(_feel.contact.x * _player.facing, _feel.contact.y), _player.facing, _feel)
+	var contact := _target.stats.parry_contact if _target.stats.parry_contact else _feel.contact
+	clashed.emit(_player.global_position + Vector2(contact.x * _player.facing, contact.y), _player.facing, _feel)
 	if not frozen:
 		_freeze()
 	return true

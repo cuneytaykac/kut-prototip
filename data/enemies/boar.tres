@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="BoarStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boar_stats.gd" id="1_stats"]
+[ext_resource type="Script" path="res://scripts/data/parry_settings.gd" id="2_feel"]
+
+[sub_resource type="Resource" id="Feel_break"]
+script = ExtResource("2_feel")
+shake = 5.0
+shake_time = 0.16
+grain_count = 44
+streak_count = 16
+spark_speed = Vector2(90, 420)
+spark_lifetime = Vector2(0.16, 0.42)
+spark_spread = 115.0
+flash_radius = 13.0
+flash_time = 0.12
+
+[resource]
+script = ExtResource("1_stats")
+walk_speed = 35.0
+sight_range = 180.0
+attack_cooldown = 0.3
+retreat_range = 110.0
+charge_range = 60.0
+crowded_time = 0.0
+paw_time = 0.55
+hold_time = 0.15
+run_speed = 380.0
+run_time = 0.8
+overrun = 20.0
+skid_time = 0.25
+pant_time = 1.1
+crash_time = 1.6
+damage = 1
+hit_front = 24.0
+hit_back = 4.0
+hit_height = 26.0
+broken_bonus = 1
+break_push = 12.0
+break_feel = SubResource("Feel_break")
+shard_range = 70.0
+shard_damage = 1
+shard_knockback = 240.0
+light_push = 3.0
+crush_push = 8.0
+stagger_time = 0.4
+push_friction = 480.0
+clash_gap = 34.0
+max_hp = 8
+spark_drop = 5
+knockback_mult = 0.0
+uses_gravity = true
+gravity = 900.0
+parry_contact = Vector2(14, -33)
+is_corruption_creature = false

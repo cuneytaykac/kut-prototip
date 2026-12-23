@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="SheetClips" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/sheet_clips.gd" id="sheet"]
+[ext_resource type="Script" path="res://scripts/data/timed_clip.gd" id="timed"]
+[ext_resource type="Script" path="res://scripts/data/walk_cycle.gd" id="cycle"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("timed")
+durations = PackedFloat32Array(0.225, 0.225, 0.225, 0.225, 0.225, 0.225, 0.225, 0.225)
+
+[sub_resource type="Resource" id="walk"]
+script = ExtResource("cycle")
+distance = 16.0
+frame_count = 16
+start_frame = 15
+
+[sub_resource type="Resource" id="windup"]
+script = ExtResource("timed")
+durations = PackedFloat32Array(0.06, 0.06, 0.06, 0.07, 0.07, 0.07, 0.08, 0.08)
+
+[sub_resource type="Resource" id="hold"]
+script = ExtResource("timed")
+durations = PackedFloat32Array(0.15)
+
+[sub_resource type="Resource" id="launch"]
+script = ExtResource("timed")
+durations = PackedFloat32Array(0.035, 0.035, 0.035)
+
+[sub_resource type="Resource" id="run"]
+script = ExtResource("cycle")
+distance = 96.0
+frame_count = 8
+
+[sub_resource type="Resource" id="skid"]
+script = ExtResource("timed")
+durations = PackedFloat32Array(0.16, 0.09)
+
+[sub_resource type="Resource" id="pant"]
+script = ExtResource("timed")
+durations = PackedFloat32Array(0.08, 0.08, 0.08, 0.08, 0.08, 0.08)
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("timed")
+durations = PackedFloat32Array(0.06, 0.08, 0.08, 0.08)
+
+[sub_resource type="Resource" id="rear"]
+script = ExtResource("timed")
+durations = PackedFloat32Array(0.09, 0.07, 0.07)
+
+[sub_resource type="Resource" id="stun"]
+script = ExtResource("timed")
+durations = PackedFloat32Array(0.087, 0.087, 0.087, 0.087, 0.087, 0.087, 0.087, 0.087)
+
+[resource]
+script = ExtResource("sheet")
+first = Dictionary[StringName, int]({&"idle": 0, &"walk": 8, &"windup": 24, &"hold": 32, &"launch": 33, &"run": 36, &"skid": 44, &"pant": 46, &"hurt": 52, &"rear": 56, &"stun": 59})
+timed = Dictionary[StringName, ExtResource("timed")]({&"idle": SubResource("idle"), &"windup": SubResource("windup"), &"hold": SubResource("hold"), &"launch": SubResource("launch"), &"skid": SubResource("skid"), &"pant": SubResource("pant"), &"hurt": SubResource("hurt"), &"rear": SubResource("rear"), &"stun": SubResource("stun")})
+cycles = Dictionary[StringName, ExtResource("cycle")]({&"walk": SubResource("walk"), &"run": SubResource("run")})
+eyes = Dictionary[int, Vector2]({32: Vector2(-107.4, -81.2), 33: Vector2(-113.9, -108.9), 34: Vector2(-135.4, -137.0), 35: Vector2(-136.6, -136.1), 36: Vector2(-141.5, -128.5), 37: Vector2(-139.6, -124.0), 38: Vector2(-136.6, -121.1), 39: Vector2(-134.7, -123.3), 40: Vector2(-134.8, -123.3), 41: Vector2(-138.0, -128.7), 42: Vector2(-140.8, -129.6), 43: Vector2(-141.5, -127.9)})
+faces = PackedVector2Array(62, 170, 62, 170, 62, 171, 62, 173, 62, 174, 62, 174, 62, 173, 62, 171, 63, 165, 63, 164, 63, 165, 62, 161, 62, 162, 62, 164, 62, 168, 63, 166, 63, 163, 62, 161, 61, 164, 60, 167, 63, 169, 63, 169, 63, 169, 63, 169, 60, 168, 64, 203, 64, 203, 68, 206, 69, 206, 68, 206, 68, 205, 69, 205, 69, 205, 65, 178, 41, 149, 39, 151, 35, 160, 36, 166, 40, 169, 42, 164, 42, 167, 39, 161, 35, 161, 34, 162, 65, 178, 60, 168, 63, 183, 63, 185, 63, 187, 64, 187, 63, 186, 62, 184, 71, 159, 73, 168, 69, 176, 64, 173, 90, 41, 62, 84, 43, 128, 62, 175, 58, 177, 57, 185, 60, 188, 63, 188, 67, 185, 68, 179, 66, 174)

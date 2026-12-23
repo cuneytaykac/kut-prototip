@@ -14,3 +14,4 @@ hitbox_offset = Vector2(5, -8)
 lunge = 0.0
 knockback = 220.0
 heavy = true
+crushing = true

@@ -1,0 +1,120 @@
+{
+ "tuval": [
+  560,
+  368
+ ],
+ "kok": [
+  278,
+  359
+ ],
+ "bakis": "sol",
+ "klip": {
+  "bosta": {
+   "kare": 8,
+   "sure_ms": [
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225,
+    225
+   ],
+   "yol_birim": null
+  },
+  "yurume": {
+   "kare": 16,
+   "sure_ms": null,
+   "yol_birim": 16.0
+  },
+  "hazirlik": {
+   "kare": 8,
+   "sure_ms": [
+    60,
+    60,
+    60,
+    70,
+    70,
+    70,
+    80,
+    80
+   ],
+   "yol_birim": null
+  },
+  "bekle": {
+   "kare": 1,
+   "sure_ms": [
+    150
+   ],
+   "yol_birim": null
+  },
+  "firlama": {
+   "kare": 3,
+   "sure_ms": [
+    35,
+    35,
+    35
+   ],
+   "yol_birim": null
+  },
+  "kosu": {
+   "kare": 8,
+   "sure_ms": null,
+   "yol_birim": 96.0
+  },
+  "durus": {
+   "kare": 2,
+   "sure_ms": [
+    160,
+    90
+   ],
+   "yol_birim": null
+  },
+  "soluk": {
+   "kare": 6,
+   "sure_ms": [
+    80,
+    80,
+    80,
+    80,
+    80,
+    80
+   ],
+   "yol_birim": null
+  },
+  "darbe": {
+   "kare": 4,
+   "sure_ms": [
+    60,
+    80,
+    80,
+    80
+   ],
+   "yol_birim": null
+  },
+  "sahlan": {
+   "kare": 3,
+   "sure_ms": [
+    90,
+    70,
+    70
+   ],
+   "yol_birim": null
+  },
+  "sersem": {
+   "kare": 8,
+   "sure_ms": [
+    87,
+    87,
+    87,
+    87,
+    87,
+    87,
+    87,
+    87
+   ],
+   "yol_birim": null
+  }
+ }
+}

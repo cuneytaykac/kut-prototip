@@ -8,4 +8,5 @@ extends Resource
 @export var uses_gravity: bool = true
 @export var gravity: float = 900.0
 @export var parry_feel: ParrySettings     ## Vuruşu karşılanınca çarpmanın ağırlığı. Boşsa PlayerParry.settings: sert; hafif istenirse data/player_parry.tres
+@export var parry_contact: Vector2        ## Karşılanınca silahların değdiği yer, çırağın ayağına göre (bakılan yönde). Sıfırsa ParrySettings.contact
 @export var is_corruption_creature: bool = false  ## Çatlak Kıran bu yaratıklara +1 hasar verir
