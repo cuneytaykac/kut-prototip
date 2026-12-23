@@ -5,8 +5,6 @@ description: "Kut'ta oyuncu ya da düşman için yeni hareket veya duruş üreti
 
 # Kut: karakter hareketi üretme
 
-> Sanat yönü 2D pixel art; `kut-prototip` skill'indeki "3D modellerden üretilen pixel art" satırı geçersiz.
-
 **Düşman hareketi yapıyorsan önce 8. bölümü oku:** orada bazı kurallar çıraktan farklı (kredisiz yol, baş değiştirme, tek parça kare).
 
 Betik adları, komutlar, fiyat tablosu ve istem parçaları: [kaynaklar.md](kaynaklar.md). Güncel durum ve kusurlar: `art_src/character/anim/DEVIR.md`.
@@ -147,5 +145,5 @@ Sıra: yerel taslak (kredisiz) → kullanıcı onayı → temiz gövde → yür�
 - **Göz ışığı** ayrı katmandır; yalnız saldırı hazırlığında yanar.
 - Videodan gelen kareler onaylı görünüşle yan yana konup düzeltilir: renk, zincir, kuşak ve balta ağzı videoda kayar.
 - **Hamle sayısı:** sıradan düşmana tek hamle. Yeni hamle önerme; çeşitlilik başka düşmanlardan gelir.
-- **Görünüş:** düşman heybetli savaşçıdır, acınası değil. Soğuk renk; sıcak renk yalnız çırağın ve Töz'ün. Referans resimde istenmeyen parça varsa model onu kopyalar: önce yerelde sil.
+- **Görünüş:** düşman heybetli savaşçıdır, acınası değil. Soğuk renk; sıcak renk yalnız çırağın. Referans resimde istenmeyen parça varsa model onu kopyalar: önce yerelde sil.
 - Zorluk sayıları (hız, bekleme, aralık) kod oturumunun; kullanıcı oynayarak karar verir.

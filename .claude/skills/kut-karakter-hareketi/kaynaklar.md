@@ -1,12 +1,12 @@
 # Kaynaklar: fiyatlar, istem parçaları, betikler
 
-20 Aralık 2026'daki hâl; kalan kredi 1.874, yenilenme 17 Ocak 2027. Fiyat ve düğümler değişebilir; üretimden önce doğrula.
+20 Aralık 2026'daki hâl; kalan kredi 121.134 (hesap yükseltildi), yenilenme 20 Ocak 2027. Fiyat ve düğümler değişebilir; üretimden önce doğrula.
 
 ## Fiyatlar (ödenen)
 
 | Model | Ayar | Kredi |
 |---|---|---|
-| Seedream 5 Lite | 2K ya da 3K, 1 görsel | 106 (indirimli hak sürdükçe, son okumada 17; sonra liste fiyatı 212) |
+| Seedream 5 Lite | 2K ya da 3K, 1 görsel | 106 (indirimli hak sürdükçe, son okumada 16; sonra liste fiyatı 212) |
 | Seedance 2.0 Mini | 480p, 1:1, 4 sn | 1.629 |
 | Seedance 2.0 Mini | 480p, 9:16, 4 sn | 1.706 |
 | Seedance 2.0 Mini | 480p, 1:1, 5 sn | 2.036 |

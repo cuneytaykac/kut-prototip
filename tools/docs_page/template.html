@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Kut belgeleri</title>
+<meta name="claude:search" content="Kut oyununun tasarım belgeleri tek sayfada: kavram sözlüğü, oynanış tasarımı, senaryo, yol haritası ve kararlar. Üstteki sekmelerden belge seçilir, arama kutusu bütün belgelerde arar. Oyun tasarım belgesi, GDD, sözlük.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;1,400&family=Grenze:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1618);--ink:light-dark(#1c181a,#ece5e3);--soft:light-dark(#5d5558,#b3a8a8);--line:light-dark(#d9d3d3,#443b3e);--iron:light-dark(#2f3b42,#33424b);--ember:light-dark(#b8321a,#b8361e);--link:light-dark(#a82b14,#ff9a7d);--wash:light-dark(#f3f0f0,#262023)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Alegreya Sans","Segoe UI",sans-serif;overflow-x:clip}
+header{background:var(--iron);color:#fff;position:sticky;top:0;z-index:2}
+nav{display:flex;overflow-x:auto;max-width:1120px;margin:auto;padding-inline:8px}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 14px;min-height:48px;border-bottom:4px solid transparent}
+nav a[aria-current]{border-color:#ff7a55;font-weight:700}
+main,footer{max-width:1120px;margin:auto;padding:20px max(16px,3vw)}
+input{font:inherit;font-size:17px;width:100%;max-width:520px;height:46px;padding:0 14px;color:inherit;background:var(--wash);border:1px solid var(--line);border-radius:6px}
+:focus-visible{outline:3px solid #ff7a55;outline-offset:2px}
+h1,h2,h3{font-family:Grenze,Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px);margin:24px 0 16px}h2{font-size:31px;margin:48px 0 12px}h3{font-size:24px;margin:32px 0 8px}
+p,li,blockquote{max-width:72ch}ul,ol{padding-left:22px}li{margin:6px 0}
+a{color:var(--link)}code{overflow-wrap:anywhere;font-size:.86em;background:var(--wash);padding:1px 4px;border-radius:3px}
+blockquote{margin:16px 0;padding:12px 16px;background:var(--wash)}hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+.scroll{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:start;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}th{color:var(--soft)}
+.fate{display:grid;grid-template-columns:1fr 1fr;margin:0 0 24px;color:#fff}
+.fate section{padding:22px clamp(14px,3vw,32px) 26px}.stay{background:var(--iron)}.go{background:var(--ember)}
+.fate h2{margin:0 0 10px;font-size:clamp(24px,4vw,34px)}.fate ul{list-style:none;padding:0;margin:0;font-size:clamp(17px,2.4vw,21px)}.fate li{margin:4px 0}
+.toc summary{cursor:pointer;padding:11px 0;font-weight:700}.toc ul{list-style:none;padding:0;columns:300px}.toc li{margin:0;break-inside:avoid}.toc a{display:block;padding:7px 0}.toc .l3 a{padding-left:18px}
+mark{border-radius:3px;padding:1px 7px;font-size:14px;color:#fff;background:#6b6165}mark.ok{background:var(--iron)}mark.on{background:var(--ember)}
+#hits{list-style:none;padding:0;margin:8px 0}#hits:empty{display:none}#hits button{font:inherit;text-align:start;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;cursor:pointer}#hits b{color:var(--link)}#hits span{display:block;color:var(--soft)}
+footer{color:var(--soft);border-top:1px solid var(--line);margin-top:40px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td:first-child{font-size:18px;font-weight:700}.stack td+td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}.stack td:empty{display:none}}
+</style></head><body>
+<header><nav aria-label="Belgeler">{{NAV}}</nav></header>
+<main><input id="ara" type="search" placeholder="Belgelerde ara: kıvılcım, boss, parry" aria-label="Belgelerde ara"><ul id="hits" aria-live="polite"></ul>
+{{MAIN}}</main>
+<footer>Bilgisayardaki belgelerin {{DATE}} tarihli kopyası. Belgeler değişince bu sayfa ayrıca yenilenir.</footer>
+<script>{
+const views=[...document.querySelectorAll('article')],box=document.getElementById('ara'),hits=document.getElementById('hits');
+const low=s=>s.toLocaleLowerCase('tr');
+const show=(k,to)=>{const v=document.getElementById('v-'+k)||views[0];
+ for(const a of views){a.hidden=a!==v;const t=document.getElementById('tab-'+a.id.slice(2));a===v?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current')}
+ if(to)to.scrollIntoView();else scrollTo(0,0)};
+const route=()=>show(location.hash.slice(1));
+let jump=null;
+const go=(k,el)=>{if(location.hash.slice(1)===k)show(k,el);else{jump=el;location.hash=k}};
+addEventListener('hashchange',()=>{const j=jump;jump=null;show(location.hash.slice(1),j)});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-jump]');if(a){e.preventDefault();go(a.hash.slice(1),document.getElementById(a.dataset.jump))}});
+const rows=views.flatMap(v=>[...v.querySelectorAll('h2,h3,p,li,tr,blockquote')].filter(e=>!e.closest('.toc,.fate,thead')&&!e.querySelector('li')).map(el=>({el,k:v.id.slice(2),t:el.innerText||el.textContent})));
+for(const r of rows){r.t=r.el.textContent.replace(/\s+/g,' ').trim();if(r.el.tagName==='TR')r.t=[...r.el.cells].map(c=>c.textContent.trim()).join(' · ');r.l=low(r.t)}
+box.addEventListener('input',()=>{const q=low(box.value.trim());hits.replaceChildren();if(q.length<2)return;
+ const f=rows.filter(r=>r.l.includes(q)).sort((a,b)=>b.l.startsWith(q)-a.l.startsWith(q)).slice(0,20);
+ for(const r of f){const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span'),i=Math.max(0,r.l.indexOf(q)-50);
+  n.textContent=document.getElementById('tab-'+r.k).textContent;s.textContent=(i?'…':'')+r.t.slice(i,i+170)+(r.t.length>i+170?'…':'');b.append(n,s);b.onclick=()=>{box.value='';hits.replaceChildren();go(r.k,r.el)};li.append(b);hits.append(li)}
+ if(!f.length){const li=document.createElement('li');li.textContent='Bulunamadı.';hits.append(li)}});
+route();
+}</script></body></html>

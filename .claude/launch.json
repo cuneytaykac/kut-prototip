@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sohbet-panosu",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/sohbet_panosu/sunucu.mjs"],
+      "port": 4870
+    }
+  ]
+}

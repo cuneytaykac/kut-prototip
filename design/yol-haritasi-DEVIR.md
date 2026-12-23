@@ -1,4 +1,4 @@
-# Devir notu: yol haritası sohbeti (20 Aralık 2026)
+# Devir notu: yol haritası sohbeti (22 Aralık 2026)
 
 Yarın yalnız bunu okuyup devam et. Önce `design/yol-haritasi.md` dosyasını aç.
 
@@ -28,13 +28,16 @@ Yarın yalnız bunu okuyup devam et. Önce `design/yol-haritasi.md` dosyasını 
 - Oyun küçültülmez: "oyunun çıkış süresi uzasın hiç önemli değil". Oynanış hikâyeden önce gelir.
 - "akıcılık önemli bu arada"; "kalkan olmasın ya, vazgeçtim"; "kontrol etmeden alma".
 - Üretimde durağan görsel Seedream, akan hareket video; her onayda model adı ve bedel yazılır.
+- 21 Aralık: Damga **kalıcı**, üç yuva, 9 Damga, "yalnız ocakta" değişir (22 Aralık'ta genişledi: her ateşte, aşağıda) ("damgalar kalıcı olabilir ve oyuncu bunu isterse değiştirebilir"; "yere çakışa bir şey koyma şimdilik, bunlar şimdilik yeterli"); Totem kalıyor, koşuluk ("totemler olsun bence, o oynanışa rastgelelik katan güzel bir detay"); Töz kalktı ("Tözü kaldırabiliriz çok benzer aynen"); harita her koşuda değişir ("harita sabit olmayacak, oyunun çeşitliliği önemli").
+- 22 Aralık: önce Kül Bozkırı bitecek, öteki bölgeler sonra. Ateş kuralı ("Evet, kesinleşsin"): Damga ve ustalık her ateşte, silah yalnız evde, Totem evde bedava, ara ocakta kıvılcımla. Ustalık 5 seviye, demirle, kalıcı ("bu güzel"). Bir koşuda en çok üç Totem ("Üç olsun"). Ocak menü değil ("Evet, bu olsun"), görünüşü beklemede.
 - Kalan kararlar belgenin Kesinleşenler tablosunda.
 
 ## 5. Açık uyarılar
-- **Kredi:** kalan 1.874, yenilenme 17 Ocak 2027. Bir video yaklaşık 1.631, yani pratikte tek video. Kalan düşmanlarda önce kredisiz yol denenir (Körmös'ün boşta durması, darbesi ve ölümü böyle yapıldı).
-- **Körmös bitti** (3e77963, 5e9e812), ama yalnız test odasında; ana oyunun odalarında yok. Tek vuruşla kalır ("şimdilik tek vurus kalsın").
-- **Kül Domuzu bekliyor:** kullanıcı "Şimdi değil" dedi; kendisi açmadan başlatılmaz.
-- **Konuşulacak:** Damga ve parry. Parry olacak, konuşması sonraya bırakıldı.
-- **Sıradaki işler öneridir,** kullanıcı sırayı onaylamadı.
-- **Tasarım belgeleri:** `tasarim.md` ve `kararlar.md` 19 Aralık kararlarına göre güncel (ısı rafta, parry var); belgenin başındaki uyarı kaldırıldı.
-- **Commit:** 19 Aralık'ın belge değişiklikleri commit'li (5e9e812). 20 Aralık'ın bu iki dosyadaki güncellemesi bu not yazılırken commit edilmemişti; `git status` ile bak.
+- **Belgenin düzeni (22 Aralık):** "Şu an neredeyiz"in altında iki liste var: onaylı "Bitenler ve sürenler", Şef'in önerisi "Kül Bozkırı'nda kalan". Ayrı tut.
+- **Kaynak:** 22 Aralık kararları `oynanis/kararlar.md` 13–16. kararda. Oynanış o dosyaları düzeltirken yol haritası yalnız okur.
+- **Kredi:** 121.134 (kullanıcı 20 Aralık'ta yükseltti), yenilenme 20 Ocak 2027. Bir video yaklaşık 1.631. "yine idareli kullanacağız": her üretim ayrı sorulur, önce kredisiz yol denenir.
+- **Commit'siz işler:** Kül Domuzu, kombo zinciri, yeni ağır vuruş, iki yeni Totem (test odası). `git status` ile bak.
+- **Bekleyenler:** Okçu Körmös'ün resmi (ElevenLabs arızası); ocağın görünüşü (önce Kül Bozkırı'nın görünüşü).
+- **Sonra konuşulacak:** güç odası ve kapalı odalar (kullanıcının fikri, karar değil).
+- **Harita:** başlangıç, ara ocak ve boss odasının sabit kalması çelişki değil; aradaki odalar değişir.
+- **Commit:** bu iki dosyanın 21–22 Aralık güncellemesi commit edilmedi.

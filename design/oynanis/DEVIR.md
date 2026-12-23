@@ -1,4 +1,4 @@
-# Devir notu: oynanış tasarımı (19 Aralık 2026)
+# Devir notu: oynanış tasarımı (22 Aralık 2026)
 
 Bu sohbet temizlendikten sonra yalnız bu notla devam edilebilsin diye yazıldı. Ayrıntı belgelerde; burada yalnız yol gösterilir.
 
@@ -13,8 +13,10 @@ Bu sohbet temizlendikten sonra yalnız bu notla devam edilebilsin diye yazıldı
 
 | Dosya | Ne |
 |---|---|
-| `design/oynanis/tasarim.md` | Oynanış tasarımı, 4. sürüm. Dövüş tarifi 8. bölümde; ısı Ek A'da, eski fikirler Ek B'de |
+| `design/oynanis/tasarim.md` | Oynanış tasarımı, 8. sürüm. Başında Kavramlar sözlüğü (kullanıcı "ben tekrar sormayayım" diye istedi; düzen değişince güncelle). Dövüş tarifi 8. bölümde; ısı Ek A'da, eski fikirler Ek B'de |
 | `design/oynanis/kararlar.md` | Kararlar, kullanıcının sözleri, geri alınanlar (GEÇERSİZ işaretli), açıklar |
+| `design/oynanis/damga-hareket-arastirma.md` | Her harekete ayrı Damga araştırması; öneri, onaysız |
+| `damga-fikirleri.md`, `kombo-fikirleri.md`, `totem-fikirleri.md` | 22 Aralık araştırmaları. Damga listesi onaysız; zincir ve üç Totem kararlar.md, 14. kararda |
 | `design/story/senaryo.md` | Geçerli tek hikâye. `story/eski/` yalnız geçmiş |
 | `design/story/dusman-gorunus-kul-bozkiri.md` | Körmös ve Kül Domuzu'nun görünüşü |
 | `design/acik-konular/` | Karar bekleyen konular (OKU.md liste, kurt.md araştırma) |
@@ -46,7 +48,7 @@ Bu sohbet temizlendikten sonra yalnız bu notla devam edilebilsin diye yazıldı
 **19 Aralık**
 - Isı (ısıt, döv, su ver) rafta.
 - Silahlar küçük: silaha özel olan yalnız yerdeki kombo ve ağır vuruş.
-- Damga harekete takılır: kombo, ağır vuruş, dash, yere çakış. Aynı boydan ikisi güçlenir, farklı boylar birleşir.
+- Damga harekete takılır (yuvalar 21 Aralık'ta üçe indi, aşağıda). Aynı boydan ikisi güçlenir, farklı boylar birleşir.
 - Boylar: Gün ateş, Gök şimşek, Deniz don.
 - Beş bölge: Kül Bozkırı, Kemik Ormanı, Kara Irmak, Ruhlar Yurdu, Demir Saray. Prototip yalnız ilki.
 - Kadro: Körmös, Kül Domuzu, Kül Kuşu (ad taslak), Okçu Körmös, elit Baş Körmös, boss Aldaçı (yerde başlar, canı yarılanınca havalanır, körmös çağırır).
@@ -55,10 +57,31 @@ Bu sohbet temizlendikten sonra yalnız bu notla devam edilebilsin diye yazıldı
 - **Körmös'ün silahı balta:** görünüş onayı `tasarim.md`'ye işlendi (ölü bozkır savaşçısı, gözleri turkuaz yanar, vurulunca kül püskürür); bu notta "kazma" geçen yerler baltadır, sayılar aynı.
 - Kurt düşman değil. Dash'teki renk boyaması kapalı.
 
-## 5. Öneri kalanlar (19 Aralık, onay yok, oyunda denenmedi)
+**21 Aralık** (kararlar.md, 11. ve 12. karar)
+- Damga üç yuva: kombo, ağır vuruş, dash. İlk sürüm 9 Damga. Yere çakış sonraya. ("Q'ya Damga yok" GEÇERSİZ, 22 Aralık.)
+- **Damga KALICI:** bulununca kalır, her ateşte bedava değişir (16. karar). (Aynı gün önce "ölünce silinir" yazılmıştı; GEÇERSİZ, başlangıç Damgası da.)
+- **Totem koşuluk:** ocakta rastgele üçten biri, ölünce gider. Oyunda 6 tane var.
+- **Töz kalktı.**
+- Harita sabit değil, geriye dönülür. Nasıl kurulacağı açık.
 
-- Prototip hedefi: 3 silah, 3 Töz, 3 boy, 12 Damga.
-- 12 Damganın ve 6 çiftin etkileri; kılıcın 5 dalı; Erlik tekliflerinin içeriği; ekonominin bütün sayıları.
+**22 Aralık** (kararlar.md, 13. karar)
+- **Ustalık:** çırağın seviyesi, 5 basamak, demirle her ateşte, kalıcı, bütün silahlara işler; bölge başına bir, sonraki için boss yenilmeli.
+- Ölünce açılan son bölgenin başından inilir. Düşman yalnız bölgeye göre ve oyuncudan yavaş güçlenir.
+- Damga hasarı ustalıkla büyür, boss da tutuşur. Totem güçlü olmalı. Kıvılcım kalıcı bir şey yükseltmez.
+- Reddedilen: cevher, koşuluk kılıç kademesi, 10 seviye, silah başına seviye.
+- **14. karar:** kombo zinciri ve ağır vuruşun yeni hazırlığı ana oyunda. Denenecek Totemler: Yel Adımı, Örs, en son Kül Sureti; koşuda en çok üç.
+- **15. karar:** ocak menü değil, ışığın bittiği yer; seçimler kılıçla ([ocak-tasarimi.md](ocak-tasarimi.md); yerleşim ve sayılar öneri).
+- **16. karar, ateş kuralı:** Damga ve ustalık üç ateşte de değişir; silah yalnız evde; Totem evde bedava, ara ocakta kıvılcımla. Yoldaki ateşi kılıç yakar, evdeki hep yanar (Şef'in yorumu); kıvılcım yalnız ara ocakta harcanır; ışık güvenli, dışında düşman bekler (denenmedi).
+- Bölge ocağı, bekçi boss ve kül oyması Şef'in seçimi; kullanıcı onayı yok.
+
+## 5. Öneri kalanlar (19–22 Aralık, onay yok, oyunda denenmedi)
+
+- Ustalık sayıları: hasar +%25, düşman canı +%15 (önerimiz %20), fiyat 10 ve 30'ar, seviyeyle gelen dal. İlk deneme: 1. seviye ve üç Totem.
+- Her harekete ayrı Damga (kullanıcının isteği); Ateş, Deprem, Serap, Gök Gürültüsü listesi onaysız.
+- Prototip hedefi: 3 silah, 3 boy, 9 Damga.
+- Damganın kaynağı (güç odası, elit, boss); Totemlerin Damgayla birleşmesi ve eskilerin yenilenmesi; Erlik tekliflerinde Totem; hasar yüzdesi veren Damga olmaması, işaretin kılıçta görünmesi.
+- **Kül Bozkırı'nın akışı (şimdilik; kullanıcı "olabilir" dedi, kesin onay değil):** beş durak, sıra sabit, odalar değişir; tasarim.md, 9. bölüm. Dağın kapısı Demir Saray'a alındı, senaryonun açılışı buna uyduruldu.
+- 9 Damganın ve 6 çiftin etkileri; kılıcın 5 dalı; Erlik tekliflerinin içeriği; ekonominin bütün sayıları.
 - Parry'nin sayıları (tasarim.md, 4. bölüm): 200 ms pencere, 1.900 ms sersemlik, ödül yalnız açıklık. Ayrı tuş (Q) ve sert his KESİN (kullanıcı, 20 Aralık).
 - İşaret rengi: turkuaz = dash geçer ve parry karşılar, mor = ikisi de yetmez.
 - Boss kuralları, Aldaçı'nın hamleleri, düşman kaçış tablosu.
@@ -92,15 +115,19 @@ Sözlerin çoğunu Şef aktardı.
 
 Yanıt bekleyenler:
 1. (Yanıtlandı, 20 Aralık: parry ayrı tuşla, Q, bütün düşmanlarda sert.)
-2. Parry beşinci Damga yuvası olsun mu?
-3. Damgayı yalnız kurtarılan can mı verir, tezgâhta kıvılcımla da alınır mı? Belgede ikisi de var.
+2. Her harekete ayrı Damga: ilk dörtlü ve ateş izinin yeri (parry sorusu 22 Aralık'ta yeniden açıldı).
+3. (Yanıtlandı, 22 Aralık: Damga ve ustalık her ateşte değişir.)
+4. (Yanıtlandı, 22 Aralık: en çok üç.)
+5. Damga demir ister mi, yoksa bulunması yeter mi?
+6. Boss yenilince koşu sonraki bölgeye sürüyor mu?
+7. Düşman canı bölge başına %15 mi, %20 mi?
 
-Ötekiler: Töz'ler, kurdun yeri, ikinci ve üçüncü silah (çekiç aday), ısının geri gelip gelmeyeceği, damganın görünen adı, sondan sonra oyun, Kül Kuşu'nun adı.
+Ötekiler: güç odası (sonra konuşulacak; kararlar.md, Açık), haritanın kurulması, kurdun yeri, ikinci ve üçüncü silah (çekiç aday), ısının geri gelip gelmeyeceği, damganın görünen adı, sondan sonra oyun, Kül Kuşu'nun adı.
 
 ## 8. Sırada
 
-**20 Aralık (Şef'in eki):** Körmös oyunda (yalnız test odası) ve kullanıcı kabul etti: 6 can, 60 birim/sn, hamle arası 200 ms, yalnız balta. Yer süpürme eklenmeyecek ("şimdilik tek vurus kalsın"); dövüş tekdüze gelirse ilk aday o. Parry ve Körmös ana oyunda: Q, sert (kullanıcı seçti). Kül Domuzu bekliyor. Geçerli sayılar `data/enemies/kormos.tres` ve `tasarim.md`.
+**20 Aralık (Şef'in eki):** Körmös oyunda (yalnız test odası) ve kullanıcı kabul etti: 6 can, 60 birim/sn, hamle arası 200 ms, yalnız balta. Yer süpürme eklenmeyecek ("şimdilik tek vurus kalsın"); dövüş tekdüze gelirse ilk aday o. Parry ve Körmös ana oyunda: Q, sert (kullanıcı seçti). Kül Domuzu 21 Aralık'tan beri ana oyunda (ilk Q demirini kırar). Geçerli sayılar `data/enemies/kormos.tres` ve `tasarim.md`.
 
 Verilmiş, yarım kalmış iş yok. Şef'in yeni işini bekle. Yanıtlar gelirse önce `kararlar.md`, sonra `tasarim.md` güncellenir.
 
-Şef'in 19 Aralık akşamı eki (parry, 4 can, tek hamle) üç belgeye de işlendi. `senaryo.md` hâlâ "Savunma: dash ve zıplama" diyor; parry'yi eklemek hikâye oturumunun işi.
+Şef'in 19 Aralık akşamı eki (parry, 4 can, tek hamle) üç belgeye de işlendi. `senaryo.md`'de artık parry de yazıyor.

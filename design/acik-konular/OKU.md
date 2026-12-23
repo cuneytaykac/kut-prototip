@@ -7,7 +7,7 @@
 | Kurt nasıl kullanılacak | Araştırıldı, kullanıcı kararı bekliyor | [kurt.md](kurt.md) |
 | Oyunun adı | Başlık; araştırma başlamadı | – |
 | İkinci silah ne olacak (çekiç aday) | Başlık; araştırma başlamadı | – |
-| Töz'ler ne olacak | Başlık; araştırma başlamadı | – |
+| Töz'ler ne olacak | Kalktı, 21 Aralık | – |
 | Isı (ısıt, döv, su ver): rafta | Başlık; araştırma başlamadı | – |
 | Kemik Ormanı'nın eliti | Başlık; araştırma başlamadı | – |
 | Kül Kuşu'nun adı | Başlık; araştırma başlamadı | – |

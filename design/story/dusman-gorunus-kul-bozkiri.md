@@ -4,7 +4,7 @@
 
 **Ortak fikir:** İkisi de Erlik'indir, soğuk renklidir, yenilince küle dağılır. Kül Domuzu'nu Erlik örsünde dövdü: içi kül, iskeleti kemik, kabuğu kara demir. Körmös dövülmedi; o ölmüş bir bozkır savaşçısı. **Bütün bedenler katı** (kullanıcı kararı); saydam ya da dumanlı beden yok.
 
-**Renk kuralı:** Sıcak renkler çırağın ve yanındakilerindir (Kor, Töz). Düşman soğuktur.
+**Renk kuralı:** Sıcak renkler çırağın ve yanındakilerindir (Kor). Düşman soğuktur.
 
 ## Bütünlük: hepsi tek oyundan görünsün
 
@@ -81,6 +81,8 @@
 
 ### Kara körmös, aru körmös
 
+> **Töz oyundan kalktı (21 Aralık 2026).** Tablonun Töz sütunu artık kullanılmıyor; bölüm kaynak notu olarak duruyor.
+
 Aynı biçimin iki yüzü. Bu bağ yalnız görünüştedir, hikâyede söylenmez.
 
 | | Körmös (düşman) | Töz (yanındaki) |
@@ -96,7 +98,30 @@ Aynı biçimin iki yüzü. Bu bağ yalnız görünüştedir, hikâyede söylenme
 - Uyarlama: Töz'ü aru körmöse eşitlemek. Kaynakta tös bazen ata ruhu [7], bazen aru körmösün koruyucusudur [8]; ikisi tam aynı şey değil.
 - Uydurma: ikisinin görünüşte ortak biçimi, altın ışık.
 
-**Büyüme:** Aynı gövdeye yay takılınca Okçu Körmös, daha iri gövde ve ağır zırhla Baş Körmös olur. İkisinin görünüşü onaylı değil.
+**Büyüme:** Aynı ordudan iki türev: Okçu Körmös ve Baş Körmös (daha iri gövde, ağır zırh). Baş Körmös'ün görünüşü onaylı değil.
+
+**Okçu Körmös, fikir kesin (22 Aralık 2026) [K]:**
+- Sıradan düşman. Baltalıyla aynı ordunun iki askeri gibi durur.
+- Aynı kalanlar: kül grisi ölü ten, aynı yüz ve sarkık bıyık, mavi kuşak, peştamal, sargılı bacaklar, kelepçe ve kopuk zincir, çapraz kayış.
+- Farklı olanlar:
+  - balta yerine kısa ters kıvrımlı bozkır yayı;
+  - miğfer yerine dokulu sivri keçe börk;
+  - omuzluk ve kürk yaka yok;
+  - beden daha ince ve dik;
+  - kaftan ve sadak yok.
+- Oklar omuz başına ve sırtına saplı: 3–4 tane, seyrek, ayrı yönlere bakar, domuzun dikenlerine benzemez. Atacağı oku oradan çeker. Kan yok; çekilen yerden kül dökülür (efekt ayrı).
+- Duruşlar:
+  1. ayakta hazır;
+  2. omzundan ok çekerken;
+  3. diz çökmüş, yay gerili, göz turkuaz. Ok yerden 18–20 birimde, çırağın beli hizasında uçar.
+- v3 düzeltmeleri (kullanıcı onaylı):
+  - beden belirgin ince ve uzun, omuz baltalının en çok %70'i;
+  - börk kenarı yumuşak keçe, iki göz çukuru tam görünür;
+  - ayaklar yakın, bacaklar düz;
+  - yay eli önde aşağıda, boştaki el açık;
+  - kayış kesintisiz.
+- Ok ıslık çalarak gelir: yalnız ses.
+- Taslak ve üretim hazırlığı: `art_src/enemies/kul_bozkiri/okcu_kormos_tasarim.md`. Görünüş henüz üretilmedi.
 
 **En büyük sırıtma riski (ikisi için):** İkisi ayrı ayrı üretilirse kül tonu ve çizgi kalınlığı tutmaz. Körmös artık belli; önerim: domuz üretilirken Körmös v6 ve çırakla yan yana denensin.
 

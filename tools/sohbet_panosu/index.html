@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Sohbet panosu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%232f3b42'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23e8643c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="ocak.css">
+</head>
+<body>
+<header>
+  <h1>Sohbet panosu</h1>
+  <p id="sayim">Kayıtlar okunuyor…</p>
+  <nav>
+    <a href="liste.html">Liste</a>
+  </nav>
+  <p id="baglanti" role="status"></p>
+</header>
+<main id="harita">
+  <div id="sahne">
+    <canvas id="zemin" aria-hidden="true"></canvas>
+    <div id="hale" aria-hidden="true"></div>
+    <svg id="yollar" aria-hidden="true"></svg>
+    <div id="dugumler"></div>
+    <div id="kivilcim" aria-hidden="true"></div>
+  </div>
+</main>
+<aside id="ayrinti" class="levha" aria-label="Seçili sohbetin ayrıntısı"></aside>
+<footer id="alt" aria-label="Senden beklenen ve bugün bitenler" hidden>
+  <canvas id="altzemin" aria-hidden="true"></canvas>
+  <svg id="altyol" aria-hidden="true"></svg>
+  <section id="beklenen" hidden><h2>Senden beklenen</h2><p></p></section>
+  <section id="bitenler" hidden><h2>Bugün bitenler</h2><ol></ol></section>
+</footer>
+<div id="ust" aria-hidden="true"></div>
+<p id="duyuru" class="gizliyazi" role="status"></p>
+<script src="ocak.js"></script>
+<script src="hareket.js"></script>
+</body>
+</html>
