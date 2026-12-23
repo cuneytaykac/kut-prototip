@@ -101,9 +101,7 @@ func _process(delta: float) -> void:
 		_play_hurt(delta)
 	elif stance.visible:
 		_idle_time += delta
-		if _idle_time >= idle_clip.length():
-			_idle_time -= idle_clip.length()
-		_set_frame(stance, idle_clip.frame_at(maxf(_idle_time, 0.0)))
+		_set_frame(stance, idle_clip.looped_frame_at(maxf(_idle_time, 0.0)))
 
 
 ## Her yürüyüş karesinde, gerçekten gidilen yolla çağrılır

@@ -92,7 +92,7 @@ def main() -> None:
                                                    f"entry_frames = PackedInt32Array({', '.join(map(str, entry))})"])
     times = [e["sure_ms"] for e in swing["kareler"]]
     resource("attack", "TimedClip", "timed_clip", [f"durations = {seconds(times)}", f"lit_frames = {sum(e['goz_isigi'] for e in swing['kareler'])}"])
-    for name, source, folder in (("idle", "bosta_v1.json", "bosta_kare_v1"), ("hurt", "darbe_v1.json", "darbe_kare_v1")):
+    for name, source, folder in (("idle", "bosta_v2.json", "bosta_kare_v2"), ("hurt", "darbe_v1.json", "darbe_kare_v1")):
         clip = read(source)
         pack(name, [(f"{folder}/{e['kare']:02d}.png", None, STANCE_X, clip["zemin_y"]) for e in clip["kareler"]], 4, cell, (202, 344))
         resource(name, "TimedClip", "timed_clip", [f"durations = {seconds([e['sure_ms'] for e in clip['kareler']])}"]

@@ -20,6 +20,11 @@ func frame_at(time: float) -> int:
 	return durations.size()
 
 
+## Dönen klip: sonuna gelince (payıyla birlikte) ilk kareye sarar
+func looped_frame_at(time: float) -> int:
+	return frame_at(fposmod(time, length())) % durations.size()
+
+
 func start_of(frame: int) -> float:
 	var total := 0.0
 	for i in frame:

@@ -12,6 +12,7 @@ signal exit_reached
 
 const GRID := 16
 const SOLID_COLOR := Color(0.42, 0.43, 0.45, 1)
+const SCENERY_Z := -3        ## Zemin ve eşya; önünde domuz (-2), Körmös (-1), öteki düşmanlar, oyuncu ve efektler (0)
 
 @export_file("*.ldtk") var ldtk_path: String = "res://levels/chapter1.ldtk"
 @export var entity_scenes: Dictionary = {}   ## LDtk varlık adı → PackedScene
@@ -46,6 +47,7 @@ func build(index: int, root: Node2D, skip_iids: Dictionary, bg_color: Color) -> 
 	bg.size = size
 	bg.color = bg_color
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.z_index = SCENERY_Z
 	root.add_child(bg)
 	for layer: Dictionary in lvl["layerInstances"]:
 		match String(layer["__identifier"]):
@@ -110,6 +112,7 @@ func _add_block(r: Rect2, root: Node2D) -> void:
 	vis.color = SOLID_COLOR
 	vis.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(vis)
+	body.z_index = SCENERY_Z
 	root.add_child(body)
 
 
@@ -137,6 +140,7 @@ func _build_entities(layer: Dictionary, root: Node2D, skip_iids: Dictionary) -> 
 				var exit := RoomExit.new()
 				exit.position = pos
 				exit.setup(Vector2(e["width"], e["height"]))
+				exit.z_index = SCENERY_Z
 				exit.player_reached.connect(exit_reached.emit)
 				root.add_child(exit)
 			_:
@@ -149,5 +153,7 @@ func _build_entities(layer: Dictionary, root: Node2D, skip_iids: Dictionary) -> 
 				if enemy:
 					enemy.entity_iid = iid
 					enemy.max_hp = int(_field(e, "Hp", 0))
+				elif not node is ForestSpirit:
+					node.z_index = SCENERY_Z
 				root.add_child(node)
 				entity_spawned.emit(id, node)

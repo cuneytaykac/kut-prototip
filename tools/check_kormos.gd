@@ -88,7 +88,7 @@ func _check_look() -> void:
 			tall.append(used.size.y * kormos.visual.figure.scale.y * 4.0)
 		_check("%s: butun karelerde ayak yerde" % pose.name, grounded)
 		if pose == kormos.visual.stance:
-			_check("boy 1080p'de 164 px", tall[0] == 164.0 and tall.min() >= 162.0, tall)
+			_check("boy 1080p'de 164 px", tall[0] == 164.0 and tall.min() >= 160.0 and tall.max() <= 165.0, tall)
 	_check("can 6", kormos.hp == 6, kormos.hp)
 
 
@@ -413,11 +413,19 @@ func _check_idle() -> void:
 			order.append(frame)
 			if frame == 1:
 				starts.append(clock)
-		together += int(frame in [3, 4] and _frame_of(second.visual.stance) in [3, 4])
-	_check("kareler sirayla doner", order.slice(0, 17) == [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0], order)
+		together += int(frame in [7, 8] and _frame_of(second.visual.stance) in [7, 8])   # başın en alçak olduğu kareler
+	_check("kareler sirayla doner", order.slice(0, 25) == range(12) + range(12) + [0], order)
 	_check("dongu 1,8 sn", starts.size() >= 2 and _near(starts[1] - starts[0], 1.8), starts)
-	_check("ikisi ayni anda solumaz", together < 12, together)
+	_check("ikisi ayni anda solumaz", together < 8, together)
 	_check("dururken goz sonuk", not kormos.visual.eyes_lit())
+	var clip := kormos.visual.idle_clip
+	var wrapped: Array[int] = []
+	for before: float in [0.0004, 0.0001, 0.000001, 0.0]:   # turun bitmesine bu kadar kala (TimedClip.TOLERANCE içinde)
+		for time: float in [clip.length() - 0.05, clip.length() - before]:
+			kormos.visual._idle_time = time
+			kormos.visual._process(0.0)
+			wrapped.append(_frame_of(kormos.visual.stance))
+	_check("turun sonunda ilk kareye sarar", wrapped == ([11, 0, 11, 0, 11, 0, 11, 0] as Array[int]), wrapped)
 	second.queue_free()
 
 

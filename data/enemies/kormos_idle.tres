@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1_clip")
-durations = PackedFloat32Array(0.2, 0.22, 0.22, 0.24, 0.24, 0.24, 0.24, 0.2)
+durations = PackedFloat32Array(0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15)

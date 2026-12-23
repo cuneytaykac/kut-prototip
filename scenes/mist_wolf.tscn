@@ -18,6 +18,7 @@ size = Vector2(16, 10)
 size = Vector2(300, 80)
 
 [node name="MistWolf" type="CharacterBody2D"]
+z_index = -1
 collision_layer = 16
 script = ExtResource("1_script")
 stats = ExtResource("3_stats")

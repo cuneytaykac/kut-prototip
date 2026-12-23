@@ -29,3 +29,15 @@ Figür parça parça değil, tek parça hâlinde yumuşak eğildi; altta boşluk
 - Darbede 1 ve 2, video kaynaklı olduğu için v6'dan biraz yumuşak ve zinciri daha ince. Vuruşta da aynı fark var.
 - Kollar gövdeden bağımsız açılmıyor, iki el de sapta kalıyor: "savrulma" değil "geriye itilme" okunur. Böyle kabul edildi; daha büyük savrulma video ister.
 - Yüz ifadesi ve başın açısı değişmez.
+
+## Açık not (kullanıcı, 20 Aralık 2026)
+
+"bu arada biz ilk düşmanın Idle halini eklemedik mi sanki eklememişiz onuda not et"
+
+Denetlendi (kod okunarak): boşta hâli EKLİ ve ana oyunun kullandığı `scenes/kormos.tscn`'e bağlı. Fark edilmemesinin iki nedeni var:
+- Nefes çok küçük: miğferin tepesi yalnız 2 kaynak px, yani ekranda 1 px iniyor.
+- Az görülüyor: oyuncu 150 birimden yakınsa Körmös hep yürür ya da vurur; iki vuruş arası 0,2 sn.
+
+Yapılacak: nefesi belirginleştir (yerel, kredisiz). Süre ve sadelik onaylı (tek nefes, 1,8 sn), onlar değişmez.
+
+**v2 yapıldı (20 Aralık, kredisiz):** `bosta_v2.json`, `bosta_kare_v2/`, betik `tools/kormos_bosta_v2.py`. 12 kare, yine 1,8 sn. Baş toplam 10 px (ekranda 5), omuz 14 px oynar; göğüs açılır, balta geç gelir. Yan yana: `kormos_bosta_v2_yan_yana.gif`.

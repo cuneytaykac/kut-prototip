@@ -329,3 +329,5 @@ Aynı ölçütler; yalnız 2. ve 3. madde, elle hazırlanmış referans kalktı�
 | Dağılma, göz ışığı | evet | oyunda efekt | 0 |
 
 Toplam yaklaşık 3.665–5.294. Yer süpürme sonra.
+
+**Baş Körmös'e saklanan fikir (21 Aralık, kullanıcı: "evet sakla"):** parry zırhını kızdırır, akkorken gelen vuruş o parçayı kırar; zırh parça parça sökülür. Deneme kodu `uc_parry_yedek/` içinde (Kodlama'nın ortak not klasörü), canlandırma `domuz/domuz_tav.gif`.

@@ -30,6 +30,7 @@ func _on_completed(kut_essence_gained: int) -> void:
 	_screen.visible = true
 	_screen.queue_redraw()
 	get_tree().paused = true
+	get_tree().set_deferred("paused", true)  # kapanan diyalog bu karenin sonunda oyunu sürdürüyor: ondan sonra yine durdur
 
 
 func _unhandled_input(e: InputEvent) -> void:

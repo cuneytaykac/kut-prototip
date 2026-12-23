@@ -19,6 +19,7 @@ size = Vector2(16, 22)
 size = Vector2(440, 160)
 
 [node name="CorruptionShade" type="CharacterBody2D"]
+z_index = -1
 collision_layer = 16
 script = ExtResource("1_script")
 stats = ExtResource("3_stats")
