@@ -14,6 +14,8 @@ const HURT_FALL_SPEED := 240.0               ## Darbe savrulmasının en hızlı
 const PLUNGE_DIVE_FRAME := 3                 ## Aşağı vuruş: iniş boyunca tutulan kare
 const PLUNGE_WINDUP := 0.19                  ## Ondan önceki karelerin klipteki süresi; asılı kalma süresine sığdırılır
 
+const EMBER_LAYER := &"ember"
+
 const PARRY_CLIP := &"attack_2_rec"          ## Parry duruşu: 2. vuruşun bitişi, kılıç baş üstünde yatay
 const PARRY_GUARD_FRAME := 2
 const PARRY_PASS_FRAME := 1                  ## Duruşa girerken ve çıkarken: kılıç önde yukarıda
@@ -29,6 +31,11 @@ const PARRY_PASS_FRAME := 1                  ## Duruşa girerken ve çıkarken: 
 @export var land_min_fall_speed: float = 150.0 ## Daha yavaş inişte çömelme gösterilmez
 @export var land_rate: float = 1.6             ## İnişin oynatma hızı (kaynakta 410 ms)
 
+@export_group("Yürürken ağır vuruş hazırlığı")  ## Eski basılı tutma kuralında kullanılmaz
+@export var walk_windup_time: float = 0.05     ## Hazırlık duruşu yalnız bu son sürede görünür (sn): ayakları kıpırdamaz, uzarsa kayar
+@export var charge_glow: float = 1.6           ## Hazırlık yürürken başlayınca göğüsteki Kor bu kadar kızışır (0: hiç); gövde boyanmaz
+@export var charge_glow_time: float = 0.3      ## Sönme süresi (sn)
+
 @export_group("Geçici duruşlar")
 @export var down_frame: int = 2              ## Ölünce tutulan iniş karesi (en alçak duruş)
 
@@ -36,6 +43,8 @@ var _was_airborne: bool = false
 var _landing: bool = false       ## İniş hareketi oynuyor (koşu, zıplama ya da başka durum hemen keser)
 var _fall_speed: float = 0.0
 var _slow_time: float = 0.0
+var _walk_charge: bool = false   ## Hazırlık yürürken başladı, parlaması verildi
+var _windup_rate: float = 1.0
 
 
 func _process(delta: float) -> void:
@@ -43,6 +52,7 @@ func _process(delta: float) -> void:
 	var on_floor := player.is_on_floor()
 	var landed := on_floor and _was_airborne
 	_was_airborne = not on_floor
+	_walk_charge = _walk_charge and player.combat.is_charging()
 	if not on_floor:
 		_fall_speed = player.velocity.y
 	# Havada vuruş sürerken yere indiyse hava duruşu kesilir (vuruş kodda sürer)
@@ -62,7 +72,10 @@ func _process(delta: float) -> void:
 	elif _shows_parry(on_floor):
 		visual.hold(PARRY_CLIP, PARRY_GUARD_FRAME if player.parry.pose() == PlayerParry.Pose.GUARD else PARRY_PASS_FRAME)
 	elif player.combat.is_charging() and player.state in [Player.State.MOVE, Player.State.ATTACK] and _has_clip(&"heavy_windup"):
-		visual.play(&"heavy_windup", HEAVY_WINDUP / (player.combat.hold_time - player.combat.charge_show_time))
+		if player.combat.hold.after_strike:
+			_show_windup(delta, landed)
+		else:
+			visual.play(&"heavy_windup", HEAVY_WINDUP / player.combat.charge_time())
 	elif player.state == Player.State.ATTACK and not air_strike_landed:
 		_show_attack()
 	elif player.state == Player.State.HURT and _has_clip(&"hurt"):
@@ -105,6 +118,9 @@ func _show_attack() -> void:
 		if combat.phase == PlayerCombat.Phase.ACTIVE:
 			visual.skip_to(HEAVY_HIT_FRAME)
 		return
+	if player.chain.is_gliding():
+		visual.play(&"dash")  # kombo zinciri: dash'ten sokulurken dash duruşu sürer, ayak kaymaz
+		return
 	var step := mini(combat._index, ATTACK_CLIPS.size() - 1)
 	if combat.in_recovery():
 		visual.play(RECOVERY_CLIPS[step])
@@ -112,6 +128,22 @@ func _show_attack() -> void:
 	visual.play(ATTACK_CLIPS[step])
 	if combat.phase == PlayerCombat.Phase.ACTIVE:
 		visual.skip_to(HIT_FRAMES[step])
+
+
+## Dururken hazırlık hemen başlar. Yürürken koşu sürer, hazırlık sona kalır. Bir kez başlayınca kalan süreye sığar, geri dönmez
+func _show_windup(delta: float, landed: bool) -> void:
+	var speed := absf(player.velocity.x)
+	var pushing := Input.get_axis("move_left", "move_right") != 0.0 and not player.is_on_wall()
+	if visual.clip.clip_name != &"heavy_windup":
+		if (pushing or speed > run_min_speed) and player.combat.charge_left() > walk_windup_time:
+			if not _walk_charge:
+				_walk_charge = true
+				visual.heat_layer(EMBER_LAYER, charge_glow, charge_glow_time)
+			if speed > run_min_speed:        # ilk karede daha hızlanmamıştır: araya bekleme duruşu girmesin
+				_show_ground_move(delta, landed)
+			return
+		_windup_rate = HEAVY_WINDUP / maxf(player.combat.charge_left(), delta)
+	visual.play(&"heavy_windup", _windup_rate)
 
 
 ## Klip henüz paketlenmediyse eski en yakın hareket gösterilir

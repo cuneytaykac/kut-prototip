@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/player_movement.gd" id="2_movement"]
@@ -21,6 +21,9 @@
 [ext_resource type="Script" path="res://scripts/player/player_ledge_climb.gd" id="19_climb"]
 [ext_resource type="Resource" path="res://data/player_ledge.tres" id="20_ledge"]
 [ext_resource type="PackedScene" path="res://scenes/player_parry.tscn" id="21_parry"]
+[ext_resource type="Script" path="res://scripts/player/player_chain.gd" id="22_chain"]
+[ext_resource type="Resource" path="res://data/player_chain.tres" id="23_chain_rules"]
+[ext_resource type="Resource" path="res://data/player_hold.tres" id="24_hold"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(14, 30)
@@ -128,6 +131,7 @@ combo = ExtResource("5_combo")
 air_step = ExtResource("16_air")
 slam_step = ExtResource("17_slam")
 heavy_step = ExtResource("18_heavy")
+hold = ExtResource("24_hold")
 hitbox = NodePath("../AttackHitbox")
 hitbox_shape = NodePath("../AttackHitbox/CollisionShape2D")
 slash = NodePath("../AttackHitbox/Slash")
@@ -141,6 +145,10 @@ settings = ExtResource("20_ledge")
 
 [node name="Parry" parent="." instance=ExtResource("21_parry")]
 enabled = true
+
+[node name="Chain" type="Node" parent="."]
+script = ExtResource("22_chain")
+rules = ExtResource("23_chain_rules")
 
 [node name="Fx" type="Node" parent="." node_paths=PackedStringArray("body", "camera")]
 script = ExtResource("6_fx")

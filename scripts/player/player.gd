@@ -1,7 +1,7 @@
 class_name Player
 extends CharacterBody2D
 ## R5 — Oyuncu koordinatörü. Durum makinesi + bileşenler:
-##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerPlunge (aşağı vuruş) · PlayerLedgeClimb (tutunup çıkma) · PlayerParry (karşılama) · PlayerFx (görsel geri bildirim)
+##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerPlunge (aşağı vuruş) · PlayerLedgeClimb (tutunup çıkma) · PlayerParry (karşılama) · PlayerChain (kombo zinciri; ana oyunda kapalı) · PlayerFx (görsel geri bildirim)
 ##   PlayerVisual (katmanlı karakter) · PlayerAnimator (hangi hareket oynar)
 ##   Health · CorruptionMeter (Kara İz) · SparkWallet (Kut Kıvılcımı) · Hurtbox
 ## Değişiklikleri Events'e bildirir (HUD vb. oyuncuyu aramaz). Totem etkileri Loadout'tan okunur.
@@ -45,6 +45,7 @@ var _speed_buff_timer: float = 0.0    ## Yel Adımı: dash sonrası hız
 @onready var plunge: PlayerPlunge = $Plunge
 @onready var climb: PlayerLedgeClimb = $LedgeClimb
 @onready var parry: PlayerParry = $Parry
+@onready var chain: PlayerChain = $Chain
 @onready var fx: PlayerFx = $Fx
 @onready var health: Health = $Health
 @onready var corruption: CorruptionMeter = $Corruption
@@ -99,12 +100,14 @@ func _physics_process(delta: float) -> void:
 	if dir != 0.0 and state == State.MOVE:
 		facing = signf(dir)
 	movement.tick(delta, on_floor)
+	dash.memory = chain.dash_memory()
 	dash.tick(delta, on_floor)
 	combat.tick(delta, on_floor)
 	if combat.is_charging() and (Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right")):
 		combat.cancel_charge()  # hazırlık yeni bir yön basışıyla bozulur; zaten basılı yönde yürünür
 	if parry.blocks_attack():
 		combat.keep_buffer(delta)
+	chain.tick(delta, on_floor)
 	_iframe_timer -= delta
 	_speed_buff_timer -= delta
 	_update_totem_modifiers()
@@ -114,6 +117,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("soothe") and state == State.MOVE and corruption.value > 0:
 		_try_soothe()
 
+	var from_dash := false
 	match state:
 		State.SOOTHE:
 			_state_timer -= delta
@@ -143,8 +147,10 @@ func _physics_process(delta: float) -> void:
 		State.DASH:
 			if dash.process(self, delta, movement.max_speed):
 				_end_dash()
-			move_and_slide()
-			return
+				from_dash = chain.strikes_from_dash(on_floor)
+			if not from_dash:
+				move_and_slide()
+				return
 		State.PLUNGE:
 			plunge.process(self, delta)
 			move_and_slide()
@@ -182,6 +188,7 @@ func _physics_process(delta: float) -> void:
 		if on_floor:
 			velocity.x = facing * maxf(velocity.x * facing, parry.riposte_speed(combat.startup_time()))
 		state = State.ATTACK
+		chain.begin_strike(from_dash, delta)
 		_process_attack(delta, on_floor, dir)
 		move_and_slide()
 		return
@@ -213,7 +220,9 @@ func _can_leave_attack(on_floor: bool, dir: float) -> bool:
 
 
 func _leave_attack(on_floor: bool) -> void:
-	if combat.move == PlayerCombat.Move.HEAVY and not dash.can_start(on_floor) and not movement.wants_jump():
+	if on_floor and dash.can_start(on_floor):
+		combat.break_off(chain.link_time())
+	elif combat.move == PlayerCombat.Move.HEAVY and not dash.can_start(on_floor) and not movement.wants_jump():
 		combat.walk_out()
 	else:
 		combat.end(false)
@@ -238,8 +247,9 @@ func can_parry() -> bool:
 func begin_parry() -> void:
 	combat.cancel_charge()
 	combat.drop_buffer()
+	chain.forget_dash()
 	if state == State.ATTACK:
-		combat.end(false)
+		combat.break_off(chain.link_time())
 	state = State.MOVE
 	var dir := Input.get_axis("move_left", "move_right")
 	if dir != 0.0:
@@ -259,12 +269,15 @@ func _process_attack(delta: float, on_floor: bool, dir: float) -> void:
 		movement.decelerate(self, delta, 0.5)
 	combat.process(self, delta, signf(dir))
 	facing = combat.facing
+	chain.drive(delta)
 	if not combat.is_attacking():
 		state = State.MOVE
 
 
 func _start_dash(on_floor: bool, dir: float) -> void:
 	combat.cancel_charge()
+	if not on_floor:
+		chain.forget_order()
 	dash.start(on_floor, dir, facing)
 	facing = dash.direction
 	state = State.DASH
@@ -322,6 +335,7 @@ func take_damage(amount: int, from_x: float) -> bool:
 	combat.cancel_charge()
 	if state == State.ATTACK:
 		combat.end(false)
+	chain.forget_order()
 	if state == State.DASH:
 		dash.interrupt()
 	if state == State.PLUNGE:

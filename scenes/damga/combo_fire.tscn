@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/damga/combo_fire.gd" id="1_effect"]
+
+[node name="ComboFire" type="Node"]
+script = ExtResource("1_effect")
+
+[node name="Swing" type="AudioStreamPlayer" parent="."]
+volume_db = -15.0
+pitch_scale = 1.9
+max_polyphony = 2
+bus = &"SFX"
+
+[node name="Burst" type="AudioStreamPlayer" parent="."]
+volume_db = -14.0
+pitch_scale = 0.8
+max_polyphony = 2
+bus = &"SFX"

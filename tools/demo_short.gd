@@ -52,10 +52,9 @@ func _play() -> void:
 	await _dash_toward(&"move_right")
 	await _hold(&"move_left", 0.06)
 	await _close_in(first)
-	_stage("tam kombo")
-	for i in 3:
+	_stage("tam kombo, ucuncunun tusunu birakmaz: agir vurusla bitirir")
+	for i in 2:
 		await _strike()
-	_stage("agir vurusla bitirir")
 	await _heavy()
 	_stage("ikincinin hamlesi")
 	await _until(func() -> bool: return second.state == Kormos.State.RAISE and second._swing_time() >= JUMP_AT)

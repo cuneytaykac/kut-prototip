@@ -19,6 +19,7 @@ signal afterimage_due
 
 var cooldown_mult: float = 1.0    ## Totem etkileri (oyuncu ayarlar)
 var cooldown_bonus: float = 0.0
+var memory: float = 0.0           ## Kombo zinciri (oyuncu ayarlar): basış en az bu kadar hatırlanır
 var direction: float = 1.0
 
 var _timer: float = 0.0
@@ -35,13 +36,27 @@ func tick(delta: float, on_floor: bool) -> void:
 	if on_floor:
 		_air_available = true
 	if Input.is_action_just_pressed("dash"):
-		_buffer_timer = dash_buffer_time
+		_buffer_timer = maxf(dash_buffer_time, memory)
 	else:
 		_buffer_timer -= delta
 	_check_double_tap(delta)
 	if _buffer_timer <= 0.0:
 		_dir_override = 0.0
 	_cooldown_timer -= delta
+
+
+func drop_buffer() -> void:
+	_buffer_timer = 0.0
+
+
+func is_full() -> bool:
+	return _cooldown_timer <= 0.0 and _air_available
+
+
+## Beklemeyi ve havadaki tek dash hakkını hemen geri verir (Yel Adımı Totem'i)
+func refill() -> void:
+	_cooldown_timer = 0.0
+	_air_available = true
 
 
 func can_start(on_floor: bool) -> bool:
@@ -104,7 +119,7 @@ func _check_double_tap(delta: float) -> void:
 	if tap == 0.0:
 		return
 	if tap == _last_tap_dir and _last_tap_timer > 0.0:
-		_buffer_timer = dash_buffer_time
+		_buffer_timer = maxf(dash_buffer_time, memory)
 		_dir_override = tap
 		_last_tap_dir = 0.0
 	else:

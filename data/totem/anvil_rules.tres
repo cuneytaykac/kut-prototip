@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AnvilRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/totem/anvil_rules.gd" id="1_rules"]
+[ext_resource type="Script" path="res://scripts/data/parry_settings.gd" id="2_sparks"]
+
+[sub_resource type="Resource" id="Sparks"]
+script = ExtResource("2_sparks")
+grain_count = 34
+streak_count = 9
+spark_speed = Vector2(70, 300)
+spark_lifetime = Vector2(0.16, 0.42)
+spark_spread = 95.0
+flash_radius = 5.0
+flash_time = 0.06
+
+[resource]
+script = ExtResource("1_rules")
+iron_color = Color(1, 0.6, 0.24, 1)
+glow_color = Color(0.3, 0.03, 0, 1)
+cool_time = 0.3
+cool_floor = 0.4
+sparks = SubResource("Sparks")

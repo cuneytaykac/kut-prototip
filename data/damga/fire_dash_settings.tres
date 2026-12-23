@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LivingFireSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/damga/living_fire_settings.gd" id="1_settings"]
+[ext_resource type="AudioStream" path="res://assets/trial/bellows.wav" id="2_pour"]
+[ext_resource type="AudioStream" path="res://assets/trial/steam.wav" id="3_ignite"]
+[ext_resource type="Resource" path="res://data/damga/burn_spots.tres" id="4_spots"]
+
+[resource]
+script = ExtResource("1_settings")
+body_spots = ExtResource("4_spots")
+pour_sound = ExtResource("2_pour")
+ignite_sound = ExtResource("3_ignite")
+hum_sound = ExtResource("2_pour")
+burst_sound = ExtResource("3_ignite")
+out_sound = ExtResource("3_ignite")

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/damga/damga_slots.gd" id="1_slots"]
+[ext_resource type="Script" path="res://scripts/damga/sword_mark.gd" id="2_mark"]
+[ext_resource type="Resource" path="res://data/damga/sword_pose.tres" id="3_pose"]
+[ext_resource type="Shader" path="res://assets/effects/sword_mark.gdshader" id="4_shader"]
+
+[node name="Damga" type="Node"]
+process_physics_priority = 1
+script = ExtResource("1_slots")
+
+[node name="SwordMark" type="Node" parent="." node_paths=PackedStringArray("slots")]
+script = ExtResource("2_mark")
+slots = NodePath("..")
+pose = ExtResource("3_pose")
+shader = ExtResource("4_shader")

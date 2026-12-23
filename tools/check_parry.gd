@@ -500,8 +500,9 @@ func _check_clash() -> void:
 		_check("  en acik kare tutulur, sonra bekleme", _frame_of(pose.hurt_figure) == 1 and player.visual.clip.clip_name == &"idle", player.visual.clip.clip_name)
 
 
-## Sersem düşmana tam kombo ve ağır vuruş: `reaction` sn sonra başlar. Geriye sürelerini yazar
-func _riposte(reaction: float) -> Dictionary:
+## Sersem düşmana tam kombo ve ağır vuruş: `reaction` sn sonra başlar. held: 3. vuruşun tuşu bırakılmaz, ağır vuruş ondan çıkar;
+## değilse yeniden basılır, araya bir vuruş daha girer. Geriye sürelerini yazar
+func _riposte(reaction: float, held: bool) -> Dictionary:
 	await _meet(-0.05)
 	kormos.hp = 20
 	await _thaw()
@@ -509,10 +510,16 @@ func _riposte(reaction: float) -> Dictionary:
 	await _wait(reaction)
 	var gaps: Array[int] = []
 	for i in 3:
-		await _strike()
+		if held and i == 2:
+			await _until(func() -> bool: return player.combat.in_recovery() or not player.combat.is_attacking())
+			_press(&"attack")
+			await _until(func() -> bool: return player.combat._index == 2 and player.combat.in_recovery())
+		else:
+			await _strike()
 		gaps.append(int(kormos.global_position.x - player.global_position.x))
 	var combo_hp := kormos.hp
-	_press(&"attack")
+	if not held:
+		_press(&"attack")
 	await _until(func() -> bool: return player.combat.move == PlayerCombat.Move.HEAVY and player.combat.phase == PlayerCombat.Phase.STARTUP)
 	var left := 0.0                                  # ağır vuruş değmeden hemen önce sersemlikten kalan
 	while player.combat.phase != PlayerCombat.Phase.RECOVERY:
@@ -527,8 +534,11 @@ func _riposte(reaction: float) -> Dictionary:
 
 func _check_riposte() -> void:
 	for reaction: float in [0.0, 0.05, 0.1, 0.15, 0.25, 0.35]:
-		var result := await _riposte(reaction)
-		_check("%d ms tepkiyle kombo + agir vurus sersemlige sigar" % int(reaction * 1000.0), result["kombo"] == 4 and result["toplam"] >= 7 and result["sersem"], result)
+		var result := await _riposte(reaction, true)
+		_check("%d ms tepkiyle kombo, 3. vurusun tusu birakilmadan agir vurus: sersemlige sigar" % int(reaction * 1000.0), result["kombo"] == 4 and result["toplam"] == 7 and result["sersem"], result)
+		result = await _riposte(reaction, false)
+		var fits := reaction <= 0.1
+		_check("  yeniden basinca araya bir vurus girer: %s" % ("sigar" if fits else "kombo sigar, agir vurus gec kalir"), result["kombo"] == 4 and result["toplam"] == 8 and result["sersem"] == fits, result)
 	await _meet(-0.05)
 	await _thaw()
 	var began := clock

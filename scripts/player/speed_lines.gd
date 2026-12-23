@@ -63,6 +63,12 @@ func release() -> void:
 		line.released = true
 
 
+## Başlamış çizgileri uzatır
+func stretch(times: float) -> void:
+	for line: Line in _lines:
+		line.length *= times
+
+
 func clear() -> void:
 	_lines.clear()
 	queue_redraw()

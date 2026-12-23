@@ -5,7 +5,8 @@ extends Node
 ## Havada tek vuruş (start_air) ve aşağı vuruşun çarpışı (start_slam) aynı alanı ve aşamaları kullanır.
 ## Vuruş alanına giren Hurtbox'lara HitData gönderir; isabette hit_landed yayar.
 
-signal hit_landed(step: AttackStep)
+signal hit_aimed(target: Hurtbox, hit: HitData)   ## Vuruş işlenmeden önce: dinleyen değiştirebilir
+signal hit_landed(step: AttackStep)               ## Son vuruş sayılan isabette kombonun son adımı gelir
 signal slammed(hit_any: bool)   ## Çarpışın ilk isabet taraması bitti
 
 enum Phase { NONE, STARTUP, ACTIVE, RECOVERY }
@@ -20,8 +21,7 @@ enum Move { COMBO, AIR, SLAM, HEAVY }
 @export var slash: ColorRect
 @export var attack_buffer_time: float = 0.20 ## Vuruş sürerken basılan sonraki vuruşu hatırla
 @export var combo_grace: float = 0.25        ## Son vuruştan sonra kombonun devam edebildiği süre
-@export var hold_time: float = 0.35          ## Ağır vuruş için basılı tutma süresi (basıldığı andan)
-@export var charge_show_time: float = 0.2    ## Bu kadar basılı tutulunca hazırlık görünür; kısa basış onu hiç göstermez
+@export var hold: HoldRules                  ## Ağır vuruş için basılı tutma (data/player_hold.tres)
 
 var phase: Phase = Phase.NONE
 var move: Move = Move.COMBO
@@ -34,6 +34,7 @@ var _hold_timer: float = 0.0
 var _hold_armed: bool = false    ## Tuş yerde basıldı ve hâlâ basılı
 var _rest_timer: float = 0.0     ## Ağır vuruşun yürüyerek kesilen toparlanması: bitmeden yeni vuruş çıkmaz
 var _hit_targets: Array[Hurtbox] = []
+var last_hit: HitData            ## Son isabet
 var facing: float = 1.0          ## Bu vuruşun yönü (zincirlenen vuruş yeni yönü alabilir)
 
 
@@ -56,7 +57,8 @@ func tick(delta: float, on_floor: bool) -> void:
 		_hold_armed = true
 	else:
 		_buffer_timer -= delta
-		_hold_timer += delta
+		if not hold.after_strike or _hold_runs():
+			_hold_timer += delta
 	if not on_floor or not Input.is_action_pressed("attack"):
 		_hold_armed = false  # ağır vuruş yalnız yerde: zıplamak ya da düşmek de hazırlığı bozar
 	_rest_timer = _rest_timer - delta if on_floor else 0.0
@@ -79,12 +81,29 @@ func wants_attack() -> bool:
 
 
 func wants_heavy() -> bool:
-	return _hold_armed and _hold_timer >= hold_time and _rest_timer <= 0.0
+	return _hold_armed and _hold_timer >= hold.time and _rest_timer <= 0.0
 
 
-## Ağır vuruş hazırlanıyor (önceki vuruşun toparlanması sürerken de başlar)
+## Bekleyen basış, süren vuruş ve ağır vuruşun toparlanması bitti. Basış hiç vuruş çıkaramadıysa da işler, asılı kalmaz
+func _hold_runs() -> bool:
+	return phase == Phase.NONE and _buffer_timer <= 0.0 and _rest_timer <= 0.0
+
+
+## Hazırlığın göründüğü süre
+func charge_time() -> float:
+	return hold.time if hold.after_strike else hold.time - hold.show_time
+
+
+## Ağır vuruşun başlamasına kalan süre
+func charge_left() -> float:
+	return hold.time - _hold_timer
+
+
+## Ağır vuruş hazırlanıyor (eski kuralda önceki vuruşun toparlanması sürerken de başlar)
 func is_charging() -> bool:
-	return _hold_armed and _hold_timer >= charge_show_time and (phase == Phase.NONE or phase == Phase.RECOVERY)
+	if hold.after_strike:
+		return _hold_armed and _hold_runs()
+	return _hold_armed and _hold_timer >= hold.show_time and (phase == Phase.NONE or phase == Phase.RECOVERY)
 
 
 ## Hazırlıktan vazgeçilir; yeniden toplamak için tuşa yeniden basılır
@@ -175,6 +194,26 @@ func end(completed: bool, chain_facing: float = 0.0, can_chain: bool = true) -> 
 		_grace_timer = 0.0
 
 
+## Dash ya da parry vuruşu keser; sıra link_time kadar durur (0: silinir). Hiç inmemiş vuruş yeniden, inmişse sonraki çıkar
+func break_off(link_time: float) -> void:
+	var next := _index if phase == Phase.STARTUP else _index + 1
+	var keeps := link_time > 0.0 and move == Move.COMBO and next < combo.steps.size()
+	end(false)
+	if keeps:
+		_index = next
+		_grace_timer = link_time
+
+
+## Süren sıranın süresini baştan başlatır; sıra yoksa bir şey yapmaz
+func keep_order(link_time: float) -> void:
+	if _grace_timer > 0.0:
+		_grace_timer = link_time
+
+
+func drop_order() -> void:
+	_grace_timer = 0.0
+
+
 ## Toparlanırken yürünür, ama yeni vuruş toparlanma süresinin dolmasını bekler
 func walk_out() -> void:
 	_rest_timer = _phase_timer
@@ -183,6 +222,11 @@ func walk_out() -> void:
 
 func startup_time() -> float:
 	return _step().startup
+
+
+## hit_landed içinde: bu savuruşun değdiği ilk düşman mı
+func is_first_target() -> bool:
+	return _hit_targets.size() == 1
 
 
 func _step() -> AttackStep:
@@ -218,5 +262,9 @@ func _check_hits() -> void:
 			source_x -= hitbox.position.x
 			if target.global_position.x != source_x:
 				direction = signf(target.global_position.x - source_x)
-		target.receive_hit(HitData.create(s.damage, direction, s.knockback, source_x))
-		hit_landed.emit(s)
+		var hit := HitData.create(s.damage, direction, s.knockback, source_x)
+		hit.crushing = s.crushing
+		hit_aimed.emit(target, hit)
+		last_hit = hit
+		target.receive_hit(hit)
+		hit_landed.emit(combo.steps[-1] if hit.finisher and not s.heavy else s)

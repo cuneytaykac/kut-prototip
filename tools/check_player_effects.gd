@@ -619,16 +619,21 @@ func _check_heavy() -> void:
 	await _frames(2)
 	_check("basinca ilk vurus beklemeden cikar", player.combat.is_attacking() and player.combat.move == PlayerCombat.Move.COMBO)
 	var held := 2
+	var ended := 0                           # basışın çıkardığı vuruşun bittiği kare
+	var early := 0                           # o vuruş sürerken görünen hazırlık karesi: olmamalı
 	var windup := {}
 	while not _is_heavy() and held < 60:
+		if ended == 0 and not player.combat.is_attacking():
+			ended = held
+		early += int(ended == 0 and player.visual.clip.clip_name == &"heavy_windup")
 		if player.visual.clip.clip_name == &"heavy_windup":
 			if not windup.has(player.visual.frame):
 				heavy_panels.append(_compose(VIEW, player.global_position))
 			windup[player.visual.frame] = true
 		await late.done
 		held += 1
-	_check("agir vurus basistan ~350 ms sonra", absf(held / 60.0 - player.combat.hold_time) <= 0.04, roundi(held * 1000.0 / 60.0))
-	_check("hazirligin dort karesi de gorunur", windup.keys() == [0, 1, 2, 3], windup.keys())
+	_check("agir vurus ilk vurus bittikten ~350 ms sonra, basistan ~620 ms sonra", absf((held - ended) / 60.0 - player.combat.hold.time) <= 0.035 and absf(held / 60.0 - 0.62) <= 0.04, [roundi((held - ended) * 1000.0 / 60.0), roundi(held * 1000.0 / 60.0)])
+	_check("hazirligin dort karesi de gorunur, ilk vurus surerken hicbiri", windup.keys() == [0, 1, 2, 3] and early == 0, [windup.keys(), early])
 	await _until(_active, 20)
 	_check("agir iz isabet karesiyle ayni anda", effects.trail._index == HEAVY_ARC and effects.trail._elapsed == 0.0
 			and player.visual.clip.clip_name == &"heavy" and player.visual.frame == 2, [player.visual.clip.clip_name, player.visual.frame])
@@ -685,7 +690,13 @@ func _check_heavy() -> void:
 		await _frames(3)
 		Input.action_press(&"attack")
 		await _until(func() -> bool: return combat._index == i + 1 and combat.phase == PlayerCombat.Phase.STARTUP, 30)
-	_check("3. vurusta basili tutunca agir vurusa baglanir", combat._index == 2 and await _until(_is_heavy, 40))
+	var third := combat._index == 2
+	await _until(func() -> bool: return not combat.is_attacking(), 40)
+	var waited := 0
+	while not _is_heavy() and waited < 40:
+		waited += 1
+		await late.done
+	_check("3. vurusta basili tutunca agir vurusa baglanir, vurus bittikten ~350 ms sonra", third and _is_heavy() and absf(waited / 60.0 - combat.hold.time) <= 0.035, roundi(waited * 1000.0 / 60.0))
 	_release()
 	await _frames(40)
 	Input.action_press(&"attack")
@@ -727,8 +738,14 @@ func _check_heavy_exits() -> void:
 	Input.action_press(&"move_right")
 	await _until(func() -> bool: return player.combat.is_charging() and player.state == Player.State.MOVE, 60)
 	await _frames(3)
-	_check("hazirlanirken yurunur", player.velocity.x > 60.0 and player.visual.clip.clip_name == &"heavy_windup", player.velocity.x)
-	_check("yururken de agir vurus cikar", await _until(_is_heavy, 20))
+	_check("hazirlanirken kosulur, durus daha gorunmez", player.velocity.x > 60.0 and player.visual.clip.clip_name == &"run", [player.velocity.x, player.visual.clip.clip_name])
+	var posed := 0
+	for i in 30:
+		if _is_heavy():
+			break
+		posed += int(player.visual.clip.clip_name == &"heavy_windup")
+		await late.done
+	_check("yururken de agir vurus cikar, durus yalniz hemen once", _is_heavy() and posed >= 2 and posed <= 5, posed)
 	await _until(func() -> bool: return player.combat.in_recovery(), 30)
 	var since := 0
 	Input.action_release(&"attack")

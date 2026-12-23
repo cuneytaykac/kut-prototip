@@ -6,6 +6,7 @@ extends CharacterBody2D
 ## Test odasında "respawns" açıksa 3 sn sonra yeniden doğar.
 
 const SPARK_SCENE := preload("res://scenes/kut_spark.tscn")
+const GROUP_ALL := &"enemies"
 
 @export var stats: EnemyStats
 @export var respawns: bool = false         ## Sadece test odasında açık
@@ -25,6 +26,7 @@ var _knock_timer: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(GROUP_ALL)
 	if max_hp <= 0:
 		max_hp = stats.max_hp
 	hp = max_hp
@@ -36,6 +38,15 @@ func _ready() -> void:
 
 func target() -> Player:
 	return detector.target
+
+
+## Açığının bitmesine kalan süre (sn), sersemlik de açıktır; 0: açık değil. Açığı olan düşman doldurur
+func open_left() -> float:
+	return 0.0
+
+
+func is_open() -> bool:
+	return not dead and open_left() > 0.0
 
 
 func apply_gravity(delta: float) -> void:
@@ -68,6 +79,17 @@ func take_hit(hit: HitData) -> void:
 	_on_hit(hit.direction)
 	if hp <= 0:
 		_die()
+
+
+## Yanık (Ateş Damgası): yalnız canı eksilir. Hamlesini kesmez, itmez, sersemletmez, parlatmaz
+func take_burn(damage: int) -> void:
+	if dead:
+		return
+	hp -= damage
+	if hp <= 0:
+		var speed := velocity.x
+		_die()
+		velocity.x = speed                   # koşarken ölen domuz kayarak dağılır
 
 
 ## Görünüş üçlüsü: kutulu düşmanın hâli; resimli düşman kendininkini yazar

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/damga/living_dash_fire.gd" id="1_effect"]
+[ext_resource type="Resource" path="res://data/damga/sword_pose.tres" id="2_pose"]
+
+[node name="DashFire" type="Node"]
+script = ExtResource("1_effect")
+pose = ExtResource("2_pose")
+
+[node name="Pour" type="AudioStreamPlayer" parent="."]
+volume_db = -13.0
+pitch_scale = 1.7
+bus = &"SFX"
+
+[node name="Hum" type="AudioStreamPlayer" parent="."]
+volume_db = -19.0
+pitch_scale = 0.6
+max_polyphony = 2
+bus = &"SFX"
+
+[node name="Burst" type="AudioStreamPlayer" parent="."]
+volume_db = -17.0
+pitch_scale = 0.85
+bus = &"SFX"
+
+[node name="Out" type="AudioStreamPlayer" parent="."]
+volume_db = -25.0
+pitch_scale = 1.25
+bus = &"SFX"

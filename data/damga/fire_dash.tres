@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Damga" format=3]
+
+[ext_resource type="Script" path="res://scripts/damga/damga.gd" id="1_damga"]
+[ext_resource type="PackedScene" path="res://scenes/damga/dash_fire.tscn" id="2_effect"]
+[ext_resource type="Resource" path="res://data/damga/fire_dash_settings.tres" id="3_settings"]
+
+[resource]
+script = ExtResource("1_damga")
+id = &"fire_dash"
+title = "Ateş Damgası"
+slot = 2
+tribe = 0
+effect = ExtResource("2_effect")
+settings = ExtResource("3_settings")

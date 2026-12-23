@@ -21,6 +21,7 @@ var _skins: Dictionary[StringName, CharacterLayerSkin] = {}
 var _nodes: Dictionary[StringName, Sprite2D] = {}
 var _hidden: Dictionary[StringName, bool] = {}
 var _overlay_tween: Tween
+var _heat_tween: Tween
 
 @onready var _stage: SubViewport = $Stage
 @onready var _layers: Node2D = $Stage/Layers
@@ -130,6 +131,15 @@ func layer_skin(layer: StringName) -> CharacterLayerSkin:
 	return _skins[layer]
 
 
+## Katmanın düğümü: üstüne boya takmak için (Damga işareti). Boya değişince repaint çağrılır
+func layer_node(layer: StringName) -> Sprite2D:
+	return _nodes[layer]
+
+
+func repaint() -> void:
+	_stage.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
 func _create_layer_node(layer: StringName, parent: Node) -> Sprite2D:
 	var node := Sprite2D.new()
 	node.name = String(layer).capitalize()
@@ -179,6 +189,19 @@ func flash(color: Color, amount: float, back_time: float) -> void:
 	set_overlay(color, amount)
 	_overlay_tween = create_tween()
 	_overlay_tween.tween_method(_set_overlay_amount, amount, 0.0, back_time)
+
+
+## Tek katmanı kendi renginde kızıştırır ve back_time saniyede söndürür (Kor'un parlaması); öteki katmanlar değişmez
+func heat_layer(layer: StringName, amount: float, back_time: float) -> void:
+	if _heat_tween:
+		_heat_tween.kill()
+	_heat_tween = create_tween()
+	_heat_tween.tween_method(_set_heat.bind(_nodes[layer]), amount, 0.0, back_time)
+
+
+func _set_heat(amount: float, node: Sprite2D) -> void:
+	node.modulate = Color(1.0 + amount, 1.0 + amount, 1.0 + amount)
+	repaint()
 
 
 func _set_overlay_amount(amount: float) -> void:

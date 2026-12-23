@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SwordFireSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/damga/sword_fire_settings.gd" id="1_settings"]
+[ext_resource type="AudioStream" path="res://assets/trial/bellows.wav" id="2_blow"]
+[ext_resource type="AudioStream" path="res://assets/trial/steam.wav" id="3_ignite"]
+[ext_resource type="Resource" path="res://data/damga/burn_spots.tres" id="4_spots"]
+
+[resource]
+script = ExtResource("1_settings")
+body_burn_time = 1.3
+hit_count = 1
+body_spots = ExtResource("4_spots")
+ignite_sound = ExtResource("3_ignite")
+burst_sound = ExtResource("3_ignite")
+out_sound = ExtResource("3_ignite")
+swing_sound = ExtResource("2_blow")
+wall_sound = ExtResource("2_blow")

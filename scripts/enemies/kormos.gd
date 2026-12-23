@@ -92,6 +92,16 @@ func take_hit(hit: HitData) -> void:
 		_enter(State.STAGGER)
 
 
+## Balta saplıyken ve sökülürken açık; sersemken de
+func open_left() -> float:
+	match state:
+		State.STUCK:
+			return _timer + _data.axe_pull_time
+		State.PULL, State.STAGGER:
+			return _timer
+	return 0.0
+
+
 ## Baltası karşılandı: silahlar değerken donar, geri teper, uzun süre açık kalır
 func parried(by: Node2D, rules: ParrySettings) -> void:
 	_parry = rules
