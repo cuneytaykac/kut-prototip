@@ -25,16 +25,23 @@
 [ext_resource type="Script" path="res://scripts/ui/chapter_end_screen.gd" id="23_end"]
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="24_pause"]
 [ext_resource type="PackedScene" path="res://scenes/kormos.tscn" id="25_kormos"]
+[ext_resource type="PackedScene" path="res://scenes/boar.tscn" id="26_boar"]
+[ext_resource type="PackedScene" path="res://scenes/damga/damga_slots.tscn" id="27_slots"]
+[ext_resource type="Script" path="res://scripts/damga/damga.gd" id="28_damga"]
+[ext_resource type="Resource" path="res://data/damga/fire_dash.tres" id="29_fire"]
+[ext_resource type="Resource" path="res://data/damga/fire_combo.tres" id="30_fire_combo"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_world")
 player_scene = ExtResource("2_player")
 room_titles = ExtResource("4_titles")
 intro_dialog = ExtResource("20_intro")
+start_damgas = Array[ExtResource("28_damga")]([ExtResource("29_fire"), ExtResource("30_fire_combo")])
 
 [node name="LevelLoader" type="Node" parent="."]
 script = ExtResource("5_loader")
 entity_scenes = {
+"Boar": ExtResource("26_boar"),
 "CorruptionShade": ExtResource("13_shade"),
 "DetourAltar": ExtResource("18_altar"),
 "DetourDoor": ExtResource("17_door"),
@@ -45,6 +52,8 @@ entity_scenes = {
 "MistWolf": ExtResource("12_wolf"),
 "TrainingDummy": ExtResource("14_dummy")
 }
+
+[node name="Damga" parent="." instance=ExtResource("27_slots")]
 
 [node name="Detour" type="Node" parent="."]
 script = ExtResource("6_detour")

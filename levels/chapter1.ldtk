@@ -11,7 +11,7 @@
  "iid": "74878d2f-12ca-43e8-b8f0-d2a6b3847ec1",
  "jsonVersion": "1.5.3",
  "appBuildId": 473703,
- "nextUid": 121,
+ "nextUid": 123,
  "identifierStyle": "Capitalize",
  "toc": [],
  "worldLayout": "LinearHorizontal",
@@ -266,6 +266,79 @@
       "doc": "Boşsa data/enemies/kormos.tres içindeki can",
       "__type": "Int",
       "uid": 120,
+      "type": "F_Int",
+      "isArray": false,
+      "canBeNull": true,
+      "arrayMinLength": null,
+      "arrayMaxLength": null,
+      "editorDisplayMode": "NameAndValue",
+      "editorDisplayScale": 1,
+      "editorDisplayPos": "Above",
+      "editorLinkStyle": "StraightArrow",
+      "editorDisplayColor": null,
+      "editorAlwaysShow": false,
+      "editorShowInWorld": true,
+      "editorCutLongValues": true,
+      "editorTextSuffix": null,
+      "editorTextPrefix": null,
+      "useForSmartColor": false,
+      "exportToToc": false,
+      "searchable": false,
+      "min": 1,
+      "max": null,
+      "regex": null,
+      "acceptFileTypes": null,
+      "defaultOverride": null,
+      "textLanguageMode": null,
+      "symmetricalRef": false,
+      "autoChainRef": true,
+      "allowOutOfLevelRef": true,
+      "allowedRefs": "OnlySame",
+      "allowedRefsEntityUid": null,
+      "allowedRefTags": [],
+      "tilesetUid": null
+     }
+    ]
+   },
+   {
+    "identifier": "Boar",
+    "uid": 121,
+    "tags": [],
+    "exportToToc": false,
+    "allowOutOfBounds": false,
+    "doc": null,
+    "width": 44,
+    "height": 28,
+    "resizableX": false,
+    "resizableY": false,
+    "minWidth": null,
+    "maxWidth": null,
+    "minHeight": null,
+    "maxHeight": null,
+    "keepAspectRatio": false,
+    "tileOpacity": 1,
+    "fillOpacity": 0.6,
+    "lineOpacity": 1,
+    "hollow": false,
+    "color": "#7A6A5C",
+    "renderMode": "Rectangle",
+    "showName": true,
+    "tilesetId": null,
+    "tileRenderMode": "FitInside",
+    "tileRect": null,
+    "uiTileRect": null,
+    "nineSliceBorders": [],
+    "maxCount": 0,
+    "limitScope": "PerLevel",
+    "limitBehavior": "MoveLastOne",
+    "pivotX": 0.5,
+    "pivotY": 1,
+    "fieldDefs": [
+     {
+      "identifier": "Hp",
+      "doc": "Boşsa data/enemies/boar.tres içindeki can",
+      "__type": "Int",
+      "uid": 122,
       "type": "F_Int",
       "isArray": false,
       "canBeNull": true,
@@ -1328,7 +1401,7 @@
       {
        "__identifier": "CorruptionShade",
        "__grid": [
-        48,
+        32,
         14
        ],
        "__pivot": [
@@ -1338,17 +1411,51 @@
        "__tags": [],
        "__tile": null,
        "__smartColor": "#3A1F4A",
-       "__worldX": 1320,
+       "__worldX": 1064,
        "__worldY": 240,
        "iid": "0224454e-9a93-4de5-8cfb-63f911e7471c",
        "width": 20,
        "height": 26,
        "defUid": 104,
        "px": [
-        776,
+        520,
         240
        ],
        "fieldInstances": []
+      },
+      {
+       "__identifier": "Boar",
+       "__grid": [
+        55,
+        14
+       ],
+       "__pivot": [
+        0.5,
+        1
+       ],
+       "__tags": [],
+       "__tile": null,
+       "__smartColor": "#7A6A5C",
+       "__worldX": 1428,
+       "__worldY": 240,
+       "iid": "55039e17-473b-41bb-b70e-2b9490d195ad",
+       "width": 44,
+       "height": 28,
+       "defUid": 121,
+       "px": [
+        884,
+        240
+       ],
+       "fieldInstances": [
+        {
+         "__identifier": "Hp",
+         "__type": "Int",
+         "__value": null,
+         "__tile": null,
+         "defUid": 122,
+         "realEditorValues": []
+        }
+       ]
       },
       {
        "__identifier": "Exit",
@@ -2558,7 +2665,7 @@
       {
        "__identifier": "Kormos",
        "__grid": [
-        39,
+        55,
         14
        ],
        "__pivot": [
@@ -2568,14 +2675,14 @@
        "__tags": [],
        "__tile": null,
        "__smartColor": "#8FA3A0",
-       "__worldX": 2200,
+       "__worldX": 2453,
        "__worldY": 240,
        "iid": "9e1c1045-1671-473c-9fd9-cd36ddde13fd",
        "width": 18,
        "height": 38,
        "defUid": 119,
        "px": [
-        632,
+        885,
         240
        ],
        "fieldInstances": [
@@ -2592,7 +2699,7 @@
       {
        "__identifier": "CorruptionShade",
        "__grid": [
-        52,
+        39,
         14
        ],
        "__pivot": [
@@ -2602,17 +2709,51 @@
        "__tags": [],
        "__tile": null,
        "__smartColor": "#3A1F4A",
-       "__worldX": 2408,
+       "__worldX": 2200,
        "__worldY": 240,
        "iid": "c7a6bbb4-3b04-477c-8a65-ac7261d3f04f",
        "width": 20,
        "height": 26,
        "defUid": 104,
        "px": [
-        840,
+        632,
         240
        ],
        "fieldInstances": []
+      },
+      {
+       "__identifier": "Boar",
+       "__grid": [
+        57,
+        14
+       ],
+       "__pivot": [
+        0.5,
+        1
+       ],
+       "__tags": [],
+       "__tile": null,
+       "__smartColor": "#7A6A5C",
+       "__worldX": 2480,
+       "__worldY": 240,
+       "iid": "f0febc31-a430-4317-a6c9-1dde86a5b8a6",
+       "width": 44,
+       "height": 28,
+       "defUid": 121,
+       "px": [
+        912,
+        240
+       ],
+       "fieldInstances": [
+        {
+         "__identifier": "Hp",
+         "__type": "Int",
+         "__value": null,
+         "__tile": null,
+         "defUid": 122,
+         "realEditorValues": []
+        }
+       ]
       },
       {
        "__identifier": "Exit",

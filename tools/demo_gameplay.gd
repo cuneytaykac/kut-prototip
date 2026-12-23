@@ -138,19 +138,38 @@ func _fight_kormos() -> bool:
 	return true
 
 
-## Engellerin üstünden atlar, yoluna çıkan gölgeyi de keser
+## Platformun altındaki gölgeyi keser, engellerin üstünden atlar, son düzlükte domuzu karşılar
 func _cross_room() -> void:
-	_stage("odayi gecis")
-	await _run_and_jump(567.5, 0.12)                 # platformun altından çıkınca
-	await _run_and_jump(612.0, 0.4)
 	_stage("golge")
 	var shade := _first(CorruptionShade) as CorruptionShade
-	_release(&"move_right")
-	await _dash_toward(&"move_right")                # dibine inildi: içinden geçip öbür yandan vurur
 	while is_instance_valid(shade) and not shade.dead:
 		await _shade_step(shade)
 	_release_all()
+	await _wait(0.5)
+	_stage("odayi gecis")
+	await _run_and_jump(567.5, 0.12)                 # platformun altından çıkınca
+	await _run_and_jump(612.0, 0.4)
+	await _fight_boar()
 	await _wait(0.7)
+
+
+## İlk Q demir yüzünü kırar; kombo ve bir vuruş öldürür
+func _fight_boar() -> void:
+	_stage("domuz")
+	var boar := _first(Boar) as Boar
+	_press(&"move_right")
+	await _until(func() -> bool: return boar.state == Boar.State.PAW)
+	await _wait(0.2)
+	_release(&"move_right")
+	await _until(func() -> bool: return boar.state == Boar.State.RUN and boar.global_position.x - player.global_position.x < 60.0)
+	_stage("parry")
+	await _tap(&"parry")
+	await _wait(0.1)
+	await _until(func() -> bool: return not player.parry.frozen)
+	while is_instance_valid(boar) and not boar.dead:
+		await _strike()
+	_release_all()
+	_stage("domuz oldu")
 
 
 # ---------------- Dövüş ----------------

@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/training_dummy.tscn" id="2_dummy"]
@@ -10,6 +10,44 @@
 [ext_resource type="Script" path="res://scripts/data/parry_settings.gd" id="8_rules"]
 [ext_resource type="Resource" path="res://data/player_parry.tres" id="9_normal"]
 [ext_resource type="Resource" path="res://data/player_parry_hard.tres" id="10_hard"]
+
+[ext_resource type="Script" path="res://scripts/trial/enemy_switch.gd" id="11_switch"]
+[ext_resource type="Script" path="res://scripts/trial/enemy_set.gd" id="12_set"]
+[ext_resource type="PackedScene" path="res://scenes/boar.tscn" id="13_boar"]
+[ext_resource type="PackedScene" path="res://scenes/damga/damga_trial.tscn" id="14_damga"]
+[ext_resource type="PackedScene" path="res://scenes/totem/totem_trial.tscn" id="19_totem"]
+[ext_resource type="PackedScene" path="res://scenes/trial/sword_sounds.tscn" id="20_sounds"]
+[ext_resource type="Script" path="res://scripts/trial/chain_switch.gd" id="15_chain"]
+[ext_resource type="Script" path="res://scripts/trial/hold_switch.gd" id="17_hold"]
+[ext_resource type="Resource" path="res://data/player_chain.tres" id="16_rules"]
+[ext_resource type="Resource" path="res://data/player_hold.tres" id="18_hold_rules"]
+
+[sub_resource type="Resource" id="Set_boar"]
+script = ExtResource("12_set")
+title = "domuz"
+scenes = Array[PackedScene]([ExtResource("13_boar")])
+spots = PackedVector2Array(1030, 238)
+player_spot = Vector2(830, 238)
+
+[sub_resource type="Resource" id="Set_both"]
+script = ExtResource("12_set")
+title = "domuz + Körmös"
+scenes = Array[PackedScene]([ExtResource("13_boar"), ExtResource("6_kormos")])
+spots = PackedVector2Array(1050, 238, 990, 238)
+player_spot = Vector2(830, 238)
+
+[sub_resource type="Resource" id="Set_chain"]
+script = ExtResource("12_set")
+title = "üç Körmös + domuz"
+scenes = Array[PackedScene]([ExtResource("13_boar"), ExtResource("6_kormos"), ExtResource("6_kormos"), ExtResource("6_kormos")])
+spots = PackedVector2Array(1070, 238, 930, 238, 958, 238, 1000, 238)
+player_spot = Vector2(830, 238)
+respawns = false
+
+[sub_resource type="Resource" id="Set_room"]
+script = ExtResource("12_set")
+title = "Körmös'ler"
+player_spot = Vector2(160, 238)
 
 [sub_resource type="RectangleShape2D" id="Shape_Ground"]
 size = Vector2(1696, 32)
@@ -62,6 +100,7 @@ size = Vector2(48, 64)
 [node name="TestRoom" type="Node2D"]
 
 [node name="Background" type="ColorRect" parent="."]
+z_index = -3
 offset_left = -256.0
 offset_right = 1440.0
 offset_bottom = 270.0
@@ -69,6 +108,7 @@ mouse_filter = 2
 color = Color(0.16, 0.18, 0.24, 1)
 
 [node name="Trunk0" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 40.0
 offset_right = 50.0
 offset_bottom = 238.0
@@ -76,6 +116,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Trunk1" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 150.0
 offset_right = 160.0
 offset_bottom = 238.0
@@ -83,6 +124,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Trunk2" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 260.0
 offset_right = 270.0
 offset_bottom = 238.0
@@ -90,6 +132,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Trunk3" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 370.0
 offset_right = 380.0
 offset_bottom = 238.0
@@ -97,6 +140,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Trunk4" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 480.0
 offset_right = 490.0
 offset_bottom = 238.0
@@ -104,6 +148,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Trunk5" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 590.0
 offset_right = 600.0
 offset_bottom = 238.0
@@ -111,6 +156,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Trunk6" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 700.0
 offset_right = 710.0
 offset_bottom = 238.0
@@ -118,6 +164,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Trunk7" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 810.0
 offset_right = 820.0
 offset_bottom = 238.0
@@ -125,6 +172,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Trunk8" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 920.0
 offset_right = 930.0
 offset_bottom = 238.0
@@ -132,6 +180,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Trunk9" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 1030.0
 offset_right = 1040.0
 offset_bottom = 238.0
@@ -139,6 +188,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Trunk10" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 1140.0
 offset_right = 1150.0
 offset_bottom = 238.0
@@ -146,6 +196,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Trunk11" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 1250.0
 offset_right = 1260.0
 offset_bottom = 238.0
@@ -153,6 +204,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Trunk12" type="ColorRect" parent="."]
+z_index = -3
 offset_left = 1360.0
 offset_right = 1370.0
 offset_bottom = 238.0
@@ -160,6 +212,7 @@ mouse_filter = 2
 color = Color(0.21, 0.23, 0.3, 1)
 
 [node name="Ground" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(592, 254)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
@@ -174,6 +227,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="WallLeft" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(-264, 135)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft"]
@@ -188,6 +242,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="WallRight" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(1448, 135)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight"]
@@ -202,6 +257,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="StepLow" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(300, 206)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StepLow"]
@@ -216,6 +272,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="StepHigh" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(380, 166)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StepHigh"]
@@ -230,6 +287,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="LedgeTooHigh" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(80, 170)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LedgeTooHigh"]
@@ -244,6 +302,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="Stair1" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(600, 214)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Stair1"]
@@ -258,6 +317,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="Stair2" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(680, 190)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Stair2"]
@@ -272,6 +332,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="Stair3" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(760, 166)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Stair3"]
@@ -286,6 +347,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="Stair4" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(840, 142)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Stair4"]
@@ -300,6 +362,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="Bridge" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(960, 142)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Bridge"]
@@ -314,6 +377,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="Block" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(1140, 214)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Block"]
@@ -328,6 +392,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="Tower" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(1290, 178)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Tower"]
@@ -342,6 +407,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="LowCeiling" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(1210, 150)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LowCeiling"]
@@ -356,6 +422,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="TallBlock" type="StaticBody2D" parent="."]
+z_index = -3
 position = Vector2(-112, 193)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TallBlock"]
@@ -370,6 +437,7 @@ mouse_filter = 2
 color = Color(0.42, 0.43, 0.45, 1)
 
 [node name="NoLedgeBlock" type="StaticBody2D" parent="." groups=["no_ledge"]]
+z_index = -3
 position = Vector2(-232, 206)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="NoLedgeBlock"]
@@ -443,5 +511,64 @@ horizontal_alignment = 2
 script = ExtResource("7_feel")
 parry = NodePath("../../Player/Parry")
 feels = Array[ExtResource("8_rules")]([ExtResource("9_normal"), ExtResource("10_hard")])
+
+[node name="EnemySwitch" type="Label" parent="HUDLayer" node_paths=PackedStringArray("player")]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -28.0
+offset_right = -6.0
+offset_bottom = -15.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 2
+script = ExtResource("11_switch")
+player = NodePath("../../Player")
+room_enemies = Array[NodePath]([NodePath("../../MistWolf"), NodePath("../../Kormos"), NodePath("../../Kormos2"), NodePath("../../CorruptionShade")])
+sets = Array[ExtResource("12_set")]([SubResource("Set_boar"), SubResource("Set_both"), SubResource("Set_room")])
+fight = SubResource("Set_chain")
+
+[node name="ChainSwitch" type="Label" parent="HUDLayer" node_paths=PackedStringArray("player")]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -190.0
+offset_top = -16.0
+offset_right = -88.0
+offset_bottom = -3.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 2
+script = ExtResource("15_chain")
+player = NodePath("../../Player")
+rules = ExtResource("16_rules")
+
+[node name="HoldSwitch" type="Label" parent="HUDLayer" node_paths=PackedStringArray("player")]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -28.0
+offset_right = 160.0
+offset_bottom = -15.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+script = ExtResource("17_hold")
+player = NodePath("../../Player")
+rules = ExtResource("18_hold_rules")
+
+[node name="Damga" parent="." node_paths=PackedStringArray("player") instance=ExtResource("14_damga")]
+player = NodePath("../Player")
+
+[node name="Totem" parent="." node_paths=PackedStringArray("player") instance=ExtResource("19_totem")]
+player = NodePath("../Player")
+
+[node name="SwordSounds" parent="." node_paths=PackedStringArray("player") instance=ExtResource("20_sounds")]
+player = NodePath("../Player")
 
 [editable path="Player"]

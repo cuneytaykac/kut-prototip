@@ -9,6 +9,7 @@ extends Node2D
 @export var player_scene: PackedScene
 @export var room_titles: RoomTitles
 @export var intro_dialog: DialogData      ## 4.10: ilk koşunun başında bir kez
+@export var start_damgas: Array[Damga]    ## Baştan takılı Damgalar; bulma ve ocakta takma gelene dek
 @export_file("*.tscn") var main_menu_scene: String = "res://scenes/main_menu.tscn"
 @export var start_level: int = 0
 @export var base_max_hp: int = 5
@@ -34,6 +35,7 @@ var _start_totem_given: bool = false
 @onready var menus: MenuController = $MenuController
 @onready var fade: ScreenFade = $ScreenFade
 @onready var dev: DevShortcuts = $DevShortcuts
+@onready var damga_slots: DamgaSlots = $Damga
 
 
 func _ready() -> void:
@@ -43,6 +45,9 @@ func _ready() -> void:
 	player = player_scene.instantiate() as Player
 	add_child(player)
 	detour.player = player
+	damga_slots.player = player
+	for damga: Damga in start_damgas:
+		damga_slots.equip(damga)
 	player.died.connect(_on_player_died)
 	loader.entity_spawned.connect(_on_entity_spawned)
 	loader.player_start_found.connect(player.place_at)

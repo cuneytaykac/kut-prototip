@@ -43,6 +43,7 @@ func _run() -> void:
 	await _check_dialog()
 	_check_look()
 	await _check_moves()
+	await _check_chain_and_hold()
 	await _check_rebind()
 	await _check_room_exit()
 	_check_placement()
@@ -53,6 +54,11 @@ func _run() -> void:
 	await _check_shade()
 	await _check_paused_parry()
 	await _check_detour()
+	_check_boar_places()
+	await _check_draw_order()
+	await _check_boars()
+	await _check_fire_damga()
+	await _check_fire_combo()
 	await _check_soothe()
 	await _check_death()
 	await _check_hearth()
@@ -233,6 +239,43 @@ func _check_moves() -> void:
 	await _until(player.is_on_floor, 60)
 	await _frames(1)
 	_check("yere carpis ve tozu", _clip() == &"plunge_land" and _effects().dust._grains.size() > 0, _clip())
+	await _frames(60)
+
+
+## Ana oyunda açık iki kural: dash kombonun sırasını silmez; ağır vuruş ilk vuruş bitince toplanır, yürürken koşu sürer
+func _check_chain_and_hold() -> void:
+	var combat := player.combat
+	player.place_at(Vector2(90, 238))
+	player.facing = 1.0
+	await _frames(20)
+	for i in 2:
+		_tap(&"attack")
+		await _until(func() -> bool: return combat.is_attacking() and combat._index == i, 20)
+		await _until(func() -> bool: return combat.in_recovery(), 20)
+	_tap(&"dash")
+	await _until(func() -> bool: return player.state == Player.State.DASH, 10)
+	await _frames(4)
+	_tap(&"attack")
+	await _until(func() -> bool: return player.state == Player.State.ATTACK, 20)
+	_check("zincir ana oyunda acik: iki vurus, dash, siradaki 3. vurus", combat.move == PlayerCombat.Move.COMBO and combat._index == 2, combat._index + 1)
+	await _frames(60)
+	player.place_at(Vector2(60, 238))
+	await _frames(20)
+	Input.action_press(&"move_right")
+	await _frames(5)
+	Input.action_press(&"attack")
+	await _until(func() -> bool: return combat.is_attacking(), 10)
+	await _until(func() -> bool: return not combat.is_attacking(), 40)
+	var waited := 0
+	var shown := {}
+	while not combat.is_attacking() and waited < 40:
+		await _frames(1)
+		waited += 1
+		if not combat.is_attacking():
+			shown[_clip()] = shown.get(_clip(), 0) + 1
+	_release()
+	_check("yeni agir vurus ana oyunda: ilk vurus bittikten ~350 ms sonra", combat.move == PlayerCombat.Move.HEAVY and absf(waited / 60.0 - 0.35) <= 0.035, waited)
+	_check("  yururken kosu surer, durus yalniz sonda", shown.get(&"run", 0) >= 12 and shown.get(&"heavy_windup", 0) in [2, 3, 4], shown)
 	await _frames(60)
 
 
@@ -423,6 +466,8 @@ func _check_all_rooms() -> void:
 	for index: int in game.main_order:
 		await _go_to_room(index)
 		await _skip_menus()
+		if index == game.main_order[1] or index == game.main_order[2]:
+			_check("yeni kosuda domuz geri gelir, demiri saglam", _boar() != null and _boar().hp == 8 and not _boar()._iron_broken)
 		if game.loader.level_id(index) == "Room3_SealStone":
 			await _check_climb()
 		_check("oda %s: karakter cizilir, yerde durur" % game.loader.level_id(index), player.visual.is_visible_in_tree() and player.is_on_floor(), _clip())
@@ -436,6 +481,17 @@ func _check_all_rooms() -> void:
 	player.visible = true
 	_snap()
 	_check("boss odasi: diyalog gecilir, oyun surer", not get_tree().paused and is_instance_valid(boss))
+	# Bölümün sonu: katman kısayolla kırılır, arındırma gerçek tuşla
+	player.add_sparks(50)
+	await _key(KEY_6)
+	await _until(func() -> bool: return boss.state == ForestSpirit.State.PURIFY_WINDOW, 200)
+	player._iframe_timer = 9.0
+	player.global_position = boss.global_position + Vector2(-20, 0)
+	await _frames(10)
+	await _key(KEY_E)
+	await _until(func() -> bool: return boss.state == ForestSpirit.State.PURIFIED, 400)
+	_check("bolum biter: boss arindirilir", boss.state == ForestSpirit.State.PURIFIED, boss.state)
+	await _check_chapter_end()
 
 
 ## Odanın 32 birimlik bloğuna (sol yüzü x 432, üstü y 208) zıplanır, asılınmaz. Odalarda daha yüksek duvar yok:
@@ -717,6 +773,406 @@ func _check_detour() -> void:
 	await _frames(60)
 	game.load_level(back)
 	await _frames(10)
+
+
+# ---------------- Kül Domuzu ----------------
+
+const FIELD := Vector2(688, 960)         ## İki karşılaşmanın düzlüğü: 2. ve 3. odanın sonu
+
+func _boar() -> Boar:
+	for enemy: Enemy in _enemies():
+		if enemy is Boar:
+			return enemy as Boar
+	return null
+
+
+func _entities(level: String, kind: String) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for room: Dictionary in game.loader.levels:
+		for layer: Dictionary in room["layerInstances"] if room["identifier"] == level else []:
+			for entity: Dictionary in layer["entityInstances"]:
+				if entity["__identifier"] == kind:
+					found.append(Vector2(entity["px"][0], entity["px"][1]))
+	return found
+
+
+## İki karşılaşma: önce tek domuz, sonraki odada domuz ve Körmös; ikisi de kesintisiz düzlükte
+func _check_boar_places() -> void:
+	var counts := {}
+	for room: Dictionary in game.loader.levels:
+		var name := String(room["identifier"])
+		var boars := _entities(name, "Boar")
+		if boars.is_empty():
+			continue
+		counts[name] = boars.size()
+		var flat := true
+		for layer: Dictionary in room["layerInstances"]:
+			if layer["__identifier"] == "Collision":
+				var wide := int(layer["__cWid"])
+				for x in range(int(FIELD.x / 16.0), int(FIELD.y / 16.0)):
+					flat = flat and int(layer["intGridCsv"][15 * wide + x]) == 1 and int(layer["intGridCsv"][14 * wide + x]) != 1 and int(layer["intGridCsv"][13 * wide + x]) != 1
+		_check("%s: domuzun duzlugu %d birim, kesintisiz, basamaksiz" % [name, int(FIELD.y - FIELD.x)], flat)
+		var gates: Array[Vector2] = []
+		gates.assign(_entities(name, "PlayerStart") + _entities(name, "DetourDoor"))
+		_check("  giristen ve kapidan gormez", gates.all(func(at: Vector2) -> bool: return absf(at.x - boars[0].x) > 180.0 + 7.0), boars[0].x)
+	_check("iki karsilasma: once 2. oda, sonra 3. oda", counts == {"Room2_FirstMistLine": 1, "Room3_SealStone": 1} and game.loader.level_id(game.main_order[1]) == "Room2_FirstMistLine", counts)
+	var others := func(level: String) -> Array: return (_entities(level, "Kormos") + _entities(level, "CorruptionShade")).filter(func(at: Vector2) -> bool: return at.x > FIELD.x)
+	_check("  ilki tek domuz, ikincisi domuz ve bir Kormos", (others.call("Room2_FirstMistLine") as Array).is_empty() and (others.call("Room3_SealStone") as Array).size() == 1 and _entities("Room3_SealStone", "Kormos")[1].x > FIELD.x)
+	var shared := true
+	for path: String in ResourceLoader.get_dependencies("res://scenes/boar.tscn"):
+		shared = shared and not path.contains("scripts/trial") and not path.contains("scenes/trial") and not path.contains("test_room")
+	_check("  sahnesi test odasina bagli degil", shared)
+
+
+## Domuza `gap` kala, düzlükte durur; domuz fark edip koşana dek bekler
+func _await_charge(boar: Boar, x: float) -> bool:
+	player.global_position = Vector2(x, 238)
+	player.velocity = Vector2.ZERO
+	player.state = Player.State.MOVE
+	player.facing = 1.0
+	return await _until(func() -> bool: return boar.state == Boar.State.RUN, 200)
+
+
+## Koşan domuzu gerçek Q ile karşılar
+func _meet_boar(boar: Boar, x: float) -> bool:
+	player._iframe_timer = 0.0
+	player.parry.reset()
+	if not await _await_charge(boar, x):
+		return false
+	await _until(func() -> bool: return absf(boar.global_position.x - player.global_position.x) < 60.0, 60)
+	_key(KEY_Q)
+	return await _until(func() -> bool: return player.parry.frozen, 20)
+
+
+## Oda sonuna gerçek çıkıştan girer
+func _enter_by_exit(index: int) -> void:
+	while game.current_index != index:
+		var exit := (game._level_root.get_children().filter(func(n: Node) -> bool: return n is RoomExit)[0] as RoomExit).global_position
+		game._defeat_room_enemies()
+		player.state = Player.State.MOVE
+		player.global_position = exit + Vector2(-40, 0)
+		await _frames(5)
+		var before := game.current_index
+		Input.action_press(&"move_right")
+		await _until(func() -> bool: return game.current_index != before, 120)
+		Input.action_release(&"move_right")
+	await _frames(30)
+
+
+func _check_boars() -> void:
+	game.killed_iids.clear()
+	game.load_level(game.main_order[0])
+	await _frames(5)
+	await _enter_by_exit(game.main_order[1])
+	var boar := _boar()
+	var body := ((boar._body_shape.shape as RectangleShape2D).size.x / 2.0)
+	_check("2. odaya girince domuz yerinde, sakin, demiri saglam", boar.state == Boar.State.IDLE and boar.target() == null and boar.is_on_floor() and boar.hp == 8 and not boar._iron_broken, [boar.state, boar.hp])
+	# Oyuncu koşmadan önce onu ekranda görür
+	var shown := 0
+	var paw := 0
+	player.global_position = Vector2(650, 208)
+	await _frames(2)
+	player.camera.reset_smoothing()
+	Input.action_press(&"move_right")
+	while boar.state != Boar.State.RUN and shown < 400:
+		shown += int(absf(boar.global_position.x - 28.0 - player.camera.get_screen_center_position().x) < 230.0)
+		paw += int(boar.state == Boar.State.PAW or boar.state == Boar.State.HOLD)
+		if boar.state == Boar.State.PAW:
+			Input.action_release(&"move_right")
+		await _frames(1)
+	_release()
+	_check("  kosmadan once ekranda gorunur, hazirligi izlenir", shown >= 60 and paw >= 40, "%.2f sn gorunur, %.2f sn hazirlik" % [shown / 60.0, paw / 60.0])
+	# Kaçılınca oda ucuna ve duvara koşar: çıkmaz, düşmez, takılmaz
+	var low := INF
+	var high := -INF
+	var feet := 0.0
+	var crashes := [0]
+	var runs := [0]
+	boar.state_changed.connect(func(s: Boar.State) -> void:
+		runs[0] += int(s == Boar.State.RUN)
+		crashes[0] += int(s == Boar.State.PANT and boar._crashed))
+	for i in 1500:
+		player._iframe_timer = 0.1
+		var toward := -1.0 if boar.global_position.x > 820.0 else 1.0
+		if boar.state == Boar.State.RUN:             # hep ucta durur: domuz oraya dek kovalar
+			player.global_position = Vector2(936.0 if boar.facing > 0.0 else 696.0, 238)
+		elif boar.state != Boar.State.HOLD:
+			player.global_position = Vector2(boar.global_position.x + toward * 150.0, 238)
+		player.velocity = Vector2.ZERO
+		low = minf(low, boar.global_position.x - body)
+		high = maxf(high, boar.global_position.x + body)
+		feet = maxf(feet, boar.global_position.y)
+		await _frames(1)
+		if game.current_index != game.main_order[1]:
+			break
+	_check("  25 sn iki uca kosar: odadan cikmaz, dusmez, takilmaz", game.current_index == game.main_order[1] and low >= FIELD.x - 0.5 and high <= FIELD.y + 0.5 and feet < 240.5 and runs[0] >= 6, "x %.1f..%.1f, y %.1f, %d kosu" % [low, high, feet, runs[0]])
+	# Tek Q
+	game.load_level(game.main_order[1])
+	await _frames(10)
+	boar = _boar()
+	player.health.fill()
+	var met := await _meet_boar(boar, 760.0)
+	var hot: float = boar.visual._material.get_shader_parameter(&"heat")
+	_check("tek Q: karsilanir, demir akkor, oyun donar", met and hot == 1.0 and Engine.time_scale == 0.0 and player.health.is_full(), hot)
+	await _until(func() -> bool: return not player.parry.frozen, 30)
+	var shaken := false
+	for i in 4:
+		await _frames(1)
+		shaken = shaken or player.camera.offset != Vector2.ZERO
+	_check("  donma bitince demir kirilir: parcalar, iki ses, sarsinti", boar._iron_broken and boar.visual.shards.shown() == 14 and boar.visual._crack.playing and boar.visual._debris.playing and shaken and Engine.time_scale == 1.0, [boar.visual.shards.shown(), shaken])
+	# Odadan çıkıp dönmek: ölmeyen yeniden kurulur, demiri sağlam
+	game.load_level(game.main_order[1])
+	await _frames(10)
+	boar = _boar()
+	_check("  odaya donunce yerinde, cani ve demiri tam", boar.global_position.x == 884.0 and boar.hp == 8 and not boar._iron_broken and Engine.time_scale == 1.0)
+	met = await _meet_boar(boar, 760.0)
+	await _until(func() -> bool: return not player.parry.frozen, 30)
+	var id := boar.entity_iid
+	var sparks := _level_sparks()
+	var strikes := [0]
+	var count := func(_step: AttackStep) -> void: strikes[0] += 1
+	player.combat.hit_landed.connect(count)
+	await _until(func() -> bool:
+		if player.state == Player.State.MOVE and not boar.dead:
+			_tap(&"attack")
+		return boar.dead, 300)
+	_release()
+	player.combat.hit_landed.disconnect(count)
+	await _frames(3)
+	_check("  bir kombo ve yanmasiyla (4 + 1) olur, kul dagilir, 5 kivilcim", boar.dead and game.killed_iids.has(id) and strikes[0] == 3 and boar.visual.ash_dissolve.is_playing() and _level_sparks() == sparks + 5, strikes[0])
+	await _frames(120)
+	_check("  olusu silinir", not is_instance_valid(boar))
+	game.load_level(game.main_order[1])
+	await _frames(5)
+	_check("  odaya donunce dirilmez", _boar() == null)
+	await _enter_by_exit(game.main_order[2])
+	boar = _boar()
+	var kormos: Kormos = null
+	for enemy: Enemy in _enemies():
+		if enemy is Kormos and enemy.global_position.x > FIELD.x:
+			kormos = enemy as Kormos
+	_check("3. odaya girince ikisi de sakin, yerinde", boar.state == Boar.State.IDLE and boar.global_position.x == 912.0 and kormos.state == Kormos.State.IDLE and kormos.global_position.x == 885.0, [boar.state, kormos.state])
+	player.health.fill()
+	met = await _meet_boar(boar, 750.0)
+	await _until(func() -> bool: return not player.parry.frozen, 30)
+	await _frames(3)
+	_check("  parry: parcalar yaklasan Kormos'u sersemletir, 1 can alir", met and kormos.hp == 5 and kormos.state == Kormos.State.STAGGER, [kormos.hp, kormos.state, kormos.global_position.x - boar.global_position.x])
+	player.health.fill()
+	player.parry.reset()
+
+
+## Çizim sırası: oda ve eşya < domuz < Körmös < oyuncu ve efektler; odadaki sıraya bağlı değil
+## Ateş Damgası baştan takılı: dash iz bırakır, düşman tutuşur, duman yelenin arkasında, oda değişince toplanır
+func _check_fire_damga() -> void:
+	game.killed_iids.clear()
+	game.load_level(game.main_order[1])
+	await _frames(5)
+	_check("Ates Damgasi takili, kilicta isareti var", game.damga_slots.damga_in(Damga.Slot.DASH) != null and player.visual.layer_node(&"blade").material != null)
+	var boar := _boar()
+	boar.set_physics_process(false)
+	var hp := boar.hp
+	player.state = Player.State.MOVE
+	player.velocity = Vector2.ZERO
+	player.global_position = boar.global_position + Vector2(-34.0, 0.0)
+	player.facing = 1.0
+	await _frames(40)
+	await _tap(&"dash")
+	await _frames(20)
+	var trails := game.get_children().filter(func(node: Node) -> bool: return node is LivingTrail)
+	var marks := game.find_children("*", "Node2D", true, false).filter(func(node: Node) -> bool: return node is GroundMark)
+	_check("  dash iz birakir, zeminde yanik", trails.size() == 1 and marks.size() == 1, [trails.size(), marks.size()])
+	_check("  yanik ve duman domuzun arkasinda", marks.size() == 1 and marks[0].get_parent() == boar.get_parent() and marks[0].get_index() < boar.get_index() and marks[0].z_index < boar.z_index)
+	await _frames(130)
+	_check("  domuz yanar: 3 hasar", boar.hp == hp - 3, [hp, boar.hp])
+	await _frames(30)
+	await _tap(&"dash")
+	await _frames(20)
+	game.load_level(game.main_order[1])
+	await _frames(3)
+	var left := game.find_children("*", "Node", true, false).filter(func(node: Node) -> bool: return node is LivingTrail or node is GroundMark or node is HeatHaze or node is BurningBody)
+	_check("  oda degisince hicbiri kalmaz", left.is_empty(), left)
+	await _frames(20)
+
+
+func _check_draw_order() -> void:
+	game.killed_iids.clear()
+	game.load_level(game.main_order[2])
+	await _frames(5)
+	var boar := _boar()
+	var kormos := _enemies().filter(func(enemy: Enemy) -> bool: return enemy is Kormos)[0] as Kormos
+	var scenery := game._level_root.get_children().filter(func(n: Node) -> bool: return not n is Enemy).map(func(n: Node) -> int: return (n as CanvasItem).z_index)
+	_check("cizim sirasi: oda < domuz < Kormos < oyuncu", scenery.max() < boar.z_index and boar.z_index < kormos.z_index and kormos.z_index < player.z_index, [scenery.max(), boar.z_index, kormos.z_index, player.z_index])
+	var front := [player.parry.get_node("Sparks"), boar.visual.shards, boar.visual.sparks, boar.visual.ash, kormos.visual.ash]
+	_check("  kivilcim, parca ve kul dusmanlarin onunde", front.all(func(n: CanvasItem) -> bool: return n.top_level and n.z_index > kormos.z_index))
+	var room := (load("res://scenes/test_room.tscn") as PackedScene).instantiate()
+	var behind := room.get_children().filter(func(n: Node) -> bool: return n is ColorRect or n is StaticBody2D)
+	_check("  test odasinin zemini de arkada", behind.size() == 30 and behind.all(func(n: CanvasItem) -> bool: return n.z_index < boar.z_index), behind.size())
+	room.free()
+	# Küçük İye: ikisinin de arkasında, etkileşimi aynı
+	game.load_level(game.main_order[1])
+	await _frames(5)
+	var spirit := game._level_root.find_children("*", "LesserSpirit", false, false)[0] as LesserSpirit
+	_check("Kucuk Iye domuzun ve Kormos'un arkasinda, yazisi onlarin onunde", spirit.z_index < _boar().z_index and spirit.z_index < _kormos().z_index and spirit.z_index + spirit.prompt.z_index >= 0, spirit.z_index)
+	game._defeat_room_enemies()
+	await _frames(60)
+	player.health.fill()
+	player.health.damage(3)
+	player.corruption.set_value(0)
+	player.state = Player.State.MOVE
+	player.global_position = spirit.global_position
+	await _frames(10)
+	var hp := player.health.hp
+	var asked := spirit.prompt.visible and spirit.body.is_visible_in_tree()
+	await _key(KEY_E)
+	_check("  E ile kutsar: 2 can", asked and spirit.used and player.health.hp == hp + 2, [asked, hp, player.health.hp])
+	player.health.fill()
+
+
+## Yanan kılıç: savuruşların bıraktığı her şey
+func _sword_flames() -> Array[Node]:
+	return game.find_children("*", "Node2D", true, false).filter(func(node: Node) -> bool:
+		return not node.is_queued_for_deletion() and (node is FlameFan or node is FlameCrescent or node is BurningBody or node is EnemyBurn or node is FlameSurge or node.get_parent() == game and node is WindEmbers))
+
+
+## Düşmanın solunda durup tam kombo; her vuruştan sonra düşmanın yanıp yanmadığı
+func _full_combo(target: Node2D, gap: float) -> Array[bool]:
+	var lit: Array[bool] = []
+	player.combat.end(false)
+	player.combat._grace_timer = 0.0
+	player.state = Player.State.MOVE
+	player.velocity = Vector2.ZERO
+	player.global_position = target.global_position + Vector2(-gap, 0.0)
+	player.facing = 1.0
+	await _frames(20)
+	for i in 3:
+		player._iframe_timer = 1.0
+		_tap(&"attack")
+		await _until(func() -> bool: return player.combat.phase == PlayerCombat.Phase.ACTIVE and player.combat._index == i, 40)
+		await _until(func() -> bool: return player.combat.in_recovery(), 40)
+		lit.append(target.has_node(EnemyBurn.NODE_NAME))
+	return lit
+
+
+## Kombonun ateşi baştan takılı: 3. vuruş tutuşturur, tek kombo Körmös'ü öldürmez; oda değişince, ölünce, bölüm bitince alev kalmaz
+func _check_fire_combo() -> void:
+	_check("kombo atesi takili, agir vurus yuvasi bos", game.damga_slots.damga_in(Damga.Slot.COMBO) != null and game.damga_slots.damga_in(Damga.Slot.HEAVY) == null)
+	game.killed_iids.clear()
+	game.load_level(game.main_order[2])          # 2. odadakinin canı 4: kombo onu ateşsiz de öldürür
+	await _frames(5)
+	var kormos := _enemies().filter(func(enemy: Enemy) -> bool: return enemy is Kormos and enemy.hp == 6)[0] as Kormos
+	kormos.set_physics_process(false)
+	var lit := await _full_combo(kormos, 26.0)
+	_check("  yalniz 3. vurus tutusturur", lit == [false, false, true], lit)
+	var fans := _sword_flames().filter(func(node: Node) -> bool: return node is FlameFan)
+	_check("  yelpaze ve patlama butun dusmanlarin arkasinda", fans.size() == 2 and fans.all(func(fan: Node2D) -> bool: return fan.z_index < _boar().z_index and fan.get_index() > game._level_root.get_index()), fans.size())
+	await _frames(150)
+	_check("  tam kombo 4 + yanma 1: Kormos 1 canla kalir", is_instance_valid(kormos) and not kormos.dead and kormos.hp == 1, kormos.hp)
+	kormos.hp = 6
+	# Ağır vuruşta kılıç yanar, duvar çıkmaz
+	player.combat.start_heavy(1.0)
+	player.state = Player.State.ATTACK
+	await _until(func() -> bool: return player.combat.in_recovery(), 60)
+	var walls := _sword_flames().filter(func(node: Node) -> bool: return node is FlameSurge or node is FlameCrescent)
+	_check("  agir vurus: duvar ve alev hilali yok", walls.is_empty() and kormos.hp == 3, [walls, kormos.hp])
+	await _frames(60)
+	# Resimsiz gölge: tutuşur, alev kutusunun üstünde
+	game.load_level(game.main_order[1])
+	await _frames(5)
+	var shade := _enemies().filter(func(enemy: Enemy) -> bool: return enemy is CorruptionShade)[0] as CorruptionShade
+	shade.set_physics_process(false)
+	shade.hp = 20
+	lit = await _full_combo(shade, 24.0)
+	_check("  resimsiz golge de 3. vurusta tutusur", lit == [false, false, true], lit)
+	var blade := game.find_children("*", "BladeFire", true, false)
+	var boss := (load("res://scenes/forest_spirit.tscn") as PackedScene).instantiate() as Node2D
+	_check("  yanan namlu golgenin ve boss'un onunde", blade.size() == 1 and blade[0].z_index >= shade.z_index and blade[0].z_index >= boss.z_index and boss.z_index > FlameFan.BACK_Z, [shade.z_index, boss.z_index])
+	boss.free()
+	game.load_level(game.main_order[1])
+	await _frames(3)
+	_check("  oda degisince alev kalmaz", _sword_flames().is_empty(), _sword_flames())
+	# Kombonun ortasında ölüm
+	kormos = _kormos()
+	kormos.set_physics_process(false)
+	await _full_combo(kormos, 26.0)
+	var run := Meta.run_count
+	var before := _sword_flames().size()
+	player._iframe_timer = 0.0
+	player.take_damage(player.health.hp, player.global_position.x + 20.0)
+	await _until(func() -> bool: return Meta.run_count > run, 200)
+	await _frames(3)
+	_check("  olunce alev kalmaz", before > 0 and Meta.run_count == run + 1 and _sword_flames().is_empty(), [before, _sword_flames()])
+	# Vuruş sürerken bölüm biterse: ekran örter, yeni koşu temiz başlar
+	await _frames(70)
+	var end := game.find_children("*", "ChapterEndScreen", true, false)[0] as ChapterEndScreen
+	game.load_level(game.main_order[1])
+	await _frames(5)
+	kormos = _kormos()
+	kormos.set_physics_process(false)
+	await _full_combo(kormos, 26.0)
+	before = _sword_flames().size()
+	Events.chapter_completed.emit(0)
+	await _frames(5)
+	_check("  bolum sonu ekrani alevlerin ustunu orter", before > 0 and end._screen.visible and end.layer > 0 and ChapterEndScreen.BG.a == 1.0, before)
+	await _key(KEY_E)
+	await _frames(20)
+	_check("  yeni kosuda alev kalmaz", not end._screen.visible and _sword_flames().is_empty(), _sword_flames())
+
+
+## Kapanış diyaloğu biter bitmez bölüm sonu ekranı: oyun arkada durur, tuşları çalışır, takılı kalmaz
+func _check_chapter_end() -> void:
+	var end := game.find_children("*", "ChapterEndScreen", true, false)[0] as ChapterEndScreen
+	var pause := game.find_children("*", "PauseMenu", true, false)[0] as PauseMenu
+	var shown := func() -> bool: return end._screen.visible
+	for i in 60:
+		if shown.call():
+			break
+		await _key(KEY_ENTER)
+		await _frames(4)
+	var tree := get_tree()
+	for code: Key in [KEY_E, KEY_ENTER, KEY_SPACE]:
+		var name := OS.get_keycode_string(code)
+		if code != KEY_E:                            # aynı yol: diyalog kapanır, aynı karede bölüm biter
+			Events.dialog_finished.connect(func(_d: DialogData) -> void: Events.chapter_completed.emit(0), CONNECT_ONE_SHOT)
+			Events.dialog_requested.emit(game.intro_dialog)
+			await _frames(3)
+			for i in 60:
+				if shown.call():
+					break
+				await _key(KEY_ENTER)
+				await _frames(4)
+		var ticks := Engine.get_physics_frames()
+		var at := player.global_position
+		var spent := [0]
+		var tick := func() -> void: spent[0] += 1
+		player.get_tree().physics_frame.connect(tick)
+		Input.action_press(&"move_right")
+		await _frames(30)
+		Input.action_release(&"move_right")
+		player.get_tree().physics_frame.disconnect(tick)
+		_check("bolum sonu ekrani (%s): oyun arkada durur" % name, shown.call() and tree.paused and not player.can_process() and player.global_position == at and spent[0] >= 25, [tree.paused, spent[0]])
+		await _key(KEY_ESCAPE)
+		await _key(KEY_Q)
+		await _frames(3)
+		_check("  Esc duraklatma menusunu acmaz, ekran kalir", shown.call() and tree.paused and not pause._open)
+		var run := Meta.run_count
+		await _key(code)
+		await _frames(20)
+		_check("  %s yeni kosu baslatir, oyun yurur" % name, not shown.call() and not tree.paused and Engine.time_scale == 1.0 and Meta.run_count == run + 1 and game.current_index == game.main_order[0], [tree.paused, Meta.run_count - run])
+		at = player.global_position
+		Input.action_press(&"move_right")
+		await _frames(20)
+		Input.action_release(&"move_right")
+		_check("  yeni kosuda yurunur", player.global_position.x > at.x + 10.0, player.global_position.x - at.x)
+	# Duraklatma menüsü kapanırken bölüm biterse
+	await _key(KEY_ESCAPE)
+	_check("duraklatma menusu yeni kosuda acilir", pause._open and tree.paused)
+	pause._set_open(false)
+	Events.chapter_completed.emit(0)
+	await _frames(5)
+	_check("  kapanirken bolum biterse oyun yine durur", shown.call() and tree.paused and not pause._open)
+	await _key(KEY_E)
+	await _frames(20)
+	_check("  E ile cikilir", not shown.call() and not tree.paused)
 
 
 # ---------------- Önizleme ----------------
