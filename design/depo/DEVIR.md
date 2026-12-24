@@ -46,10 +46,16 @@ LF/CRLF uyarıları (`LF will be replaced by CRLF`) zararsız, raporlama.
 - Dışarıda (diskte): `demirci_boya2/` (2655) ve `demirci_boya2_paket/` (122; UI/UX o sırada yazıyordu, boya yarım), `tools/demirci_boya_{klip,paketle,sahip}.py`, `demirci_kosu3_kare_ham/` ve `demirci_kosu4_kare_ham/` (ham kareler), `parry_tepki/ara/`, `*.mp4` (.gitignore). Toplam 2860 dosya, 38 MB.
 - Sonraki commit'te: boya2 bitince girsin mi Şef'e sor.
 
+### 24 Aralık akşam, üçüncü tur: push yok
+- Önceki uç `17c6d0e`. `382ca7e` Körmös boyun (18), `855990b` savunma duruşu kaynakları (19), `74935f4` adım sesi kaynakları (60), `8bafb00` yeni boya ve sıçrayış kaynakları (4764), `068d148b` oyun (479), `b5577c33` belgeler; ardından bu notun commit'i.
+- Temiz kopya (`git archive`, `b5577c33`): 26 denetim (25 `check_*.tscn` + `tools/trial/check_heat_trial.gd`) çıkış 0, 2.892 geçti, 0 kaldı; gerçek kayıt md5 aynı.
+- Dışarıda: `demirci_kosu3_kare_ham/`, `demirci_kosu4_kare_ham/`, `parry_tepki/ara/` (ham ve ara kareler), `.gitignore`'un dışladıkları (mp4, avi, eski/).
+- `git status` satırı klasörleri toplu sayar: Şef'in 447 dediği iş gerçekte 5435 dosya / 96 MB'dı.
+
 ### Sıradaki adım (yeni commit onayı gelince)
 1. `git rev-parse --short HEAD`; `git status --short -uall` sayımı.
-2. Şef'ten kapsam; 50 MB üstü ve son 30 sn'de değişen dosyayı dışarıda bırak; gizli bilgi taraması; `res://` bağı kontrolü.
-3. Konuya göre commit (Fable 5.2 trailer'ı), DEVIR dahil; doğrula, Şef'e 2–3 satır raporla.
+2. Şef'ten kapsam; 50 MB üstü ve son 30 sn'de değişen dosyayı dışarıda bırak; gizli bilgi taraması.
+3. Konuya göre commit (Fable 5.2 trailer'ı); kod iç içeyse tek commit. Temiz kopyada denetimler (`design/kod/DEVIR.md` §3, her koşuya ayrı `APPDATA`); DEVIR dahil, Şef'e kısa rapor.
 
 ## 5. Bilinen pürüzler / Şef'e bildirilen açık konular
 - Yazar e-postası kişisel bir Gmail adresi; push'la GitHub'da görünür. Kullanıcı isterse `noreply` adresine çevrilmeli (yalnız yeni commit'ler için `git config user.email`; eskiler push edilmediyse yeniden yazmak gerekir, bunu yalnız kullanıcı onayıyla).
