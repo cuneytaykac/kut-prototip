@@ -1,0 +1,18 @@
+{
+ "tuval": [
+  539,
+  411
+ ],
+ "zemin_y": 371,
+ "sira": [
+  "oklar_arka",
+  "beden",
+  "giyim",
+  "oklar_on",
+  "bas",
+  "yay",
+  "eller",
+  "goz_isik"
+ ],
+ "not": "Körmös v6 ile aynı tuval ve zemin; göz ışığı yalnız saldırı hazırlığında"
+}

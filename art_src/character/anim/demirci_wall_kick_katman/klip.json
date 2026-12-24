@@ -1,0 +1,48 @@
+{
+ "sira": [
+  "uzak_kol",
+  "kin",
+  "cizme",
+  "pantolon",
+  "bas",
+  "yuz",
+  "gomlek",
+  "onluk",
+  "kilic",
+  "namlu",
+  "kusak",
+  "kor",
+  "kol"
+ ],
+ "video": "demirci_tutunma3_v1.mp4",
+ "video_kareleri": [
+  72,
+  72,
+  76,
+  76,
+  78,
+  80
+ ],
+ "dizi": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "ms": [
+  15,
+  16,
+  17,
+  33,
+  34,
+  33
+ ],
+ "ayak": [
+  240,
+  380
+ ],
+ "duvar_yuzu_x": 184,
+ "dongu": false
+}

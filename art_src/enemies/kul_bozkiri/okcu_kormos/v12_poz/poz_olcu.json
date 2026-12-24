@@ -1,0 +1,61 @@
+{
+ "ayakta_parcadan_golge_farki_px": 1500,
+ "a_ok_alma": {
+  "kutu": [
+   182,
+   36,
+   368,
+   371
+  ],
+  "boy": 335,
+  "en": 186
+ },
+ "b_oku_koyma": {
+  "ok_cikis_y": 204.9,
+  "ok_egim_derece": -173.4,
+  "kutu": [
+   143,
+   36,
+   355,
+   371
+  ],
+  "boy": 335,
+  "en": 212,
+  "ok_cikis_birim": 20.76,
+  "ok_cikis_px": 166.1
+ },
+ "c_diz_gerili": {
+  "ok_cikis_y": 215.2,
+  "ok_egim_derece": -179.3,
+  "kutu": [
+   139,
+   90,
+   355,
+   371
+  ],
+  "boy": 281,
+  "en": 216,
+  "ok_cikis_birim": 19.48,
+  "ok_cikis_px": 155.8
+ },
+ "d_ceza": {
+  "kutu": [
+   167,
+   125,
+   410,
+   371
+  ],
+  "boy": 246,
+  "en": 243
+ },
+ "e_adim": {
+  "kutu": [
+   85,
+   40,
+   355,
+   367
+  ],
+  "boy": 331,
+  "en": 270
+ }
+}

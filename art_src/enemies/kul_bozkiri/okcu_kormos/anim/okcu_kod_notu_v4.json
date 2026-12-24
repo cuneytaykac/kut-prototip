@@ -1,0 +1,383 @@
+{
+ "tuval": [
+  595,
+  547
+ ],
+ "kok_x": 322,
+ "zemin_y": 507,
+ "not_": "yalnız saldırı v4 bu tuvalde: eski tuval sola 56, yukarı 136 px büyütüldü. Öteki klipler 539 × 411, kök 266, zemin 371.",
+ "hazirlik_ms": 800,
+ "atis_karesi": "saldiri_v4_339/12.png (v3 66)",
+ "goz_yanar_ms": 350,
+ "goz_soner": "atış karesinde (12)",
+ "ok_cikisi_koke_gore_px": [
+  -248,
+  -220
+ ],
+ "kareler": [
+  {
+   "dosya": "saldiri_v4_339/00.png",
+   "kaynak": "ok çekme videosu 10",
+   "ms": 40,
+   "basla_ms": 0,
+   "asama": "el yaydan ayrıldı",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/01.png",
+   "kaynak": "ok çekme videosu 16",
+   "ms": 40,
+   "basla_ms": 40,
+   "asama": "sadağa uzanır",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/02.png",
+   "kaynak": "ok çekme videosu 24",
+   "ms": 90,
+   "basla_ms": 80,
+   "asama": "el sadakta",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/03.png",
+   "kaynak": "ok çekme videosu 46",
+   "ms": 60,
+   "basla_ms": 170,
+   "asama": "oku çeker",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/04.png",
+   "kaynak": "ok çekme videosu 52",
+   "ms": 60,
+   "basla_ms": 230,
+   "asama": "oku öne getirir",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/05.png",
+   "kaynak": "ok çekme videosu 58",
+   "ms": 60,
+   "basla_ms": 290,
+   "asama": "oku yaya getirir",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/06.png",
+   "kaynak": "ok çekme videosu 64",
+   "ms": 50,
+   "basla_ms": 350,
+   "asama": "ok yayda",
+   "goz": {
+    "tuval_px": [
+     292,
+     230
+    ],
+    "koke_gore_px": [
+     -30,
+     -277
+    ],
+    "birim": [
+     3.8,
+     34.6
+    ]
+   }
+  },
+  {
+   "dosya": "saldiri_v4_339/07.png",
+   "kaynak": "saldırı v3 26",
+   "ms": 50,
+   "basla_ms": 400,
+   "asama": "diz çöker",
+   "goz": {
+    "tuval_px": [
+     269,
+     279
+    ],
+    "koke_gore_px": [
+     -53,
+     -228
+    ],
+    "birim": [
+     6.6,
+     28.5
+    ]
+   }
+  },
+  {
+   "dosya": "saldiri_v4_339/08.png",
+   "kaynak": "saldırı v3 29",
+   "ms": 50,
+   "basla_ms": 450,
+   "asama": "diz",
+   "goz": {
+    "tuval_px": [
+     275,
+     305
+    ],
+    "koke_gore_px": [
+     -47,
+     -202
+    ],
+    "birim": [
+     5.9,
+     25.2
+    ]
+   }
+  },
+  {
+   "dosya": "saldiri_v4_339/09.png",
+   "kaynak": "saldırı v3 32",
+   "ms": 50,
+   "basla_ms": 500,
+   "asama": "germe",
+   "goz": {
+    "tuval_px": [
+     284,
+     303
+    ],
+    "koke_gore_px": [
+     -38,
+     -204
+    ],
+    "birim": [
+     4.8,
+     25.5
+    ]
+   }
+  },
+  {
+   "dosya": "saldiri_v4_339/10.png",
+   "kaynak": "saldırı v3 35",
+   "ms": 50,
+   "basla_ms": 550,
+   "asama": "germe",
+   "goz": {
+    "tuval_px": [
+     297,
+     295
+    ],
+    "koke_gore_px": [
+     -25,
+     -212
+    ],
+    "birim": [
+     3.1,
+     26.5
+    ]
+   }
+  },
+  {
+   "dosya": "saldiri_v4_339/11.png",
+   "kaynak": "saldırı v3 40",
+   "ms": 200,
+   "basla_ms": 600,
+   "asama": "gerili",
+   "goz": {
+    "tuval_px": [
+     305,
+     294
+    ],
+    "koke_gore_px": [
+     -17,
+     -213
+    ],
+    "birim": [
+     2.1,
+     26.6
+    ]
+   }
+  },
+  {
+   "dosya": "saldiri_v4_339/12.png",
+   "kaynak": "saldırı v3 66",
+   "ms": 60,
+   "basla_ms": 800,
+   "asama": "atış",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/13.png",
+   "kaynak": "saldırı v3 68",
+   "ms": 60,
+   "basla_ms": 860,
+   "asama": "ceza",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/14.png",
+   "kaynak": "saldırı v3 70",
+   "ms": 60,
+   "basla_ms": 920,
+   "asama": "ceza",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/15.png",
+   "kaynak": "saldırı v3 72",
+   "ms": 60,
+   "basla_ms": 980,
+   "asama": "ceza",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/16.png",
+   "kaynak": "saldırı v3 76",
+   "ms": 110,
+   "basla_ms": 1040,
+   "asama": "ceza",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/17.png",
+   "kaynak": "saldırı v3 79",
+   "ms": 70,
+   "basla_ms": 1150,
+   "asama": "kalkış",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/18.png",
+   "kaynak": "saldırı v3 81",
+   "ms": 70,
+   "basla_ms": 1220,
+   "asama": "kalkış",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/19.png",
+   "kaynak": "saldırı v3 87",
+   "ms": 70,
+   "basla_ms": 1290,
+   "asama": "kalkış",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/20.png",
+   "kaynak": "saldırı v3 89",
+   "ms": 70,
+   "basla_ms": 1360,
+   "asama": "kalkış",
+   "goz": null
+  },
+  {
+   "dosya": "saldiri_v4_339/21.png",
+   "kaynak": "saldırı v3 91",
+   "ms": 70,
+   "basla_ms": 1430,
+   "asama": "kalkış",
+   "goz": null
+  }
+ ],
+ "olcu": {
+  "leke26_piksel": [
+   278,
+   1.39
+  ],
+  "gecisler_v4": [
+   {
+    "gecis": "v91→o10",
+    "iou": 0.707,
+    "bork_inis": 0
+   },
+   {
+    "gecis": "o10→o16",
+    "iou": 0.68,
+    "bork_inis": null
+   },
+   {
+    "gecis": "o16→o24",
+    "iou": 0.851,
+    "bork_inis": null
+   },
+   {
+    "gecis": "o24→o46",
+    "iou": 0.693,
+    "bork_inis": null
+   },
+   {
+    "gecis": "o46→o52",
+    "iou": 0.583,
+    "bork_inis": null
+   },
+   {
+    "gecis": "o52→o58",
+    "iou": 0.524,
+    "bork_inis": null
+   },
+   {
+    "gecis": "o58→o64",
+    "iou": 0.511,
+    "bork_inis": 6
+   },
+   {
+    "gecis": "o64→v26",
+    "iou": 0.418,
+    "bork_inis": 52
+   },
+   {
+    "gecis": "v26→v29",
+    "iou": 0.656,
+    "bork_inis": 26
+   },
+   {
+    "gecis": "v29→v32",
+    "iou": 0.774,
+    "bork_inis": -2
+   },
+   {
+    "gecis": "v32→v35",
+    "iou": 0.602,
+    "bork_inis": -7
+   },
+   {
+    "gecis": "v35→v40",
+    "iou": 0.795,
+    "bork_inis": -2
+   }
+  ],
+  "dogrudan_64_29": {
+   "gecis": "o64→v29 (26 olmadan)",
+   "iou": 0.38,
+   "bork_inis": 78
+  },
+  "gecisler_v3": [
+   {
+    "gecis": "v91→v20",
+    "iou": 0.729,
+    "bork_inis": 1
+   },
+   {
+    "gecis": "v20→v23",
+    "iou": 0.484,
+    "bork_inis": 14
+   },
+   {
+    "gecis": "v23→v26",
+    "iou": 0.484,
+    "bork_inis": 46
+   },
+   {
+    "gecis": "v26→v29",
+    "iou": 0.656,
+    "bork_inis": 26
+   },
+   {
+    "gecis": "v29→v32",
+    "iou": 0.774,
+    "bork_inis": -2
+   },
+   {
+    "gecis": "v32→v35",
+    "iou": 0.602,
+    "bork_inis": -7
+   },
+   {
+    "gecis": "v35→v40",
+    "iou": 0.795,
+    "bork_inis": -2
+   }
+  ]
+ }
+}

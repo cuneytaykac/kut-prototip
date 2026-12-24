@@ -1,0 +1,52 @@
+{
+ "sira": [
+  "uzak_kol",
+  "kin",
+  "cizme",
+  "pantolon",
+  "bas",
+  "yuz",
+  "gomlek",
+  "onluk",
+  "kilic",
+  "namlu",
+  "kusak",
+  "kor",
+  "kol"
+ ],
+ "video": "demirci_tutunma3_v1.mp4",
+ "video_kareleri": [
+  "uzan",
+  4,
+  60,
+  66,
+  58,
+  55,
+  53
+ ],
+ "dizi": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "ms": [
+  31,
+  17,
+  17,
+  50,
+  33,
+  33,
+  34
+ ],
+ "ayak": [
+  314,
+  432
+ ],
+ "duvar_yuzu_x": 370,
+ "dongu": false,
+ "not": "0. çizim demirci_tutunma_v1.mp4'ün 16. karesi (demirci_wall_hold_katman), kılıç katmanları boş"
+}

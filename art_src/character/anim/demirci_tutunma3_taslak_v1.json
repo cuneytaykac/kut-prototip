@@ -1,0 +1,35 @@
+{
+ "kok": [
+  253.18,
+  483.82
+ ],
+ "duvar_piksel": 315.18,
+ "birim": "köke göre; x artı = duvara doğru, y artı = yukarı; duvar yüzü x = 7",
+ "avuc": [
+  8.0,
+  44.0
+ ],
+ "kol_acisi": 62,
+ "uclar": {
+  "yumruk": [
+   9.1,
+   43.6
+  ],
+  "ust_ayak": [
+   8.7,
+   20.9
+  ],
+  "alt_ayak": [
+   8.5,
+   6.7
+  ]
+ },
+ "bas": [
+  0.0,
+  35.7
+ ],
+ "kusak": [
+  -3.0,
+  22.2
+ ]
+}

@@ -556,3 +556,83 @@ Model: `bytedance-seedream-5-lite`, 16:9, 2K, count 1. Referans yalnız tur 4 (`
 > The sword is in its scabbard at the waist, only the hilt shows; no sword in the hands. Clothes exactly as in the reference: short closed orange headband without any ribbon or tail, messy black hair, brown shirt with rolled sleeves, dark leather bracers, dark grey leather apron in front of the legs, red sash with one short hanging end, dark brown trousers, brown boots, one small glowing ember on the chest.
 > The block is a flat uniform blue rectangle with a razor-sharp corner, no texture, no shading; it fills the right half of the picture from the edge down to the bottom, and the space above the edge is empty. The background is flat uniform matte green. No ground, no shadow, no text, no second figure, no hammer, no shield.
 - Sonuç (1440x2560): duruş, kıyafet, yüz ve kındaki kılıç istendiği gibi. Uymayan: blok üç boyutlu ve gölgeli, eller farklı yükseklikte, renkler daha canlı, çizgi kalın. Ders: "exactly side view" bloğu düz yapmaya yetmedi; blok ayrı yerleştirilmeli. Karşılaştırma: `anim/demirci_tutunma2_resim_onizleme.png`.
+
+## Okçu Körmös yürüyüş videosu okcu_yurume_v1 (2026-12-23)
+
+- Kullanıcı onayı "Evet, üretilsin" (Şef üzerinden; yürüyüş + saldırı videosu + efekt resmi, toplam en çok 3.400). bytedance-seedance-v2-mini, akış 0MRFaLUSrlHWqOUxC0G5, düğüm OSoBe971HnH9AqH8qBN2, üretim y5cZI5uY1LKvvnxeDNgL; 480p, 1:1, 4 sn, ses yok, count 1, tek çağrı; başlangıç ve bitiş karesi OsJaQOjzt3Pz56i1U7N1 (`okcu_kormos/video_bas_yurume.png`: v12 kesik, 2 kat, 1152 yeşil kare). 1.629 kredi + yükleme 2.
+- İstem: `okcu_kormos/okcu_hareket_plani.md` 3. bölümdeki son istem, aynen.
+- Sonuç (640x640, 97 kare, 24 kare/sn) ve çeviri: `okcu_kormos/okcu_kormos_uretim_hazirligi.md`, "23 Aralık: yürüyüş videosu" bölümü.
+
+## Okçu Körmös saldırı videosu okcu_saldiri_v1 (2026-12-23)
+
+- Kullanıcı onayı "Evet, üretilsin" (toplam en çok 3.400), Şef'in "saldırıya geç" sözüyle. bytedance-seedance-v2-mini, akış 0MRFaLUSrlHWqOUxC0G5, düğüm cAGyvwoLg2nGw65z4gF6, üretim LZwNosDx7bJ53G2vzNpX; 480p, 1:1, 4 sn, ses yok, count 1, tek çağrı; başlangıç ve bitiş karesi OuNfBvuJ6D42tGLrFK7c (`okcu_kormos/video_bas_saldiri.png` ile birebir). 1.629 kredi + yükleme 2.
+- İstem: `okcu_kormos/okcu_hareket_plani.md` 4. bölümdeki son istem, aynen.
+- Sonuç (640x640, 97 kare, 24 kare/sn) ve çeviri: `okcu_kormos/okcu_kormos_uretim_hazirligi.md`, "23 Aralık: saldırı videosu" bölümü.
+
+## Okçu Körmös sırtından ok çekme videosu okcu_oksokme_v1 (2026-12-23)
+
+- Kullanıcı onayı "Evet, üretilsin" (Şef üzerinden; tek video, en çok 1.640). bytedance-seedance-v2-mini, akış s3nn4AlIcJsnasWQIyDu, düğüm Jbo1NMrekwpqcZhxr6OI, üretim xHuOCYKmwi4vIr3MJzFd; 480p, 1:1, 4 sn, ses yok, count 1, tek çağrı. Başlangıç karesi THrABoIQ9Gihv5v7zhp7 (`okcu_kormos/v4_hazirlik/video_bas_oksokme.png`, saldırı v3 91), bitiş karesi zdA1DLqJs23ZJycq34ba (`video_son_oksokme.png`, saldırı v3 23). 1.629 kredi + yükleme 4.
+- İstem: `okcu_kormos/v4_hazirlik/oksokme_hazirlik.md`'deki öneri; Şef'in iki düzeltmesiyle: sadakta sayı yok ("Exactly one arrow in his hand", sadak başta başlangıç, sonda bitiş karesindeki gibi), ön ayak ok inerken tek küçük adım atar.
+- Sonuç (640x640, 97 kare, 24 kare/sn): KÖTÜ. İstem "yay eli hiç değişmez" demesine karşın koyu sargılı yay eli yayı bırakıp sadağa uzandı (7. kare); yay 8–56 arası kelepçeli elde, 58–62'de yeniden soldaki ele geçti. Bitiş karesine uyulmadı: son 30 karede gövde yana dönük, yay dik, tam germe (son kare v3 23 ile %54 örtüşüyor; başlangıç v3 91 ile %97). İyi olan: dirsek yukarıda el sadakta anı, tek ok. Ders: başlangıç ve bitiş karesi bağlı olsa da Seedance Mini hangi elin kalkacağını istemden almadı; bitiş karesi de bağlayıcı olmadı. İnceleme: `okcu_kormos/anim/okcu_oksokme_v1_inceleme.png`.
+- Sonra (Şef, 23 Aralık): 97 kare incelendi, video KULLANILABİLİR sayıldı. 7–10'daki el değişimi gerçek bir okçu hareketi. Bitiş karesine uymayan son kısım kullanılmadı: saldırı v4 videonun 10, 16, 24, 46, 52, 58, 64. kareleriyle v3'ün 26–40'ına bağlandı (kredisiz; `okcu_kormos/anim/okcu_kod_notu_v4.md`).
+
+## Demirci çırağı tek elle asılı resim demirci_tutunma3_asili_v1 (2026-12-23)
+
+- Kullanıcının sözü "gerekirse elevanlabste yaptır" (Şef üzerinden; tek resim, en çok 106). bytedance-seedream-5-lite, akış ZwoizbQzxbh4fjS8MdzR, düğüm Mrvx3seEuWz5oNLY9M75, üretim 5Ip1FZG2gnnavsvlv4Sl; 9:16, 2K, count 1, tek çağrı; referans 1 AVcDRqHf4trrXFqzpkwT (görünüş), referans 2 rK1Y2aKDmKoK59txHOYw (kaba duruş mankeni). Dosya: `anim/demirci_tutunma3_asili_v1.png`. 106 kredi.
+- İstem:
+
+> Two reference images. IMAGE 1 shows the hero twice, standing and running: a young blacksmith's apprentice. Take ONLY HIS LOOK from image 1: the same face, hair, clothes, muted colours, slim body with narrow shoulders, the same small pixel size, the same soft shading and worn-cloth texture, the same thin dark outline. Do NOT copy the standing or running pose and do not draw him twice. IMAGE 2 is only a crude cut-out dummy: take ONLY THE POSE, the size, the position and the flat green and blue background from image 2. Redraw the dummy completely as the real, detailed hero of image 1; nothing of its crude round shapes may remain.
+>
+> ONE single figure in fine, detailed pixel art, seen exactly from the side. He HANGS BY ONE HAND on a sheer vertical wall, which is the straight left edge of the blue area, and braces both feet against it, ready to leap across to the left.
+>
+> THE GRIPPING ARM: his left arm, the one next to the wall, reaches steeply up to the right, stretched tight, almost straight, carrying his whole weight; that shoulder is pulled up towards his ear, the other shoulder drops. The hand is a strong closed climber's grip: the bent bare fingers are hooked over the edge of the wall and lie on the blue, the knuckles are up, the wrist is bent. Never an open hand, never a flat palm, never spread fingers.
+>
+> THE LEGS: BOTH boots stand on the wall. Each sole is pressed flat against the vertical blue edge with the toes pointing straight up and the heel down, so every boot is seen from its side, lies fully on the green and only its sole touches the blue. The far leg is high: the knee is sharply bent and points up to the wall, its boot is at the height of his hips. The near leg is low: the knee is half bent, its boot is far below the other one. The hips hang heavy and away from the wall, so a clear open green gap stays between his body, his legs and the wall.
+>
+> THE FREE ARM: his right arm is empty and hangs loose on the open left side, a little away from the body, the elbow slightly bent, relaxed fingers.
+>
+> THE HEAD is turned away from the wall: he looks over his free shoulder to the LEFT, across the gap. The face is the face of image 1 in the same three-quarter view, only mirrored so that it looks to the left; the eyes are alert and fixed on a far target on the left, the mouth is closed, determined. The back of his hair is on the side of the wall. The raised arm does not cover the face.
+>
+> The chest is turned half towards the viewer, so the apron bib and the small glowing ember are visible. The apron skirt and the end of the red sash hang straight down by their own weight on the left of the legs and do not hide the legs.
+>
+> The sword stays in its scabbard at the waist, only the small hilt with its round pommel shows next to the sash; no sword in the hands, both hands are empty.
+>
+> CLOTHES exactly as in image 1: a short closed orange headband without any ribbon, tail or loose end, messy black hair, a brown shirt with sleeves rolled up above the elbow, dark brown leather bracers, bare fingers, a dark grey leather apron with bib and shoulder straps, a red sash with one short hanging end, dark brown trousers, brown boots, one small round glowing ember on the chest.
+>
+> The pose must be readable as a pure black silhouette: one arm up at the wall, two boots against the wall, a gap between body and wall, the head turned away.
+>
+> THE BLUE AREA is a completely flat, plain, uniform blue rectangle with one razor-sharp, perfectly vertical left edge that runs from the top to the bottom of the picture. It has no top surface, no corner, no second face, no perspective, no outline, no texture, no shading, no shadow, no crack. The rest of the background is one flat, uniform matte green. No ground, no ledge, no rope, no shadow, no glow on the background, no text, no second figure, no hammer, no shield.
+- Sonuç (1440x2560): KULLANILMADI. İyi olan: yumruk duvarda, baş karşıya bakıyor, kılıç kında, öteki el boş, blok düz, yüz ve kıyafet bizim. Kötü olan: iki bacak da dümdüz, üstteki çizme baş hizasında; asılı değil, duvara tekme atıyor. Pikseller iri, dış çizgi kalın.
+- Ders: "taban duvara tam yaslı, burun yukarıda" sözü ancak yatay bir incikle olur, model de bacağı düz uzattı. Doğru tarif: ayağın yalnız ön yarısı duvarda, topuk boşta ve aşağıda, üstteki diz göbek hizasında bükük, alttaki bacak aşağı uzanıyor. Bu tarif kredisiz taslakta denendi ve tuttu (`anim/demirci_tutunma3_taslak_v1.png`).
+
+## Demirci çırağı duvara tutunma ve kopuş videosu demirci_tutunma3_v1 (2026-12-23)
+
+- Kullanıcı onayı "Evet, üretilsin" (Şef üzerinden; yalnız B videosu, en çok 1.633). bytedance-seedance-v2-mini, akış ZwoizbQzxbh4fjS8MdzR, düğüm tg0x72bpp7MsvN7jc27U, üretim GhQG8SlpQaKJay2VXxNn; 480p, 1:1, 4 sn, ses yok, count 1, tek çağrı. Başlangıç karesi kLgn5d1Rhkc4wKfPEYa2 (`anim/demirci_tutunma3_B_bas.png`, kredisiz taslak), bitiş karesi GC3AcRs6G0yIun8ttTds (`anim/demirci_tutunma3_B_son.png`, aynalı `jump_rise` 00). 1.629 kredi + yükleme 4.
+- İstem:
+
+> The pixel-art blacksmith's apprentice from the start frame hangs by ONE HAND on a sheer wall (the straight left edge of the solid blue block on the right), rests there and breathes, then KICKS OFF the wall with both feet and leaps away to the LEFT. Every key pose is heavy, athletic and instantly readable as a black silhouette.
+>
+> 0 to 0.4 seconds, THE SETTLING: he stays in the pose of the start frame; only the free arm on the left relaxes and sinks until it hangs loose, almost straight down, a little away from the body. It stays there for the whole hang.
+>
+> 0.4 to 2.2 seconds, THE HANG: ONE slow, deep breath, calm but clearly visible even when the picture is small. 0.4 to 1.3 seconds, breathing out: the chest sinks and the whole hanging body sinks by about the width of a hand, the knees bend a little more, his weight stretches the gripping arm and drags its shoulder up towards the ear. 1.3 to 2.2 seconds, breathing in: the chest fills and rises and the body comes back up to where it was. The hand on the wall and the toes of both boots stay fixed on exactly the same spots of the blue edge; they never slide, lift or change. The head stays turned to the left, the eyes stay fixed on a target far on the left. No other movement at all: no nodding, no looking around, no swinging, no twitching.
+>
+> 2.2 to 2.6 seconds, THE SQUEEZE: both knees bend deeply, the hips sink low and come close to the wall, the whole body coils like a spring. The toes stay planted on the wall, the hand still holds, the face still looks to the left.
+>
+> 2.6 to 3.0 seconds, THE KICK: both legs straighten explosively at the same time and push against the wall, the hand opens and lets go. At the end of the push both legs are fully stretched and the body is one long diagonal line: the toes of both boots still on the wall, the head far to the left. Only then the boots leave the wall and the body shoots off to the left and slightly upwards.
+>
+> 3.0 to 3.5 seconds, THE TURN: in the air his chest turns past the camera to face the left, away from the wall, the knees draw up, both closed fists come up in front of the chest.
+>
+> 3.5 to 4 seconds: he is in the air exactly in the pose of the end frame, facing left, almost motionless.
+>
+> Only ONE hand ever touches the wall: the hand of the raised arm on the right side of the picture. The other hand never touches the wall. He never climbs, never slides down, never turns his back to the camera, never stands on the ground. No spin, no somersault.
+>
+> THE BLOCK is a perfectly flat, uniform blue rectangle with one straight vertical edge; it never moves or changes, has no top surface, texture, shading, shadow, crack or outline. The character is always in front of it or beside it and is never hidden by it. No blue light on the character.
+>
+> THE SWORD stays in its scabbard at the waist the whole time, only the one small hilt is visible; it is never drawn and never touched; no second hilt, no blade. Both hands are always empty.
+>
+> CLOTHES exactly those of the start frame in every frame: a short closed orange headband without any ribbon, tail or loose end; messy black hair; brown shirt with sleeves rolled above the elbow; dark brown leather bracers, bare fingers; dark grey leather apron with bib and straps, always in front of the legs, never a cape; red sash with one short hanging end; dark brown trousers; brown boots; one small round glowing ember at the same spot on the chest. Same slim body, same head size, same face, mouth closed, determined. No hammer, no shield.
+>
+> Camera exactly side-on and completely static: no zoom, rotation, panning, shake or following. The character keeps the same scale and always stays inside the frame. Flat, uniform matte green background, the same in every frame; no ground line, shadow, dust, sparks, speed lines, motion blur, afterimage or text. Crisp, detailed pixel-art style of the start frame, thin dark outlines, no deformation or drift.
+- Sonuç (640x640, 97 kare, 24 kare/sn): İYİ, `wall_catch`, `wall_hold` ve `wall_kick` bundan çıktı. Boştaki kol 8. kareden sonra gevşek sarkıyor; el ve iki ayak ucu asılıyken en çok 1,4 piksel oynuyor; ayaklar duvardayken bacakların açıldığı kare var (76); yüz karşı tarafa bakıyor; kılıç hep kında. Sıkışma kareleri (53–66) ters sırayla yakalama olarak tuttu, ayrı bir yakalama videosu gerekmedi.
+- Kusurlar: alın bağından kurdele yine çıktı ("without any ribbon" yazılmıştı), kolun üstünden temizlendi. Bulanık ya da bozuk, kullanılmadı: 57, 73, 74 (yüz, el), 77 (kuşak, kabza), 79 (yarım kol).
+- Ders: başlangıç karesi istenen duruşun kendisi olunca el ve ayak yerinde kaldı, model hangi elin tutacağını şaşırmadı. "Clearly visible even when the picture is small" ve "about the width of a hand" sözleri nefesi oyun boyunda görünür yaptı (baş 1,6 birim iner). Kod notu: `anim/demirci_tutunma3_kod_notu.md`.

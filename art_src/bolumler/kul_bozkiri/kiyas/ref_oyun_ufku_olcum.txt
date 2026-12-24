@@ -1,0 +1,17 @@
+ufuk ekranda 600
+açıklık farkı 0-100; büyük olan iyi. "en az": 12 yerin en kötüsü ve x yeri. kenar: silüet kenarının arkadan ayrılan payı
+yüksek zemin (176 birim), arkası ufuk
+  kod  çırak   figür  24  arkası  65  fark  41  en az  35 (x 1198)  kenar %100
+  kod  Körmös  figür  32  arkası  65  fark  33  en az  27 (x 1198)  kenar %97
+  yeni çırak   figür  24  arkası  72  fark  48  en az  46 (x 1198)  kenar %100
+  yeni Körmös  figür  32  arkası  72  fark  40  en az  37 (x 1198)  kenar %99
+onaylı sahnenin zemini
+  kod  çırak   figür  24  arkası  55  fark  31  en az  27 (x 1660)  kenar %100
+  kod  Körmös  figür  32  arkası  55  fark  23  en az  20 (x 120)  kenar %92
+  yeni çırak   figür  24  arkası  66  fark  42  en az  41 (x 582)  kenar %100
+  yeni Körmös  figür  32  arkası  67  fark  35  en az  34 (x 582)  kenar %100
+alçak zemin (240 birim), arkası ova
+  kod  çırak   figür  24  arkası  55  fark  30  en az  25 (x 1198)  kenar %100
+  kod  Körmös  figür  32  arkası  54  fark  21  en az  17 (x 1198)  kenar %93
+  yeni çırak   figür  24  arkası  66  fark  41  en az  40 (x 1814)  kenar %100
+  yeni Körmös  figür  32  arkası  66  fark  34  en az  32 (x 582)  kenar %100

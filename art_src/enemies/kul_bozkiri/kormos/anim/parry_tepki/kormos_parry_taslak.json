@@ -1,0 +1,152 @@
+{
+ "tuval": [
+  800,
+  640
+ ],
+ "kok": [
+  382,
+  617
+ ],
+ "cizim": "kaynak sola bakar; ekran = kaynak x 0,5",
+ "goz_isigi": false,
+ "savrulma": [
+  {
+   "kare": "s0",
+   "sure_ms": 33,
+   "ne": "balta yukarı fırlar"
+  },
+  {
+   "kare": "s1",
+   "sure_ms": 33,
+   "ne": "gövde geriye açılır"
+  },
+  {
+   "kare": "s2",
+   "sure_ms": 84,
+   "ne": "en açık: ön ayak havada"
+  }
+ ],
+ "tutunma": [
+  {
+   "kare": "t0",
+   "sure_ms": 33,
+   "ne": "ayak geri basar"
+  },
+  {
+   "kare": "t1",
+   "sure_ms": 33,
+   "ne": "balta öne döner"
+  },
+  {
+   "kare": "t2",
+   "sure_ms": 50,
+   "ne": "balta düşmeye başlar"
+  },
+  {
+   "kare": "t3",
+   "sure_ms": 33,
+   "ne": "ağırlık arkada"
+  },
+  {
+   "kare": "t4",
+   "sure_ms": 33,
+   "ne": "balta çeker"
+  },
+  {
+   "kare": "t5",
+   "sure_ms": 33,
+   "ne": "balta yere iner"
+  },
+  {
+   "kare": "t6",
+   "sure_ms": 34,
+   "ne": "çöker"
+  }
+ ],
+ "sersem": [
+  {
+   "kare": "d0",
+   "sure_ms": 90,
+   "ne": ""
+  },
+  {
+   "kare": "d1",
+   "sure_ms": 80,
+   "ne": ""
+  },
+  {
+   "kare": "d2",
+   "sure_ms": 80,
+   "ne": ""
+  },
+  {
+   "kare": "d3",
+   "sure_ms": 120,
+   "ne": ""
+  },
+  {
+   "kare": "d4",
+   "sure_ms": 90,
+   "ne": ""
+  },
+  {
+   "kare": "d5",
+   "sure_ms": 90,
+   "ne": ""
+  },
+  {
+   "kare": "d6",
+   "sure_ms": 110,
+   "ne": ""
+  },
+  {
+   "kare": "d7",
+   "sure_ms": 90,
+   "ne": ""
+  },
+  {
+   "kare": "d8",
+   "sure_ms": 110,
+   "ne": ""
+  },
+  {
+   "kare": "d9",
+   "sure_ms": 90,
+   "ne": ""
+  }
+ ],
+ "irkilme": [
+  {
+   "kare": "i0",
+   "sure_ms": 50,
+   "ne": "irkilme"
+  },
+  {
+   "kare": "i1",
+   "sure_ms": 60,
+   "ne": "geri çöker"
+  }
+ ],
+ "toparlanma": [
+  {
+   "kare": "r0",
+   "sure_ms": 90,
+   "ne": "başını kaldırır"
+  },
+  {
+   "kare": "r1",
+   "sure_ms": 70,
+   "ne": "baltayı söker"
+  },
+  {
+   "kare": "r2",
+   "sure_ms": 70,
+   "ne": "doğrulur"
+  },
+  {
+   "kare": "r3",
+   "sure_ms": 70,
+   "ne": "duruşa döner"
+  }
+ ]
+}

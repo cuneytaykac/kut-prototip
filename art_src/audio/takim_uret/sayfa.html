@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kılıç sesleri: üç takım</title>
+<style>
+:root { --zemin: #fbf4ea; --kart: #fffdf9; --yazi: #2b1d14; --soluk: #6d5747; --cizgi: #e3d2bd; --kor: #b8400f; --korzemin: #ffe3cf; --kor-yazi: #fff8f2; }
+@media (prefers-color-scheme: dark) { :root { --zemin: #1d1612; --kart: #2a201a; --yazi: #f7eade; --soluk: #c9b19c; --cizgi: #4a382c; --kor: #ff8a4a; --korzemin: #4d2815; --kor-yazi: #24120a; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--zemin); color: var(--yazi); font: 17px/1.45 system-ui, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 20px; margin: 0 0 2px; }
+p { margin: 0; }
+.soluk { color: var(--soluk); font-size: 15px; }
+section { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; padding: 14px; margin-top: 14px; }
+button { font: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--kor); outline-offset: 3px; }
+.dovus { width: 100%; min-height: 60px; margin-top: 12px; font-weight: 700; font-size: 19px; color: var(--kor-yazi); background: var(--kor); border: 0; border-radius: 12px; }
+.bosa { width: 100%; min-height: 52px; margin-top: 8px; font-weight: 700; color: var(--kor); background: none; border: 2px solid var(--kor); border-radius: 12px; }
+.bosa.calan { background: var(--korzemin); }
+.anlar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--soluk); }
+.anlar li { padding: 2px 9px; border: 1px solid var(--cizgi); border-radius: 999px; }
+.anlar li.simdi { background: var(--korzemin); border-color: var(--kor); color: var(--yazi); }
+.sira { display: grid; grid-template-columns: 7.2em 1fr; align-items: center; gap: 8px; margin-top: 8px; }
+.tekler { margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--cizgi); }
+.dugmeler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tek { min-height: 46px; color: inherit; background: none; border: 2px solid var(--cizgi); border-radius: 10px; font-weight: 600; }
+.tek.calan { border-color: var(--kor); background: var(--korzemin); }
+#hata { margin-top: 12px; font-weight: 600; color: var(--kor); }
+</style>
+</head>
+<body>
+<main>
+<h1>Kılıç sesleri: üç takım</h1>
+<p>Savurmalar baştan yapıldı. Her takımda iki düğme var: “Dövüşü çal” kısa bir dövüş gibi çalar, “Boşa on savuruş” yalnız savurmayı art arda çalar; yorup yormadığını orada anlarsın. Altında sesler tek tek duruyor. Kulaklıkla dinlemen daha iyi. Ses gelmezse telefonun sessiz modunu kapat.</p>
+<p id="hata" role="alert" hidden></p>
+<div id="liste"></div>
+<section>
+<h2>Ne yazayım?</h2>
+<p class="soluk">En yakın bulduğun takımın numarasını yaz. İçinde kötü gelen ses varsa adını ekle, örneğin “Takım 2, isabet 3 kötü”. Savurmayı başka takımdan beğendiysen onu da yaz: takımlar karıştırılabilir.</p>
+</section>
+</main>
+<script>
+const TAKIMLAR = /*VERI*/;
+const TURLER = [["savurma", "Savurma", 3], ["isabet", "İsabet", 3], ["hazirlik", "Ağır hazırlık", 1], ["inis", "Ağır iniş", 2], ["cakis", "Yere çakış", 2]];
+// Dövüşün akışı (sn), oyundaki sürelerle: hafif vuruş 270 ms + isabette 45 ms duraksama; 3. vuruş 90 ms'de değer; ağır vuruş 410 ms hazırlık
+const AKIS = [["1. vuruş", 0.05, "savurma_1", "isabet_1"], ["2. vuruş", 0.365, "savurma_2", "isabet_2"], ["3. vuruş", 0.72, "savurma_3", "isabet_3"],
+  ["Ağır hazırlık", 1.27, "hazirlik"], ["Ağır iniş", 1.68, "inis_1", "isabet_2"], ["Yere çakış", 2.75, "cakis_1", "isabet_1"]];
+const GENEL = 0.7, tampon = {};             // GENEL: üst üste binen sesler patlamasın diye bütün takımlarda aynı kısma
+let ctx = null, cikis = null, calanlar = [], saatler = [];
+
+function ac() {
+  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); cikis = ctx.createGain(); cikis.gain.value = GENEL; cikis.connect(ctx.destination); }
+  return ctx.state === "running" ? Promise.resolve() : ctx.resume();
+}
+async function yukle(t, ad) {
+  const k = t.no + "/" + ad; if (tampon[k]) return tampon[k];
+  const ham = atob(t.sesler[ad]), b = new Uint8Array(ham.length);
+  for (let i = 0; i < ham.length; i++) b[i] = ham.charCodeAt(i);
+  return tampon[k] = await new Promise((tamam, hata) => ctx.decodeAudioData(b.buffer, tamam, hata));
+}
+function sustur() {
+  calanlar.forEach(k => { try { k.stop(); } catch (e) {} }); calanlar = []; saatler.forEach(clearTimeout); saatler = [];
+  document.querySelectorAll(".simdi, .calan").forEach(e => e.classList.remove("simdi", "calan"));
+}
+function cal(t, an, kis = 1) {
+  const k = ctx.createBufferSource(), g = ctx.createGain(); k.buffer = t; g.gain.value = kis; k.connect(g); g.connect(cikis); k.start(an); calanlar.push(k); return k;
+}
+async function dene(is) {
+  const kutu = document.getElementById("hata"); kutu.hidden = true;
+  try { await ac(); await is(); } catch (e) { kutu.textContent = "Ses çalınamadı: " + (e && e.message || e); kutu.hidden = false; }
+}
+function yap(ad, sinif, yazi) { const e = document.createElement(ad); if (sinif) e.className = sinif; if (yazi) e.textContent = yazi; return e; }
+TAKIMLAR.forEach(t => {
+  const s = yap("section"), d = yap("button", "dovus", "Dövüşü çal"), an = yap("ul", "anlar"), tek = yap("div", "tekler"); d.type = "button"; d.setAttribute("aria-label", t.ad + ": dövüşü çal");
+  const bo = yap("button", "bosa", "Boşa on savuruş"); bo.type = "button"; bo.setAttribute("aria-label", t.ad + ": boşa on savuruş");
+  s.append(yap("h2", "", t.ad), yap("p", "soluk", t.tarif), d, an, bo, yap("p", "soluk", t.savurma), tek);
+  AKIS.forEach(a => an.append(yap("li", "", a[0])));
+  d.addEventListener("click", () => dene(async () => {
+    const b = {}; await Promise.all(AKIS.flatMap(a => a.slice(2)).map(async ad => { b[ad] = await yukle(t, ad); }));
+    sustur(); const bas = ctx.currentTime + 0.1;
+    AKIS.forEach(([, an0, ...adlar], i) => {
+      adlar.forEach((ad, j) => cal(b[ad], bas + an0 - (ad.startsWith("savurma") ? 0.05 : 0), j && !adlar[0].startsWith("savurma") ? 0.5 : 1));   // ağır vuruşa binen isabet yarı düzeyde
+      saatler.push(setTimeout(() => { an.querySelectorAll(".simdi").forEach(e => e.classList.remove("simdi")); an.children[i].classList.add("simdi"); }, (0.1 + an0) * 1000));
+    });
+    saatler.push(setTimeout(() => an.querySelectorAll(".simdi").forEach(e => e.classList.remove("simdi")), 3400));
+  }));
+  bo.addEventListener("click", () => dene(async () => {      // düşmansız, oyundaki en sık aralıkla: 270 ms
+    const b = await Promise.all([1, 2, 3].map(i => yukle(t, "savurma_" + i))); sustur(); bo.classList.add("calan");
+    const bas = ctx.currentTime + 0.1; let son; for (let i = 0; i < 10; i++) son = cal(b[i % 3], bas + i * 0.27); son.onended = () => bo.classList.remove("calan");
+  }));
+  TURLER.forEach(([kok, yazi, n]) => {
+    const r = yap("div", "sira"), g = yap("div", "dugmeler"); r.append(yap("span", "", yazi), g);
+    for (let i = 1; i <= n; i++) { const ad = n === 1 ? kok : kok + "_" + i, b = yap("button", "tek", String(i)); b.type = "button"; b.setAttribute("aria-label", t.ad + ", " + yazi + " " + i);
+      b.addEventListener("click", () => dene(async () => { const x = await yukle(t, ad); sustur(); b.classList.add("calan"); const k = cal(x, 0); k.onended = () => b.classList.remove("calan"); })); g.append(b); }
+    tek.append(r);
+  });
+  document.getElementById("liste").append(s);
+});
+</script>
+</body>
+</html>
