@@ -1,17 +1,18 @@
 # Depo (commit) oturumu devir notu
 
-Son güncelleme: 20 Aralık 2026. Bu oturum temizlendiğinde hiçbir şey hatırlamaz; yarın yalnız bu notu okuyarak devam et.
+Son güncelleme: 24 Aralık 2026. Bu oturum temizlendiğinde hiçbir şey hatırlamaz; yarın yalnız bu notu okuyarak devam et.
 
 ## 1. Görev
 Yalnız Şef'in (`local_53d39b3a-674d-41b3-b5b7-0877bd0e38e0`) verdiği commit işleri. Kendi başına yeni iş açma. Kullanıcıya soru ve bitti raporu Şef'e gider (kısa, sade Türkçe; çoğu iş için en çok 2–3 satır: commit kimliği, dosya sayısı, kalan var mı).
 
 ## 2. Kurallar
 - Dal `kut`. Push YOK (kullanıcı kendisi yapar).
+- Kullanıcı istemeden commit YOK; Şef onayı iletmeden başlama. Yalnız ilgili oturumun dosyalarını al.
 - amend / rebase / reset / stash / dal değiştirme yok; hook atlama yok.
 - Dosya içeriğine dokunma; yalnız `git add` ve `git commit`.
 - `.gitignore` zaten `.godot/` ve `art_src/character/anim/*_frames/` dışlıyor; ham kareleri zorla ekleme.
 - 50 MB üstü tek dosya alma, raporla (GitHub sınırı 100 MB).
-- Mesaj Türkçe, kısa başlık + 2–3 madde; sonuna şu satır: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` (Şef'in verdiği satır; sistem hatırlatması başka derse Şef'inkini yaz).
+- Mesaj Türkçe, kısa başlık + 2–3 madde; sonuna şu satır: `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>` (Şef'in verdiği satır; sistem hatırlatması başka derse Şef'inkini yaz).
 - Yalnız işin kapsamındaki dosyaları al; kapsam dışı ya da konuyla ilgisiz dosyayı alma, Şef'e yaz. Gizli bilgi (`settings.local.json`, anahtar, token, `.env`) asla.
 - Kişisel bilgi ve başkasına ait görseller dış servislere gitmemeli; depo GitHub'a gidiyor.
 
@@ -25,12 +26,25 @@ Yalnız Şef'in (`local_53d39b3a-674d-41b3-b5b7-0877bd0e38e0`) verdiği commit i
 7. `git rev-parse --short HEAD`, `git show --stat --format= HEAD | tail -1`, `git status --short | wc -l` ile doğrula; raporla.
 LF/CRLF uyarıları (`LF will be replaced by CRLF`) zararsız, raporlama.
 
-## 4. Depo durumu (20 Aralık 2026)
-- Başlangıç ucu `769e8c3` (dal `kut`, `origin/kut`'a göre 1 önde). 19–20 Aralık işi iki commit olarak eklendi: (1) Körmös, oyun ve çizim (.gitignore, art_src, assets, data, scenes, scripts, tools); (2) tasarım belgeleri (design/ ve devir notları). Kimlikler için `git log`. Push'u kullanıcı yapar.
-- 20 Aralık ikinci tur: uç `5e9e812` üstüne iki commit daha: (3) oyun, parry ana oyunda (project.godot, data, levels, scenes, scripts, tools, assets/trial); (4) belgeler (design, art_src, .claude/skills/kut-karakter-hareketi, parry GIF'leri). `design/ui/preview/gorsel/*.mp4` (20 MB, yeniden çekilebilir) .gitignore ile dışarıda, diskte duruyor. Push'u kullanıcı yapar.
-- .gitignore genişledi: `art_src/enemies/**/anim/*_frames/`, `**/kullanici_ornekleri/`, `**/ornek/`, `olu_savasci_onizleme.png`, `olu_savasci_yerel.png` dışarıda (diskte duruyor, depoya girmez). `kormos/yerel_ornek_*.png` bizim 0 kredilik taslaklarımız, depoda.
-- Eski commit listesi: ilk büyük commit `67d90c7` (8101 dosya), sonra `769e8c3`'e kadar 12 commit.
-- Paket yaklaşık 269 MiB (ilk commit sonrası); yeni en büyük tek dosya ~8 MB.
+## 4. Depo durumu (23 Aralık 2026)
+- Uç `b822924`, dal `kut`; push edilmemiş. Kullanıcı push'u kendisi yapar.
+- Commit sırası (eskiden yeniye): `769e8c3` (eski uç) → `3e77963` Körmös, `5e9e812` tasarım belgeleri → `0acff61` parry ana oyunda, `a773518` parry belgeleri → `e857604` Körmös nefesi v2 ve çizim sırası, `e88e067` Kül Domuzu, `ad2c7fb` kombo zinciri/ağır vuruş/ateş Damgası/Totem denemesi (iç içe olduğu için tek), `0c1c3b0` belgeler/skill'ler/araçlar, `73d8caf` Kül Bozkırı ve ocak çizimleri → `1f08422` test odası ve ana oyun bağları (+kılıç sesi düzeni, deneme), `b822924` kod devir notu.
+- Dışarıda (diskte, commit'lenmedi): `art_src/audio/` (118, ses dosyaları; düzen klasör yoksa sessiz), okçu Körmös (179: `okcu_kormos/`, `tools/okcu_*`, `okcu_kormos_tasarim.md`; UI/UX yazıyor), `design/ui/preview/kul_bozkiri/` mp4'ler, `eski/` ve ilk GIF'ler (52), domuz ham dosyaları (200: `*_frames`, `video_kare`, `*_ham.png`, yerel/tav GIF, karşılaştırmalar), `design/depo/commit-plani.md` (22 Aralık, bayat). `.gitignore`a bunlar için satır eklenmedi.
+- Yöntem notu: iç içe değişen dosyalarda konu bölmek yerine birleştir; her commit'te `git ls-tree` ile `res://` ve sınıf bağlarını doğrula; yol listesi `GIT_LITERAL_PATHSPECS=1` ve `--pathspec-from-file` ile verilir (özel karakterli yollar var).
+- Önceki tur: `769e8c3` öncesi ilk büyük commit `67d90c7` (8101 dosya). Paket yaklaşık 270+ MiB; yeni en büyük commit `73d8caf` 55 MB (bozkır GIF'leri, tek dosya en çok 8,9 MB).
+- 23 Aralık: yerel `main` düz ileri sarmayla `kut` ile aynı noktaya (`b822924`) getirildi (`git fetch . kut:main`; kullanıcı onayladı). Push edilmedi; push'u kullanıcı yapar (`origin/main` hâlâ `37e5461`).
+### 24 Aralık: üç commit atıldı (push yok)
+- Uç `kut`: `f3dadf2` oyun (kod, veri, sahne, assets; 1267 dosya), `88b4c47` art_src (çizim kaynakları, sesler; 1455), `9aecdf1` belgeler, CLAUDE.md, skill, Yırtık gök (820), ardından bu DEVIR'i alan küçük commit. Önceki uç `b822924`.
+- DİKKAT: `git status` (varsayılan) klasörleri toplu gösterir; gerçek sayı için `git status --short -uall`. Bu turda 777 sanılan iş aslında 4309 dosya / 528 MB'dı; Şef kapsamı (a) olarak onayladı.
+- Dışarıda bırakılanlar (diskte duruyor, silinmedi): 9 mp4 (121 MB: `design/ui/preview/kul_bozkiri/hareketli/*`, `oyun_katman/ornek_oda_film.mp4`, okçu `anim/*.mp4`, `demirci_tutunma3_v1.mp4`), ham kareler (`domuz_hareket_v1_frames/`, `domuz/video_kare/`, `*_ham.png`, kormos `bosta_kare_*`, `bosta_goz_isik_*`, okçu `anim/*_kare/`, `demirci_tutunma3_kare/`), `eski/` klasörleri, `firtina/`, `commit-plani.md`, `parry_tepki/kare` ve `parry_tepki/ara` (ara kareler, emin olunmadı). Bunlar `.gitignore`'a satır olarak eklendi (`*.mp4`, `*.avi`, `**/eski/`, `*_ham.png`, `*_kare/` kalıpları).
+- Sonraki onaylı commit'te Şef'e sorulacaklar: dışarıdaki `parry_tepki/kare`+`ara` ve `firtina/` girsin mi.
+- Kılıç sesi düzeni taşındı: `sword_sounds.gd`, `varied_sound.gd` → `scripts/player/`, `sword_sound_rules.gd` → `scripts/data/`; `sword_sounds.tres/.tscn` silindi.
+- Kişisel yol (`C:/Users/User/...`) `gorunus_2/**/araclar/*.py` betiklerinde ve bazı DEVIR notlarında var (ayar değil). E-posta/anahtar/token bulunmadı.
+
+### Sıradaki adım (yeni commit onayı gelince)
+1. `git rev-parse --short HEAD`; `git status --short -uall` sayımı.
+2. Şef'ten kapsam; 50 MB üstü ve son 30 sn'de değişen dosyayı dışarıda bırak; gizli bilgi taraması; `res://` bağı kontrolü.
+3. Konuya göre commit (Fable 5.2 trailer'ı), DEVIR dahil; doğrula, Şef'e 2–3 satır raporla.
 
 ## 5. Bilinen pürüzler / Şef'e bildirilen açık konular
 - Yazar e-postası kişisel bir Gmail adresi; push'la GitHub'da görünür. Kullanıcı isterse `noreply` adresine çevrilmeli (yalnız yeni commit'ler için `git config user.email`; eskiler push edilmediyse yeniden yazmak gerekir, bunu yalnız kullanıcı onayıyla).
