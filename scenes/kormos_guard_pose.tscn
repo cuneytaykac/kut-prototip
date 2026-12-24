@@ -2,7 +2,9 @@
 
 [ext_resource type="Texture2D" path="res://assets/character/kormos/guard/body.png" id="body"]
 [ext_resource type="Texture2D" path="res://assets/character/kormos/guard/cloth.png" id="cloth"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_eski.png" id="iron_old"]
 [ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron.png" id="iron"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_glow.png" id="iron_glow"]
 [ext_resource type="Texture2D" path="res://assets/character/kormos/guard/head.png" id="head"]
 [ext_resource type="Texture2D" path="res://assets/character/kormos/guard/weapon.png" id="weapon"]
 [ext_resource type="Texture2D" path="res://assets/character/kormos/guard/hands.png" id="hands"]
@@ -20,8 +22,18 @@ texture = ExtResource("cloth")
 centered = false
 offset = Vector2(-266, -371)
 
+[node name="IronOld" type="Sprite2D" parent="."]
+texture = ExtResource("iron_old")
+centered = false
+offset = Vector2(-266, -371)
+
 [node name="Iron" type="Sprite2D" parent="."]
 texture = ExtResource("iron")
+centered = false
+offset = Vector2(-266, -371)
+
+[node name="IronGlow" type="Sprite2D" parent="."]
+texture = ExtResource("iron_glow")
 centered = false
 offset = Vector2(-266, -371)
 

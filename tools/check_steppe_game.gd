@@ -207,7 +207,7 @@ func _check_trial_keys() -> void:
 		await _key(code)
 	await _frames(4)
 	var guarding := get_tree().get_nodes_in_group(Kormos.GROUP).filter(func(kormos: Node) -> bool: return (kormos as Kormos).guard != null)
-	_check("savunan Kormos denemesi kapali, 0 tusu acmaz", not world.tweaks.guards.is_on and guarding.is_empty(), [world.tweaks.guards.is_on, guarding.size()])
+	_check("menu oyununda 3. odada savunan gelir, 0 tusu bir sey yapmaz", world.tweaks.guards.is_on and world.fights["Steppe3_Climb"].waves[-1].guards == 1 and guarding.is_empty() and _all(func(node: Node) -> bool: return node is GuardSwitch).is_empty(), [world.tweaks.guards.is_on, guarding.size()])
 	_check("R, Y, F7 ve 8 hicbir sey yapmaz", world.get_child(0) == room and world.loader.run_seed == seed_before and world.power_index == 0 and world.current_index == 0
 			and absf(player.global_position.x - 120.0) < 1.0 and player.spark_count() == 4 and player.state == Player.State.MOVE
 			and get_tree().get_nodes_in_group(Kormos.GROUP).map(func(kormos: Node) -> bool: return (kormos as Kormos).tough != null) == tough,

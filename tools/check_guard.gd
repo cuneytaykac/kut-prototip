@@ -1,14 +1,17 @@
 extends "res://tools/check_feel.gd"
-## Savunan Körmös (deneme, 0 tuşu; GuardRules, KormosGuard, GuardLook, GuardSounds, GuardTrial). Pencere açmaz.
+## Savunan Körmös (kalıcı, tuşu yok; GuardRules, KormosGuard, GuardLook, GuardSounds, GuardTrial). Pencere açmaz.
 ## godot --headless --fixed-fps 60 --path . res://tools/check_guard.tscn   (APPDATA yolunda kut_demo olmalı)
 
 const RULES := "res://data/enemies/kormos_guard.tres"
 const KORMOS := preload("res://scenes/kormos.tscn")
 const LAST_ROOM := 2
+const GAME := "res://scenes/kul_bozkiri.tscn"
+const TOP := Vector2(790.0, 144.0)           ## Üst kat: iki yanında da inecek yer var
 const HP := 60
 const PLAIN_HP := 42
 
 var rules: GuardRules
+var striker: Enemy                          ## Son çağrılan dalgada oyuncunun üstüne inen
 var bounces: Array[HitData] = []
 var breaks: Array[float] = []
 
@@ -20,15 +23,18 @@ func _run() -> void:
 	await _frames(5)
 	rules = world.tweaks.rules.guard
 	_guard_data()
-	await _guard_key()
-	world.tweaks.guards.is_on = true
+	await _guard_wave()
 	await _guard_stance()
 	await _guard_turns()
 	await _guard_iron()
 	await _guard_combo()
 	await _guard_player()
 	await _guard_look()
-	world.tweaks.guards.is_on = false
+	rules.piece_on = true                        # dağ parçası veride kapalı; görünüşü sahneye özel açılıp denenir, dosya değişmez
+	await _guard_piece()
+	rules.piece_on = false
+	_check("  parca denemesinden sonra veri yine kapali", not rules.piece_on and not (ResourceLoader.load("res://data/enemies/kormos_guard.tres", "", ResourceLoader.CACHE_MODE_IGNORE) as GuardRules).piece_on)
+	await _guard_menu_game()
 	_finish()
 
 
@@ -97,19 +103,51 @@ func _left(kormos: Kormos, points: Array[int]) -> int:
 	return hp
 
 
+## Bu adlardaki katmanlar, bütün duruşlarda
+func _named(figure: Node2D, names: Array[StringName]) -> Array[Node]:
+	var found: Array[Node] = []
+	for stand: Node in figure.get_children():
+		found.append_array(stand.get_children().filter(func(layer: Node) -> bool: return layer.name in names))
+	return found
+
+
+## Körmös'ün düşen parçası (odada)
+func _halves(kormos: Kormos) -> GuardPieceHalves:
+	var found := kormos.get_parent().get_children().filter(func(node: Node) -> bool: return node is GuardPieceHalves and not node.is_queued_for_deletion())
+	return found[-1] as GuardPieceHalves if not found.is_empty() else null
+
+
+## Resmin dolu piksel sayısı
+func _filled(texture: Texture2D) -> int:
+	var image := texture.get_image()
+	var count := 0
+	for y in image.get_height():
+		for x in image.get_width():
+			count += int(image.get_pixel(x, y).a > 0.5)
+	return count
+
+
+## Dolu piksellerin ortalama rengi
+func _mean(texture: Texture2D) -> Color:
+	var image := texture.get_image()
+	var sum := Vector3.ZERO
+	var count := 0
+	for y in image.get_height():
+		for x in image.get_width():
+			var pixel := image.get_pixel(x, y)
+			if pixel.a > 0.5:
+				sum += Vector3(pixel.r, pixel.g, pixel.b)
+				count += 1
+	sum /= maxf(count, 1.0)
+	return Color(sum.x, sum.y, sum.z)
+
+
 func _look(kormos: Kormos) -> GuardLook:
 	return kormos.get_children().filter(func(node: Node) -> bool: return node is GuardLook)[0] as GuardLook
 
 
 func _sounds(kormos: Kormos) -> GuardSounds:
 	return kormos.get_children().filter(func(node: Node) -> bool: return node is GuardSounds)[0] as GuardSounds
-
-
-func _press_zero(label: GuardSwitch) -> void:
-	var key := InputEventKey.new()
-	key.physical_keycode = KEY_0
-	key.pressed = true
-	label._unhandled_key_input(key)
 
 
 ## Dalgadaki savunanlar
@@ -121,7 +159,7 @@ func _armed(group: Array[Enemy]) -> int:
 
 func _guard_data() -> void:
 	var fresh := ResourceLoader.load(RULES, "", ResourceLoader.CACHE_MODE_IGNORE) as GuardRules
-	_check("veri: dosyada kapali; yalniz 0 tusu acar", fresh != null and not fresh.is_on and not rules.is_on and not world.tweaks.guards.is_on)
+	_check("veri: dosyada acik (kalici); bozkir acilinca acik", fresh != null and fresh.is_on and rules.is_on and world.tweaks.guards.is_on)
 	_check("  bozkirin kurallari ayni dosyayi kullanir", rules == load(RULES))
 	_check("  can 42 -> 60, omuz demiri 1", roundi(PLAIN_HP * rules.hp_share) == HP and rules.irons == 1, roundi(PLAIN_HP * rules.hp_share))
 	_check("  durus: 0,10 sn'de kurulur, 1,2 sn surer, 110 birimden yakin, 0,4 sn'dir vurulmamis", rules.form_time == 0.1 and rules.stance_time == 1.2 and rules.near == 110.0 and rules.quiet_time == 0.4)
@@ -133,42 +171,97 @@ func _guard_data() -> void:
 		for wave: FightWave in world.fights[room].waves:
 			marked += wave.guards
 	var last := (load("res://data/trial/steppe_fight_3.tres") as RoomFightPlan).waves[-1]
-	_check("  yalniz 3. odanin son dalgasi isaretli: uc Kormos'un ilki", marked == 1 and last.guards == 1 and last.enemies.size() == 3, marked)
+	_check("  yalniz 3. odanin son dalgasi isaretli: uc Kormos'tan biri", marked == 1 and last.guards == 1 and last.enemies.size() == 3, marked)
 
 
-# ---------------- Tuş ve dalga ----------------
+# ---------------- Dalga: tuş yok, savunan yandan iner ----------------
 
-func _call_last() -> Array[Enemy]:
-	await _open_room(LAST_ROOM)
+## Son dalga kendi gelir: oyuncu üst kata konur (oyundaki yol; dalga bölgesi, katta en çok bir düşman)
+func _call_last(facing: float = 1.0, entrance: int = SLAM, tempo: int = 0) -> Array[Enemy]:
+	await _open_room(LAST_ROOM, entrance, tempo)
 	var wave := world.fight._waiting[-1]
 	var made: Array[Enemy] = []
-	world.fight.made.connect(func(_wave: FightWave, group: Array[Enemy]) -> void: made.assign(group))
-	world.fight._waiting.erase(wave)
-	world.fight._call_wave(wave)
-	await _frames(3)
+	striker = null
+	world.fight.made.connect(func(which: FightWave, group: Array[Enemy], first: Enemy) -> void:
+		if which == wave:
+			made.assign(group)
+			striker = first)
+	player.place_at(TOP)
+	player.facing = facing
+	await _until(func() -> bool: return not made.is_empty(), 90)
 	return made
 
 
-func _guard_key() -> void:
+func _keeper(group: Array[Enemy]) -> Kormos:
+	var armed := group.filter(func(enemy: Enemy) -> bool: return enemy is Kormos and (enemy as Kormos).guard != null)
+	return armed[0] as Kormos if not armed.is_empty() else null
+
+
+## Savunanın oyuncuya uzaklığı, oyuncunun baktığı yan artı
+func _ahead(keeper: Kormos) -> float:
+	return (keeper.position.x - player.global_position.x) * player.facing if keeper else 0.0
+
+
+func _guard_switches() -> Array[Node]:
+	return _everything(world).filter(func(node: Node) -> bool: return node is GuardSwitch or node is Label and (node as Label).text.contains("Savunan"))
+
+
+func _everything(from: Node, found: Array[Node] = []) -> Array[Node]:
+	found.append(from)
+	for child: Node in from.get_children():
+		_everything(child, found)
+	return found
+
+
+func _guard_wave() -> void:
 	var below := world.get_node(^"HUDLayer/TrialSwitch") as TrialSwitch
-	var label := below.get_node_or_null(^"GuardSwitch") as GuardSwitch
-	_check("tus: acilista kapali, sol altta kendi satirinda yazar", label != null and label.text == "Savunan Körmös: kapalı  [0]" and label.is_visible_in_tree() and label.global_position.y < below.global_position.y, label.text if label else "yok")
-	_check("  tempo yazisi oldugu gibi; yazi onun cocugu: menuden acilan oyunda birlikte silinir", below.text == "Tempo: Hızlı  [F8 / T]" and label.get_parent() == below, below.text)
-	var group := await _call_last()
-	_check("  kapaliyken son dalgada savunan yok", group.size() == 3 and _armed(group) == 0, group.size())
-	_press_zero(label)
-	_check("  0: acilir, yazi degisir; veri dosyasi degismez", world.tweaks.guards.is_on and not rules.is_on and label.text == "Savunan Körmös: açık  [0]", label.text)
+	_check("tus yok: 0'in dugumu ve 'Savunan' yazisi yok", below.get_node_or_null(^"GuardSwitch") == null and _guard_switches().is_empty(), _guard_switches().size())
+	_check("  tempo yazisi oldugu gibi, tek satir", below.text == "Tempo: Hızlı  [F8 / T]", below.text)
+	_press_number(below, KEY_0)
+	Input.parse_input_event(_key_press(KEY_0))
 	await _frames(3)
-	_check("    sahadaki dusman degismez", _armed(group) == 0 and group.all(func(enemy: Enemy) -> bool: return is_instance_valid(enemy)))
+	_check("  0'a basmak bir sey degistirmez", world.tweaks.guards.is_on and rules.is_on and below.text == "Tempo: Hızlı  [F8 / T]" and _guard_switches().is_empty())
+	var group := await _call_last()
+	var keeper := _keeper(group)
+	_check("son dalgada savunan gelir, tek; uc Kormos", group.size() == 3 and _armed(group) == 1, [group.size(), _armed(group)])
+	_check("  tepeye inen (ilk) siradan Kormos: oyuncunun ustunde, cani 42", striker == group[0] and (striker as Kormos).guard == null and striker.max_hp == PLAIN_HP and absf(striker.position.x - player.global_position.x) < 1.0,
+			striker.position.x - player.global_position.x if striker else "yok")
+	_check("  savunan yana iner: oyuncunun baktigi yanda, en az %.0f birim otede" % RoomFight.NEAREST, keeper != null and keeper != striker and _ahead(keeper) >= RoomFight.NEAREST, _ahead(keeper))
+	_check("    cani 60, otekilerin 42", keeper != null and keeper.max_hp == HP and group.all(func(enemy: Enemy) -> bool: return enemy == keeper or enemy.max_hp == PLAIN_HP), keeper.max_hp if keeper else 0)
+	_check("    gorunusu ve sesi takili", keeper != null and _look(keeper) != null and _sounds(keeper) != null)
+	var landed := await _until(func() -> bool: return keeper.is_inside_tree() and keeper.is_on_floor(), 240)
+	_check("    indigi yer de oyuncunun onu: gelirken gorulur", landed and _ahead(keeper) >= RoomFight.NEAREST and RoomFight.is_on_screen(keeper), _ahead(keeper))
+	group = await _call_last(-1.0)
+	keeper = _keeper(group)
+	_check("  oyuncu sola bakarken soluna iner; tepeye inen yine siradan", _armed(group) == 1 and keeper != striker and striker == group[0] and _ahead(keeper) >= RoomFight.NEAREST and keeper.position.x < player.global_position.x, _ahead(keeper))
+	group = await _call_last(1.0, MOUNTAIN)
+	keeper = _keeper(group)
+	_check("  tepeye inen yokken (dagdan gelis) de tek savunan, oyuncunun onunde", striker == null and _armed(group) == 1 and _ahead(keeper) >= RoomFight.NEAREST, _ahead(keeper))
+	group = await _call_last(1.0, SLAM, 1)
+	keeper = _keeper(group)
+	_check("  fazla dusmanli tempoda (bes Kormos) yine tek savunan, tepeye inen degil", group.size() == 5 and _armed(group) == 1 and keeper != striker and striker == group[0], [group.size(), _armed(group)])
+	var feel := world.tweaks.rules.duplicate() as FeelRules
+	feel.guard = rules.duplicate() as GuardRules
+	feel.guard.is_on = false
+	world.tweaks.guards.setup(player, feel)
 	group = await _call_last()
-	var first := group[0] as Kormos
-	_check("  acikken son dalganin ilk Kormos'u savunan, tek", _armed(group) == 1 and first.guard != null, _armed(group))
-	_check("    cani 60, otekilerin 42", first.max_hp == HP and group.slice(1).all(func(enemy: Enemy) -> bool: return enemy.max_hp == PLAIN_HP), first.max_hp)
-	_check("    gorunusu ve sesi takili", _look(first) != null and _sounds(first) != null)
-	_press_zero(label)
-	_check("  0 yeniden: kapanir; sahadaki savunan kalir", not world.tweaks.guards.is_on and label.text.contains("kapalı") and first.guard != null and _armed(group) == 1)
-	var font := label.get_theme_font(&"font")
-	_check("  yazi ekrandan tasmaz", Array(label.text.split("\n")).all(func(line: String) -> bool: return label.global_position.x + font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x <= world.get_viewport().get_visible_rect().size.x), label.text)
+	_check("  tek satirla donus (is_on kapali): savunan gelmez, uc siradan Kormos", not world.tweaks.guards.is_on and group.size() == 3 and _armed(group) == 0, _armed(group))
+	world.tweaks.guards.setup(player, world.tweaks.rules)
+	_check("    veri dosyasi degismedi, yeniden acik", rules.is_on and world.tweaks.guards.is_on)
+
+
+## Menüden açılan oyun: aynı dalga, aynı savunan; tuşu ve yazısı yok
+func _guard_menu_game() -> void:
+	world.free()
+	world = (load(GAME) as PackedScene).instantiate() as SteppeTrial
+	add_child(world)
+	player = world.player
+	await _frames(5)
+	var group := await _call_last()
+	var keeper := _keeper(group)
+	_check("menuden acilan oyun: 3. odanin son dalgasinda savunan gelir, tek", world.get_node_or_null(^"Game") is SteppeGame and group.size() == 3 and _armed(group) == 1, [group.size(), _armed(group)])
+	_check("  orada da tepeye inen degil, oyuncunun onune iner", keeper != null and keeper != striker and striker == group[0] and _ahead(keeper) >= RoomFight.NEAREST, _ahead(keeper))
+	_check("  tusu ve yazisi yok", _guard_switches().is_empty() and world.get_node_or_null(^"HUDLayer/TrialSwitch") == null)
 
 
 # ---------------- Duruş ----------------
@@ -191,7 +284,10 @@ func _guard_stance() -> void:
 	await _frames(2)
 	var pose := kormos.visual.guard_figure
 	var shown := kormos.visual.figure.get_children().filter(func(one: Node) -> bool: return (one as Node2D).visible)
-	_check("    kendi pozu gorunur, yalniz o: alti katman, omuz demiri ayri", _look(kormos).is_posed() and shown == [pose] and pose.get_child_count() == 6 and pose.get_node_or_null(^"Iron") is Sprite2D, shown)
+	_check("    kendi pozu gorunur, yalniz o: sekiz katman; parca ayri (tas, kor), altinda siradan demir", _look(kormos).is_posed() and shown == [pose]
+			and pose.get_children().map(func(layer: Node) -> String: return layer.name) == ["Body", "Cloth", "IronOld", "Iron", "IronGlow", "Head", "Weapon", "Hands"], pose.get_children().map(func(layer: Node) -> String: return layer.name))
+	_check("    parca kapali: pozda tas ve kor gizli, siradan omuz demiri gorunur", not rules.piece_on and not (pose.get_node(^"Iron") as Sprite2D).visible and not (pose.get_node(^"IronGlow") as Sprite2D).visible
+			and (pose.get_node(^"IronOld") as Sprite2D).visible)
 	_check("    yanarsa alevler pozda da govdeye oturur", (load("res://data/damga/burn_spots.tres") as BurnSpots).knows(pose.get_node(^"Body") as Sprite2D))
 	_check("    arkadasi vurulunca atilmaz", not kormos.can_rush())
 	var place := kormos.global_position.x
@@ -438,30 +534,161 @@ func _guard_player() -> void:
 # ---------------- Görünüş ve ses ----------------
 
 func _guard_look() -> void:
+	var fresh := ResourceLoader.load("res://data/enemies/kormos_guard.tres", "", ResourceLoader.CACHE_MODE_IGNORE) as GuardRules
+	_check("gorunus: dag parcasi veride kapali (tek anahtar: piece_on); resimleri ve duzeni yerinde", fresh != null and not fresh.piece_on and not rules.piece_on
+			and fresh.piece != null and fresh.piece.clips.size() == 6 and fresh.half_stones.size() == 2 and fresh.half_glows.size() == 2)
 	var kormos := await _braced(40.0)
 	var plain := _make(false)
 	plain.position = Vector2(560.0, FLOOR)
 	world.fight._admit(plain)
 	var material := kormos.visual.body_material()
-	_check("gorunus: resmi yuzde 10 buyuk, kutulari ayni", is_equal_approx(kormos.visual.figure.scale.y, plain.visual.figure.scale.y * rules.size) and kormos.scale == Vector2.ONE and (kormos.get_node(^"CollisionShape2D") as CollisionShape2D).shape == (plain.get_node(^"CollisionShape2D") as CollisionShape2D).shape and (kormos.hurtbox.get_child(0) as CollisionShape2D).shape == (plain.hurtbox.get_child(0) as CollisionShape2D).shape, kormos.visual.figure.scale)
+	var figure := kormos.visual.figure
+	var pose := kormos.visual.guard_figure
 	var look := _look(kormos)
 	await _frames(2)
-	_check("  durusta omuz demirinin kendi katmani kizgin (isi 0,65); govdedeki omuz boyasi o sirada kapali", look.is_posed() and look.plate().visible and is_equal_approx(look.plate().material.get_shader_parameter(&"heat"), rules.plate_heat) and material.get_shader_parameter(&"iron_heat") == 0.0, look.plate().material.get_shader_parameter(&"heat"))
-	_check("  siradan Kormos'ta ne poz ne kizgin demir", material.shader == rules.iron_shader and plain.visual.body_material().shader != rules.iron_shader and plain.visual.guard_figure == null)
-	var tone := rules.iron_color
-	_check("    turuncu, turkuaz degil", tone.r > 0.8 and tone.g > 0.3 and tone.g < 0.7 and tone.b < 0.3, tone)
+	_check("  savunanda parca gorunmez: kliplerde katman yok, pozda tas ve kor gizli; katman kodu calismaz", look.is_posed() and not look.piece.is_worn() and not look.piece.is_processing() and _named(figure, [&"Iron", &"IronGlow"]).size() == 2
+			and _named(figure, [&"Iron", &"IronGlow"]).all(func(layer: Node) -> bool: return not (layer as Sprite2D).visible), _named(figure, [&"Iron", &"IronGlow"]).size())
+	var same := true
+	for stand: StringName in [&"Stance", &"Walk", &"Settle", &"Attack", &"Hurt", &"Reel"]:
+		var mine := figure.get_node(NodePath(stand)) as Node2D
+		var other := plain.visual.figure.get_node(NodePath(stand)) as Node2D
+		same = same and mine.get_child_count() == other.get_child_count() and (mine.get_node(^"Body") as Sprite2D).texture == (other.get_node(^"Body") as Sprite2D).texture
+	_check("  siradan Kormos'un govdesi ve omuz demiriyle gorunur: alti resimde ayni doku, ayni katman sayisi", same and (pose.get_node(^"IronOld") as Sprite2D).visible)
+	_check("  turuncu boyama yok: govde siradan Kormos'un boyasiyla; eski iki boya kullanilmaz", material.shader == plain.visual.body_material().shader and material.get_shader_parameter(&"iron_heat") == null
+			and not (&"iron_shader" in rules) and not (&"plate_shader" in rules) and not pose.get_children().any(func(layer: Node) -> bool:
+				var paint := (layer as Sprite2D).material as ShaderMaterial
+				return (layer as Sprite2D).visible and paint != material), material.shader.resource_path)
+	_check("  ayiran boyu ve durusu: resmi yuzde 10 buyuk, kutulari ayni", is_equal_approx(figure.scale.y, plain.visual.figure.scale.y * rules.size) and kormos.scale == Vector2.ONE
+			and (kormos.get_node(^"CollisionShape2D") as CollisionShape2D).shape == (plain.get_node(^"CollisionShape2D") as CollisionShape2D).shape
+			and (kormos.hurtbox.get_child(0) as CollisionShape2D).shape == (plain.hurtbox.get_child(0) as CollisionShape2D).shape, figure.scale)
+	var sounds := _sounds(kormos)
+	var heard_bounce: Array[int] = []
+	var heard_break: Array[int] = []
+	sounds._bounce.played.connect(func(variant: int, _pitch: float, _db: float) -> void: heard_bounce.append(variant))
+	sounds._break.played.connect(func(variant: int, _pitch: float, _db: float) -> void: heard_break.append(variant))
+	var hp := kormos.hp
+	var hit := _blow(kormos)
+	_check("  mekanik calisir: vurus seker (hasar yok), kucuk kivilcim ve kalin direnc sesi", hit.turned == rules and kormos.hp == hp and bounces.size() == 1 and look._sparks.is_playing() and heard_bounce.size() == 1 and heard_break.is_empty(), [kormos.hp, bounces.size()])
+	await _until(func() -> bool: return Engine.time_scale == 1.0, 30)
+	await _frames(2)
+	_check("    karsilik baltasi gelir; o resimde de parca yok", kormos.is_answering and not look.is_posed() and _named(figure, [&"Iron", &"IronGlow"]).all(func(layer: Node) -> bool: return not (layer as Sprite2D).is_visible_in_tree()))
+	var from := look.piece.shoulder() - kormos.global_position
+	kormos.parried(player, player.parry.feel_for(kormos))
+	from += kormos.global_position
+	_check("  Q savunmayi kirar: kiymiklar omuzdan sacilir, catlama sesi, uzun acik", kormos.guard.irons == 0 and breaks.size() == 1 and look._shards._shards.size() > 0 and heard_break.size() == 1
+			and from.y < kormos.global_position.y - 20.0 and look._shards._shards.all(func(shard: IronShards.Shard) -> bool: return shard.position.distance_to(from) < 12.0)
+			and is_equal_approx(kormos._timer, rules.open_time), [kormos.guard.irons, look._shards._shards.size(), from - kormos.global_position])
+	_check("    dusen yari yok", _halves(kormos) == null)
+	await _until(func() -> bool: return Engine.time_scale == 1.0, 60)
+	await _frames(20)
+	_check("    sonra da yok; Kormos'un gorunusu degismez", _halves(kormos) == null and (figure.get_node(^"Reel/Body") as Sprite2D).texture == (plain.visual.figure.get_node(^"Reel/Body") as Sprite2D).texture)
+	kormos = await _braced(40.0)
+	heard_break.clear()
+	_sounds(kormos)._break.played.connect(func(variant: int, _pitch: float, _db: float) -> void: heard_break.append(variant))
+	_blow(kormos, 1.0, 240.0, true)
+	_check("  ezici vurus (agir vurus, yere cakis) da kirar: kiymik ve ses var, dusen yari yok", kormos.guard.irons == 0 and breaks.size() == 1 and _look(kormos)._shards._shards.size() > 0 and heard_break.size() == 1 and _halves(kormos) == null, kormos.guard.irons)
+	await _until(func() -> bool: return Engine.time_scale == 1.0, 60)
+	kormos = await _braced(40.0)
+	kormos.hp = 1
+	_blow(kormos, -1.0)
+	await _frames(3)
+	_check("  demiri kirilmadan olurse de dusen yari yok", kormos.dead and kormos.guard.has_iron() and _halves(kormos) == null, [kormos.dead, kormos.guard.has_iron(), _halves(kormos), kormos.hp])
+
+
+## Dağ parçası açıkken (GuardRules.piece_on): görünüş, kırılma, ölüm. Veride kapalı; burada sahneye özel açılır
+func _guard_piece() -> void:
+	var kormos := await _braced(40.0)
+	var plain := _make(false)
+	plain.position = Vector2(560.0, FLOOR)
+	world.fight._admit(plain)
+	var material := kormos.visual.body_material()
+	_check("parca acikken: resmi yuzde 10 buyuk, kutulari ayni", is_equal_approx(kormos.visual.figure.scale.y, plain.visual.figure.scale.y * rules.size) and kormos.scale == Vector2.ONE and (kormos.get_node(^"CollisionShape2D") as CollisionShape2D).shape == (plain.get_node(^"CollisionShape2D") as CollisionShape2D).shape and (kormos.hurtbox.get_child(0) as CollisionShape2D).shape == (plain.hurtbox.get_child(0) as CollisionShape2D).shape, kormos.visual.figure.scale)
+	var look := _look(kormos)
+	var piece := look.piece
+	var pose := kormos.visual.guard_figure
+	await _frames(2)
+	var stone := pose.get_node(^"Iron") as Sprite2D
+	var ember := pose.get_node(^"IronGlow") as Sprite2D
+	_check("  durusta parca ayri katman: tas ve kor gorunur, altinda siradan demir", look.is_posed() and piece.is_worn() and stone.visible and ember.visible and (pose.get_node(^"IronOld") as Sprite2D).visible)
+	var plain_material := plain.visual.body_material()
+	_check("  turuncu boyama yok: govde siradan Kormos'un boyasiyla; eski iki boya kullanilmaz", material.shader == plain_material.shader and material.get_shader_parameter(&"iron_heat") == null
+			and not (&"iron_shader" in rules) and not (&"plate_shader" in rules) and (pose.get_node(^"IronOld") as Sprite2D).material == material
+			and not [stone.material, ember.material, material].any(func(one: ShaderMaterial) -> bool: return one.shader.resource_path.contains("guard_iron") or one.shader.resource_path.contains("guard_plate")), material.shader.resource_path)
+	_check("  tas kendi renginde: kizdirma hesabi yok, gunes kenari govdeye bakar; kor ayri boya, kenarsiz", (stone.material as ShaderMaterial).shader == rules.piece_shader and stone.material != ember.material
+			and (stone.material as ShaderMaterial).get_shader_parameter(&"has_under") == true and (stone.material as ShaderMaterial).get_shader_parameter(&"strength") == null
+			and (ember.material as ShaderMaterial).get_shader_parameter(&"rim") == 0.0)
+	var tone := _mean(ember.texture)
+	_check("    kor yalniz yarikta: resmin en cok ucte biri; turuncu, turkuaz degil", _filled(ember.texture) * 3 < _filled(stone.texture) and tone.r > 0.6 and tone.r > tone.g * 1.3 and tone.g > tone.b * 1.3 and tone.b < 0.35, [_filled(ember.texture), _filled(stone.texture), tone])
+	var glows: Array[float] = []
+	for i in 100:
+		glows.append(piece.glow())
+		await _frames(1)
+		kormos.guard.stance_left = 1.0           # duruş sürsün
+	_check("    kor agir agir solur: %.2f ile 1 arasi" % rules.glow_low, glows.min() >= rules.glow_low - 0.001 and glows.max() <= 1.0 and glows.max() - glows.min() > 0.1
+			and is_equal_approx((ember.material as ShaderMaterial).get_shader_parameter(&"strength"), piece.glow()), [glows.min(), glows.max()])
+	var figure := kormos.visual.figure
+	var frames := 0
+	var layered := true
+	for clip: GuardPieceClip in rules.piece.clips:
+		var stand := figure.get_node(clip.pose) as Node2D
+		var body := stand.get_node(^"Body") as Sprite2D
+		var layers := [stand.get_child(body.get_index() + 1) as Sprite2D, stand.get_child(body.get_index() + 2) as Sprite2D]
+		layered = layered and layers[0].name == &"Iron" and layers[1].name == &"IronGlow" and layers.all(func(layer: Sprite2D) -> bool:
+			return layer.hframes == body.hframes and layer.vframes == body.vframes and layer.frame == body.frame and layer.visible and layer.material != material)
+		layered = layered and clip.shoulders.size() <= body.hframes * body.vframes
+		frames += clip.shoulders.size()
+	_check("  her klipte ayri katman: alti resimde tas ve kor, govdeyle ayni sutun ve satir; 88 dolu kare", layered and rules.piece.clips.size() == 6 and frames == 88, frames)
+	kormos.visual.hop(true)
+	var walk := figure.get_node(^"Walk") as Node2D
+	_check("    kareyi govdeyle birlikte yurutur", (walk.get_node(^"Iron") as Sprite2D).frame == (walk.get_node(^"Body") as Sprite2D).frame and (walk.get_node(^"IronGlow") as Sprite2D).frame == kormos.visual.step_poses.rise_frame
+			and (walk.get_node(^"Iron") as Sprite2D).is_visible_in_tree(), (walk.get_node(^"Iron") as Sprite2D).frame)
+	var spot := piece.shoulder() - kormos.global_position
+	_check("    parcanin yeri kareye gore: omuzda", spot.y < -20.0 and spot.y > -45.0 and absf(spot.x) < 16.0, spot)
+	kormos.visual.brace()
+	_check("  siradan Kormos'ta parca yok: ne katman ne poz", plain.visual.guard_figure == null and _named(plain.visual.figure, [&"Iron", &"IronGlow", &"IronOld"]).is_empty()
+			and _named(figure, [&"Iron", &"IronGlow"]).size() == 14, _named(figure, [&"Iron", &"IronGlow"]).size())
 	var sounds := _sounds(kormos)
 	var heard_bounce: Array[int] = []
 	var heard_break: Array[int] = []
 	sounds._bounce.played.connect(func(variant: int, _pitch: float, _db: float) -> void: heard_bounce.append(variant))
 	sounds._break.played.connect(func(variant: int, _pitch: float, _db: float) -> void: heard_break.append(variant))
 	_blow(kormos)
+	_check("  sekmede kor bir an tam yanar", piece.glow() == 1.0 and piece._bump > 0.0)
 	_check("  sekmede kucuk kivilcim ve kalin direnc sesi", look._sparks.is_playing() and heard_bounce.size() == 1 and heard_break.is_empty() and sounds._bounce._voices.any(func(voice: AudioStreamPlayer) -> bool: return voice.stream != null and voice.pitch_scale < 0.9), heard_bounce)
 	await _until(func() -> bool: return Engine.time_scale == 1.0, 30)
 	await _frames(2)
-	_check("    durus resmi biter; oteki resimlerde omuz boyasi kizgin", not look.is_posed() and material.get_shader_parameter(&"iron_heat") == 1.0, material.get_shader_parameter(&"iron_heat"))
+	var shown := figure.get_children().filter(func(one: Node) -> bool: return (one as Node2D).visible and one.has_node(^"Body"))
+	_check("    durus resmi biter; oteki resimde de parca omuzda", not look.is_posed() and shown.size() == 1 and (shown[0].get_node(^"Iron") as Sprite2D).is_visible_in_tree() and (shown[0].get_node(^"IronGlow") as Sprite2D).is_visible_in_tree(), shown)
+	var from := piece.shoulder() - kormos.global_position
 	kormos.parried(player, player.parry.feel_for(kormos))
-	_check("  demir kirilinca parcalar omuzdan sacilir, catlama sesi", look._shards._shards.size() > 0 and heard_break.size() == 1 and look.shoulder().y < kormos.global_position.y - 20.0, look._shards._shards.size())
+	from += kormos.global_position               # parry Körmös'ü yerine oturtur; parça onunla gelir
+	_check("  demir kirilinca kiymiklar omuzdan sacilir, catlama sesi", look._shards._shards.size() > 0 and heard_break.size() == 1 and from.y < kormos.global_position.y - 20.0 and look._shards._shards.all(func(shard: IronShards.Shard) -> bool: return shard.position.distance_to(from) < 12.0), look._shards._shards.size())
+	var halves := _halves(kormos)
+	_check("    parca ikiye ayrilir: iki yari omuzdan cikar, vurusun yonune", halves != null and halves.spots().size() == 2 and Array(halves.spots()).all(func(one: Vector2) -> bool: return one.distance_to(from) < 8.0)
+			and halves._velocities.all(func(speed: Vector2) -> bool: return speed.x * breaks[0] > 0.0 and speed.y < 0.0), halves.spots() if halves else "yok")
+	await _frames(2)
+	_check("    katmanlar gizlenir: Kormos'un ustunde parca kalmaz", not piece.is_worn() and _named(figure, [&"Iron", &"IronGlow"]).all(func(layer: Node) -> bool: return not (layer as Sprite2D).visible))
+	_check("    altta siradan omuz demiri kalir: govde resmi siradan Kormos'unki", (figure.get_node(^"Stance/Body") as Sprite2D).texture == (plain.visual.figure.get_node(^"Stance/Body") as Sprite2D).texture
+			and (pose.get_node(^"IronOld") as Sprite2D).visible)
 	await _until(func() -> bool: return Engine.time_scale == 1.0, 60)
-	await _frames(roundi(rules.cool_time * 60.0) + 6)
-	_check("    kizginlik soner", material.get_shader_parameter(&"iron_heat") == 0.0, material.get_shader_parameter(&"iron_heat"))
+	var rested := await _until(halves.is_resting, 150)
+	var lying := halves.spots()
+	_check("    yarilar yere degince durur, birbirinden ayri", rested and Array(lying).all(func(one: Vector2) -> bool: return one.y > kormos.global_position.y - 8.0 and one.y <= kormos.global_position.y)
+			and absf(lying[0].x - lying[1].x) > 6.0, lying)
+	_check("    korlari soner (%.1f sn): tas kalir" % rules.cool_time, halves.heat() == 0.0 and halves._glow.get_shader_parameter(&"strength") == 0.0 and halves._stone.get_shader_parameter(&"strength") == 1.0, halves.heat())
+	await _frames(4)
+	_check("    yerde kipirdamaz", halves.spots() == lying)
+	await _until(func() -> bool: return _halves(kormos) == null, roundi((rules.half_rest + rules.half_fade) * 60.0) + 30)
+	_check("    %.1f sn sonra solar, silinir" % rules.half_rest, not is_instance_valid(halves) and _halves(kormos) == null)
+	kormos = await _braced(40.0)
+	breaks.clear()
+	heard_break.clear()
+	_sounds(kormos)._break.played.connect(func(variant: int, _pitch: float, _db: float) -> void: heard_break.append(variant))
+	kormos.hp = 1
+	_blow(kormos, -1.0)
+	await _frames(3)
+	halves = _halves(kormos)
+	_check("  demir kirilmadan olurse parca havada asili kalmaz: katmanlar gizlenir, yarilar duser", kormos.dead and kormos.guard.has_iron() and halves != null
+			and _named(kormos.visual.figure, [&"Iron", &"IronGlow"]).all(func(layer: Node) -> bool: return not (layer as Sprite2D).visible), [kormos.dead, halves != null])
+	_check("    sessiz: kirilma sayilmaz, catlama sesi ve kiymik yok", breaks.is_empty() and heard_break.is_empty() and _look(kormos)._shards._shards.is_empty())
+	_check("    yarilar yere iner", halves != null and await _until(halves.is_resting, 150))

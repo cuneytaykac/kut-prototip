@@ -1,6 +1,7 @@
 class_name GuardSwitch
 extends Label
-## Kül Bozkırı denemesi, 0 tuşu: savunan Körmös'ü açıp kapatır (GuardTrial); sol altta, tempo yazısının üstünde yazar.
+## KULLANILMIYOR (24 Aralık: savunan Körmös kalıcı oldu, 0 tuşu kalktı; hiçbir sahne bu düğümü kurmaz).
+## Eskiden: Kül Bozkırı denemesi, 0 tuşu: savunan Körmös'ü açıp kapatır (GuardTrial); sol altta, tempo yazısının üstünde yazar.
 ## TrialSwitch'in çocuğudur: menüden açılan oyunda onunla birlikte silinir. Karar çıkınca bu dosya ve TrialSwitch'teki satırı kalkar.
 
 const KEY := KEY_0

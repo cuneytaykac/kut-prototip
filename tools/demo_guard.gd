@@ -1,6 +1,7 @@
 extends Node
-## Savunan Körmös'ün filmleri (deneme, 0 tuşu): 3. odanın üst katı, oyun hızında. tools/film_gizli.ps1 ile çekilir.
-## -Ek "<kombo | agir | arka | korleme> [tohum]"
+## Savunan Körmös'ün filmleri (kalıcı, tuşu yok): 3. odanın üst katı, oyun hızında. tools/film_gizli.ps1 ile çekilir.
+## -Ek "<kombo | agir | arka | korleme | dalga> [tohum]"
+##   dalga: 3. odanın son dalgası oyundaki gibi; savunan yandan iner, bir sekme, Q ile demir kırılır (inen baltayı Q ile karşılayan betik)
 ##   kombo: tam kombo, sekme, Q, demirin kırılması        agir: tuşu tutup ağır vuruşla kırma
 ##   arka: dash'le arkaya geçip kesme                     korleme: son dalganın tamamı, j j j Q'yu körlemesine basan (korleme0: savunan kapalı)
 ## İlk üçünde savunan tek başına konur (dalganın öteki ikisi yok); körlemede dalga kendi gelir. Olaylar kütüğe "OLAY kare ne" diye yazılır.
@@ -38,8 +39,7 @@ func _play() -> void:
 	add_child(_world)
 	_player = _world.player
 	_rules = _world.tweaks.rules.guard
-	if mode != "korleme0":                       # korleme0: aynı oyuncu, savunan kapalı (karşılaştırma)
-		_press_zero()
+	_world.tweaks.guards.is_on = mode != "korleme0"   # korleme0: aynı oyuncu, savunan kapalı (karşılaştırma)
 	_title.position = Vector2(60.0, 16.0)
 	_title.add_theme_font_size_override(&"font_size", 16)
 	_title.add_theme_color_override(&"font_outline_color", Color(0.1, 0.08, 0.08))
@@ -62,19 +62,17 @@ func _play() -> void:
 			await _film_heavy()
 		"arka":
 			await _film_behind()
+		"dalga":
+			await _film_wave()
+		"olum":
+			await _film_death()
+		"ates":
+			await _film_fire()
 		_:
 			await _film_blind()
 	_let_go()
 	print("SONUC %s isabet %d sekme %d darbe %d sure %.1f" % [mode, _landed, _turned, _hurts, Engine.get_process_frames() / 60.0])
 	get_tree().quit()
-
-
-## 0 tuşu: oyundaki gibi, yazısıyla
-func _press_zero() -> void:
-	var key := InputEventKey.new()
-	key.physical_keycode = KEY_0
-	key.pressed = true
-	(_world.get_node(^"HUDLayer/TrialSwitch/GuardSwitch") as GuardSwitch)._unhandled_key_input(key)
 
 
 func _note(what: String) -> void:
@@ -200,6 +198,32 @@ func _film_combo() -> void:
 	await _finish_off(3.0)
 
 
+## Demiri kırılmadan ölür: parça havada asılı kalmamalı. Son vuruş koddan, arkadan (duruşu bozar, demiri kırmaz)
+func _film_death() -> void:
+	await _lone("Savunan Körmös  ·  demiri kırılmadan ölür")
+	await _walk_to(64.0)
+	await _until(_kormos.guard.is_guarding, 200)
+	await _frames(20)
+	_kormos.hp = 1
+	_note("son vurus")
+	_kormos.take_hit(HitData.create(1, -1.0, 150.0, _kormos.global_position.x + 20.0))
+	await _frames(170)
+
+
+## Ateş Damgası yanarken parçanın görünüşü: yürürken, duruşta, balta kalkıkken
+func _film_fire() -> void:
+	await _lone("Savunan Körmös  ·  yanarken")
+	var fire := load("res://data/damga/fire_heavy_settings.tres") as FireSettings
+	EnemyBurn.ignite(_kormos, fire)
+	_note("tutustu")
+	await _walk_to(64.0)
+	await _until(_kormos.guard.is_guarding, 200)
+	await _frames(30)
+	EnemyBurn.ignite(_kormos, fire)
+	await _until(func() -> bool: return _kormos.state == Kormos.State.RAISE, 200)
+	await _frames(12)
+
+
 ## Tuşu tutup ağır vuruşla kırma
 func _film_heavy() -> void:
 	await _lone("Savunan Körmös  ·  vuruş tuşunu bırakmayan: ağır vuruş demiri kırar")
@@ -251,10 +275,11 @@ func _film_blind() -> void:
 	await _frames(3)
 	for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP_ALL):
 		enemy.free()
-	_world.fight.made.connect(func(_wave: FightWave, group: Array[Enemy]) -> void:
-		if not group[0] is Kormos or (group[0] as Kormos).guard == null:
+	_world.fight.made.connect(func(_wave: FightWave, group: Array[Enemy], _striker: Enemy) -> void:
+		var armed := group.filter(func(enemy: Enemy) -> bool: return enemy is Kormos and (enemy as Kormos).guard != null)
+		if armed.is_empty():
 			return
-		_kormos = group[0] as Kormos
+		_kormos = armed[0] as Kormos
 		_kormos.guard.stance_changed.connect(func(up: bool) -> void: _note("durus " + ("ALDI" if up else "bitti")))
 		_kormos.guard.iron_broke.connect(func(_direction: float) -> void: _note("DEMIR KIRILDI")))
 	_player.place_at(Vector2(800.0, TOP))
@@ -277,6 +302,75 @@ func _film_blind() -> void:
 		elif at in [55, 56]:
 			Input.action_press(&"parry")
 		beat += 1
+		await _frames(1)
+	_note("bitti: %s" % ("oyuncu oldu" if _player.state == Player.State.DEAD else ("dalga bitti, can %d" % _player.health.hp if _world.fight.living().is_empty() else "sure doldu")))
+	_let_go()
+	await _frames(40)
+
+
+## 3. odanın son dalgası, oyundaki gibi: savunan yandan iner; betik ona yürür, duruşa vurur (seker), karşılık baltasını Q ile karşılar
+func _film_wave() -> void:
+	_title.text = ""                             # başlığı filmi dizen yazar: oyun ekranına sığmıyor
+	_world.load_room(ROOM)
+	await _frames(3)
+	for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP_ALL):
+		enemy.free()
+	var came: Array[Enemy] = []
+	_world.fight.made.connect(func(_wave: FightWave, group: Array[Enemy], striker: Enemy) -> void:
+		came.assign([striker])
+		for enemy: Enemy in group:
+			if enemy is Kormos and (enemy as Kormos).guard != null:
+				_kormos = enemy as Kormos
+				_kormos.guard.stance_changed.connect(func(up: bool) -> void: _note("durus " + ("ALDI" if up else "bitti")))
+				_kormos.guard.iron_broke.connect(func(_direction: float) -> void: _note("DEMIR KIRILDI"))
+				_note("savunan %s yanda, %.0f birim" % ["on" if signf(enemy.position.x - _player.global_position.x) == _player.facing else "arka", absf(enemy.position.x - _player.global_position.x)]))
+	_player.place_at(Vector2(800.0, TOP))
+	_player.facing = 1.0
+	await _until(func() -> bool: return not came.is_empty(), 240)
+	_note("dalga geldi")
+	var bounced := -1000
+	var parried := -1000
+	var turned := 0
+	for i in 20 * 60:
+		if _player.state == Player.State.DEAD or i > 120 and _world.fight.living().is_empty() and _world.fight.coming() == 0:
+			break
+		_let_go()
+		if _turned > turned:
+			turned = _turned
+			bounced = i
+		var foes: Array[Enemy] = _world.fight.living().filter(func(enemy: Enemy) -> bool: return absf(enemy.global_position.y - _player.global_position.y) < 40.0)
+		var keeper := _kormos if is_instance_valid(_kormos) and not _kormos.dead and _kormos.is_inside_tree() else null
+		var striker := came[0] as Kormos if is_instance_valid(came[0]) else null
+		if striker and striker.falling_in < 0.35 and absf(striker.position.x - _player.global_position.x) < 40.0:
+			Input.action_press(&"move_right" if keeper == null or keeper.position.x > _player.global_position.x else &"move_left")   # tepeye inenden dash'le çıkar
+			Input.action_press(&"dash")
+			await _frames(1)
+			continue
+		var due := foes.filter(func(enemy: Enemy) -> bool:
+			var one := enemy as Kormos
+			return one != null and one.state in [Kormos.State.RAISE, Kormos.State.HOLD] and one.hit_in() <= 0.3 and absf(one.global_position.x - _player.global_position.x) < 64.0)
+		if not due.is_empty():                   # balta inecek: vurmayı keser, inerken bir kez Q
+			due.sort_custom(func(a: Enemy, b: Enemy) -> bool: return (a as Kormos).hit_in() < (b as Kormos).hit_in())
+			var side := signf(due[0].global_position.x - _player.global_position.x)
+			if side != 0.0 and side != _player.facing:   # Q yalnız yüzü dönükken karşılar
+				Input.action_press(&"move_right" if side > 0.0 else &"move_left")
+			elif (due[0] as Kormos).hit_in() <= 0.08 and i - parried > 12:
+				parried = i
+				Input.action_press(&"parry")
+				_note("Q")
+			await _frames(1)
+			continue
+		var target: Enemy = keeper
+		if target == null or not foes.has(target):
+			foes.sort_custom(func(a: Enemy, b: Enemy) -> bool: return absf(a.global_position.x - _player.global_position.x) < absf(b.global_position.x - _player.global_position.x))
+			target = foes[0] if not foes.is_empty() else null
+		if target:
+			var off := target.global_position.x - _player.global_position.x
+			if absf(off) > 30.0 or _player.facing != signf(off):
+				Input.action_press(&"move_right" if off > 0.0 else &"move_left")
+			var waits := target == keeper and keeper.guard.irons > 0 and i - bounced < 50    # sekmeden sonra karşılık baltasını bekler
+			if absf(off) < 40.0 and not waits and i % 3 == 0:
+				Input.action_press(&"attack")
 		await _frames(1)
 	_note("bitti: %s" % ("oyuncu oldu" if _player.state == Player.State.DEAD else ("dalga bitti, can %d" % _player.health.hp if _world.fight.living().is_empty() else "sure doldu")))
 	_let_go()

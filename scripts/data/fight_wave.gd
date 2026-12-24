@@ -15,4 +15,4 @@ extends Resource
 @export var on_foot: Array[PackedScene] = [] ## Aynı anda ekranın kenarından yürüyerek ya da koşarak girenler (okçu, domuz)
 @export var foot_side: float = 1.0           ## Hangi kenardan: 1 sağ, -1 sol
 @export var takes_extra: bool = false        ## Daha kalabalık tempoda ilk düşmandan fazlası buraya eklenir
-@export var guards: int = 0                  ## İlk bu kadar Körmös savunandır (deneme, GuardTrial; kural kapalıyken hiçbiri)
+@export var guards: int = 0                  ## Bu kadar Körmös savunandır (GuardTrial): tepeye inen olmaz, oyuncunun önüne inen önce seçilir

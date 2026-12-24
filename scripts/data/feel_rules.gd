@@ -29,5 +29,5 @@ extends Resource
 @export var pan: float = 0.5                          ## Sesin geldiği yana kayışı (0: ortada, 1: tek kulak)
 
 @export_group("Sert düşman")
-@export var guard: GuardRules                         ## Savunan Körmös (deneme, 0 tuşu; data/enemies/kormos_guard.tres)
+@export var guard: GuardRules                         ## Savunan Körmös (data/enemies/kormos_guard.tres)
 @export var tough: ToughRules                         ## Körmös'ün kendisiyle aynı dosya (data/enemies/kormos_tough.tres)

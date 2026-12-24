@@ -10,7 +10,7 @@ signal loosed(arrow: Arrow)                  ## Okçu attı
 signal trod(enemy: Enemy)                    ## Körmös basamaktan indi ya da çıktı, yere bastı
 signal landed(enemy: Enemy)                  ## Gökten indi
 signal joined(enemy: Enemy)                  ## Sahaya girdi
-signal made(wave: FightWave, group: Array[Enemy])   ## Dalganın düşmanları hazır, daha ağaçta değil (GuardTrial)
+signal made(wave: FightWave, group: Array[Enemy], striker: Enemy)   ## Dalganın düşmanları yerinde, daha ağaçta değil; striker: oyuncunun üstüne inen, yoksa boş (GuardTrial)
 signal set_off(enemy: Enemy, time: float)    ## Gökten inmeye başladı; time: yere değmesine
 
 const SIGHT := Vector2(1800, 600)            ## Gelen düşman oyuncuyu odanın her yerinden görür; yerinde duran kendi görüşüyle bekler
@@ -122,11 +122,12 @@ func _call_wave(wave: FightWave) -> void:
 	if wave.enemies.is_empty():
 		return
 	var group := _make(_with_extra(wave))
-	made.emit(wave, group)
 	if not wave.spots.is_empty():
 		for i in group.size():
 			group[i].position = wave.spots[i]
-			_admit(group[i], false)
+		made.emit(wave, group, null)
+		for enemy: Enemy in group:
+			_admit(enemy, false)
 		return
 	var entrance := _entrance.instantiate() as EnemyEntrance
 	_open(entrance, group.size())
@@ -134,10 +135,12 @@ func _call_wave(wave: FightWave) -> void:
 	if not wave.lands.is_empty():
 		for i in group.size():
 			group[i].position = wave.lands[i]
+		made.emit(wave, group, null)
 		entrance.bring(group, func(_enemy: Enemy) -> void: pass)
 		return
 	var target := group[0] if entrance.strikes else null
 	_place(group, target, wave)
+	made.emit(wave, group, target)
 	entrance.bring(group, _keep_range.bind(target, group, wave))
 
 

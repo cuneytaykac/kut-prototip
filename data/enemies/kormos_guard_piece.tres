@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="GuardPiece" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/guard_piece.gd" id="piece"]
+[ext_resource type="Script" path="res://scripts/data/guard_piece_clip.gd" id="clip"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_idle.png" id="idle"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_idle_glow.png" id="idle_glow"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_walk.png" id="walk"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_walk_glow.png" id="walk_glow"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_settle.png" id="settle"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_settle_glow.png" id="settle_glow"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_attack.png" id="attack"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_attack_glow.png" id="attack_glow"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_hurt.png" id="hurt"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_hurt_glow.png" id="hurt_glow"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_parry_reel.png" id="parry_reel"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron_parry_reel_glow.png" id="parry_reel_glow"]
+
+[sub_resource type="Resource" id="clip_idle"]
+script = ExtResource("clip")
+pose = NodePath("Stance")
+stone = ExtResource("idle")
+glow = ExtResource("idle_glow")
+hframes = 4
+vframes = 3
+offset = Vector2(10, -332)
+shoulders = PackedVector2Array(60, -254, 59, -256, 58, -258, 59, -257, 61, -253, 62, -249, 63, -246, 64, -244, 64, -245, 62, -248, 61, -251, 60, -254)
+laid = PackedInt32Array()
+
+[sub_resource type="Resource" id="clip_walk"]
+script = ExtResource("clip")
+pose = NodePath("Walk")
+stone = ExtResource("walk")
+glow = ExtResource("walk_glow")
+hframes = 6
+vframes = 4
+offset = Vector2(16, -350)
+shoulders = PackedVector2Array(69, -269, 70, -271, 71, -272, 71, -275, 71, -277, 71, -277, 72, -277, 71, -275, 69, -270, 69, -266, 67, -264, 66, -264, 65, -264, 66, -266, 65, -267, 65, -270, 65, -273, 65, -274, 65, -274, 66, -274, 66, -271, 67, -269, 67, -268, 68, -268)
+laid = PackedInt32Array()
+
+[sub_resource type="Resource" id="clip_settle"]
+script = ExtResource("clip")
+pose = NodePath("Settle")
+stone = ExtResource("settle")
+glow = ExtResource("settle_glow")
+hframes = 4
+vframes = 2
+offset = Vector2(12, -344)
+shoulders = PackedVector2Array(69, -269, 68, -271, 68, -268, 65, -271, 65, -264, 62, -260, 61, -259, 60, -258)
+laid = PackedInt32Array()
+
+[sub_resource type="Resource" id="clip_attack"]
+script = ExtResource("clip")
+pose = NodePath("Attack")
+stone = ExtResource("attack")
+glow = ExtResource("attack_glow")
+hframes = 4
+vframes = 4
+offset = Vector2(-64, -333)
+shoulders = PackedVector2Array(63, -258, 68, -255, 76, -254, 76, -264, 81, -266, 90, -264, -15, -191, -18, -195, -17, -193, -16, -194, -12, -196, 14, -214, 40, -239, 56, -257)
+laid = PackedInt32Array(2, 3, 4, 5)
+
+[sub_resource type="Resource" id="clip_hurt"]
+script = ExtResource("clip")
+pose = NodePath("Hurt")
+stone = ExtResource("hurt")
+glow = ExtResource("hurt_glow")
+hframes = 4
+vframes = 1
+offset = Vector2(16, -328)
+shoulders = PackedVector2Array(76, -252, 98, -249, 76, -253, 64, -252)
+laid = PackedInt32Array()
+
+[sub_resource type="Resource" id="clip_parry_reel"]
+script = ExtResource("clip")
+pose = NodePath("Reel")
+stone = ExtResource("parry_reel")
+glow = ExtResource("parry_reel_glow")
+hframes = 5
+vframes = 6
+offset = Vector2(-61, -334)
+shoulders = PackedVector2Array(98, -237, 120, -237, 122, -219, 131, -225, 116, -213, 99, -227, 84, -240, 54, -232, 12, -214, -9, -176, -6, -181, -6, -190, -7, -201, -8, -207, -7, -201, -6, -190, -5, -183, -3, -188, -2, -193, -4, -186, 8, -200, 1, -188, -8, -204, 12, -214, 40, -239, 56, -259)
+laid = PackedInt32Array(0, 1, 2, 3, 4)
+
+[resource]
+script = ExtResource("piece")
+clips = Array[ExtResource("clip")]([SubResource("clip_idle"), SubResource("clip_walk"), SubResource("clip_settle"), SubResource("clip_attack"), SubResource("clip_hurt"), SubResource("clip_parry_reel")])

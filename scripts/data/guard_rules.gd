@@ -1,9 +1,9 @@
 class_name GuardRules
 extends Resource
-## Savunan Körmös (deneme, 0 tuşu; data/enemies/kormos_guard.tres): omuz demiri sağlamken duruş alır, duruşta önden gelen vuruşu geri çevirir,
+## Savunan Körmös (24 Aralık: kalıcı; data/enemies/kormos_guard.tres): omuz demiri sağlamken duruş alır, duruşta önden gelen vuruşu geri çevirir,
 ## ardından karşılık baltası indirir. Süre saniye, uzaklık birim. Kararı KormosGuard verir.
 
-@export var is_on: bool = false              ## Deneme tuşu açıp kapatır; sıradaki dalgadan geçerli. Açılışta kapalı
+@export var is_on: bool = true               ## Tek satırla dönüş: kapalıyken işaretli dalgada (FightWave.guards) savunan gelmez
 
 @export_group("Kim")
 @export var hp_share: float = 1.43           ## Canı ötekilerin bu katı (42 → 60)
@@ -30,17 +30,29 @@ extends Resource
 
 @export_group("Görünüş")
 @export var size: float = 1.1                ## Boyu (yalnız resim; vuruş kutusu aynı)
-@export var pose: PackedScene                ## Savunma duruşu, katman katman (scenes/kormos_guard_pose.tscn); omuz demiri ayrı katman: Iron
-@export var plate_shader: Shader             ## Pozdaki omuz demirinin boyası
-@export var plate_heat: float = 0.65         ## Kızgın demirin ısısı (Kül Domuzu hesabı: 0,65 turuncu)
-@export var plate_spot: Vector2 = Vector2(44, -233)   ## Pozda demirin ortası, resim pikseli (ayağa göre; sola bakarken)
-@export var iron_shader: Shader              ## Öteki resimlerde demir ayrı katman değil: gövde resminde omuzun çevresini kızdırır
-@export var iron_spot: Vector2 = Vector2(64, -246)   ## Öteki resimlerde omuzun yeri, resim pikseli (ayağa göre; sola bakarken)
-@export var iron_radius: float = 44.0        ## Resim pikseli
-@export var iron_color: Color = Color(1.0, 0.5, 0.1)
-@export var iron_dark: float = 0.42          ## Bundan açık pikseller (ten) boyanmaz
-@export var cool_time: float = 0.5           ## Kırılınca sönme süresi
-@export var shard_radius: float = 4.0        ## Kırılan parçaların dağıldığı yarıçap (birim)
+@export var pose: PackedScene                ## Savunma duruşu, katman katman (scenes/kormos_guard_pose.tscn); parça ayrı: Iron (taş), IronGlow (kor), altında IronOld
+@export var cool_time: float = 0.5           ## Kırılınca korun sönme süresi
+@export var shard_radius: float = 4.0        ## Kırılan kıymıkların dağıldığı yarıçap (birim)
+
+@export_group("Dağ parçası")
+@export var piece_on: bool = false           ## Omuzdaki dağ parçası görünsün (kullanıcı 25 Aralık'ta görünüşü reddetti: kapalı). Kapalıyken katman, kor ve düşen yarı yok; savunan sıradan Körmös'ün omuz demiriyle görünür
+@export var piece: GuardPiece                ## Kliplerde parçanın katmanları (data/enemies/kormos_guard_piece.tres)
+@export var piece_shader: Shader             ## Taşın ve korun boyası
+@export var pose_spot: Vector2 = Vector2(45, -248)   ## Pozda parçanın ortası, resim pikseli (ayağa göre; sola bakarken)
+@export var glow_low: float = 0.85           ## Kor solurken en sönük hâli (1: tam)
+@export var glow_period: float = 1.6         ## Bir soluk (sn)
+@export var glow_bump: float = 0.25          ## Sekmede kor bu kadar tam yanar (sn)
+
+@export_group("Kırılan parça")
+@export var half_stones: Array[Texture2D] = []         ## İki yarı: sol (yüz yanı), sağ (sırt yanı)
+@export var half_glows: Array[Texture2D] = []
+@export var half_starts: PackedVector2Array = [Vector2(-13, -20), Vector2(26, -17)]        ## Çıkış yeri, parça ortasına göre (resim pikseli, sola bakarken)
+@export var half_laid_starts: PackedVector2Array = [Vector2(20, -13), Vector2(17, 26)]     ## Parça geriye yatıkken (yarılar 90° dönük başlar)
+@export var half_speeds: PackedVector2Array = [Vector2(14, 80), Vector2(62, 46)]          ## İlk hız (birim/sn): x vuruşun yönüne, y yukarı. Yüz yanındaki dik çıkar: yüzün önüne düşmez
+@export var half_spins: PackedFloat32Array = [-4.0, 6.5]   ## Dönüş (radyan/sn)
+@export var half_gravity: float = 760.0
+@export var half_rest: float = 2.5           ## Yarılar bu kadar görünür (sn), sonra solar
+@export var half_fade: float = 0.6
 
 @export_group("Ses")
 @export var bounce_sounds: Array[AudioStream] = []

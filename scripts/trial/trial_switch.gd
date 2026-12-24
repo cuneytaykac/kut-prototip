@@ -13,7 +13,6 @@ func _ready() -> void:
 	trial.choice_changed.connect(_write)
 	trial.room_changed.connect(func(_index: int) -> void: _write())
 	trial.ready.connect(_write)
-	trial.ready.connect(func() -> void: add_child(GuardSwitch.new(trial.tweaks.guards)))   # 0 tuşu: savunan Körmös (deneme)
 
 
 func _write() -> void:

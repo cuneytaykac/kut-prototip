@@ -145,7 +145,8 @@ func _start() -> void:
 	for change: String in OS.get_environment("KUT_SERT").split(",", false):
 		tough.set(change.get_slice("=", 0), str_to_var(change.get_slice("=", 1)))
 	var guard_rules := load("res://data/enemies/kormos_guard.tres") as GuardRules   # elde tutulur: bırakılırsa sahne yenisini yükler
-	guard_rules.is_on = OS.get_environment("KUT_SAVUNAN") == "1"   # 0 tuşu: savunan Körmös (deneme); veri dosyası değişmez
+	if OS.has_environment("KUT_SAVUNAN"):       # 0: savunan gelmez (karşılaştırma), 1: gelir; verilmezse veri (açık). Dosya değişmez
+		guard_rules.is_on = OS.get_environment("KUT_SAVUNAN") == "1"
 	world = (load("res://scenes/trial/steppe.tscn") as PackedScene).instantiate() as SteppeTrial
 	add_child(world)
 	get_tree().node_added.connect(func(node: Node) -> void: arrows += int(node is Arrow))
