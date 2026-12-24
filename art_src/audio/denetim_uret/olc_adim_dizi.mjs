@@ -1,0 +1,19 @@
+// Koşunun oyundaki dizisi: hangi dosya, hangi perde, hangi gürlük (VariedSound ve SwordSounds._tread kurallarıyla), eski ve yeni yan yana. Çalıştırma: node olc_adim_dizi.mjs [dizi seslerinin klasörü]
+// eski: set_6, ayağın iki dosyasından biri zarla. yeni: sekiz dosyadan zarla, son üç adımın sesi dönmez; ilk üç adımdan sonra 3 dB iner.
+import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { oku, gurluk } from "../kirilma_uret/nesne.mjs"; import { olc } from "./olc_dovus.mjs"; import { vuruslar, fark, bantlar } from "./olc_adim.mjs"; import { yaz } from "../kirilma_uret/agir.mjs";
+const KOK = path.dirname(fileURLToPath(import.meta.url)), SET = path.join(KOK, "../setler"), R = 44100, ARA = 0.32, S = (x, n = 7, d = 1) => x.toFixed(d).padStart(n);
+let z = 7; const zar = () => (z = (z * 16807) % 2147483647) / 2147483647, ar = (a, b) => a + (b - a) * zar();
+const al = (k, ad) => fs.readdirSync(path.join(SET, k)).filter(f => new RegExp(`^${ad}_\\d+\\.wav$`).test(f)).sort().map(f => oku(path.join(SET, k, f)));
+function eski(n) { const o = []; for (let i = 0; i < n; i++) o.push([i % 2 + 2 * (zar() < 0.5 ? 0 : 1), 1 + ar(-0.05, 0.05), ar(-1.5, 1.5)]); return o; }
+function yeni(n, c = 8, in_ = -3) { const o = [], son = [], ara = Math.min(3, c >> 1); for (let i = 0; i < n; i++) { const t = [...Array(c).keys()].filter(k => !son.includes(k)), k = t[zar() * t.length | 0]; son.push(k); if (son.length > ara) son.shift(); o.push([k, 1 + ar(-0.05, 0.05), ar(-1.5, 1.5) + (i < 3 ? 0 : in_)]); } return o; }
+const cal = (d, ses, b = 0.2) => { const o = new Float64Array(((d.length * ARA + b + 0.4) * R) | 0); d.forEach(([k, p, g], i) => { const s = ses[k], a = ((b + i * ARA) * R) | 0, m = 10 ** (g / 20); for (let j = 0; j < s.length / p - 1; j++) { const x = j * p, q = x | 0; o[a + j] += m * (s[q] + ((s[q + 1] ?? 0) - s[q]) * (x - q)); } }); return o; };
+const ort = l => l.reduce((a, b) => a + b, 0) / l.length;
+console.log("60 sn koşu".padEnd(12) + "vuruş/sn  aynı dosya aynı ayakta  en uzun tekrar  ayaklar arası perde (yarım ses)  ayaklar arası tını dB  4k+ payı dB  uzun koşuda gürlük");
+for (const [ad, k, dizi] of [["set_6", "set_6", eski], ["adim_a", "adim_a", yeni], ["adim_b", "adim_b", yeni], ["adim_c", "adim_c", yeni], ["adim_d", "adim_d", yeni]]) {
+  const ses = al(k, "adim"), d = dizi(188), v = ses.map(s => vuruslar(s, 12).length), m = ses.map(s => olc(s).merkez); let ay = 0, uz = 1, u = 1; for (let i = 2; i < d.length; i++) { if (d[i][0] === d[i - 2][0]) { ay++; u++; uz = Math.max(uz, u); } else u = 1; }
+  const a0 = d.filter((_, i) => i % 2 === 0), a1 = d.filter((_, i) => i % 2), per = l => ort(l.map(x => Math.log2(m[x[0]] * x[1]))), art = ort(d.slice(1).map((x, i) => fark(ses[x[0]], ses[d[i][0]])));
+  const bo = l => bantlar(l[0]).map((_, b) => ort(l.map(s => bantlar(s)[b]))), g = l => { const b = bo(l.map(x => ses[x[0]])), q = ort(b); return b.map(x => x - q); }, x0 = g(a0.slice(0, 40)), x1 = g(a1.slice(0, 40)), tin = Math.sqrt(ort(x0.map((q, i) => (q - x1[i]) ** 2)));
+  const tiz = ort(ses.map(s => { const b = bantlar(s).map(x => 10 ** (x / 10)), T = b.reduce((p, q) => p + q); return 10 * Math.log10((b[6] + b[7]) / T); }));
+  console.log(ad.padEnd(12) + S(ort(d.map(x => v[x[0]])) / ARA, 8) + S(100 * ay / 186, 16, 0) + "%" + S(uz, 20, 0) + S(12 * (per(a1) - per(a0)), 22) + S(tin, 30) + S(tiz, 18) + S(ort(d.slice(10).map(x => gurluk(ses[x[0]]) + x[2])), 16) + `   art arda iki adım ${art.toFixed(1)} dB ayrı`);
+  if (process.argv[2]) { fs.mkdirSync(process.argv[2], { recursive: true }); z = 11; yaz(path.join(process.argv[2], `dizi_${ad}.wav`), cal(dizi(28), ses)); const t = al(k, "adim_tahta"); if (t.length) { z = 5; const c = yeni(14, 4, 0); yaz(path.join(process.argv[2], `dizi_${ad}_tahta.wav`), cal(c, t)); } }
+}

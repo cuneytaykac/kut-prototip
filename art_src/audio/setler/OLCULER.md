@@ -4,6 +4,17 @@ Kulakla dinlenmedi, yalnız ölçüldü. Hepsi 44,1 kHz, 16 bit, tek kanal. "Gü
 
 Ölçü: isabet, iniş, çakışta en gür an ilk 10 ms içinde; savurma en çok 250 ms, isabet 300, hazırlık 410, iniş 700, çakış 600; tepe en çok −1 dB.
 
+## Adım sesi: `adim_d` SEÇİLDİ (24 Aralık 2026)
+
+Kullanıcı oyunda C ile D'yi dinledi: "D olsun". `adim_a`, `adim_b`, `adim_c` ve `set_6` silinmez.
+
+| Takım (toprak) | Uzunluk (ms) | Enerjinin %90'ı (ms) | Kabarma (ms) | Ağırlık merkezi (Hz) | Gürlük (dB) |
+|---|---|---|---|---|---|
+| **`adim_d`** | 211 | 60 | 23 | 1637 | −34 |
+| `adim_c` | 103 | 20 | 5 | 877 | −34 |
+
+Tahta sesleri iki takımda aynı dosyadır; kullanıcı tahtayı beğendi, dokunulmaz. Tarif: `darbe_uret/adim_4.mjs` (kredi harcamaz).
+
 ## Son karşılaştırma: set_4 ve set_5 (23 Aralık 2026)
 
 `set_4` kullanıcının seçimidir: savurmalar `set_2`, ötekiler `set_1` ile birebir aynı. `set_5` aynı seslerin ince ayarlısıdır; savurmaları `set_4` ile aynı dosyadır. Her hücrede önce `set_4`, sonra `set_5`. "Telefonda" 400 Hz altını duyurmayan bir hoparlörün taklididir. Kulakla dinlenmedi.

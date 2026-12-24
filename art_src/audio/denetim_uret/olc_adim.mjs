@@ -1,0 +1,16 @@
+// Koşu adımının ölçüsü: tek dosya, sonra oyundaki dizi. Çalıştırma: node olc_adim.mjs <klasör> [ad süzgeci, varsayılan adim]
+// vuruş: 2 ms'lik zarfta, en güründen en çok 14 dB aşağıda, aralarında en az 6 dB çukur olan tepeler (ms:dB). Koşan ayak bir kez değer; iki tepe "topuk, uç" demektir.
+import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { oku, gurluk } from "../kirilma_uret/nesne.mjs"; import { olc, fft } from "./olc_dovus.mjs";
+const R = 44100, N = 16384, db = x => 10 * Math.log10(x + 1e-14), S = (x, n = 7, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : "-").padStart(n);
+export const BANT = [[60, 125], [125, 250], [250, 500], [500, 1000], [1000, 2000], [2000, 4000], [4000, 8000], [8000, 16000]];
+export function zarf(s, m = 4, a = 1) { const n = R * m / 1000 | 0, h = R * a / 1000 | 0, z = []; for (let i = 0; i < s.length; i += h) { let t = 0; for (let j = Math.max(0, i - (n >> 1)); j < i + (n >> 1) && j < s.length; j++) t += s[j] ** 2; z.push(db(t / n)); } return z; }   // 1 ms adım
+export function vuruslar(s, asagi = 14, cukur = 6) { const z = zarf(s, 6), e = Math.max(...z), l = []; for (let i = 0; i < z.length; i++) { if (z[i] < e - asagi || z[i] < Math.max(...z.slice(Math.max(0, i - 3), i + 4))) continue; const o = l.at(-1); if (o) { const d = Math.min(...z.slice(o[0], i)); if (Math.min(o[1], z[i]) - d < cukur) { if (z[i] > o[1]) l[l.length - 1] = [i, z[i]]; continue; } } l.push([i, z[i]]); } return l.map(([t, v]) => [t, v - e]); }
+export function bantlar(s) { const re = new Float64Array(N), im = new Float64Array(N); re.set(s.subarray(0, N)); fft(re, im); return BANT.map(([a, b]) => { let t = 0; for (let i = Math.ceil(a * N / R); i < b * N / R; i++) t += re[i] ** 2 + im[i] ** 2; return db(t); }); }
+export const fark = (a, b) => { const o = l => { const m = l.reduce((x, y) => x + y, 0) / l.length; return l.map(x => x - m); }, x = o(bantlar(a)), y = o(bantlar(b)); return Math.sqrt(x.reduce((t, v, i) => t + (v - y[i]) ** 2, 0) / x.length); };   // tını farkı (dB), gürlükten bağımsız
+export const cikis = s => { const z = zarf(s, 2), e = Math.max(...z), y = z.findIndex(v => v > e - 3), b = z.findIndex(v => v > e - 20); return y - b; };   // 20 dB aşağıdan 3 dB aşağıya kaç ms
+if (path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [, , kl, ad = "adim"] = process.argv, l = fs.readdirSync(kl).filter(f => f.startsWith(ad) && f.endsWith(".wav")).sort().map(f => [f.slice(0, -4), oku(path.join(kl, f))]);
+  console.log("dosya".padEnd(20) + " süre gürlük   tepe çıkış 20dB merkez  tını%@Hz    60   125   250   500    1k    2k    4k    8k   vuruşlar (ms:dB)");
+  for (const [a, s] of l) { const o = olc(s), b = bantlar(s), e = Math.max(...b); console.log(a.padEnd(20) + S(o.sure, 5, 0) + S(o.L) + S(o.tepe) + S(cikis(s), 6, 0) + S(o.s20, 5, 0) + S(o.merkez, 7, 0) + S(o.tini, 6, 0) + ("@" + o.tf.toFixed(0)).padEnd(6) + b.map(x => S(x - e, 6, 0)).join("") + "   " + vuruslar(s).map(([t, v]) => `${t}:${v.toFixed(0)}`).join(" ")); }
+  if (l.length > 1 && l.length < 20) { console.log("\ntını farkı (dB)".padEnd(21) + l.map(x => x[0].slice(-6).padStart(7)).join("")); for (const [a, s] of l) console.log(a.padEnd(20) + l.map(([, t]) => S(fark(s, t))).join("")); }
+}
