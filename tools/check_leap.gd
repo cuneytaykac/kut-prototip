@@ -4,7 +4,7 @@ extends "res://tools/check_steppe.gd"
 
 const PLAYER := "res://scenes/player.tscn"
 const STONE := "res://scenes/leap_stone.tscn"
-const KORMOS := "res://scenes/trial/steppe_kormos.tscn"
+const KORMOS := "res://scenes/kormos.tscn"
 const ARCHER := "res://scenes/kormos_archer.tscn"
 const BOAR := "res://scenes/boar.tscn"
 const HOME := 1000.0                         ## Taşın yeri
@@ -776,29 +776,30 @@ func _check_push_again() -> void:
 	_check("  yine dumduz durur", stone.body.lean() == 0.0)
 
 
-## Nesnenin kendi kopuş hareketi gelince o oynar; gelene dek dash duruşu
+## Ağaçtan ve yaydan kopuşun kendi hareketi var; hareketi olmayan nesnede dash duruşu
 func _check_clip() -> void:
+	var bare := LOOKS[0].duplicate() as LeapLook
+	bare.clip = &""
 	await _fresh(HOME)
-	_stone().look = LOOKS[0]
+	_stone().look = bare
 	await _frames(4)
 	await _tap(&"dash")
 	await _frames(2)
-	_check("kendi hareketi yokken dash durusu", player.visual.clip.clip_name == &"dash", player.visual.clip.clip_name)
-	var sprites := player.visual.sprites
-	var own := sprites.clips[0].duplicate() as CharacterClip
-	own.clip_name = &"leap_tree"
-	player.visual.sprites = sprites.duplicate()
-	player.visual.sprites.clips = sprites.clips + ([own] as Array[CharacterClip])
-	player.visual._clips[&"leap_tree"] = own
+	_check("hareketi olmayan nesnede dash durusu", player.visual.clip.clip_name == &"dash", player.visual.clip.clip_name)
 	for look: LeapLook in [LOOKS[0], LOOKS[3]]:
+		var own := &"leap_tree" if look == LOOKS[0] else &"leap_bow"
+		_check("  %s: hareketi oyuncunun kliplerinde, dongusuz" % own, player.visual._clips.has(own) and not (player.visual._clips[own] as CharacterClip).loop)
 		await _fresh(HOME)
 		_stone().look = look
 		await _frames(4)
 		await _tap(&"dash")
 		await _frames(2)
-		_check("  agaca hareket gelince: %s" % ("o oynar" if look == LOOKS[0] else "yayda yine dash"), player.visual.clip.clip_name == (&"leap_tree" if look == LOOKS[0] else &"dash"), player.visual.clip.clip_name)
-	player.visual.sprites = sprites
-	player.visual._clips.erase(&"leap_tree")
+		_check("  %s kendi hareketi oynar" % ("agacta" if look == LOOKS[0] else "yayda"), player.visual.clip.clip_name == own, player.visual.clip.clip_name)
+		var early := player.visual.frame
+		await _frames(6)
+		_check("    kareler ilerler, bastan baslamaz", player.visual.clip.clip_name == own and player.visual.frame > early, [early, player.visual.frame])
+		await _frames(60)
+		_check("    bitince dusus ya da yer: hareket takili kalmaz", player.visual.clip.clip_name != own, player.visual.clip.clip_name)
 	await _fresh(HOME)
 
 

@@ -52,6 +52,8 @@ const PARRY_PASS_FRAME := 1                  ## Duruşa girerken ve çıkarken: 
 var _braking: float = -1.0       ## Frenin süresi; eksi: frenlemiyor
 var _easing: float = 0.0         ## Frenin ara duruşuna kalan
 var _brake_clip: StringName      ## Frenin son gösterdiği: başka klip çıktıysa fren bitmiştir
+var _close_frame: int = -1
+var _closing: float = 0.0        ## Koşudan çıkışın ara karesine kalan; koşu göründükçe dolar
 var _was_airborne: bool = false
 var _landing: bool = false       ## İniş hareketi oynuyor (koşu, zıplama ya da başka durum hemen keser)
 var _fall_speed: float = 0.0
@@ -95,6 +97,8 @@ func _process(delta: float) -> void:
 		visual.hold(PARRY_CLIP, PARRY_GUARD_FRAME if player.parry.pose() == PlayerParry.Pose.GUARD else PARRY_PASS_FRAME)
 	elif player.combat.is_charging() and player.state in [Player.State.MOVE, Player.State.ATTACK] and _has_clip(&"heavy_windup"):
 		_show_windup(delta, landed)
+	elif player.combat.recoil_left > 0.0 and player.combat.recoil_index >= 0 and ground_move and on_floor:
+		_show_recoil()
 	elif player.state == Player.State.ATTACK and not air_strike_landed:
 		_show_attack()
 	elif player.state == Player.State.HURT and _has_clip(&"hurt"):
@@ -115,7 +119,8 @@ func _process(delta: float) -> void:
 		elif from == visual.run_clip():
 			visual.skip_to(RUN_RISE_FRAME)
 	elif not on_floor:
-		visual.play(&"jump_fall")
+		if not _closes_arms(brake.fall_close, delta):
+			visual.play(&"jump_fall")
 	elif player.state == Player.State.DEAD:
 		visual.hold(&"jump_land", down_frame)
 	elif ground_move:
@@ -166,6 +171,14 @@ func _shows_parry(on_floor: bool) -> bool:
 
 
 ## Klip süreleri player_combo.tres ile aynı; aşama yine de koddan okunur ki hareket isabetten geri kalmasın
+## Vuruşu geri çevrildi (savunan Körmös): isabet karesinden geriye doğru birkaç kare
+func _show_recoil() -> void:
+	var combat := player.combat
+	var step := mini(combat.recoil_index, ATTACK_CLIPS.size() - 1)
+	var back := 1 + int((1.0 - combat.recoil_left / combat.recoil_time) * combat.recoil_frames)
+	visual.hold(ATTACK_CLIPS[step], maxi(HIT_FRAMES[step] - mini(back, combat.recoil_frames), 0))
+
+
 func _show_attack() -> void:
 	var combat := player.combat
 	if combat.move == PlayerCombat.Move.SLAM:
@@ -205,8 +218,27 @@ func _show_windup(delta: float, landed: bool) -> void:
 			if speed > run_min_speed:        # ilk karede daha hızlanmamıştır: araya bekleme duruşu girmesin
 				_show_ground_move(delta, landed)
 			return
+		if _closes_arms(brake.heavy_close, delta):
+			return
 		_windup_rate = HEAVY_WINDUP / maxf(player.combat.charge_left(), delta)
 	visual.play(&"heavy_windup", _windup_rate)
+
+
+## Koşudan çıkarken bir an koşunun kolu kapalı karesi durur; süresi yeni hareketin içinden gider. Sürüyorsa true
+func _closes_arms(frames: PackedInt32Array, delta: float) -> bool:
+	if visual.clip.clip_name != visual.run_clip() or _closing <= TimedClip.TOLERANCE:
+		return false
+	if _closing == brake.close_time:
+		_close_frame = frames[visual.frame] if visual.frame < frames.size() else -1
+	if _close_frame < 0:
+		return false
+	_closing -= delta
+	visual.hold(visual.run_clip(), _close_frame)
+	return true
+
+
+func is_closing() -> bool:
+	return visual.clip.clip_name == visual.run_clip() and _closing < brake.close_time
 
 
 ## Klip henüz paketlenmediyse eski en yakın hareket gösterilir
@@ -215,6 +247,7 @@ func _has_clip(clip_name: StringName) -> bool:
 
 
 func _show_ground_move(delta: float, landed: bool) -> void:
+	_closing = brake.close_time
 	if _show_brake(delta):
 		return
 	var speed := absf(player.velocity.x)

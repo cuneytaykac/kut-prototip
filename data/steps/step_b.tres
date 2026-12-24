@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StepSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/step_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/steps/adim_b/adim_1.wav" id="adim_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/steps/adim_b/adim_2.wav" id="adim_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/steps/adim_b/adim_3.wav" id="adim_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/steps/adim_b/adim_4.wav" id="adim_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/steps/adim_b/adim_5.wav" id="adim_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/steps/adim_b/adim_6.wav" id="adim_6"]
+[ext_resource type="AudioStream" path="res://assets/audio/steps/adim_b/adim_7.wav" id="adim_7"]
+[ext_resource type="AudioStream" path="res://assets/audio/steps/adim_b/adim_8.wav" id="adim_8"]
+[ext_resource type="AudioStream" path="res://assets/audio/steps/adim_b/adim_tahta_1.wav" id="adim_tahta_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/steps/adim_b/adim_tahta_2.wav" id="adim_tahta_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/steps/adim_b/adim_tahta_3.wav" id="adim_tahta_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/steps/adim_b/adim_tahta_4.wav" id="adim_tahta_4"]
+
+[resource]
+script = ExtResource("1_set")
+title = "B"
+earth = Array[AudioStream]([ExtResource("adim_1"), ExtResource("adim_2"), ExtResource("adim_3"), ExtResource("adim_4"), ExtResource("adim_5"), ExtResource("adim_6"), ExtResource("adim_7"), ExtResource("adim_8")])
+wood = Array[AudioStream]([ExtResource("adim_tahta_1"), ExtResource("adim_tahta_2"), ExtResource("adim_tahta_3"), ExtResource("adim_tahta_4")])
+by_foot = false

@@ -38,9 +38,9 @@ func play(gain_db: float = 0.0) -> AudioStreamPlayer:
 	return null if index < 0 else _start(index, gain_db)
 
 
-## Sıradaki çeşit (0: ilki); yoksa susar
-func play_at(index: int) -> AudioStreamPlayer:
-	return _start(index) if index < variants.size() and variants[index] else null
+## Sıradaki çeşit (0: ilki), gain_db kadar kısık ya da gür; yoksa susar
+func play_at(index: int, gain_db: float = 0.0) -> AudioStreamPlayer:
+	return _start(index, gain_db) if index < variants.size() and variants[index] else null
 
 
 func _start(variant: int, gain_db: float = 0.0) -> AudioStreamPlayer:

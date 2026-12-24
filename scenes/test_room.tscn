@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/boar.tscn" id="13_boar"]
 [ext_resource type="PackedScene" path="res://scenes/damga/damga_trial.tscn" id="14_damga"]
 [ext_resource type="PackedScene" path="res://scenes/totem/totem_trial.tscn" id="19_totem"]
-[ext_resource type="Script" path="res://scripts/trial/kormos_reel_switch.gd" id="21_reel"]
+[ext_resource type="PackedScene" path="res://scenes/tough_pack.tscn" id="22_pack"]
 
 [sub_resource type="Resource" id="Set_boar"]
 script = ExtResource("12_set")
@@ -475,6 +475,9 @@ use_character_visual = true
 [node name="Camera2D" parent="Player"]
 limit_left = -256
 
+[node name="ToughPack" parent="." node_paths=PackedStringArray("player") instance=ExtResource("22_pack")]
+player = NodePath("../Player")
+
 [node name="HUDLayer" type="CanvasLayer" parent="."]
 
 [node name="HUD" type="Control" parent="HUDLayer"]
@@ -505,19 +508,6 @@ player = NodePath("../../Player")
 room_enemies = Array[NodePath]([NodePath("../../MistWolf"), NodePath("../../Kormos"), NodePath("../../Kormos2"), NodePath("../../CorruptionShade")])
 sets = Array[ExtResource("12_set")]([SubResource("Set_boar"), SubResource("Set_both"), SubResource("Set_room")])
 fight = SubResource("Set_chain")
-
-[node name="KormosReelSwitch" type="Label" parent="HUDLayer" node_paths=PackedStringArray("room")]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 6.0
-offset_top = -52.0
-offset_right = 260.0
-offset_bottom = -39.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 8
-script = ExtResource("21_reel")
-room = NodePath("../..")
 
 [node name="Damga" parent="." node_paths=PackedStringArray("player") instance=ExtResource("14_damga")]
 player = NodePath("../Player")

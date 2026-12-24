@@ -12,7 +12,7 @@ func _run() -> void:
 	await _frames(5)
 	for time: String in OS.get_cmdline_user_args():
 		world.tweaks.rules.tough.answer_time = float(time)
-		_turn(TrialTweaks.Tweak.TOUGH, true)
+		_turn(true)
 		for enters: bool in [false, true]:
 			var way := "dash'le girip" if enters else "yanindan"
 			var plain := await _try(&"", 0, enters)

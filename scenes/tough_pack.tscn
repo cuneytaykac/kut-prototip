@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/tough_pack.gd" id="script"]
+[ext_resource type="Resource" path="res://data/trial/steppe_feel.tres" id="rules"]
+[ext_resource type="Resource" path="res://data/trial/steppe_fast.tres" id="tempo"]
+
+[node name="ToughPack" type="Node2D"]
+script = ExtResource("script")
+rules = ExtResource("rules")
+tempo = ExtResource("tempo")

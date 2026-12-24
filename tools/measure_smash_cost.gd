@@ -46,7 +46,7 @@ func _busy_run(grown: bool) -> Array:
 		world.smash.grass.visible = false
 	player.place_at(Vector2(900.0, 240.0))
 	for i in 3:
-		var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+		var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 		kormos.position = Vector2(700.0 + 20.0 * i, 240.0)
 		world.fight.add_child(kormos)
 		kormos.attack_gate = func(_who: Enemy, _lead: float) -> bool: return false
@@ -106,7 +106,7 @@ func _smash_moment() -> void:
 		await get_tree().process_frame
 		world.fight.set_physics_process(false)
 		var watch := world.smash.watch
-		var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+		var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 		kormos.position = Vector2(736.0, 240.0)
 		kormos.max_hp = 2
 		world.fight.add_child(kormos)

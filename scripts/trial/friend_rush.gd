@@ -1,6 +1,6 @@
 class_name FriendRush
 extends Node
-## Bozkır denemesi, sert düşman: bir Körmös ya da Okçu vurulunca oyuncuya en yakın boştaki Körmös saldırı sırasını alır ve koşar.
+## Sert düşman: bir Körmös ya da Okçu vurulunca oyuncuya en yakın boştaki Körmös saldırı sırasını alır ve koşar.
 ## Aynı anda bir kişi; hamleye başlayınca ya da süresi dolunca biter. Kaç kişinin saldıracağını ve isabetlerin arasını yine AttackQueue söyler.
 
 signal called(kormos: Kormos)                ## Seçildi: hız almadan önce kısa bir an durur
@@ -8,28 +8,26 @@ signal set_off(kormos: Kormos)               ## Koşmaya başladı
 signal finished(kormos: Kormos)              ## Koşusu bitti
 
 var rules: FeelRules
-var is_on: bool = false:
-	set(value):
-		is_on = value
-		set_physics_process(value)
-		if not value:
-			_finish(0.0)
 var runner: Kormos                           ## Koşan; yoksa boş
-var _fight: RoomFight
+var _player: Player
+var _living: Callable                        ## () → Array[Enemy]: çağrılabilecekler
+var _queue: AttackQueue
 var _left: float = 0.0
 var _ready_left: float = 0.0                 ## Hızlanmasına kalan süre
 var _rest: float = 0.0
 
 
-func setup(_player: Player, with_rules: FeelRules) -> void:
+func setup(player: Player, with_rules: FeelRules) -> void:
+	_player = player
 	rules = with_rules
 	process_physics_priority = -3            # dizilişten sonra, düşmanlardan önce
-	set_physics_process(is_on)               # kapalıyken hiç işlemez
 
 
-func enter(fight: RoomFight) -> void:
+## Yeni oda. Dövüşsüz odada ikisi de boş
+func enter(living: Callable, queue: AttackQueue) -> void:
 	_finish(0.0)
-	_fight = fight
+	_living = living
+	_queue = queue
 
 
 func watch(enemy: Enemy) -> void:
@@ -39,11 +37,11 @@ func watch(enemy: Enemy) -> void:
 
 ## Yanık arkadaşını çağırmaz
 func _call_for(hit: HitData, victim: Enemy) -> void:
-	if not is_on or hit.keeps_attack or runner or _rest > 0.0:
+	if not rules.tough.is_on or hit.keeps_attack or runner or _rest > 0.0:
 		return
-	var here := _fight.player().global_position
+	var here := _player.global_position
 	var nearest := INF
-	for enemy: Enemy in _fight.living():
+	for enemy: Enemy in _living.call():
 		var friend := enemy as Kormos
 		if friend == null or friend == victim or not friend.can_rush() or absf(friend.global_position.y - here.y) > FightRanks.LEVEL or not RoomFight.is_on_screen(friend):
 			continue
@@ -55,7 +53,7 @@ func _call_for(hit: HitData, victim: Enemy) -> void:
 		_left = rules.rush_time
 		_ready_left = rules.rush_ready
 		runner.rush(0.0)
-		_fight.queue.first = runner
+		_queue.first = runner
 		called.emit(runner)
 
 
@@ -68,7 +66,9 @@ func _physics_process(delta: float) -> void:
 	_left -= delta
 	if not runner:
 		return
-	if not is_instance_valid(runner) or runner.dead or runner.state > Kormos.State.WALK and runner.state < Kormos.State.CROUCH:
+	if not rules.tough.is_on:
+		_finish(0.0)
+	elif not is_instance_valid(runner) or runner.dead or runner.state > Kormos.State.WALK and runner.state < Kormos.State.CROUCH:
 		_finish(rules.rush_rest)
 	elif _left <= 0.0:
 		_finish(0.0)
@@ -86,5 +86,5 @@ func _finish(rest: float) -> void:
 		finished.emit(runner)
 	runner = null
 	_rest = rest
-	if is_instance_valid(_fight):
-		_fight.queue.first = null
+	if is_instance_valid(_queue):
+		_queue.first = null

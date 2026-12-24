@@ -1,6 +1,7 @@
 extends "res://tools/demo_gameplay.gd"
 ## Ana oyunun dövüş odalarını ve boss'u robotla ölçer (pencere açmaz): süre, alınan darbe, ölüm. Aynı robot, aynı tohum.
-## godot --headless --fixed-fps 60 --path . res://tools/measure_rooms.tscn -- <oda adının başı | pencere> <kacan|karsilayan|sokulan|israrci> [deneme sayısı]
+## godot --headless --fixed-fps 60 --path . res://tools/measure_rooms.tscn -- <oda adının başı | pencere> <kacan|karsilayan|sokulan|israrci|acemi|siradan|usta> [deneme sayısı]
+## Son üçü bozkırı ölçen oynatıcıdır (FlawedMainPlayer), yalnız odalarda. KUT_SERT="is_on=false": yumuşak düşman
 ## APPDATA yolunda kut_demo olmalı. Can ve hasar oyundaki gibidir; oda, bütün düşmanlar ölünce biter, boss katmanı kırılınca.
 
 const LIMIT := 90.0                          ## Bu sürede bitmeyen deneme (oyun süresi, sn)
@@ -19,9 +20,11 @@ var _next_dash := 0
 var _turned := true
 var _fallen := false
 var _hurt_count := 0
+var _attempts := 0
 var _last_hp := 0
 var _causes := {}                            ## Darbe hangi durumda geldi → kaç kez
 var _sums := {"sure": 0.0, "darbe": 0, "olum": 0, "bitmeyen": 0, "darbesiz": 0, "isabet": 0, "agir": 0, "dash": 0, "parry": 0, "acik": 0, "acikta hasar": 0}
+var robot: FlawedMainPlayer                  ## Boşsa buradaki robot oynar
 var _open := {}                              ## Açığı süren düşman → açığın başındaki canı
 
 
@@ -39,10 +42,18 @@ func _play() -> void:
 	Meta.run_count = 0
 	Meta.carried_sparks = 0
 	Meta.flags = {"intro_seen": true, "forest_spirit_met": true}
+	var tough := load("res://data/enemies/kormos_tough.tres") as ToughRules
+	for change: String in OS.get_environment("KUT_SERT").split(",", false):
+		tough.set(change.get_slice("=", 0), str_to_var(change.get_slice("=", 1)))
 	game = (load(GAME) as PackedScene).instantiate() as GameWorld
 	add_child(game)
 	player = game.player
 	style = args[1]
+	if style in ["acemi", "siradan", "usta"]:
+		robot = FlawedMainPlayer.new()
+		robot.game = game
+		robot.play_as(style)
+		add_child(robot)
 	player.died.connect(func() -> void: _fallen = true)
 	player.health.changed.connect(func(hp: int, _max: int) -> void:
 		if hp < _last_hp:
@@ -75,6 +86,7 @@ func _play() -> void:
 
 
 func _attempt(index: int) -> void:
+	_attempts += 1
 	_let_go()
 	_plans.clear()
 	_open.clear()
@@ -102,6 +114,9 @@ func _attempt(index: int) -> void:
 		_let_go()
 	var began := clock
 	_hurt_count = 0
+	if robot:
+		robot.random.seed = index * 1000 + _attempts
+		robot.is_playing = true
 	while clock - began < LIMIT and not _fallen:
 		if boss:
 			if boss.state >= ForestSpirit.State.STAGGER:
@@ -110,12 +125,15 @@ func _attempt(index: int) -> void:
 			break
 		if boss:
 			_fight_boss(boss)
-		else:
+		elif robot == null:
 			_fight()
 		_lift()                              # karardan sonra: süren yön bırakılıp yeniden basılmasın, çift basış dash sayılır
 		_watch_openings()
 		await _frames(1)
 	_watch_openings()
+	if robot:
+		robot.is_playing = false
+		robot.let_go()
 	_sums["darbe"] += _hurt_count
 	_sums["olum"] += int(_fallen)
 	_sums["bitmeyen"] += int(clock - began >= LIMIT)

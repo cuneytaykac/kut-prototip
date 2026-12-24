@@ -15,7 +15,6 @@ const GROUND := 0.4          ## Balta yerde en çok bu kadar (sn)
 var clip: ReelClip
 var drawn: Array[String] = []        ## Ekrana çizilen kareler, tek tek ("Reel 12")
 var recording := false
-var switch: KormosReelSwitch
 var was_reeling := false             ## Bu fizik karesine parry sersemi olarak mı girdi
 var landed: Array[bool] = []         ## Değen her vuruş: o anda parry sersemi miydi
 
@@ -35,7 +34,6 @@ func _play() -> void:
 	clip = kormos.visual.reel_clip
 	kormos.state_changed.connect(func(s: Kormos.State) -> void: entered[s] = clock)
 	kormos.hurtbox.hit_received.connect(func(_hit: HitData) -> void: landed.append(was_reeling))
-	switch = room.get_node("HUDLayer/KormosReelSwitch") as KormosReelSwitch
 	await _frames(5)
 	if "sigar" in OS.get_cmdline_user_args():
 		await _measure_fit()
@@ -108,20 +106,21 @@ func _left_is(left: float) -> void:
 
 func _check_setting() -> void:
 	var plain := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
-	_check("Kormos sahnesinde kapali: ana oyunda eski tepki", not (plain.get_node("Visual") as KormosVisual).parry_reel)
-	_check("  sersemlik parry ayarindaki (1,9)", plain.parry_stagger == 0.0 and rules.stagger_time == 1.9)
-	_check("test odasi odadakinde acar", kormos.visual.parry_reel and switch.index == 0 and switch.text.contains("yeni (yerde 0,4 sn)  [Y]"), switch.text)
-	for wanted: Array in [[1, 0.0], [0, STAGGER]]:
-		var event := InputEventKey.new()
-		event.physical_keycode = KEY_Y
-		event.pressed = true
-		Input.parse_input_event(event)
-		await _frames(2)
-		event = event.duplicate() as InputEventKey
-		event.pressed = false
-		Input.parse_input_event(event)
-		await _frames(2)
-		_check("  Y: %s" % KormosReelSwitch.NAMES[wanted[0]], switch.index == wanted[0] and is_equal_approx(kormos.parry_stagger, wanted[1]) and kormos.visual.parry_reel == (wanted[0] == 0), switch.text)
+	_check("Kormos sahnesinde acik: her yerde yeni tepki", (plain.get_node("Visual") as KormosVisual).parry_reel)
+	_check("  sersemlik kendisinin (0,8); parry ayarindaki 1,9 otekiler icin durur", is_equal_approx(plain.parry_stagger, STAGGER) and rules.stagger_time == 1.9, plain.parry_stagger)
+	_check("test odasindaki de oyle", kormos.visual.parry_reel and is_equal_approx(kormos.parry_stagger, STAGGER))
+	var texts := room.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	_check("  Y tusu ve yazisi yok", room.find_children("*", "KormosReelSwitch", true, false).is_empty() and not texts.any(func(text: String) -> bool: return text.contains("[Y]") or text.contains("parry:")), texts)
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_Y
+	event.pressed = true
+	Input.parse_input_event(event)
+	await _frames(2)
+	event = event.duplicate() as InputEventKey
+	event.pressed = false
+	Input.parse_input_event(event)
+	await _frames(2)
+	_check("  Y'ye basmak hicbir seyi degistirmez", kormos.visual.parry_reel and is_equal_approx(kormos.parry_stagger, STAGGER))
 	plain.position = Vector2(1100.0, FLOOR_Y)
 	room.add_child(plain)
 	_check("  sonradan gelende de", plain.visual.parry_reel and is_equal_approx(plain.parry_stagger, STAGGER))
@@ -140,6 +139,12 @@ func _check_setting() -> void:
 	_check("  F3 ile gelenlerde de", opened.size() >= 3 and not opened.has(false), opened)
 	full.queue_free()
 	await _frames(2)
+
+
+## Denemeden sonra Körmös'ün kendi ayarı
+func _new_reaction() -> void:
+	kormos.visual.parry_reel = true
+	kormos.parry_stagger = STAGGER
 
 
 func _check_sheet() -> void:
@@ -202,7 +207,7 @@ func _check_order() -> void:
 	_check("savrulma ve tutunma %.2f sn, dogrulma %.2f sn" % [clip._length(clip.throw_times), clip._length(clip.recover_times)], absi(intro - roundi(clip._length(clip.throw_times) * 60.0)) <= 1 and absi(outro - roundi(clip._length(clip.recover_times) * 60.0)) <= 1, [intro, outro])
 	var landing := drawn.find("Reel %d" % GROUNDED)
 	var planted := (drawn.find("Reel %d" % RAISED) - landing) / 60.0
-	_check("balta yerde %.2f sn, en cok %.2f" % [planted, GROUND], planted <= GROUND + 0.001 and switch.text.contains(("%.1f" % planted).replace(".", ",")), switch.text)
+	_check("balta yerde %.2f sn, en cok %.2f" % [planted, GROUND], planted <= GROUND + 0.001 and snappedf(planted, 0.1) == GROUND, planted)
 	print("      carpmadan baltanin yere inisine %.2f sn" % (landing / 60.0))
 	var last := drawn.rfind("Reel 25")
 	_check("durusa sersemlik bitince varir", drawn[last + 1] == "Stance 0" and not drawn.slice(0, last).has("Stance 0"), drawn.slice(last + 1))
@@ -335,7 +340,7 @@ func _check_short() -> void:
 		var reeled := _reel_frames().size() > 0
 		_check("%.2f sn'lik parry sersemligi: %s" % [time, "yeni tepki" if time == 0.75 else "eski darbe klibi"], reeled == (time == 0.75), _runs().slice(0, 4))
 	kormos.stats.parry_feel = null
-	switch.choose(0)
+	_new_reaction()
 	await _reset(-200.0)
 	_record()
 	_hit(HEAVY)
@@ -369,7 +374,7 @@ func _check_fallen_death() -> void:
 		_check("  yeniden dogunca tam gorunur", _whole(kormos) and not visual.reel_figure.visible and visual.reel_figure.get_node("Body").material == visual.stance.get_node("Body").material)
 
 
-## Kapalıyken (ana oyun) hiçbir karesi görünmez
+## Kapalıyken (24 Aralık öncesi) hiçbir karesi görünmez
 func _check_closed() -> void:
 	kormos.visual.parry_reel = false
 	kormos.parry_stagger = 0.0
@@ -381,4 +386,4 @@ func _check_closed() -> void:
 	await _until(func() -> bool: return kormos.state != Kormos.State.STAGGER)
 	recording = false
 	_check("kapaliyken eski tepki: darbe klibi, en acik karede bekler", _reel_frames().is_empty() and drawn.count("Hurt 1") > 60, _runs())
-	switch.choose(0)
+	_new_reaction()

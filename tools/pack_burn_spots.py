@@ -130,6 +130,8 @@ mane = {{
 }}
 ''', encoding="utf8", newline="\n")
     print("kare başına nokta", counts)
+    import pack_guard_burn                   # savunma pozu katman katman, sahnede tek sayfalık "Body" değil: satırını o ekler
+    pack_guard_burn.main()
     if len(sys.argv) > 1:
         step = max(t.height for t in tiles)
         page = Image.new("RGB", (240 * 12, step * ((len(tiles) + 11) // 12)))

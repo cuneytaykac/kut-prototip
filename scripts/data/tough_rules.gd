@@ -1,6 +1,9 @@
 class_name ToughRules
 extends Resource
-## Sert düşman: kalkan balta iner, vurulan Körmös borçlanır, balta yerde az kalır. Süre saniye, uzaklık birim.
+## Sert düşman, oyunun kendi hâli (data/enemies/kormos_tough.tres): kalkan balta iner, vurulan Körmös borçlanır, balta yerde az kalır.
+## Süre saniye, uzaklık birim.
+
+@export var is_on: bool = true                ## false: 24 Aralık öncesinin yumuşak Körmös'ü, her odada birden
 
 @export_group("Borç")
 @export var answer_time: float = 0.5         ## Borçlunun baltası bu kadar sonra iner

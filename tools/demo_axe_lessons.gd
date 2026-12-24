@@ -1,10 +1,9 @@
 extends "res://tools/demo_steppe_tough.gd"
-## Bozkır denemesi, sert düşman açık: Q dersi olağan ve karşılık baltasında ayrı sayılır.
+## Bozkır denemesi, Q dersi olağan ve karşılık baltasında ayrı sayılır.
 ## Olağanınki üç karşılamada küçülerek, karşılığınki iki karşılamada küçülmeden biter.
 
 
 func _run_all() -> void:
-	_world.toggle(TrialTweaks.Tweak.TOUGH)
 	for i in 4:
 		await _axe("Olağan balta, %d. kez" % (i + 1), false)
 	for i in 3:

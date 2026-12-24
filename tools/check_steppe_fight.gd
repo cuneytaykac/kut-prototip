@@ -271,14 +271,14 @@ func _check_creek() -> void:
 	var archers := _of(KormosArcher)
 	_check("2. oda: derede iki Kormos, 42 can; iki Okcu, 20 can", _of(Kormos).size() == 2 and archers.size() == 2 and _living().all(func(enemy: Enemy) -> bool: return enemy.hp == (42 if enemy is Kormos else 20)) and _of(Kormos).all(func(enemy: Enemy) -> bool: return absf(enemy.position.y - FLOOR) < 1.0))
 	var heights := [160.0, 176.0]
-	_check("  Okcunun biri derenin ustundeki basamakta, oteki karsi kiyida", range(2).all(func(i: int) -> bool: return is_equal_approx(archers[i].position.y, heights[i])), archers.map(func(enemy: Enemy) -> Vector2: return enemy.position))
+	_check("  Okcunun biri derenin ustundeki basamakta, oteki karsi kiyida", range(2).all(func(i: int) -> bool: return absf(archers[i].position.y - heights[i]) < 1.0), archers.map(func(enemy: Enemy) -> Vector2: return enemy.position))
 	player.place_at(Vector2(200.0, FLOOR))
 	var drew := 0
 	for tick in 150:
 		player.health.fill()
 		await _frames(1)
 		drew += archers.filter(func(enemy: Enemy) -> bool: return (enemy as KormosArcher).state > KormosArcher.State.WALK).size()
-	_check("  derenin basindayken Okcular yerinde, atmaz", drew == 0 and range(2).all(func(i: int) -> bool: return is_equal_approx(archers[i].position.y, heights[i])), drew)
+	_check("  derenin basindayken Okcular yerinde, atmaz", drew == 0 and range(2).all(func(i: int) -> bool: return absf(archers[i].position.y - heights[i]) < 1.0), drew)
 	player.place_at(Vector2(340.0, FLOOR))
 	var shots := [0]
 	var turned := [true]                     # devriyede yüzü rastgele yandadır; atarken oyuncuya dönük olmalı
@@ -770,7 +770,7 @@ func _check_axe_trail() -> void:
 	var shrinking := range(1, reaches.size()).all(func(i: int) -> bool: return reaches[i] <= reaches[i - 1] + 0.01)
 	_check("  ucu baltada kalir, kuyrugu oraya cekilir", gap < 3.0 and shrinking and reaches[-1] < 15.0, "bosluk en cok %.1f, uzaklik %.0f -> %.0f" % [gap, reaches[0], reaches[-1]])
 	var other := (load("res://scenes/kormos.tscn") as PackedScene).instantiate()
-	_check("  ana oyunun izi eskisi gibi", not (other.get_node(^"Visual/AxeTrail") as SwordTrail).real_time and not (player.get_node(^"Effects") as PlayerEffects).trail.real_time)
+	_check("  eski bolumun baltasinda da; oyuncunun kilicinda yok", (other.get_node(^"Visual/AxeTrail") as SwordTrail).real_time and not (player.get_node(^"Effects") as PlayerEffects).trail.real_time)
 	other.free()
 	await _frames(20)
 

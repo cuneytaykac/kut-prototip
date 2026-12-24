@@ -6,6 +6,7 @@ const ROOM := "res://scenes/test_room.tscn"
 const FLOOR_Y := 238.0
 const SOURCE := "res://art_src/enemies/kul_bozkiri/kormos/anim/yurume_v4.json"
 const SPOT := 470.0          ## Üstü açık, düz zemin
+const LIMIT := 200.0         ## Denetimin en uzun süresi (sn)
 
 var kormos: Kormos
 var room: Node
@@ -40,12 +41,21 @@ func _play() -> void:
 	await _check_deaths()
 	await _check_death_pair()
 	await _check_pair()
+	await _check_shoulder()
 	print("SONUC: %d gecti, %d kaldi" % [passed, failed])
 	get_tree().quit(1 if failed else 0)
 
 
 func _physics_process(delta: float) -> void:
 	clock += delta
+
+
+## Denetim 70 saniyeyi geçti (omuz mesafesi eklenince): süre sınırı demo_gameplay.gd'dekinden geniş
+func _process(_delta: float) -> void:
+	_elapsed += 1
+	if _elapsed > LIMIT * FPS:
+		print("TAKILDI: süre doldu")
+		get_tree().quit(1)
 
 
 func _check(label: String, ok: bool, value: Variant = "") -> void:
@@ -68,6 +78,7 @@ func _reset(gap: float) -> void:
 	kormos.velocity = Vector2.ZERO
 	kormos.hp = kormos.stats.max_hp
 	kormos._knock_timer = 0.0
+	kormos._debt = 0.0
 	kormos._enter(Kormos.State.IDLE)
 	kormos._cooldown = 0.0
 	kormos.visual.restore()
@@ -218,7 +229,7 @@ func _check_swing() -> void:
 		var raise := entered[Kormos.State.RAISE]
 		var strike := entered[Kormos.State.STRIKE]
 		var stuck := entered[Kormos.State.STUCK]
-		_check("%s: hazirlik 600, vurus 100, toparlanma 800 ms" % name, _near(strike - raise, 0.6) and _near(stuck - strike, 0.1) and _near(clock - stuck, 0.8), "%.3f / %.3f / %.3f" % [strike - raise, stuck - strike, clock - stuck])
+		_check("%s: hazirlik 600, vurus 100, toparlanma %.0f ms" % [name, (kormos.tough.stuck_time + kormos.tough.pull_time) * 1000.0], _near(strike - raise, 0.6) and _near(stuck - strike, 0.1) and _near(clock - stuck, kormos.tough.stuck_time + kormos.tough.pull_time), "%.3f / %.3f / %.3f" % [strike - raise, stuck - strike, clock - stuck])
 		_check("%s: hasar 1, vurusun basinda" % name, player.health.hp == 4 and hit_at - strike < 0.04, "%.3f" % (hit_at - strike))
 		_check("%s: 14 kare, isabet karesi vurusla ayni anda" % name, at.size() == 14 and absf(at[6] - strike) < 0.018 and absf(at[8] - stuck) < 0.018, "%d, %.3f, %.3f" % [at.size(), at[6] - strike, at[8] - stuck])
 		_check("%s: figur yatmaz, kaymaz" % name, straight)
@@ -443,6 +454,7 @@ func _check_flinch() -> void:
 	kormos.visual.stand()
 	await _frames(40)
 	kormos.hurtbox.receive_hit(light)
+	kormos._debt = 0.0                               # borçlu olan irkilmeyi yarıda bırakır, baltasını kaldırır
 	var began := clock
 	var only_first := true
 	_check("dururken irkilir", _shown() == "Hurt" and not kormos.visual.eyes_lit(), _shown())
@@ -450,6 +462,9 @@ func _check_flinch() -> void:
 		only_first = only_first and _frame_of(kormos.visual.hurt_figure) == 0
 		await _frames(1)
 	_check("irkilme 120 ms, tek kare, sonra durus", only_first and _near(clock - began, 0.12) and _shown() == "Stance" and _frame_of(kormos.visual.stance) == 0, "%.3f" % (clock - began))
+	kormos.hurtbox.receive_hit(light)
+	await _frames(2)
+	_check("  borcluysa irkilmeden baltasini kaldirir", kormos.is_answering and _shown().begins_with("Attack"), _shown())
 	await _reset(-140.0)
 	await _until(func() -> bool: return _shown() == "Walk")
 	kormos.hurtbox.receive_hit(light)
@@ -495,8 +510,9 @@ func _check_heavy_hits() -> void:
 	for i in 2:
 		await _strike()
 	var from := kormos.global_position.x
+	await _until(func() -> bool: return kormos.state == Kormos.State.STUCK)   # kalkmış baltayı kombo durdurmaz (check_feel)
 	await _strike()
-	_check("kombo 3 hamleyi keser", kormos.state == Kormos.State.STAGGER and not kormos.visual.eyes_lit() and not kormos.visual.axe_trail.is_playing() and _shown() == "Hurt", kormos.state)
+	_check("kombo 3 sapli baltada sersemletir", kormos.state == Kormos.State.STAGGER and not kormos.visual.eyes_lit() and not kormos.visual.axe_trail.is_playing() and _shown() == "Hurt", kormos.state)
 	_check("tam kombo 4 hasar", kormos.hp == 2, kormos.hp)
 	var since := entered[Kormos.State.STAGGER]
 	await _until(func() -> bool: return kormos.state != Kormos.State.STAGGER)
@@ -509,10 +525,13 @@ func _check_heavy_hits() -> void:
 	_check("ayilinca beklemeden hamle", clock - free_at < 0.04, "%.3f" % (clock - free_at))
 	for step: AttackStep in [player.combat.heavy_step, player.combat.slam_step]:
 		await _reset(-30.0)
-		kormos.hurtbox.receive_hit(HitData.create(step.damage, 1.0, step.knockback, 0.0))
+		var raised := kormos.state == Kormos.State.RAISE
+		var blow := HitData.create(step.damage, 1.0, step.knockback, 0.0)
+		blow.crushing = step.crushing
+		kormos.hurtbox.receive_hit(blow)
 		await _frames(1)
 		from = SPOT
-		_check("%s keser" % step.resource_name, kormos.state == Kormos.State.STAGGER, kormos.state)
+		_check("%s kalkmis baltayi keser" % step.resource_name, raised and kormos.state == Kormos.State.STAGGER, kormos.state)
 		await _until(func() -> bool: return kormos.state != Kormos.State.STAGGER)
 		_check("%s 17-20 birim iter" % step.resource_name, kormos.global_position.x - from > 16.0 and kormos.global_position.x - from < 21.0, "%.1f" % (kormos.global_position.x - from))
 
@@ -541,3 +560,126 @@ func _check_kill() -> void:
 	await _wait(1.3)
 	_check("dogma kapaliyken silinir", not is_instance_valid(alone))
 	print("kivilcim: ", sparks, " -> ", player.spark_count())
+
+
+## Omuz mesafesi: iç içe giren iki Körmös'ten biri yana kayar (ShoulderRoom, data/enemies/kormos_shoulder.tres)
+func _check_shoulder() -> void:
+	var rules := kormos.shoulder_rules
+	_check("omuz mesafesi acik: 18 birim, 20 yukseklik, 120 hiz, 34 balta payi", rules != null and rules.is_on and rules.gap == 18.0 and rules.level == 20.0 and rules.speed == 120.0 and rules.swing_reach == 34.0)
+	_check("  kayarken yuruyus karesi kapali", rules != null and not rules.steps)
+	var second := await _stack(-30.0, 6.0)
+	var fastest := 0.0
+	var pushed := 0                          ## İtildiği kare sayısı
+	var stood := true
+	var widest := 0.0
+	for i in 150:
+		var before := second.global_position.x
+		var pushing := second._shoulder.side() != 0.0
+		await _frames(1)
+		fastest = maxf(fastest, second.global_position.x - before)
+		pushed += int(pushing)
+		stood = stood and (not pushing or second.visual.stance.visible and not second.visual.walk_figure.visible)
+		widest = maxf(widest, second.global_position.x - kormos.global_position.x)
+	_check("ic ice girenlerden oyuncuya uzak olan kayar, saniyede 120 birim", is_equal_approx(fastest, rules.speed / 60.0), fastest)
+	_check("  aralari 18 birim olunca itme biter (6 kare)", pushed == 6, pushed)
+	_check("  hizi sonerken en cok 32 birime acilir", widest > rules.gap and widest < 32.5, "%.1f" % widest)
+	var apart := second.global_position.x - kormos.global_position.x
+	_check("  sonra yuruyup yaklasir, durur; yeniden itilmez", apart >= rules.gap and apart <= _data().ally_spacing + 0.5 and second.state == Kormos.State.IDLE, "%.1f" % apart)
+	_check("  oyuncuya yakin olan yerinde", absf(kormos.global_position.x - SPOT) < 0.5, kormos.global_position.x - SPOT)
+	_check("  durdugu karede kayar: itilirken yuruyus karesi yok", stood)
+	second.free()
+
+	second = await _stack(-30.0, 3.0)
+	second._enter(Kormos.State.RAISE)
+	await _frames(12)
+	_check("baltasi kalkmis olan yerini birakmaz, oteki kayar", absf(second.global_position.x - SPOT - 3.0) < 0.5 and kormos.global_position.x < SPOT - 10.0, [second.global_position.x - SPOT, kormos.global_position.x - SPOT])
+	second.free()
+
+	second = await _stack(-32.0, 6.0)
+	kormos._enter(Kormos.State.RAISE)
+	second._enter(Kormos.State.RAISE)
+	await _frames(10)
+	_check("ikisinin de baltasi kalkmis, uzaktaki oyuncuya 34'ten uzak: kimse kaymaz", absf(second.global_position.x - SPOT - 6.0) < 0.5 and absf(kormos.global_position.x - SPOT) < 0.5, [second.global_position.x - SPOT, kormos.global_position.x - SPOT])
+	second.free()
+
+	second = await _stack(-30.0, 6.0)
+	second._enter(Kormos.State.STAGGER)
+	await _frames(10)
+	_check("sersem olan kaymaz, sira onda olsa da yerini oteki acar", absf(second.global_position.x - SPOT - 6.0) < 0.5 and kormos.global_position.x < SPOT - 10.0, [second.global_position.x - SPOT, kormos.global_position.x - SPOT])
+	second.free()
+
+	second = await _stack(-30.0, 6.0)
+	second._enter(Kormos.State.STUCK)
+	await _frames(10)
+	_check("baltasi yere sapli olan kaymaz, sira onda olsa da yerini oteki acar", second.state == Kormos.State.STUCK and absf(second.global_position.x - SPOT - 6.0) < 0.5 and kormos.global_position.x < SPOT - 10.0, [second.global_position.x - SPOT, kormos.global_position.x - SPOT])
+	second.free()
+
+	second = await _stack(-30.0, 6.0)
+	second._enter(Kormos.State.PULL)
+	await _frames(5)
+	_check("baltasini soken kaymaz, yerini oteki acar", second.state == Kormos.State.PULL and absf(second.global_position.x - SPOT - 6.0) < 0.5 and kormos.global_position.x < SPOT - 5.0, [Kormos.State.keys()[second.state], second.global_position.x - SPOT, kormos.global_position.x - SPOT])
+	second.free()
+
+	second = await _stack(-30.0, 6.0)
+	second.order = Kormos.Order.PASS
+	_check("oyuncunun obur yanina dolanan itilmez, itmez", second._shoulder.side() == 0.0 and kormos._shoulder.side() == 0.0)
+	second.order = Kormos.Order.NONE
+	second.global_position.y -= rules.level + 4.0
+	_check("basamak ustundeki alttakini itmez", second._shoulder.side() == 0.0)
+	second.free()
+
+	second = await _stack(-30.0, 6.0)
+	var wall := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	(shape.shape as RectangleShape2D).size = Vector2(8.0, 80.0)
+	wall.add_child(shape)
+	wall.collision_layer = (room.get_node("WallRight") as StaticBody2D).collision_layer
+	wall.position = Vector2(SPOT + 6.0 + 14.0, FLOOR_Y - 40.0)
+	room.add_child(wall)
+	await _frames(12)
+	_check("duvara dogru kaymaz", second.global_position.x - SPOT < 9.0, second.global_position.x - SPOT)
+	wall.free()
+	second.free()
+
+	rules.is_on = false
+	second = await _stack(-30.0, 6.0)
+	await _frames(12)
+	_check("tek satirla donus (is_on kapali): ic ice kalirlar", absf(second.global_position.x - SPOT - 6.0) < 0.5, second.global_position.x - SPOT)
+	rules.is_on = true
+	second.free()
+
+	rules.steps = true
+	second = await _stack(-30.0, 1.0)
+	var stepped := false
+	for i in 12:
+		await _frames(1)
+		stepped = stepped or second.visual.walk_figure.visible
+	_check("yuruyus karesi acikken kayan adim atar", stepped)
+	await _wait(0.8)
+	_check("  kayma bitince durusa iner", second.visual.stance.visible and second.state == Kormos.State.IDLE, second.state)
+	rules.steps = false
+	second.free()
+	await _frames(2)
+
+
+## İkinci bir Körmös, ilkinin `inside` birim sağında; oyuncu `gap` ötede, ikisi de saldırmaz
+func _stack(gap: float, inside: float) -> Kormos:
+	await _reset(-200.0)
+	kormos._cooldown = 9.0                   # oyuncu yanına gelince baltasını kaldırmasın
+	kormos.global_position = Vector2(SPOT, FLOOR_Y)
+	kormos.velocity = Vector2.ZERO
+	kormos._enter(Kormos.State.IDLE)
+	kormos.visual.restore()
+	player.place_at(Vector2(SPOT + gap, FLOOR_Y))
+	player._iframe_timer = 9.0
+	var second := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
+	second.position = Vector2(SPOT + inside, FLOOR_Y)
+	room.add_child(second)
+	kormos._cooldown = 9.0
+	second._cooldown = 9.0
+	await _frames(2)                         # yenisi oyuncuyu görsün
+	second.global_position.x = SPOT + inside
+	second.velocity = Vector2.ZERO
+	return second
+

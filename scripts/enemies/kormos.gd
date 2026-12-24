@@ -17,10 +17,15 @@ const SPACING_SLACK := 8.0                   ## Duran, arkadaşı bu kadar daha 
 enum State { IDLE, WALK, RAISE, HOLD, STRIKE, STUCK, PULL, STAGGER, CROUCH, HOP, TREAD }   ## Son üçü: diz boyu basamak (KneeStep)
 enum Order { NONE, BACK_OFF, PASS }          ## Dizilişin isteği (FightRanks): çekil ya da oyuncunun öbür yanına geç
 
-@export var parry_stagger: float = 0.0       ## Baltası karşılanınca sersemliği (sn); 0: çarpmanın ayarındaki (ParrySettings)
+@export var tough_rules: ToughRules
+@export var shoulder_rules: ShoulderRules   ## Omuz mesafesi: iç içe giren Körmös'lerden biri yana kayar. Boşsa ya da is_on kapalıysa kaymaz
+@export var parry_stagger: float = 0.0       ## Baltası karşılanınca sersemliği (sn); 0: çarpmanın ayarındaki (ParrySettings, 1,9; 24 Aralık öncesi)
 
-var tough: ToughRules                        ## Doluysa sert düşman: kalkan baltası iner, vurulunca borçlanır. Ana oyunda boş
+var tough: ToughRules:                       ## Doluysa sert: kalkan baltası iner, vurulunca borçlanır. Kapatmak: tough_rules'ın is_on'u
+	get:
+		return tough_rules if tough_rules and tough_rules.is_on else null
 var is_answering: bool = false               ## Süren hamlesi, yediği vuruşun karşılığı
+var guard: KormosGuard                       ## Doluysa savunan (deneme, GuardRules): duruş alır, önden gelen vuruşu geri çevirir. Ana oyunda hep boş
 var state: State = State.IDLE
 var facing: float = -1.0
 var order: Order = Order.NONE                ## Ana oyunda hep NONE
@@ -33,6 +38,8 @@ var _rush: float = 1.0                       ## Yürüyüş hızının çarpanı
 var _offered: bool = false                   ## Bu hamle parry'ye sunuldu (bir kez)
 var _parry: ParrySettings                    ## Doluysa baltası karşılandı, sersem: yediği vuruş süreyi kısaltmaz
 var _knee: KneeStep
+var _shoulder: ShoulderRoom
+var _slides: bool = false                    ## Bu karede arkadaşından yana kaydı
 var _hop_speed: float = 0.0                  ## Havadayken yatay hızı
 
 @onready var visual: KormosVisual = $Visual
@@ -48,6 +55,7 @@ func _ready() -> void:
 	var sight := _sight_shape.shape as RectangleShape2D
 	sight.size.x = _data.sight_range * 2.0
 	_knee = KneeStep.new(self, _data)
+	_shoulder = ShoulderRoom.new(self, shoulder_rules)
 	_face(facing)
 
 
@@ -60,9 +68,13 @@ func _physics_process(delta: float) -> void:
 	_knock_timer -= delta
 	_debt -= delta
 	var walking := 0.0
+	if guard and state > State.WALK:
+		guard.wait(delta)
 	match state:
 		State.IDLE, State.WALK:
-			if _can_pay():
+			if guard and guard.holds(delta):
+				_enter(State.IDLE)               # duruşta ya da komboyu yerken: yürümez, balta kaldırmaz
+			elif _can_pay():
 				_answer(tough.answer_time)
 			else:
 				walking = _approach(delta) if _rush > 0.0 else 0.0
@@ -109,16 +121,26 @@ func _physics_process(delta: float) -> void:
 		velocity.x = walking * _data.walk_speed * _rush
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, _data.push_friction * delta)
+	var aside := _shoulder.side()
+	if aside != 0.0:
+		velocity.x = aside * shoulder_rules.speed
 	move_and_slide()
+	var slid := _slides
+	_slides = aside != 0.0
 	if state >= State.CROUCH:
 		_show_step()
-	elif walking != 0.0:
+	elif walking != 0.0 or _slides and shoulder_rules.steps and state == State.IDLE:
 		visual.walk(get_position_delta().x * facing)
+	elif slid and shoulder_rules.steps and state == State.IDLE:
+		visual.halt()                        # kayma bitti: adımını bitirip durur
 	elif state >= State.RAISE and state <= State.PULL:
 		visual.swing(_swing_time())
 
 
 func take_hit(hit: HitData) -> void:
+	if guard and guard.turns(hit):
+		_counter()
+		return
 	var is_up := state >= State.RAISE and state <= State.STRIKE
 	if tough and is_up and not hit.crushing and not _drops_axe(hit):
 		_take_on_axe(hit)
@@ -127,11 +149,21 @@ func take_hit(hit: HitData) -> void:
 	super(hit)
 	if dead:
 		return
+	if guard and guard.broken_by(hit):
+		var raised := state == State.RAISE or state == State.HOLD
+		_lie_open()
+		if tough and raised:
+			axe_dropped.emit()
+		return
 	var strong := hit.knockback >= _data.stagger_knockback
 	if _parry:
 		velocity.x *= _parry.hit_push_share
 		_timer = maxf(_timer, _data.stagger_time if strong else 0.0)
 		visual.jolt(_timer)
+	elif strong and guard and guard.braces(hit, state <= State.WALK):
+		_debt = 0.0                              # son vuruş iter, sersemletmez: cevabı duruşta
+		_enter(State.IDLE)
+		return
 	elif strong:
 		var had_axe := state == State.RAISE or state == State.HOLD
 		_enter(State.STAGGER)
@@ -139,6 +171,52 @@ func take_hit(hit: HitData) -> void:
 			axe_dropped.emit()
 	if tough and not is_up and saw_it:
 		_debt = tough.debt_time
+
+
+## Ağaca girmeden önce: savunan olur (deneme, GuardTrial)
+func arm(rules: GuardRules) -> void:
+	guard = KormosGuard.new(self, rules)
+	max_hp = roundi((max_hp if max_hp > 0 else stats.max_hp) * rules.hp_share)
+
+
+## Savunan, vuruşu geri çevirdi: karşılık baltası. Vuruş tuşu hâlâ basılıysa biraz geç: ağır vuruş yetişsin. Sıra doluysa borçlanır
+func _counter() -> void:
+	if tough == null:
+		_cooldown = 0.0
+		return
+	var p := target()
+	var time := guard.rules.held_answer_time if p and p.combat.holds_strike() else guard.rules.answer_time
+	if state <= State.WALK and _may_attack(time):
+		_answer(time)
+	else:
+		_debt = tough.debt_time
+
+
+## Omuz demiri ağır vuruşla kırıldı: uzun süre açık; açıkken yediği vuruş süreyi kısaltmaz
+func _lie_open() -> void:
+	_enter(State.STAGGER)
+	_parry = guard.rules.open_feel
+	_timer = guard.rules.open_time
+	visual.stagger(_timer)
+
+
+func is_rushing() -> bool:
+	return _rush > 1.0
+
+
+## Vuruşun itişi sürüyor
+func is_knocked() -> bool:
+	return _knock_timer > 0.0
+
+
+## Hamle arasını beklemez
+func hurry() -> void:
+	_cooldown = 0.0
+
+
+## Savunan duruşa geçerken oyuncuya döner; duruşta dönmez (_face)
+func turn_to(direction: float) -> void:
+	_face(direction)
 
 
 ## Vuruşu yiyince irkilmez, baltasını hemen ve biraz daha hızlı kaldırır
@@ -187,7 +265,7 @@ func _can_pay() -> bool:
 
 ## Boşta ve oyuncunun peşinde: arkadaşı vurulunca atılabilir
 func can_rush() -> bool:
-	return is_alert() and state <= State.WALK and is_on_floor()
+	return is_alert() and state <= State.WALK and is_on_floor() and not (guard and guard.in_stance())
 
 
 ## speed: yürüyüş hızının çarpanı. Hızlanan, hamle arasını da beklemez; 1 olağan hâli, 0 yerinde durur
@@ -257,6 +335,8 @@ func parried(by: Node2D, rules: ParrySettings) -> void:
 	move_and_collide(Vector2(side * clampf(absf(gap), rules.clash_gap.x, rules.clash_gap.y) - gap, 0.0))
 	_enter(State.STAGGER)
 	_timer = parry_stagger if parry_stagger > 0.0 else rules.stagger_time
+	if guard and guard.parried(side):
+		_timer = guard.rules.open_time           # sekmenin karşılığı karşılandı: omuz demiri kırıldı
 	visual.clash(_timer, rules)
 	velocity.x = side * ParrySettings.launch_speed(rules.push, _data.push_friction)
 
@@ -264,6 +344,8 @@ func parried(by: Node2D, rules: ParrySettings) -> void:
 ## Parry sersemliği sürerken yalnız itilir: açığı kısalmaz
 func shaken(direction: float, push: float, time: float) -> void:
 	super(direction, push, time)
+	if guard:
+		guard.shaken()
 	if _parry == null:
 		_enter(State.STAGGER)
 		_timer = time
@@ -394,6 +476,8 @@ func _enter(next: State) -> void:
 		State.STRIKE:
 			_timer = _data.axe_active_time
 		State.STUCK:
+			if guard:
+				guard.swung()
 			_timer = tough.stuck_time if tough else _data.axe_stuck_time
 			_haste = _timer / _data.axe_stuck_time
 		State.PULL:
@@ -426,7 +510,7 @@ func _enter(next: State) -> void:
 
 
 func _face(direction: float) -> void:
-	if direction == 0.0:
+	if direction == 0.0 or guard and guard.in_stance():
 		return
 	facing = direction
 	visual.face(facing)

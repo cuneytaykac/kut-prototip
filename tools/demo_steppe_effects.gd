@@ -36,7 +36,7 @@ func _play() -> void:
 	player.place_at(PLACE)
 	await _wait(50)
 	await _combo("kilic")
-	var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+	var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 	kormos.max_hp = 90
 	kormos.position = PLACE + Vector2(46.0, 0.0)
 	player.place_at(PLACE)

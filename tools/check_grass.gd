@@ -301,7 +301,7 @@ func _check_rustle() -> void:
 func _check_enemies() -> void:
 	await _fresh(0)
 	var strip := _strip(860.0, LOW)
-	var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+	var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 	kormos.position = Vector2(930.0, LOW)
 	world.fight.add_child(kormos)
 	player.place_at(Vector2(790.0, LOW))

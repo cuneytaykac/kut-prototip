@@ -95,11 +95,6 @@ func next_power() -> void:
 	retry()
 
 
-func toggle(tweak: TrialTweaks.Tweak) -> void:
-	tweaks.toggle(tweak)
-	choice_changed.emit()
-
-
 func load_room(index: int) -> void:
 	current_index = index
 	if _room:

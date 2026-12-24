@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/trial/steppe.tscn" id="steppe"]
+[ext_resource type="Script" path="res://scripts/world/steppe_game.gd" id="game"]
+[ext_resource type="Script" path="res://scripts/ui/tempo_switch.gd" id="tempo"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="pause"]
+[ext_resource type="Script" path="res://scripts/ui/steppe_end_screen.gd" id="end"]
+[ext_resource type="PackedScene" path="res://scenes/damga/damga_slots.tscn" id="slots"]
+[ext_resource type="Script" path="res://scripts/damga/damga.gd" id="damga"]
+[ext_resource type="Resource" path="res://data/damga/fire_dash.tres" id="fire_dash"]
+[ext_resource type="Resource" path="res://data/damga/fire_combo.tres" id="fire_combo"]
+
+[node name="KulBozkiri" instance=ExtResource("steppe")]
+restart_delay = 1.3
+
+[node name="HUD" parent="HUDLayer" index="0"]
+shows_essence = false
+
+[node name="TempoSwitch" type="Label" parent="HUDLayer" node_paths=PackedStringArray("trial")]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -18.0
+offset_right = 460.0
+offset_bottom = -5.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.08, 1)
+theme_override_constants/outline_size = 3
+script = ExtResource("tempo")
+trial = NodePath("../..")
+
+[node name="ScreenFade" parent="." index="3"]
+process_mode = 3
+
+[node name="Game" type="Node" parent="." node_paths=PackedStringArray("end_screen", "damga_slots")]
+script = ExtResource("game")
+end_screen = NodePath("../EndScreen")
+damga_slots = NodePath("../Damga")
+start_damgas = Array[ExtResource("damga")]([ExtResource("fire_dash"), ExtResource("fire_combo")])
+
+[node name="Damga" parent="." instance=ExtResource("slots")]
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+layer = 8
+script = ExtResource("pause")
+abandon_note = "Koşu biter. Kıvılcımlar taşınmaz."
+
+[node name="EndScreen" type="CanvasLayer" parent="."]
+script = ExtResource("end")

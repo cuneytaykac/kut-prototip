@@ -44,6 +44,18 @@ func _ready() -> void:
 	process_physics_priority = -20    # tuşlar oyuncudan ve parry'den önce basılmış olsun
 
 
+## Üç oyuncu: acemi parry'nin üçte ikisini kaçırır, vuruşlarının arasını açar; usta hiç kaçırmaz; sıradan varsayılanlardır
+func play_as(kind: String) -> void:
+	match kind:
+		"acemi":
+			miss_share = 2.0 / 3.0
+			tap_gap = Vector2(0.3, 0.6)
+		"usta":
+			miss_share = 0.0
+			dash_share = 0.0
+			reaction = Vector2(0.2, 0.2)
+
+
 func let_go() -> void:
 	for action: StringName in TAPPED + [&"move_left", &"move_right", &"move_down"] as Array[StringName]:
 		Input.action_release(action)
@@ -52,18 +64,18 @@ func let_go() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var player := world.player
+	var player := _hero()
 	_tap_left -= delta
 	_jump_left -= delta
 	_guard_left -= delta
 	for action: StringName in TAPPED:
 		if Input.is_action_pressed(action) and (action != &"attack" or _heavy_on == null) and (action != &"jump" or _jump_left <= 0.0):
 			Input.action_release(action)
-	if player.state == Player.State.DEAD or player.state == Player.State.HURT or world.fight == null:
+	if player.state == Player.State.DEAD or player.state == Player.State.HURT or not _is_on():
 		let_go()
 		return
-	var enemies := world.fight.living()
-	_watch(world.fight.attackers(), delta)
+	var enemies := _living()
+	_watch(_attackers(), delta)
 	var danger := _nearest_danger(player)
 	if danger and _answer(player, danger, _threats[danger.get_instance_id()]):
 		return
@@ -73,6 +85,24 @@ func _physics_process(delta: float) -> void:
 		_go(0.0 if _is_falling(enemy) or player.facing == side else side)
 		return
 	_act(player, enemies)
+
+
+# Oynadığı yer: bozkır denemesi. Ana oyununki FlawedMainPlayer'da
+
+func _hero() -> Player:
+	return world.player
+
+
+func _is_on() -> bool:
+	return world.fight != null
+
+
+func _living() -> Array[Enemy]:
+	return world.fight.living()
+
+
+func _attackers() -> Array[Enemy]:
+	return world.fight.attackers()
 
 
 ## Tehlike yokken: düşman varsa ona, yoksa çıkışa
@@ -196,7 +226,7 @@ func _attack(player: Player, enemies: Array[Enemy]) -> void:
 
 func _strike(goal: Enemy) -> void:
 	if _heavy_on:
-		if _heavy_on != goal or world.player.combat.move == PlayerCombat.Move.HEAVY and world.player.combat.is_attacking():
+		if _heavy_on != goal or _hero().combat.move == PlayerCombat.Move.HEAVY and _hero().combat.is_attacking():
 			_drop_heavy()
 		return
 	if opens_heavy and not _opened.has(goal.get_instance_id()):

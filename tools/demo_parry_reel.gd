@@ -1,5 +1,5 @@
 extends "res://tools/demo_parry.gd"
-## Körmös'ün parry tepkisi, test odası, yazısız: Y tuşundaki iki hâl (yeni, eski), önce beklemeli, sonra tam kombolu. Çalıştırma koşulu demo_gameplay.gd ile aynı.
+## Körmös'ün parry tepkisi, test odası, yazısız: önce beklemeli, sonra tam kombolu. `-- eski`: 24 Aralık öncesinin tepkisi de çekilir. Çalıştırma koşulu demo_gameplay.gd ile aynı.
 
 var _room: Node
 
@@ -16,18 +16,19 @@ func _play() -> void:
 	player.position.x = CENTER
 	add_child(_room)
 	Events.player_health_changed.connect(_on_health_changed)
-	var switch := _room.get_node("HUDLayer/KormosReelSwitch") as KormosReelSwitch
-	for take in 2 * KormosReelSwitch.NAMES.size():
-		switch.choose(take / 2)
+	for take in 4 if "eski" in OS.get_cmdline_user_args() else 2:
 		player.place_at(Vector2(CENTER, player.global_position.y))
 		player.facing = 1.0
 		player.camera.reset_smoothing()
 		var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 		kormos.position = Vector2(player.global_position.x + 36.0, player.global_position.y)
+		if take >= 2:
+			kormos.parry_stagger = 0.0
+			(kormos.get_node(^"Visual") as KormosVisual).parry_reel = false
 		_room.add_child(kormos)
 		kormos.state_changed.connect(func(s: Kormos.State) -> void: _stage("    %s can %d kare %d" % [Kormos.State.keys()[s], kormos.hp, _elapsed]))
 		await _parry_at(kormos, READ)
-		_stage("%s" % KormosReelSwitch.NAMES[take / 2])
+		_stage("eski" if take >= 2 else "yeni")
 		await _wait(0.15)
 		for i in 3 * (take % 2):
 			await _strike()

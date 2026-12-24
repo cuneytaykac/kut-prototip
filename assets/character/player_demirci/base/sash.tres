@@ -30,6 +30,8 @@
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/wall_kick.png" id="t_wall_kick"]
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/run_v2.png" id="t_run_v2"]
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/run_v3.png" id="t_run_v3"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/leap_tree.png" id="t_leap_tree"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/sash/leap_bow.png" id="t_leap_bow"]
 
 [sub_resource type="Resource" id="s_idle"]
 script = ExtResource("2_sheet")
@@ -234,7 +236,21 @@ texture = ExtResource("t_run_v3")
 columns = 6
 cell = Rect2i(-82, -168, 100, 85)
 
+[sub_resource type="Resource" id="s_leap_tree"]
+script = ExtResource("2_sheet")
+clip_name = &"leap_tree"
+texture = ExtResource("t_leap_tree")
+columns = 6
+cell = Rect2i(-47, -220, 103, 209)
+
+[sub_resource type="Resource" id="s_leap_bow"]
+script = ExtResource("2_sheet")
+clip_name = &"leap_bow"
+texture = ExtResource("t_leap_bow")
+columns = 6
+cell = Rect2i(-61, -215, 129, 196)
+
 [resource]
 script = ExtResource("1_skin")
 layer = &"sash"
-sheets = Array[ExtResource("2_sheet")]([SubResource("s_idle"), SubResource("s_run"), SubResource("s_run_start"), SubResource("s_run_stop"), SubResource("s_jump_rise"), SubResource("s_jump_fall"), SubResource("s_jump_land"), SubResource("s_dash"), SubResource("s_attack_1"), SubResource("s_attack_1_rec"), SubResource("s_attack_2"), SubResource("s_attack_2_rec"), SubResource("s_attack_3"), SubResource("s_attack_3_rec"), SubResource("s_heavy_windup"), SubResource("s_heavy"), SubResource("s_heavy_rec"), SubResource("s_air_attack"), SubResource("s_plunge"), SubResource("s_plunge_land"), SubResource("s_plunge_rec"), SubResource("s_hurt"), SubResource("s_death"), SubResource("s_ledge_climb"), SubResource("s_wall_catch"), SubResource("s_wall_hold"), SubResource("s_wall_kick"), SubResource("s_run_v2"), SubResource("s_run_v3")])
+sheets = Array[ExtResource("2_sheet")]([SubResource("s_idle"), SubResource("s_run"), SubResource("s_run_start"), SubResource("s_run_stop"), SubResource("s_jump_rise"), SubResource("s_jump_fall"), SubResource("s_jump_land"), SubResource("s_dash"), SubResource("s_attack_1"), SubResource("s_attack_1_rec"), SubResource("s_attack_2"), SubResource("s_attack_2_rec"), SubResource("s_attack_3"), SubResource("s_attack_3_rec"), SubResource("s_heavy_windup"), SubResource("s_heavy"), SubResource("s_heavy_rec"), SubResource("s_air_attack"), SubResource("s_plunge"), SubResource("s_plunge_land"), SubResource("s_plunge_rec"), SubResource("s_hurt"), SubResource("s_death"), SubResource("s_ledge_climb"), SubResource("s_wall_catch"), SubResource("s_wall_hold"), SubResource("s_wall_kick"), SubResource("s_run_v2"), SubResource("s_run_v3"), SubResource("s_leap_tree"), SubResource("s_leap_bow")])

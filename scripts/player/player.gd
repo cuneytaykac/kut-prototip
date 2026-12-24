@@ -71,6 +71,7 @@ func _ready() -> void:
 	hurtbox.hit_received.connect(_on_hit_received)
 	hurtbox.corruption_received.connect(add_corruption)
 	combat.hit_landed.connect(fx.on_hit_landed)
+	combat.hit_turned.connect(_on_hit_turned)
 	combat.slammed.connect(fx.on_slammed)
 	dash.afterimage_due.connect(fx.spawn_afterimage)
 	Events.screen_shake_requested.connect(fx.shake)
@@ -297,6 +298,12 @@ func _start_plunge(delta: float) -> void:
 	plunge.start()
 	plunge.process(self, delta)
 	move_and_slide()
+
+
+## Vuruşu geri çevrildi (savunan Körmös): can gitmez, sersemlemez. Yeni vuruş kısa süre bekler; dash ve parry beklemez, kombo sırası durur
+func _on_hit_turned(hit: HitData) -> void:
+	combat.turn_back(chain.rules.link_time, hit.turned)
+	parry.delay_attack(hit.turned.wait)
 
 
 ## Parry vuruşun hazırlığını ve toparlanmasını keser, isabet karelerini kesmez

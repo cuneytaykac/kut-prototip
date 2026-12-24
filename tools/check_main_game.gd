@@ -169,6 +169,7 @@ func _start_from_menu(label: String) -> void:
 	if get_tree().current_scene == null:
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 	await _until(func() -> bool: return get_tree().current_scene is MainMenu, 30)
+	(get_tree().current_scene as MainMenu).game_scene = "res://scenes/game.tscn"   # menü Kül Bozkırı'nı açar; bu denetim eski bölümündür
 	await _key(KEY_ENTER)
 	await _until(func() -> bool: return get_tree().current_scene is GameWorld, 60)
 	game = get_tree().current_scene as GameWorld
@@ -745,7 +746,7 @@ func _check_parry() -> void:
 	await _until(func() -> bool: return not parry.frozen, 30)
 	_check("  donma biter", Engine.time_scale == 1.0 and not parry.frozen)
 	await _frames(12)
-	_check("  tepki eski darbe klibi: yenisi yalniz test odasinda", not kormos.visual.parry_reel and kormos.visual.hurt_figure.visible and not kormos.visual.reel_figure.visible)
+	_check("  yeni tepki: savrulup coker, 0,8 sn", kormos.visual.parry_reel and kormos.visual.reel_figure.visible and not kormos.visual.hurt_figure.visible and is_equal_approx(kormos.parry_stagger, 0.8), kormos.parry_stagger)
 	var sparks := _level_sparks()
 	await _until(func() -> bool:
 		if player.state == Player.State.MOVE and not kormos.dead:

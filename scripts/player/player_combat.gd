@@ -7,6 +7,7 @@ extends Node
 
 signal hit_aimed(target: Hurtbox, hit: HitData)   ## Vuruş işlenmeden önce: dinleyen değiştirebilir
 signal hit_landed(step: AttackStep)               ## Son vuruş sayılan isabette kombonun son adımı gelir
+signal hit_turned(hit: HitData)                   ## Vurulan geri çevirdi (savunan Körmös): hasar yok, hit_landed gelmez
 signal slammed(hit_any: bool)   ## Çarpışın ilk isabet taraması bitti
 signal phase_started(new_phase: Phase, new_move: Move, index: int)   ## Vuruşun bir aşaması başladı (index: kombonun kaçıncı vuruşu); ses ve efekt dinler
 
@@ -36,6 +37,10 @@ var _hold_armed: bool = false    ## Tuş yerde basıldı ve hâlâ basılı
 var _rest_timer: float = 0.0     ## Ağır vuruşun yürüyerek kesilen toparlanması: bitmeden yeni vuruş çıkmaz
 var _hit_targets: Array[Hurtbox] = []
 var last_hit: HitData            ## Son isabet
+var recoil_left: float = 0.0     ## Geri çevrilen vuruşun resmi bu kadar daha geri oynar (PlayerAnimator)
+var recoil_time: float = 0.0
+var recoil_frames: int = 0
+var recoil_index: int = -1       ## Geri çevrilen, kombonun kaçıncı vuruşuydu; -1: kombo değil, geri oynamaz
 var facing: float = 1.0          ## Bu vuruşun yönü (zincirlenen vuruş yeni yönü alabilir)
 
 
@@ -63,6 +68,7 @@ func tick(delta: float, on_floor: bool) -> void:
 	if not on_floor or not Input.is_action_pressed("attack"):
 		_hold_armed = false  # ağır vuruş yalnız yerde: zıplamak ya da düşmek de hazırlığı bozar
 	_rest_timer = _rest_timer - delta if on_floor else 0.0
+	recoil_left -= delta
 	_grace_timer -= delta
 
 
@@ -203,6 +209,15 @@ func break_off(link_time: float) -> void:
 		_grace_timer = link_time
 
 
+## Vuruş geri çevrildi (savunan Körmös): break_off gibi kesilir, sıra durur; resmi biraz geri oynar
+func turn_back(link_time: float, rules: GuardRules) -> void:
+	recoil_index = _index if move == Move.COMBO else -1
+	recoil_time = rules.wait
+	recoil_left = rules.wait
+	recoil_frames = rules.recoil_frames
+	break_off(link_time)
+
+
 ## Süren sıranın süresini baştan başlatır; sıra yoksa bir şey yapmaz
 func keep_order(link_time: float) -> void:
 	if _grace_timer > 0.0:
@@ -283,4 +298,7 @@ func _check_hits(body: CharacterBody2D) -> void:
 		hit_aimed.emit(target, hit)
 		last_hit = hit
 		target.receive_hit(hit)
+		if hit.turned:
+			hit_turned.emit(hit)
+			return                               # savuruş kesildi: arkadakilere değmez
 		hit_landed.emit(combo.steps[-1] if hit.finisher and not s.heavy else s)

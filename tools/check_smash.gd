@@ -152,7 +152,7 @@ func _ash() -> Array:
 ## T1'den K1'e çakar; çakış ânında döner
 func _slam_down(hp: int, is_mild: bool = false) -> Enemy:
 	await _fresh(0, false, is_mild)
-	var enemy := _enemy("res://scenes/trial/steppe_kormos.tscn", Vector2(328, HIGH), hp)
+	var enemy := _enemy("res://scenes/kormos.tscn", Vector2(328, HIGH), hp)
 	await _put(Vector2(168, HIGH))
 	landed = false
 	watch.slam_landed.connect(func(_foot: Vector2) -> void: landed = true, CONNECT_ONE_SHOT)
@@ -214,7 +214,7 @@ func _check_slam_survivor() -> void:
 	enemy.take_hit(HitData.create(999, 1.0, 0.0, player.global_position.x))
 	await _frames(2)
 	_check("    eski olum", enemy.dead and _ash().is_empty())
-	var plain := _bone_of("res://scenes/trial/steppe_kormos.tscn")
+	var plain := _bone_of("res://scenes/kormos.tscn")
 	var archer := _bone_of("res://scenes/kormos_archer.tscn")
 	_check("  Okcu'nun parcalarinda borku kemik kalir, Kormos'unki degismez", archer == [1.0] and plain == [0.0], [archer, plain])
 
@@ -293,14 +293,14 @@ func _check_ground_limit() -> void:
 ## Kılıçla ölen, taşsız çakışla ölen: hiçbir şey değişmez
 func _check_other_deaths() -> void:
 	await _fresh(0)
-	var enemy := _enemy("res://scenes/trial/steppe_kormos.tscn", Vector2(236, 240), 1)
+	var enemy := _enemy("res://scenes/kormos.tscn", Vector2(236, 240), 1)
 	await _put(Vector2(216, 240))
 	await _tap(&"attack")
 	await _until(func() -> bool: return enemy.dead, 30)
 	await _frames(2)
 	_check("kilicla olen eskisi gibi", enemy.dead and enemy.visible and watch.pieces.shown() == 0 and watch.cracks.count() == 0)
 	await _fresh(0)
-	enemy = _enemy("res://scenes/trial/steppe_kormos.tscn", Vector2(236, 240), 1)
+	enemy = _enemy("res://scenes/kormos.tscn", Vector2(236, 240), 1)
 	await _put(Vector2(226, 240))
 	await _tap(&"jump", 14)
 	Input.action_press(&"move_down")
@@ -364,10 +364,10 @@ func _dash_length(ends: Vector2) -> float:
 ## O yönde 40 birim içindeki düşman 0,3 sn sersemler, hamlesi kesilir, canı eksilmez
 func _check_stagger() -> void:
 	await _fresh(0)
-	var near := _enemy("res://scenes/trial/steppe_kormos.tscn", WHEEL + Vector2(38, 0)) as Kormos
-	var far := _enemy("res://scenes/trial/steppe_kormos.tscn", WHEEL + Vector2(48, 0)) as Kormos
+	var near := _enemy("res://scenes/kormos.tscn", WHEEL + Vector2(38, 0)) as Kormos
+	var far := _enemy("res://scenes/kormos.tscn", WHEEL + Vector2(48, 0)) as Kormos
 	var archer := _enemy("res://scenes/kormos_archer.tscn", WHEEL + Vector2(30, 0)) as KormosArcher
-	var behind := _enemy("res://scenes/trial/steppe_kormos.tscn", WHEEL + Vector2(-60, 0)) as Kormos
+	var behind := _enemy("res://scenes/kormos.tscn", WHEEL + Vector2(-60, 0)) as Kormos
 	await _frames(4)
 	near._enter(Kormos.State.RAISE)
 	archer._enter(KormosArcher.State.DRAW)
@@ -391,7 +391,7 @@ func _check_stagger() -> void:
 func _check_boar_breaks() -> void:
 	await _fresh(0)
 	var boar := _enemy("res://scenes/boar.tscn", Vector2(920, 240)) as Boar
-	var near := _enemy("res://scenes/trial/steppe_kormos.tscn", WHEEL + Vector2(-34, 0)) as Kormos
+	var near := _enemy("res://scenes/kormos.tscn", WHEEL + Vector2(-34, 0)) as Kormos
 	await _put(Vector2(712, 240))
 	boar.facing = -1.0
 	boar.set_physics_process(true)
@@ -487,7 +487,7 @@ func _check_leap_through() -> void:
 			worst = maxf(worst, (paths[0][tick] as Vector2).distance_to(paths[1][tick]))
 	_check("  hiz ve yol perdesizle ayni", worst < 0.6 and absi(paths[0].size() - paths[1].size()) <= 5, "en buyuk fark %.2f birim" % worst)
 	await _fresh(0)
-	var enemy := _enemy("res://scenes/trial/steppe_kormos.tscn", Vector2(736, 240))
+	var enemy := _enemy("res://scenes/kormos.tscn", Vector2(736, 240))
 	await _put(Vector2(584, 240))
 	await _tap(&"dash")
 	_check("  ardindaki dusman hedef sayilir", player.leap.target == enemy)
@@ -565,7 +565,7 @@ func _check_mix() -> void:
 		listen.call(watch.sounds.sounds[SmashSounds.GROUND])
 		listen.call(watch.sounds.sounds[SmashSounds.BODY])
 		listen.call(watch.sounds.sounds[SmashSounds.GRASS])
-		var pair := [_enemy("res://scenes/trial/steppe_kormos.tscn", Vector2(326, HIGH), 1), _enemy("res://scenes/trial/steppe_kormos.tscn", Vector2(332, HIGH), 1)]
+		var pair := [_enemy("res://scenes/kormos.tscn", Vector2(326, HIGH), 1), _enemy("res://scenes/kormos.tscn", Vector2(332, HIGH), 1)]
 		await _put(Vector2(168, HIGH))
 		landed = false
 		watch.slam_landed.connect(func(_foot: Vector2) -> void: landed = true, CONNECT_ONE_SHOT)

@@ -5,7 +5,7 @@ extends Node
 const FLOOR := 240.0
 const STEP := 2                              ## Koşunun kaçar karesinde bir denenir
 const WATCH := 26                            ## Hareketten sonra izlenen kare
-const MOVES: Array[StringName] = [&"dur", &"don", &"zipla", &"dash", &"vur", &"agir"]
+const MOVES: Array[StringName] = [&"dur", &"don", &"zipla", &"dash", &"vur", &"agir", &"dus"]
 const BACK: Array[int] = [1, 2, 3]           ## Kombonun kaçıncı vuruşundan koşuya dönülür
 
 var world: SteppeTrial
@@ -91,6 +91,8 @@ func _leave(move: StringName, phase: int) -> void:
 			Input.action_press(&"jump")
 		&"dash":
 			Input.action_press(&"dash")
+		&"dus":
+			player.global_position.y -= 60.0         # kenardan çıkmış gibi: ayağının altı boş
 		_:
 			Input.action_press(&"attack")
 	for i in WATCH + (30 if move == &"agir" else 0):

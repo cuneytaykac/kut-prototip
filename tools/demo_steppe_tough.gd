@@ -1,5 +1,5 @@
 extends Node
-## Bozkır denemesi, sert düşman (8): aynı dövüş kapalı ve açık; sonra vurulanın arkadaşı atılır; tek Körmös'le
+## Bozkır denemesi, sert düşman: aynı dövüş eski yumuşak hâliyle (veride kapatılarak) ve oyunun kendi hâliyle; sonra vurulanın arkadaşı atılır; tek Körmös'le
 ## savunmadan kesen, Q ile karşılayan ve baltayı ağır vuruşla kıran. Yaklaşık 22 sn, sesli. Kuralı hepsinde aynı: keser; balta inmeye yakınsa ilkini karşılar, sonrakilerden dash'le geçer.
 ## tools/film_gizli.ps1 ile çekilir.
 
@@ -46,13 +46,14 @@ func _play() -> void:
 
 
 func _run_all() -> void:
-	await _fight("Sert düşman KAPALI")
-	_world.toggle(TrialTweaks.Tweak.TOUGH)
-	await _fight("Sert düşman AÇIK")
-	await _duel("AÇIK: vurulanın arkadaşı atılır", Guard.PARRY, -115.0)
-	await _duel("AÇIK, savunmazsa: balta iner", Guard.NONE)
-	await _duel("AÇIK, Q ile: komboya devam", Guard.PARRY)
-	await _duel("AÇIK, ağır vuruş: balta düşer", Guard.HEAVY)
+	_world.tweaks.rules.tough.is_on = false
+	await _fight("ESKİ: yumuşak düşman")
+	_world.tweaks.rules.tough.is_on = true
+	await _fight("OYUNUN KENDİ HÂLİ: sert düşman")
+	await _duel("Vurulanın arkadaşı atılır", Guard.PARRY, -115.0)
+	await _duel("Savunmazsa: balta iner", Guard.NONE)
+	await _duel("Q ile: komboya devam", Guard.PARRY)
+	await _duel("Ağır vuruş: balta düşer", Guard.HEAVY)
 
 
 func _fight(title: String) -> void:
@@ -83,7 +84,7 @@ func _fight(title: String) -> void:
 
 
 func _enter(gap: float) -> Kormos:
-	var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+	var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 	kormos.stats = _world.fight._tempo.tuned(kormos.stats)
 	_world.fight._power.prepare(kormos)
 	kormos.attack_gate = _world.fight._may_attack

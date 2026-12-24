@@ -36,6 +36,7 @@ var _start_totem_given: bool = false
 @onready var fade: ScreenFade = $ScreenFade
 @onready var dev: DevShortcuts = $DevShortcuts
 @onready var damga_slots: DamgaSlots = $Damga
+@onready var tough_pack: ToughPack = $ToughPack
 
 
 func _ready() -> void:
@@ -48,6 +49,7 @@ func _ready() -> void:
 	damga_slots.player = player
 	for damga: Damga in start_damgas:
 		damga_slots.equip(damga)
+	tough_pack.setup(player)
 	player.died.connect(_on_player_died)
 	loader.entity_spawned.connect(_on_entity_spawned)
 	loader.player_start_found.connect(player.place_at)

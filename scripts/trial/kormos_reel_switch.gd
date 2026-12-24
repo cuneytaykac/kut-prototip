@@ -1,7 +1,7 @@
 class_name KormosReelSwitch
 extends Label
+## KULLANILMIYOR (24 Aralık): yeni tepki kormos.tscn'de, her yerde açık. Dosya eski tepkiyi göstermek isteyen için durur.
 ## Yalnız test odası: odadaki ve sonradan gelen Körmöslerde yeni parry tepkisini açar. Y yeni ve eski tepki arasında gezer, köşede yazar.
-## Ana oyuna almak: kormos.tscn'de Visual düğümüne `parry_reel = true` , köke `parry_stagger = 0.8`.
 
 const NAMES: Array[String] = ["yeni (yerde 0,4 sn)", "eski"]
 const STAGGERS: Array[float] = [0.8, 0.0]    ## Sersemlik (sn); 0: oyunun ayarı (1,9)

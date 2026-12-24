@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/room_fight_plan.gd" id="plan"]
 [ext_resource type="Script" path="res://scripts/data/fight_wave.gd" id="wave"]
-[ext_resource type="PackedScene" path="res://scenes/trial/steppe_kormos.tscn" id="kormos"]
+[ext_resource type="PackedScene" path="res://scenes/kormos.tscn" id="kormos"]
 [ext_resource type="PackedScene" path="res://scenes/boar.tscn" id="boar"]
 
 [sub_resource type="Resource" id="wave_1"]

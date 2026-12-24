@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://scripts/damga/damga.gd" id="28_damga"]
 [ext_resource type="Resource" path="res://data/damga/fire_dash.tres" id="29_fire"]
 [ext_resource type="Resource" path="res://data/damga/fire_combo.tres" id="30_fire_combo"]
+[ext_resource type="PackedScene" path="res://scenes/tough_pack.tscn" id="31_pack"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_world")
@@ -54,6 +55,8 @@ entity_scenes = {
 }
 
 [node name="Damga" parent="." instance=ExtResource("27_slots")]
+
+[node name="ToughPack" parent="." instance=ExtResource("31_pack")]
 
 [node name="Detour" type="Node" parent="."]
 script = ExtResource("6_detour")

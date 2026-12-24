@@ -40,10 +40,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/fight/sicrayis_1.wav" id="sicrayis_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/fight/sicrayis_2.wav" id="sicrayis_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/fight/sicrayis_3.wav" id="sicrayis_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/fight/adim_1.wav" id="adim_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/fight/adim_2.wav" id="adim_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/fight/adim_3.wav" id="adim_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/fight/adim_4.wav" id="adim_4"]
 
 [resource]
 script = ExtResource("1_rules")
@@ -59,13 +55,11 @@ bones = Array[AudioStream]([ExtResource("darbe_kormos_1"), ExtResource("darbe_ko
 hides = Array[AudioStream]([ExtResource("darbe_domuz_1"), ExtResource("darbe_domuz_2"), ExtResource("darbe_domuz_3"), ExtResource("darbe_domuz_4")])
 held = Array[AudioStream]([ExtResource("darbe_kormos_direnc_1"), ExtResource("darbe_kormos_direnc_2"), ExtResource("darbe_kormos_direnc_3")])
 leaps = Array[AudioStream]([ExtResource("sicrayis_1"), ExtResource("sicrayis_2"), ExtResource("sicrayis_3")])
-steps = Array[AudioStream]([ExtResource("adim_1"), ExtResource("adim_2"), ExtResource("adim_3"), ExtResource("adim_4")])
 volume_db = 0.0
 pitch_spread = 0.05
 hit_pitch_spread = 0.015
 hit_under_landing_db = -6.0
 volume_spread = 1.0
-step_volume_spread = 1.5
 swing_delays = PackedFloat32Array(0, 0, 0.033)
 charge_fade_in = 0.12
 charge_fade_out = 0.06

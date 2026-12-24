@@ -64,7 +64,7 @@ func _survives(place: Vector2, move: String, side: float, gap: int, press: int) 
 	player.place_at(Vector2(480.0, 240.0))
 	var pair: Array[Kormos] = []
 	for x: float in [place.x, place.y]:
-		var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+		var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 		kormos.stats = world.tempos[0].tuned(kormos.stats)
 		kormos.max_hp = 4
 		kormos.position = Vector2(480.0 + x, 240.0)

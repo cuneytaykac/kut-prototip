@@ -26,6 +26,8 @@
 [ext_resource type="Resource" path="res://data/player_hold.tres" id="24_hold"]
 [ext_resource type="Script" path="res://scripts/player/sword_sounds.gd" id="25_sounds"]
 [ext_resource type="Resource" path="res://data/player_sword_sounds.tres" id="26_sound_rules"]
+[ext_resource type="Script" path="res://scripts/player/step_sounds.gd" id="step_sounds"]
+[ext_resource type="Resource" path="res://data/player_steps.tres" id="step_rules"]
 
 [ext_resource type="Script" path="res://scripts/player/ground_dust.gd" id="27_dust"]
 [ext_resource type="Resource" path="res://data/player_run_dust.tres" id="28_dust_rules"]
@@ -183,6 +185,11 @@ brake = ExtResource("31_brake")
 script = ExtResource("25_sounds")
 player = NodePath("..")
 rules = ExtResource("26_sound_rules")
+
+[node name="StepSounds" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("step_sounds")
+player = NodePath("..")
+rules = ExtResource("step_rules")
 
 [node name="KeySigns" type="Node2D" parent="." node_paths=PackedStringArray("player")]
 z_index = 5

@@ -49,7 +49,7 @@ func _play() -> void:
 		return
 	var fight := _fight()
 	for turn in 3:
-		var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+		var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 		var slam := (load("res://scenes/trial/slam_entrance.tscn") as PackedScene).instantiate() as SlamEntrance
 		slam.fight = fight
 		fight.add_child(slam)
@@ -75,7 +75,7 @@ func _play() -> void:
 ## Aynı Körmös üç kez iner: vurur, boşa iner (oyuncu dokunulmaz), karşılanır
 func _axe() -> void:
 	var player := _world.player
-	var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+	var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 	kormos.position = AXE_PLACE + Vector2(38.0, 0.0)
 	_world._room.add_child(kormos)
 	for turn: String in ["vurdu", "bosa", "parry"]:

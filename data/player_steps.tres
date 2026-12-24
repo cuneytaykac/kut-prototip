@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StepRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/step_rules.gd" id="1_rules"]
+[ext_resource type="Resource" path="res://data/steps/step_d.tres" id="d"]
+
+[resource]
+script = ExtResource("1_rules")
+sets = Array[StepSet]([ExtResource("d")])
+choice = 0
+step_db = 0.0
+settle_db = -3.0
+settle_after = 3
+rest_time = 0.5
+memory = 3
+pitch_spread = 0.05
+volume_spread = 1.5

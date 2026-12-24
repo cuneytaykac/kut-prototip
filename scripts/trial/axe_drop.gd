@@ -1,6 +1,6 @@
 class_name AxeDrop
 extends Node2D
-## Bozkır denemesi: kalkan baltayı vuruşuyla düşüren oyuncu bunu görür ve duyar: kıvılcım, demir sesi, kısa donma.
+## Sert düşman: kalkan baltayı vuruşuyla düşüren oyuncu bunu görür ve duyar: kıvılcım, demir sesi, kısa donma.
 
 const CLASHES: Array[AudioStream] = [
 	preload("res://assets/trial/parry_1.wav"),

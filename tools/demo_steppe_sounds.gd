@@ -47,7 +47,7 @@ func _fight(title: String) -> void:
 		enemy.free()
 	_player.place_at(Vector2(START, FLOOR))
 	_player.facing = 1.0
-	var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+	var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 	kormos.max_hp = 999
 	kormos.position = Vector2(START + 78.0, FLOOR)
 	_world.fight._admit(kormos)
@@ -128,8 +128,7 @@ func _run() -> void:
 ## Boştakine ilk vuruş, kalkan baltasına ikincisi, sonra parry
 func _axe() -> void:
 	_clear("Kalkmış baltaya vuruş: durmadı", Vector2(START, FLOOR))
-	_world.toggle(TrialTweaks.Tweak.TOUGH)
-	var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+	var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 	kormos.position = Vector2(START + GAP, FLOOR)
 	_world.fight._admit(kormos)
 	kormos.hp = 99
@@ -150,7 +149,6 @@ func _axe() -> void:
 		kormos._enter(Kormos.State.IDLE)
 		kormos._cooldown = 9.0
 		await _stand_by(kormos)
-	_world.toggle(TrialTweaks.Tweak.TOUGH)
 
 
 func _leap() -> void:

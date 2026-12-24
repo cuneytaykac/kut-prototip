@@ -13,6 +13,7 @@ const CORRUPTION_COLORS: Array[Color] = [Color(0.55, 0.45, 0.65), Color(0.55, 0.
 const EMPTY_SLOT := Color(0.2, 0.18, 0.22)
 
 @export var shows_corruption: bool = true    ## Kara İz çubuğu; bozkır denemesinde yok (gösterge 18 Aralık'ta kalktı)
+@export var shows_essence: bool = true       ## Kut Özü; eski bölümün parası, Kül Bozkırı'nda yok
 
 var hp: int = 5
 var max_hp: int = 5
@@ -70,7 +71,7 @@ func _draw() -> void:
 	draw_rect(Rect2(9 - grow, 21 - grow, 5 + grow * 2, 5 + grow * 2), SPARK_COLOR)
 	draw_string(ThemeDB.fallback_font, Vector2(18, 28), str(sparks), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, SPARK_COLOR)
 	# Kut Özü (kalıcı) — sadece sahipsen, sağ üstte
-	if kut_essence > 0:
+	if shows_essence and kut_essence > 0:
 		draw_rect(Rect2(452, 9, 5, 5), ESSENCE_COLOR)
 		draw_string(ThemeDB.fallback_font, Vector2(461, 16), str(kut_essence), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, ESSENCE_COLOR)
 	if shows_corruption:

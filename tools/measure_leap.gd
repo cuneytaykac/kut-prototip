@@ -72,7 +72,7 @@ func _power() -> void:
 			enemy.queue_free()
 		var stone := (world._room.get_children().filter(func(node: Node) -> bool: return node is LeapStone)[-1] as LeapStone).position.x
 		var stand := stone + 72.0
-		var target := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+		var target := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 		target.position = Vector2(stand, 240.0)
 		target.max_hp = 999
 		world._room.add_child(target)

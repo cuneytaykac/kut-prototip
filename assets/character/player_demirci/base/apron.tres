@@ -30,13 +30,15 @@
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/apron/wall_kick.png" id="t_wall_kick"]
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/apron/run_v2.png" id="t_run_v2"]
 [ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/apron/run_v3.png" id="t_run_v3"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/apron/leap_tree.png" id="t_leap_tree"]
+[ext_resource type="Texture2D" path="res://assets/character/player_demirci/base/apron/leap_bow.png" id="t_leap_bow"]
 
 [sub_resource type="Resource" id="s_idle"]
 script = ExtResource("2_sheet")
 clip_name = &"idle"
 texture = ExtResource("t_idle")
 columns = 6
-cell = Rect2i(-29, -232, 62, 181)
+cell = Rect2i(-31, -240, 64, 189)
 
 [sub_resource type="Resource" id="s_run"]
 script = ExtResource("2_sheet")
@@ -50,35 +52,35 @@ script = ExtResource("2_sheet")
 clip_name = &"run_start"
 texture = ExtResource("t_run_start")
 columns = 2
-cell = Rect2i(-20, -211, 67, 165)
+cell = Rect2i(-20, -225, 67, 179)
 
 [sub_resource type="Resource" id="s_run_stop"]
 script = ExtResource("2_sheet")
 clip_name = &"run_stop"
 texture = ExtResource("t_run_start")
 columns = 2
-cell = Rect2i(-20, -211, 67, 165)
+cell = Rect2i(-20, -225, 67, 179)
 
 [sub_resource type="Resource" id="s_jump_rise"]
 script = ExtResource("2_sheet")
 clip_name = &"jump_rise"
 texture = ExtResource("t_jump_rise")
 columns = 6
-cell = Rect2i(-44, -248, 125, 186)
+cell = Rect2i(-44, -240, 125, 178)
 
 [sub_resource type="Resource" id="s_jump_fall"]
 script = ExtResource("2_sheet")
 clip_name = &"jump_fall"
 texture = ExtResource("t_jump_fall")
 columns = 6
-cell = Rect2i(-56, -269, 138, 188)
+cell = Rect2i(-56, -263, 138, 182)
 
 [sub_resource type="Resource" id="s_jump_land"]
 script = ExtResource("2_sheet")
 clip_name = &"jump_land"
 texture = ExtResource("t_jump_land")
 columns = 5
-cell = Rect2i(-44, -237, 111, 183)
+cell = Rect2i(-44, -230, 111, 176)
 
 [sub_resource type="Resource" id="s_dash"]
 script = ExtResource("2_sheet")
@@ -92,7 +94,7 @@ script = ExtResource("2_sheet")
 clip_name = &"attack_1"
 texture = ExtResource("t_attack_1")
 columns = 4
-cell = Rect2i(-58, -215, 122, 165)
+cell = Rect2i(-58, -221, 122, 171)
 
 [sub_resource type="Resource" id="s_attack_1_rec"]
 script = ExtResource("2_sheet")
@@ -127,7 +129,7 @@ script = ExtResource("2_sheet")
 clip_name = &"attack_3_rec"
 texture = ExtResource("t_attack_3_rec")
 columns = 4
-cell = Rect2i(-55, -220, 175, 186)
+cell = Rect2i(-55, -216, 175, 182)
 
 [sub_resource type="Resource" id="s_heavy_windup"]
 script = ExtResource("2_sheet")
@@ -148,7 +150,7 @@ script = ExtResource("2_sheet")
 clip_name = &"heavy_rec"
 texture = ExtResource("t_heavy_rec")
 columns = 4
-cell = Rect2i(-47, -213, 111, 177)
+cell = Rect2i(-47, -219, 111, 183)
 
 [sub_resource type="Resource" id="s_air_attack"]
 script = ExtResource("2_sheet")
@@ -176,7 +178,7 @@ script = ExtResource("2_sheet")
 clip_name = &"plunge_rec"
 texture = ExtResource("t_plunge_rec")
 columns = 4
-cell = Rect2i(-74, -220, 194, 186)
+cell = Rect2i(-74, -221, 194, 187)
 
 [sub_resource type="Resource" id="s_hurt"]
 script = ExtResource("2_sheet")
@@ -190,7 +192,7 @@ script = ExtResource("2_sheet")
 clip_name = &"death"
 texture = ExtResource("t_death")
 columns = 6
-cell = Rect2i(-109, -231, 298, 235)
+cell = Rect2i(-109, -235, 298, 239)
 
 [sub_resource type="Resource" id="s_ledge_climb"]
 script = ExtResource("2_sheet")
@@ -234,7 +236,21 @@ texture = ExtResource("t_run_v3")
 columns = 6
 cell = Rect2i(-33, -235, 113, 173)
 
+[sub_resource type="Resource" id="s_leap_tree"]
+script = ExtResource("2_sheet")
+clip_name = &"leap_tree"
+texture = ExtResource("t_leap_tree")
+columns = 6
+cell = Rect2i(-28, -244, 135, 256)
+
+[sub_resource type="Resource" id="s_leap_bow"]
+script = ExtResource("2_sheet")
+clip_name = &"leap_bow"
+texture = ExtResource("t_leap_bow")
+columns = 6
+cell = Rect2i(-37, -239, 190, 266)
+
 [resource]
 script = ExtResource("1_skin")
 layer = &"apron"
-sheets = Array[ExtResource("2_sheet")]([SubResource("s_idle"), SubResource("s_run"), SubResource("s_run_start"), SubResource("s_run_stop"), SubResource("s_jump_rise"), SubResource("s_jump_fall"), SubResource("s_jump_land"), SubResource("s_dash"), SubResource("s_attack_1"), SubResource("s_attack_1_rec"), SubResource("s_attack_2"), SubResource("s_attack_2_rec"), SubResource("s_attack_3"), SubResource("s_attack_3_rec"), SubResource("s_heavy_windup"), SubResource("s_heavy"), SubResource("s_heavy_rec"), SubResource("s_air_attack"), SubResource("s_plunge"), SubResource("s_plunge_land"), SubResource("s_plunge_rec"), SubResource("s_hurt"), SubResource("s_death"), SubResource("s_ledge_climb"), SubResource("s_wall_catch"), SubResource("s_wall_hold"), SubResource("s_wall_kick"), SubResource("s_run_v2"), SubResource("s_run_v3")])
+sheets = Array[ExtResource("2_sheet")]([SubResource("s_idle"), SubResource("s_run"), SubResource("s_run_start"), SubResource("s_run_stop"), SubResource("s_jump_rise"), SubResource("s_jump_fall"), SubResource("s_jump_land"), SubResource("s_dash"), SubResource("s_attack_1"), SubResource("s_attack_1_rec"), SubResource("s_attack_2"), SubResource("s_attack_2_rec"), SubResource("s_attack_3"), SubResource("s_attack_3_rec"), SubResource("s_heavy_windup"), SubResource("s_heavy"), SubResource("s_heavy_rec"), SubResource("s_air_attack"), SubResource("s_plunge"), SubResource("s_plunge_land"), SubResource("s_plunge_rec"), SubResource("s_hurt"), SubResource("s_death"), SubResource("s_ledge_climb"), SubResource("s_wall_catch"), SubResource("s_wall_hold"), SubResource("s_wall_kick"), SubResource("s_run_v2"), SubResource("s_run_v3"), SubResource("s_leap_tree"), SubResource("s_leap_bow")])

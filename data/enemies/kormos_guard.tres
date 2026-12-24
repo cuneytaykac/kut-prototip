@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="GuardRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/guard_rules.gd" id="rules"]
+[ext_resource type="Script" path="res://scripts/data/parry_settings.gd" id="sparks"]
+[ext_resource type="Resource" path="res://data/player_parry_hard.tres" id="open"]
+[ext_resource type="Shader" path="res://assets/effects/guard_iron.gdshader" id="iron"]
+[ext_resource type="Shader" path="res://assets/effects/guard_plate.gdshader" id="plate"]
+[ext_resource type="PackedScene" path="res://scenes/kormos_guard_pose.tscn" id="pose"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_kormos_direnc_1.wav" id="direnc_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_kormos_direnc_2.wav" id="direnc_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_kormos_direnc_3.wav" id="direnc_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/domuz_yuz_catlama_1.wav" id="catlama_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/domuz_yuz_catlama_2.wav" id="catlama_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/domuz_yuz_catlama_3.wav" id="catlama_3"]
+
+[sub_resource type="Resource" id="spark"]
+script = ExtResource("sparks")
+grain_count = 9
+streak_count = 3
+spark_speed = Vector2(35, 130)
+spark_lifetime = Vector2(0.1, 0.22)
+flash_radius = 3.5
+
+[resource]
+script = ExtResource("rules")
+is_on = false
+hp_share = 1.43
+irons = 1
+form_time = 0.1
+stance_time = 1.2
+near = 110.0
+level = 24.0
+quiet_time = 0.4
+wait = 0.12
+answer_time = 0.5
+held_answer_time = 0.65
+recoil_frames = 3
+hitstop = 0.04
+spark = SubResource("spark")
+open_time = 1.9
+open_feel = ExtResource("open")
+size = 1.1
+pose = ExtResource("pose")
+plate_shader = ExtResource("plate")
+plate_heat = 0.65
+plate_spot = Vector2(44, -233)
+iron_shader = ExtResource("iron")
+iron_spot = Vector2(64, -246)
+iron_radius = 44.0
+iron_color = Color(1, 0.5, 0.1, 1)
+iron_dark = 0.42
+cool_time = 0.5
+shard_radius = 4.0
+bounce_sounds = Array[AudioStream]([ExtResource("direnc_1"), ExtResource("direnc_2"), ExtResource("direnc_3")])
+bounce_pitch = 0.82
+bounce_db = 0.0
+break_sounds = Array[AudioStream]([ExtResource("catlama_1"), ExtResource("catlama_2"), ExtResource("catlama_3")])
+break_db = 0.0

@@ -12,6 +12,7 @@ var finisher: bool = false      ## Kombonun son vuruşu sayılır (Örs Totem'i)
 var keeps_attack: bool = false  ## Yalnız can eksiltir: hamleyi kesmez, itmez (sıçrama taşından, uyarısı yanan düşmana)
 var attacker: Enemy             ## Vuruşu parry ile karşılanabilen düşman; boşsa karşılanamaz
 var parry_only: bool = false    ## Vuruşun ilk karesi: yalnız karşılanabilir, hasarı sonraki karede gelir
+var turned: GuardRules          ## Doluysa vurulan geri çevirdi (savunan Körmös, deneme): hasar yok, vuran geri teper
 
 
 static func create(p_damage: int, p_direction: float, p_knockback: float, p_source_x: float, p_corruption: int = 0) -> HitData:

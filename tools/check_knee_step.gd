@@ -283,5 +283,5 @@ func _check_real_pits() -> void:
 func _check_main_has_none() -> void:
 	var plain := load("res://data/enemies/kormos.tres") as KormosStats
 	var figure := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
-	_check("ana oyunda basamak yok", plain.step_height == 0.0 and (figure.get_node(^"Visual") as KormosVisual).step_poses == null)
+	_check("eski bolumde basamak yok: yuksekligi 0, durusu var ama kullanilmaz", plain.step_height == 0.0 and figure.stats == plain and (figure.get_node(^"Visual") as KormosVisual).step_poses != null)
 	figure.free()

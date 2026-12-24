@@ -1,13 +1,36 @@
 extends "res://tools/demo_kormos.gd"
 ## Tam 10 saniyelik oynanış (600 kare): koşu, asılıp çıkma, iki Körmös. Çalıştırma koşulu demo_gameplay.gd ile aynı.
 ## StepLow yalnız burada çıkarılır: alçak, Körmös altından geçemez.
-## Canlar ve hasarlar oyundaki gibidir; girdinin sırası SECOND_X ile birlikte ayarlıdır.
+## Canlar, hasarlar ve düşmanın sertliği oyundaki gibidir. Dövüşü kusursuz oynatıcı oynar: düşman vuruşa karşılık verdiği için tuşlar önceden dizilemez.
 
 const LENGTH := 600                              ## Kare
 const RUN_X := -52.0
 const FIRST_X := 222.0
 const SECOND_X := 340.0
-const JUMP_AT := 0.28                            ## İkincinin hamlesinin bu anında zıplanır: balta inerken tepede olur
+const SEED := 1
+
+
+## Kusursuz oynatıcı bu odada
+class Robot:
+	extends FlawedPlayer
+	var room: Node
+	var hero: Player
+
+	func _hero() -> Player:
+		return hero
+
+	func _is_on() -> bool:
+		return true
+
+	func _living() -> Array[Enemy]:
+		var found: Array[Enemy] = []
+		for node: Node in room.get_children():
+			if node is Enemy and not (node as Enemy).dead:
+				found.append(node as Enemy)
+		return found
+
+	func _attackers() -> Array[Enemy]:
+		return _living().filter(func(enemy: Enemy) -> bool: return enemy.hit_in() < INF)
 
 
 func _process(delta: float) -> void:
@@ -44,46 +67,29 @@ func _play() -> void:
 	await _until(func() -> bool: return not player.is_on_floor())
 	await _until(player.is_on_floor)
 	_stage("yerde")
-	await _until(func() -> bool: return first.global_position.x - player.global_position.x < 40.0)
+	_stage("iki sert Kormos: karsilar, dash atar, aciga vurur")
 	_release(&"move_right")
-	await _until(func() -> bool: return first.state == Kormos.State.HOLD)
-	await _wait(0.05)
-	_stage("dash ile arkaya")
-	await _dash_toward(&"move_right")
-	await _hold(&"move_left", 0.06)
-	await _close_in(first)
-	_stage("tam kombo, ucuncunun tusunu birakmaz: agir vurusla bitirir")
-	for i in 2:
-		await _strike()
-	await _heavy()
-	_stage("ikincinin hamlesi")
-	await _until(func() -> bool: return second.state == Kormos.State.RAISE and second._swing_time() >= JUMP_AT)
-	_stage("ziplar")
-	_press(&"jump")
-	await _wait(0.1)
-	await _hold(&"move_right", 0.16)                 # çakış ona yetişsin
-	await _until(func() -> bool: return second.state == Kormos.State.STUCK)
-	_stage("yere cakis")
-	_press(&"move_down")
-	await _tap(&"attack")
-	_release(&"move_down")
-	_release(&"jump")
-	await _until(player.is_on_floor)
-	_stage("indi, can %d" % second.hp)
-	await _until(func() -> bool: return player.state == Player.State.MOVE)
-	await _close_in(second)
-	while second.state != Kormos.State.HOLD and second.hp > 2:
-		await _strike()
-	await _until(func() -> bool: return second.state == Kormos.State.HOLD)
-	await _wait(0.03)
-	_stage("yeniden arkaya")
-	await _dash_toward(&"move_right")
-	await _hold(&"move_left", 0.06)
-	await _close_in(second)
-	_stage("son agir vurus")
-	await _heavy()
+	var robot := Robot.new()
+	robot.room = room
+	robot.hero = player
+	robot.random.seed = SEED
+	robot.play_as("usta")
+	robot.dash_share = 0.4
+	add_child(robot)
+	await _until(func() -> bool: return robot._living().is_empty())
+	robot.queue_free()
 	_release_all()
-	_stage("bitti")
+	_stage("bitti: kosar, ziplar, dash")
+	while _elapsed < LENGTH:
+		for way: StringName in [&"move_left", &"move_right"]:
+			_press(way)
+			await _wait(0.4)
+			await _tap(&"jump")
+			await _wait(0.6)
+			await _tap(&"dash")
+			await _wait(0.5)
+			_release(way)
+			await _wait(0.2)
 
 
 ## Vuruş erişiminde ve yüzü dönükse yön tuşuna basmaz: aynı yöne iki kısa basış dash sayılır

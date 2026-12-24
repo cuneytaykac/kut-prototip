@@ -1,6 +1,6 @@
 extends "res://tools/check_steppe_fight.gd"
 ## Oyuncunun kendi davranışı (ana oyunun yalın oyuncusunda da): havada yön, tuş işareti, fren ve toz. Kül Bozkırı denemesinin
-## tuşu (sert düşman), yeni koşusu ile beş ağır anın sesi, dövüş seslerinin U anahtarı. Pencere açmaz.
+## sert düşmanı, yeni koşusu ile beş ağır anın sesi, dövüş seslerinin U anahtarı. Pencere açmaz.
 ## godot --headless --fixed-fps 60 --path . res://tools/check_feel.tscn
 
 const STONE_ROOM := 0
@@ -52,9 +52,9 @@ func _count(kind: StringName) -> int:
 	return heard.get(kind, []).size()
 
 
-func _turn(tweak: TrialTweaks.Tweak, on: bool) -> void:
-	if world.tweaks.is_on(tweak) != on:
-		world.toggle(tweak)
+## Yumuşak düşmana tek satırla dönülür (ToughRules.is_on); veri paylaşılır, dosyaya yazılmaz
+func _turn(on: bool) -> void:
+	world.tweaks.rules.tough.is_on = on
 
 
 func _let_go() -> void:
@@ -66,21 +66,18 @@ func _let_go() -> void:
 
 func _check_keys() -> void:
 	var label := world.get_node(^"HUDLayer/TrialSwitch") as TrialSwitch
-	var states := func() -> Array: return TrialTweaks.TITLES.keys().map(func(tweak: TrialTweaks.Tweak) -> bool: return world.tweaks.is_on(tweak))
-	_check("aciklik: tek deneme var, sert dusman, kapali", states.call() == [false], states.call())
-	_check("  adlari ve durumlari sol altta, numarasi 8; ustunde yalniz tempo", label.text == "Tempo: Hızlı  [F8 / T]\n[8]  Sert düşman: kapalı", label.text)
+	var rules := world.tweaks.rules
+	var first := _living().filter(func(enemy: Enemy) -> bool: return enemy is Kormos)
+	_check("aciklik: sert dusman acik, Kormos'un kendi verisi", rules.tough.is_on and rules.tough.resource_path == "res://data/enemies/kormos_tough.tres" and not first.is_empty() and first.all(func(kormos: Kormos) -> bool: return kormos.tough == rules.tough), first.size())
+	_check("  ekranda yalniz karar bekleyen yazar: tempo (adim sesinin karari verildi, yazisi yok)", label.text == "Tempo: Hızlı  [F8 / T]", label.text)
 	var font := label.get_theme_font(&"font")
 	_check("    hicbir satir ekrandan tasmaz", Array(label.text.split("\n")).all(func(line: String) -> bool: return label.global_position.x + font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x <= world.get_viewport().get_visible_rect().size.x) and label.global_position.y + label.get_minimum_size().y <= world.get_viewport().get_visible_rect().size.y, [label.global_position, label.get_minimum_size()])
 	var room := world._room
-	for number: Key in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_9]:
+	for number: Key in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]:
 		_press_number(label, number)
-	_check("  1-7 ve 9 bosta: karari verilenin tusu ve yazisi yok", states.call() == [false] and [1, 2, 3, 4, 5, 6, 7, 9].all(func(number: int) -> bool: return not label.text.contains("[%d]" % number)), [states.call(), label.text])
+	_check("  1-9 bosta: karari verilenin tusu ve yazisi yok, oda surer", rules.tough.is_on and label.text == "Tempo: Hızlı  [F8 / T]" and world._room == room, label.text)
 	_check("  kalici olanlar oyuncunun kendisinde: isaret, toz, fren", _signs() != null and _dust() != null and (player.get_node(^"Animator") as PlayerAnimator).brake.resource_path == "res://data/player_run_brake.tres")
 	_check("  kosu oyuncunun kendisinde", player.visual.run_clip() == &"run_v3" and player.visual.plant.resource_path == "res://data/player_run_plant.tres", player.visual.run_clip())
-	_press_number(label, KEY_8)
-	_check("  8 cevirir, oda surer", states.call() == [true] and world._room == room and label.text.contains("Sert düşman: açık"), states.call())
-	for tweak: TrialTweaks.Tweak in TrialTweaks.TITLES:
-		world.toggle(tweak)
 	var hud := world.get_node(^"HUDLayer/HUD") as Hud
 	_check("  ustteki siyah cubuk denemede yok, ana oyunda durur", not hud.shows_corruption and Hud.new().shows_corruption)
 	for kind: StringName in HEAVY:
@@ -89,10 +86,15 @@ func _check_keys() -> void:
 
 
 func _press_number(label: TrialSwitch, number: Key) -> void:
+	label._unhandled_key_input(_key_press(number))
+
+
+func _key_press(code: Key) -> InputEventKey:
 	var key := InputEventKey.new()
-	key.physical_keycode = number
+	key.physical_keycode = code
+	key.keycode = code
 	key.pressed = true
-	label._unhandled_key_input(key)
+	return key
 
 
 # ---------------- Havada yön ----------------
@@ -189,7 +191,7 @@ func _check_signs() -> void:
 	player.place_at(stone + Vector2(-6.0, 0.0))
 	await _frames(4)
 	_check("  firlatacagi yerde Shift, parlak", _texts() == [["Shift", true]], _texts())
-	var visitor := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+	var visitor := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 	visitor.position = stone + Vector2(60.0, 0.0)
 	world.fight._admit(visitor, false)
 	visitor.set_physics_process(false)
@@ -335,7 +337,7 @@ func _duel(gap: float, hp: int = 99, is_tuned: bool = false) -> Kormos:
 	player._iframe_timer = 0.0
 	player.place_at(Vector2(400.0, FLOOR))
 	player.facing = 1.0
-	var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+	var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 	kormos.max_hp = hp
 	if is_tuned:
 		kormos.stats = world.fight._tempo.tuned(kormos.stats)
@@ -581,6 +583,99 @@ func _check_run_jump() -> void:
 		_let_go()
 		await _until(func() -> bool: return player.is_on_floor() and player.visual.clip.clip_name == &"idle", 90)
 	_check("  kosudan ziplayis 3. kareden, durustan ziplayis bastan", frames == [3, 0], frames)
+	await _check_run_exits()
+
+
+## Koşudan düşerken ve ağır vuruşun hazırlığına girerken tek kare kolu kapalı koşu; yalnız görüntü, zaman ve yer değişmez
+func _check_run_exits() -> void:
+	var visual := player.visual
+	var brake := (player.get_node(^"Animator") as PlayerAnimator).brake
+	var count := visual._clips[visual.run_clip()].frame_count()
+	var tables := brake.fall_close.size() == count and brake.heavy_close.size() == count
+	_check("  kosudan cikis: ara kare tablosu kosunun her karesine", tables and Array(brake.fall_close + brake.heavy_close).all(func(frame: int) -> bool: return frame >= -1 and frame < count), [brake.fall_close.size(), brake.heavy_close.size(), count])
+	if not tables:
+		return
+	var steps: Array[int] = []
+	var note := func(foot: int) -> void: steps.append(foot)
+	_dust().stepped.connect(note)
+	var wrong: Array[Array] = []
+	var bridged := 0
+	for phase in range(0, count, 3):
+		await _run_until(phase)
+		var from := visual.frame
+		steps.clear()
+		player.global_position.y -= 60.0
+		var seen: Array[Array] = []
+		for i in 4:
+			await _shown_frame()
+			seen.append([visual.clip.clip_name, visual.frame])
+		var close := brake.fall_close[from]
+		bridged += int(close >= 0)
+		var wanted: Array[Array] = [[&"jump_fall", 0]]
+		if close >= 0:
+			wanted.push_front([visual.run_clip(), close])
+		if seen.slice(0, wanted.size()) != wanted or not steps.is_empty():
+			wrong.append([from, seen, steps.size()])
+	_check("    duserken en cok bir kare, adim tozu ve sesi cikarmaz", wrong.is_empty() and bridged >= 5, [bridged, wrong])
+	var ways: Array[Array] = []
+	for time: float in [brake.close_time, 0.0]:
+		var kept := brake.close_time
+		brake.close_time = time
+		await _run_until(10)
+		ways.append(await _heavy_on_the_run(steps))
+		brake.close_time = kept
+	_check("    agir vurusun hazirligina tek kare araya girer", ways[0][0] == [brake.heavy_close[ways[0][1]]] and ways[1][0].is_empty(), [ways[0][0], ways[1][0]])
+	_check("      vurus ayni anda, ayni yerde baslar; fazladan adim yok", ways[0].slice(2) == ways[1].slice(2) and ways[0][2] < 120, [ways[0].slice(2), ways[1].slice(2)])
+	await _run_until(12)
+	Input.action_press(&"dash")
+	await _until(func() -> bool: return player.state == Player.State.DASH, 6)
+	await _shown_frame()
+	_check("    dash'e dogrudan girilir", visual.clip.clip_name == &"dash", visual.clip.clip_name)
+	_dust().stepped.disconnect(note)
+	_let_go()
+	await _frames(40)
+
+
+## Düz yerde sağa koşar, koşu bu kareye gelince döner
+func _run_until(phase: int) -> void:
+	_let_go()
+	player.place_at(Vector2(80.0, FLOOR))
+	await _frames(45)
+	Input.action_press(&"move_right")
+	await _frames(25)
+	for i in 100:
+		await _shown_frame()
+		if player.visual.clip.clip_name == player.visual.run_clip() and player.visual.frame in [phase, phase + 1]:
+			return
+
+
+## Yürürken basılı tutar: [araya giren koşu kareleri, koşunun önceki karesi, vuruşa kadar kare, gittiği yol, adım]
+func _heavy_on_the_run(steps: Array[int]) -> Array:
+	var visual := player.visual
+	Input.action_press(&"attack")
+	var from := player.global_position.x
+	var shown: Array[Array] = []
+	var ticks := 0
+	steps.clear()
+	while not (player.combat.is_attacking() and player.combat.move == PlayerCombat.Move.HEAVY) and ticks < 120:
+		await _shown_frame()
+		ticks += 1
+		shown.append([visual.clip.clip_name, visual.frame])
+	var at := shown.find_custom(func(one: Array) -> bool: return one[0] == &"heavy_windup")
+	var between: Array[int] = []
+	if at < 1:
+		return [between, 0, ticks, snappedf(player.global_position.x - from, 0.01), steps.size()]
+	var before := at - 1
+	while before > 0 and absi(shown[before][1] - shown[before - 1][1]) > 3 and shown[before - 1][0] == visual.run_clip():
+		between.push_front(shown[before][1])
+		before -= 1
+	return [between, shown[before][1], ticks, snappedf(player.global_position.x - from, 0.01), steps.size()]
+
+
+## Ekrana çıkan kare: görüntü de işledikten sonra
+func _shown_frame() -> void:
+	await get_tree().process_frame
+	await get_tree().physics_frame
 
 
 func _check_edge_dust() -> void:
@@ -612,8 +707,9 @@ func _calm_duel(gap: float, hp: int = 99) -> Kormos:
 	return kormos
 
 
-## Sert düşman kapalıyken vuruşlar bugünkü gibi: karşılık yok, sert vuruş kalkan baltayı işaretsiz düşürür
+## Sert düşman veride kapatılınca eski yumuşak hâli: karşılık yok, sert vuruş kalkan baltayı işaretsiz düşürür
 func _check_soft() -> void:
+	_turn(false)
 	var kormos := await _calm_duel(60.0)
 	var drops: Array[int] = [0]
 	kormos.axe_dropped.connect(func() -> void: drops[0] += 1)
@@ -629,6 +725,7 @@ func _check_soft() -> void:
 	_check("  sert vurus dusurur, isaretsiz", kormos.state == Kormos.State.STAGGER and drops[0] == 0 and not world.tweaks.axe_drop._sparks.is_playing(), drops[0])
 	kormos._enter(Kormos.State.STUCK)
 	_check("  balta yerde bugunku kadar kalir", is_equal_approx(kormos.open_left(), kormos._data.axe_stuck_time + kormos._data.axe_pull_time), kormos.open_left())
+	_turn(true)
 
 
 ## Balta, isabet karesi göründüğü anda vurur; kareler atlanmaz
@@ -714,7 +811,7 @@ func _pack(gaps: Array[float]) -> Array[Kormos]:
 	var first := await _calm_duel(gaps[0])
 	var all: Array[Kormos] = [first]
 	for gap: float in gaps.slice(1):
-		var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+		var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 		kormos.max_hp = 99
 		kormos.stats = world.fight._tempo.tuned(kormos.stats)
 		kormos.position = Vector2(400.0 + gap, FLOOR)
@@ -738,7 +835,7 @@ func _check_friend() -> void:
 	var friends := world.tweaks.friends
 	var rules := world.tweaks.rules
 	for on: bool in [false, true]:
-		_turn(TrialTweaks.Tweak.TOUGH, on)
+		_turn(on)
 		var pack := await _pack([28.0, -90.0, -150.0])
 		_struck(pack[0], true)
 		_check("arkadasi %s: yanik kimseyi cagirmaz" % ("acik" if on else "kapali"), friends.runner == null)
@@ -803,12 +900,11 @@ func _check_friend() -> void:
 	_struck(archer)
 	_check("  Okcu vurulunca da", friends.runner == pair[0])
 	await _check_crowd()
-	_turn(TrialTweaks.Tweak.TOUGH, false)
 
 
 ## 20 sn, üç Körmös durmadan vurulur: aynı anda saldıran ve isabetlerin arası sıranın sınırını aşmaz
 func _check_crowd() -> void:
-	_turn(TrialTweaks.Tweak.TOUGH, true)
+	_turn(true)
 	var pack := await _pack([28.0, -60.0, 110.0])
 	var most := 0
 	var strikes: Array[int] = []
@@ -838,9 +934,9 @@ const THIRD_PUSH := 220.0
 func _check_tough() -> void:
 	var tough := world.tweaks.rules.tough
 	var tempo := world.fight.tempo()
-	_turn(TrialTweaks.Tweak.TOUGH, true)
+	_turn(true)
 	await _frames(2)
-	_check("sert dusman: acinca arkadasi da atilir, ayni anda %d saldirgan" % tough.attackers, world.tweaks.friends.is_on and world.fight.queue.max_attackers == maxi(tough.attackers, tempo.max_attackers) and world.fight.queue.hit_gap == tempo.hit_gap, world.fight.queue.max_attackers)
+	_check("sert dusman: ayni anda %d saldirgan" % tough.attackers, world.fight.queue.max_attackers == maxi(tough.attackers, tempo.max_attackers) and world.fight.queue.hit_gap == tempo.hit_gap, world.fight.queue.max_attackers)
 	player.health.set_hp(tough.last_life)
 	await _frames(2)
 	_check("  son canda sira yavaslar: tek saldirgan, %.1f sn ara" % tough.last_gap, world.fight.queue.max_attackers == tough.last_attackers and world.fight.queue.hit_gap == tough.last_gap)
@@ -854,9 +950,14 @@ func _check_tough() -> void:
 	await _check_answer_picture()
 	await _check_answer_escape()
 	await _check_tough_sign()
-	_turn(TrialTweaks.Tweak.TOUGH, false)
+	_turn(false)
 	await _frames(2)
-	_check("  kapaninca sira ve arkadas eski halinde", not world.tweaks.friends.is_on and world.fight.queue.max_attackers == tempo.max_attackers and world.fight.queue.hit_gap == tempo.hit_gap and _living().all(func(enemy: Enemy) -> bool: return not enemy is Kormos or (enemy as Kormos).tough == null))
+	_check("  veride kapaninca sira eski halinde", world.fight.queue.max_attackers == tempo.max_attackers and world.fight.queue.hit_gap == tempo.hit_gap and _living().all(func(enemy: Enemy) -> bool: return not enemy is Kormos or (enemy as Kormos).tough == null))
+	for enemy: Enemy in _living():
+		world.tweaks.friends._call_for(HitData.create(1, 1.0, 30.0, 0.0), enemy)
+	_check("  vurulanin arkadasi da atilmaz", world.tweaks.friends.runner == null and world.fight.queue.first == null and not _living().is_empty())
+	_turn(true)
+	await _frames(2)
 
 
 ## Kalkmış balta: kombo durdurmaz, ağır vuruş durdurur
@@ -1131,7 +1232,7 @@ func _check_other_sounds() -> void:
 	_check("gokten inen baltasini saplar: balta sesi calmaz", _count(&"balta_yer") == 0, heard)
 	var group: Array[Kormos] = [kormos]
 	for i in 3:
-		var more := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+		var more := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 		more.position = Vector2(440.0 + i * 40.0, FLOOR)
 		world.fight._admit(more)
 		group.append(more)
@@ -1194,19 +1295,19 @@ func _check_sides() -> void:
 # ---------------- Dövüş sesleri ----------------
 
 var sword: SwordSounds
-var rung: Array[StringName] = []                     ## Çırağın çalan sesleri, sırayla (savurma ve adım sayılmaz)
+var rung: Array[StringName] = []                     ## Çırağın çalan sesleri, sırayla (savurma sayılmaz; adım StepSounds'ta)
 
 
 func _listen() -> void:
 	for kind: StringName in sword.sounds:
 		var sound := sword.sounds[kind]
-		if kind not in [SwordSounds.SWING, SwordSounds.STEP]:
+		if kind != SwordSounds.SWING:
 			sound.played.connect(func(_variant: int, _pitch: float, _db: float) -> void: rung.append(kind))
 
 
 ## Duran, karşılık vermeyen Körmös
 func _dummy(gap: float, hp: int) -> Kormos:
-	var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+	var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 	kormos.max_hp = hp
 	kormos.position = player.global_position + Vector2(gap, 0.0)
 	world._room.add_child(kormos)
@@ -1329,7 +1430,7 @@ func _check_struck_kinds() -> void:
 ## Sert düşman: kalkmış baltayı durdurmayan vuruşun sesi başka, kemik çalmaz. Boştakine ilk vuruş ve kapalıyken olağan
 func _check_held_sound() -> void:
 	for on: bool in [true, false]:
-		_turn(TrialTweaks.Tweak.TOUGH, on)
+		_turn(on)
 		await _frames(2)
 		for state: Kormos.State in [Kormos.State.IDLE, Kormos.State.RAISE, Kormos.State.HOLD]:
 			var kormos := await _calm_duel(28.0)
@@ -1345,7 +1446,7 @@ func _check_held_sound() -> void:
 				wanted = [&"darbe_kormos_direnc"]
 			_check("  sert dusman %s, vurulan %s: %s" % ["acik" if on else "kapali", Kormos.State.keys()[state], wanted[0]], rung == wanted, rung)
 			await _until(func() -> bool: return player.state == Player.State.MOVE and Engine.time_scale == 1.0, 90)
-	_turn(TrialTweaks.Tweak.TOUGH, true)
+	_turn(true)
 	await _frames(2)
 	for lives: Array in [[99, 99], [99, 1]]:
 		var front := await _calm_duel(26.0)
@@ -1362,8 +1463,6 @@ func _check_held_sound() -> void:
 		if is_instance_valid(other):
 			other.free()
 	player._iframe_timer = 0.0
-	_turn(TrialTweaks.Tweak.TOUGH, false)
-	await _frames(2)
 
 
 ## Kopuşta bir kez; dash'in sesi onun yanında çalmaz
@@ -1381,38 +1480,142 @@ func _check_leap_sound() -> void:
 	await _until(func() -> bool: return player.state == Player.State.MOVE, 120)
 
 
-## Adım tozuyla aynı karede, iki ayak sırayla: 1. ve 3. çeşit bir ayağın. Havada, dururken, dash'te susar
+## Adım tozuyla aynı karede; iki ayak aynı havuzdan, son üç adımın sesi dönmez, uzayan koşuda kısılır, tahtada tahta sesi.
+## Havada, dururken, dash'te susar. Karar verildi (24 Aralık): oyunda her yerde yalnız D çalar, U tuşu ve yazısı yok.
+## Bugünkü, A, B ve C oyunda yok, dosyaları diskte durur; bugünkünün eski ayak kuralı kodda durduğu sürece burada denenir
 func _check_step_sound() -> void:
 	_let_go()
 	await _flat_room()
 	player.place_at(Vector2(120.0, FLOOR))
 	await _frames(40)
+	var tread := player.get_node(^"StepSounds") as StepSounds
+	var rules := tread.rules
 	var steps: Array[int] = []
+	var levels: Array[float] = []
+	var woods: Array[bool] = []
 	var feet: Array[int] = []
-	var note := func(variant: int, _pitch: float, _db: float) -> void: steps.append(variant)
-	var count := func(foot: int) -> void: feet.append(foot)
-	sword.sounds[SwordSounds.STEP].played.connect(note)
+	var heard_at: Array[int] = []
+	var trod_at: Array[int] = []
+	var note := func(variant: int, _pitch: float, db: float, is_wood: bool) -> void:
+		steps.append(variant)
+		levels.append(db)
+		woods.append(is_wood)
+		heard_at.append(Engine.get_process_frames())
+	var count := func(foot: int) -> void:
+		feet.append(foot)
+		trod_at.append(Engine.get_process_frames())
+	var forget := func() -> void:
+		for list: Array in [steps, levels, woods, feet, heard_at, trod_at]:
+			list.clear()
+	tread.earth.played.connect(note.bind(false))
+	tread.wood.played.connect(note.bind(true))
 	_dust().stepped.connect(count)
+	_check("  oyunda tek takim: D, onunla acilir", rules.sets.map(func(one: StepSet) -> Array: return [one.title, one.earth.size(), one.wood.size(), one.by_foot]) == [["D", 8, 4, false]] and tread.title() == "D" and rules.choice == 0 and tread.current == 0, [tread.title(), rules.choice, rules.sets.size()])
+	var folder_of := func(stream: AudioStream) -> String: return stream.resource_path.get_base_dir()
+	_check("    D'nin on iki sesi de kendi klasorunden (adim_d), calan da o", (rules.sets[0].earth + rules.sets[0].wood).all(func(stream: AudioStream) -> bool: return folder_of.call(stream) == "res://assets/audio/steps/adim_d") and tread.earth.variants == rules.sets[0].earth and tread.wood.variants == rules.sets[0].wood, tread.earth.variants.map(folder_of))
+	var shelved: Array[StepSet] = []
+	for path: String in ["res://data/steps/step_today.tres", "res://data/steps/step_a.tres", "res://data/steps/step_b.tres", "res://data/steps/step_c.tres"]:
+		shelved.append(load(path) as StepSet)
+	_check("    bugunku, A, B ve C oyunda yok, dosyalari diskte durur", shelved.all(func(one: StepSet) -> bool: return one != null and one not in rules.sets and not one.earth.is_empty()) and shelved.map(func(one: StepSet) -> String: return one.title) == ["bugünkü", "A", "B", "C"], shelved.size())
+	var menu_game := (load("res://scenes/kul_bozkiri.tscn") as PackedScene).instantiate() as SteppeTrial
+	var menu_player := menu_game.player_scene.instantiate()
+	var menu_tread := menu_player.get_node_or_null(^"StepSounds") as StepSounds
+	var is_step_key := func(node: Node) -> bool: return node is StepSwitch
+	_check("    menuden acilan oyun ayni dosyaya bakar (yalniz D), adim tusu yok", menu_tread != null and menu_tread.rules == rules and rules.resource_path == "res://data/player_steps.tres"
+			and not menu_game.find_children("*", "", true, false).any(is_step_key), menu_tread)
+	menu_player.free()
+	menu_game.free()
 	Input.action_press(&"move_right")
 	await _frames(110)
-	var alternates := range(1, steps.size()).all(func(i: int) -> bool: return steps[i] % 2 != steps[i - 1] % 2)
-	_check("  kosarken adim sesi, iki ayak sirayla, tozla birlikte", steps.size() >= 5 and steps.size() <= 9 and alternates and steps.map(func(variant: int) -> int: return variant % 2) == Array(feet) and steps[0] % 2 == 0, [steps, feet])
+	var is_fresh := func(list: Array[int], memory: int) -> bool:
+		return range(list.size()).all(func(i: int) -> bool: return list[i] not in list.slice(maxi(i - memory, 0), i))
+	_check("  kosarken adim sesi tozla ayni karede, toprakta toprak sesi", steps.size() >= 5 and steps.size() <= 9 and heard_at == trod_at and not woods.has(true), [steps, heard_at, trod_at])
+	_check("    art arda dort adimda ayni ses yok", is_fresh.call(steps, 3), steps)
+	_check("    ilk uc adim tam duzeyde, sonrakiler 3 dB kisik", range(levels.size()).all(func(i: int) -> bool: return absf(levels[i] - (rules.step_db + (rules.settle_db if i >= 3 else 0.0))) <= rules.volume_spread + 0.001) and is_equal_approx(rules.settle_db, -3.0), levels)
 	Input.action_press(&"jump")
 	await _until(func() -> bool: return not player.is_on_floor(), 10)
 	await _frames(2)
-	steps.clear()
+	forget.call()
 	await _frames(12)
 	_check("    havada yok", not player.is_on_floor() and steps.is_empty(), steps)
 	_let_go()
 	await _frames(60)
-	steps.clear()
+	forget.call()
 	await _tap(&"dash")
 	await _frames(12)
 	_check("    dururken ve dash'te yok", steps.is_empty(), steps)
 	await _ring_parry()
 	await _frames(20)
 	_check("    parry'nin geri tepmesinde yok", steps.is_empty() and player.global_position.x < 399.0, [steps, player.global_position.x])
-	sword.sounds[SwordSounds.STEP].played.disconnect(note)
+	await _frames(40)
+	forget.call()
+	Input.action_press(&"move_right")
+	await _frames(40)
+	_check("    yarim saniye durunca kosu bastan sayilir: ilk adim yine tam duzeyde", not levels.is_empty() and absf(levels[0] - rules.step_db) <= rules.volume_spread + 0.001, levels)
+	_let_go()
+	await _frames(40)
+	forget.call()
+	for i in 240:
+		tread._tread(i % 2)
+	var used: Dictionary[int, bool] = {}
+	for variant: int in steps:
+		used[variant] = true
+	_check("    uzun kosuda sekiz ses de calar, hic biri uc adim icinde donmez", used.size() == 8 and is_fresh.call(steps, 3) and steps.size() == 240, used.keys())
+	var label := world.get_node(^"HUDLayer/TrialSwitch") as TrialSwitch
+	var titles: Array[String] = []
+	var switched: Array[int] = []
+	var hear := func() -> void: switched.append(tread.current)
+	tread.chosen.connect(hear)
+	var written := label.text
+	for i in 4:
+		_press_number(label, KEY_U)
+		Input.parse_input_event(_key_press(KEY_U))
+		await _frames(2)
+		titles.append(tread.title())
+	tread.chosen.disconnect(hear)
+	_check("  U bosta: tus yok, takim degismez, D calar; ekranda adim sesi yazisi yok", titles == (["D", "D", "D", "D"] as Array[String]) and switched.is_empty() and tread.current == 0 and label.text == written
+			and not label.text.contains("Adım sesi") and not label.text.contains("[U]"), [titles, switched, label.text])
+	_check("    bozkir denemesinde adim tusu dugumu yok", not world.find_children("*", "", true, false).any(is_step_key))
+	var room := (load("res://scenes/test_room.tscn") as PackedScene).instantiate()
+	var room_tread := room.get_node_or_null(^"Player/StepSounds") as StepSounds
+	_check("    test odasinda da tus ve yazisi yok, ayni dosyaya bakar (yalniz D)", room.get_node_or_null(^"HUDLayer/StepSwitch") == null and not room.find_children("*", "", true, false).any(is_step_key)
+			and not room.find_children("*", "Label", true, false).any(func(one: Label) -> bool: return one.text.contains("Adım sesi")) and room_tread != null and room_tread.rules == rules, room_tread)
+	room.free()
+	rules.sets.append(shelved[0])                # yalnız bu denetimde: bugünkü takım oyunun listesinde yok
+	var today := rules.sets.size() - 1
+	tread.choose(today)
+	await _frames(30)
+	forget.call()
+	Input.action_press(&"move_right")
+	await _frames(110)
+	var alternates := range(1, steps.size()).all(func(i: int) -> bool: return steps[i] % 2 != steps[i - 1] % 2)
+	_check("  bugunku takim eski kuraliyla: iki ayak sirayla, 1. ve 3. ses bir ayagin, kisilmaz", steps.size() >= 5 and steps.size() <= 9 and alternates and steps.map(func(variant: int) -> int: return variant % 2) == Array(feet) and steps[0] % 2 == 0 and levels.all(func(db: float) -> bool: return absf(db) <= rules.volume_spread + 0.001), [steps, feet, levels])
+	_let_go()
+	tread.choose(rules.choice)
+	var plank: GroundSteps.Step = null
+	for index in world.loader.level_count():
+		if plank == null and world.loader.level_id(index) != FLAT:
+			world.load_room(index)
+			await _frames(4)
+			var found := _dust().crumbs.ground._steps.filter(func(step: GroundSteps.Step) -> bool: return step.is_plank)
+			if not found.is_empty():
+				plank = found[0]
+	if plank:
+		player.place_at(Vector2((plank.cell.x + plank.count * 0.5) * LdtkLevelLoader.GRID, plank.cell.y * LdtkLevelLoader.GRID))
+		await _frames(20)
+	forget.call()
+	for i in 12:
+		_dust().stepped.emit(i % 2)
+	_check("  tahta basamakta tahta sesi: dort ses, son ikisi donmez", plank != null and player.is_on_floor() and _dust().is_on_wood() and steps.size() == 12 and not woods.has(false) and is_fresh.call(steps, 2) and steps.max() == 3, [plank != null, steps, woods])
+	tread.choose(today)
+	forget.call()
+	_dust().stepped.emit(0)
+	_check("    tahta sesi olmayan takimda (bugunku) tahtada da topraginki", steps.size() == 1 and woods == ([false] as Array[bool]), [steps, woods])
+	rules.sets.remove_at(today)
+	tread.choose(rules.choice)
+	_check("    denetimden sonra liste yine yalniz D, calan D", rules.sets.size() == 1 and tread.title() == "D", [rules.sets.size(), tread.title()])
+	tread.earth.played.disconnect(note.bind(false))
+	tread.wood.played.disconnect(note.bind(true))
 	_dust().stepped.disconnect(count)
 
 

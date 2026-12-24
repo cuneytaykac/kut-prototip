@@ -10,6 +10,7 @@ signal loosed(arrow: Arrow)                  ## Okçu attı
 signal trod(enemy: Enemy)                    ## Körmös basamaktan indi ya da çıktı, yere bastı
 signal landed(enemy: Enemy)                  ## Gökten indi
 signal joined(enemy: Enemy)                  ## Sahaya girdi
+signal made(wave: FightWave, group: Array[Enemy])   ## Dalganın düşmanları hazır, daha ağaçta değil (GuardTrial)
 signal set_off(enemy: Enemy, time: float)    ## Gökten inmeye başladı; time: yere değmesine
 
 const SIGHT := Vector2(1800, 600)            ## Gelen düşman oyuncuyu odanın her yerinden görür; yerinde duran kendi görüşüyle bekler
@@ -121,6 +122,7 @@ func _call_wave(wave: FightWave) -> void:
 	if wave.enemies.is_empty():
 		return
 	var group := _make(_with_extra(wave))
+	made.emit(wave, group)
 	if not wave.spots.is_empty():
 		for i in group.size():
 			group[i].position = wave.spots[i]

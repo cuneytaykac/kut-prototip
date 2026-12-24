@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ShoulderRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/shoulder_rules.gd" id="shoulder"]
+
+[resource]
+script = ExtResource("shoulder")
+is_on = true
+gap = 18.0
+level = 20.0
+speed = 120.0
+swing_reach = 34.0
+steps = false

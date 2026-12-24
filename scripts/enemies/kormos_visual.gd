@@ -13,8 +13,8 @@ const CLASH_FLASH := 0.75                    ## Parry parlamasının gücü; has
 @export var idle_clip: TimedClip
 @export var hurt_clip: TimedClip
 @export var reel_clip: ReelClip
-@export var step_poses: StepPoses            ## Diz boyu basamak; boşsa yoktur (ana oyun)
-@export var parry_reel: bool = false         ## Baltası karşılanınca savrulup çöker (Reel); kapalı: en açık darbe karesinde donar
+@export var step_poses: StepPoses            ## Diz boyu basamak; boşsa yoktur. KormosStats.step_height 0 ise de çıkmaz (eski bölüm)
+@export var parry_reel: bool = false         ## Baltası karşılanınca savrulup çöker (Reel); kapalı (24 Aralık öncesi): en açık darbe karesinde donar
 @export var idle_stagger: float = 0.9        ## Körmösler birlikte solumasın: her biri ilk karede en çok bu kadar, ayrı süre bekler (sn)
 @export var walk_start_distance: float = 1.5 ## Bu kadar yol gitmeden adım görünmez: küçük düzeltmelerde resim titremesin
 @export var finish_speed: float = 110.0      ## Adımın ortasında durunca kalan adım yerinde bu hızla biter (birim/sn)
@@ -60,6 +60,8 @@ var _glint: AxeGlint                         ## Karşılık baltasının parlama
 var _fierce_eyes: ShaderMaterial             ## Kalkmış baltada vurulunca gözün parlak hâli
 var _hit_direction: float = 0.0
 var _halt_frames: Array[int] = []            ## Yürüyüşün, duruşa geçilebilen kareleri
+
+var guard_figure: Node2D                     ## Savunma pozu (savunan Körmös; GuardLook kurar). Boşsa yok
 
 static var _born: int = 0                    ## Doğan Körmös sayısı: solumaları ayırır
 
@@ -297,6 +299,19 @@ func stand() -> void:
 	_show(stance)
 
 
+## Savunma duruşu (GuardLook): kendi pozunda durur; stand() ile biter
+func brace() -> void:
+	axe_trail.stop()
+	_flinch_left = 0.0
+	_reel_from = 0.0
+	_show(guard_figure)
+
+
+## Gövde resimlerinin ortak boyası (parlama, renk)
+func body_material() -> ShaderMaterial:
+	return _material
+
+
 func flash(direction: float) -> void:
 	_hit_direction = direction
 	_fade_flash(flash_time)
@@ -379,6 +394,8 @@ func _fade_flash(duration: float) -> void:
 func _show(wanted: Node2D) -> void:
 	for pose: Node2D in [stance, walk_figure, settle_figure, attack_figure, hurt_figure, reel_figure]:
 		pose.visible = pose == wanted
+	if guard_figure:
+		guard_figure.visible = guard_figure == wanted
 
 
 ## Gövde ve göz ışığı sayfaları aynı düzendedir

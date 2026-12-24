@@ -8,6 +8,8 @@ const ITEMS: Array[String] = ["Devam", "Ayarlar", "Ana menüye dön", "Oyundan �
 const CONFIRM_ITEMS: Array[String] = ["Evet", "Hayır"]
 const PANEL := Rect2(140, 60, 200, 150)
 
+@export var abandon_note: String = ""   ## Koşudan çıkarken yazan uyarı; boşsa eski bölümünki (taşınan kıvılcım)
+
 var sel: int = 0
 var _open: bool = false
 var _confirm_action: int = -1   ## 2 = ana menü, 3 = çıkış; -1 = onay yok
@@ -116,6 +118,8 @@ func _activate() -> void:
 
 
 func _carry_text() -> String:
+	if abandon_note:
+		return abandon_note
 	# Kor Avucu açıksa %40, değilse %25 taşınır
 	return "Koşu biter. Kıvılcımların %40'ı taşınır." if Meta.is_unlocked("ember_palm") else "Koşu biter. Kıvılcımların %25'i taşınır."
 

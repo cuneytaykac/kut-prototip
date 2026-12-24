@@ -1,9 +1,8 @@
 extends "res://tools/demo_steppe_tough.gd"
-## Bozkır denemesi, sert düşman açık: karşılık baltasının parlaması (hafif vuruş, ağır vuruş, üç Körmös); domuzun koşusunda ve okta Q dersi.
+## Bozkır denemesi, karşılık baltasının parlaması (hafif vuruş, ağır vuruş, üç Körmös); domuzun koşusunda ve okta Q dersi.
 
 
 func _run_all() -> void:
-	_world.toggle(TrialTweaks.Tweak.TOUGH)
 	await _duel("Vurunca karşılık baltası parlar", Guard.PARRY)
 	await _duel("Ağır vuruş: ilk darbede yine parlar", Guard.HEAVY)
 	await _fight("Üç Körmös: hangi balta kalktı")

@@ -8,6 +8,8 @@ const ITEMS: Array[String] = ["Oyna", "Ayarlar", "Çıkış"]
 const VERSION := "v0.1 · prototip"
 
 @export_file("*.tscn") var game_scene: String = "res://scenes/game.tscn"
+@export var subtitle: String = "Sisli Kayın Ormanı"   ## Başlığın altındaki bölge adı
+@export var shows_progress: bool = true                ## Alttaki koşu sayısı ve Kut Özü: eski bölümün kaydı
 
 var sel: int = 0
 var _t: float = 0.0
@@ -77,10 +79,11 @@ func _draw() -> void:
 		var h := roundf(9.0 + 3.0 * sin(_t * 8.0 + i * 2.1) + (4.0 if i == 1 else 0.0))
 		draw_rect(Rect2(233 + i * 5, 225 - h, 4, h), Color(0.95, 0.77, 0.42) if i == 1 else Color(0.91, 0.53, 0.23))
 	MenuStyle.text(self, Vector2(0, 86), "KUT", 40, MenuStyle.EMBER, 480, HORIZONTAL_ALIGNMENT_CENTER)
-	MenuStyle.text(self, Vector2(0, 107), "Sisli Kayın Ormanı", 10, MenuStyle.MUTED, 480, HORIZONTAL_ALIGNMENT_CENTER)
+	MenuStyle.text(self, Vector2(0, 107), subtitle, 10, MenuStyle.MUTED, 480, HORIZONTAL_ALIGNMENT_CENTER)
 	for i in ITEMS.size():
 		var selected := i == sel
 		MenuStyle.text(self, Vector2(0, 140 + i * 18), ("› " if selected else "") + ITEMS[i], 12, MenuStyle.EMBER if selected else MenuStyle.TEXT, 480, HORIZONTAL_ALIGNMENT_CENTER)
 	MenuStyle.text(self, Vector2(0, 248), "W/S seç · Enter/E onayla", 9, MenuStyle.MUTED, 480, HORIZONTAL_ALIGNMENT_CENTER)
-	MenuStyle.text(self, Vector2(12, 262), "Koşu #%d · Kut Özü %d" % [Meta.run_count, Meta.kut_essence], 9, MenuStyle.MUTED)
+	if shows_progress:
+		MenuStyle.text(self, Vector2(12, 262), "Koşu #%d · Kut Özü %d" % [Meta.run_count, Meta.kut_essence], 9, MenuStyle.MUTED)
 	MenuStyle.text(self, Vector2(0, 262), VERSION, 9, MenuStyle.MUTED, 468, HORIZONTAL_ALIGNMENT_RIGHT)

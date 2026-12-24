@@ -99,6 +99,12 @@ func is_protected() -> bool:
 
 
 ## Pencere boşa açıkken ve hemen ardından vuruş bekler; karşıladıysa beklemez
+## Yeni vuruş en az bu kadar bekler (geri çevrilen vuruş); basılan tuş eskimez, dash ve parry beklemez
+func delay_attack(time: float) -> void:
+	if enabled:
+		_lock = maxf(_lock, time)
+
+
 func blocks_attack() -> bool:
 	return frozen or (_window > 0.0 and not _clashed) or _lock > 0.0005
 

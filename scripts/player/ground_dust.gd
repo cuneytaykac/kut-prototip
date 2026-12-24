@@ -1,7 +1,7 @@
 class_name GroundDust
 extends Node
 ## Çırağın koşarken, fren yaparken ve kenara tutunurken kaldırdığı toz: bastığı yerin kendi renginde ince kırıntı.
-## Yalnız görüntü; adımın sesini SwordSounds bu tozla birlikte çalar. Oyuncunun arkasında çizilir; animatörden sonra bakar (işlem önceliği 1).
+## Yalnız görüntü; adımın sesini StepSounds bu tozla birlikte çalar. Oyuncunun arkasında çizilir; animatörden sonra bakar (işlem önceliği 1).
 
 signal stepped(foot: int)                    ## Koşarken ayak yere değdi: 0 ya da 1
 
@@ -57,7 +57,7 @@ func _process(_delta: float) -> void:
 	if _ran and not brakes and player.velocity.x != 0.0:
 		_way = signf(player.velocity.x)
 		_pace = absf(player.velocity.x)
-	if clip.clip_name != player.visual.run_clip():
+	if clip.clip_name != player.visual.run_clip() or animator.is_closing():   # ara kareye atlayış adım değildir
 		_frame = -1
 		return
 	var now := player.visual.frame
@@ -68,6 +68,11 @@ func _process(_delta: float) -> void:
 				puff(rules.step, player.global_position + Vector2(player.facing * TREAD, 0.0), -player.facing, player.facing)
 				stepped.emit(foot)
 	_frame = now
+
+
+## Ayağın bastığı yer tahta basamak mı. Resimsiz odada zemin bilinmez, toprak sayılır
+func is_on_wood() -> bool:
+	return crumbs.ground != null and crumbs.ground.is_plank(player.global_position + Vector2(player.facing * 2.0, 3.0))
 
 
 func _is_run(clip_name: StringName) -> bool:

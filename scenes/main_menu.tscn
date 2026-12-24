@@ -10,3 +10,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+game_scene = "res://scenes/kul_bozkiri.tscn"
+subtitle = "Kül Bozkırı"
+shows_progress = false

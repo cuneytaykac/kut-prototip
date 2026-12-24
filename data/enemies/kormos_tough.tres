@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ToughRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tough_rules.gd" id="tough"]
+[ext_resource type="Script" path="res://scripts/data/axe_glint_look.gd" id="glint"]
+
+[sub_resource type="Resource" id="axe_glint"]
+script = ExtResource("glint")
+blades = Array[Rect2]([Rect2(126, 206, 90, 86), Rect2(136, 104, 100, 106), Rect2(236, 8, 114, 102), Rect2(280, 4, 104, 104), Rect2(424, 98, 104, 116), Rect2(448, 178, 100, 100)])
+
+[resource]
+script = ExtResource("tough")
+is_on = true
+glint = SubResource("axe_glint")
+answer_time = 0.5
+stuck_time = 0.4
+pull_time = 0.15
+drop_share = 0.0

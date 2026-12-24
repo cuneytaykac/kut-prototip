@@ -214,7 +214,7 @@ func _check_axe() -> void:
 			if down > 0.0:
 				_wall(Rect2(minf(HOME + side * (-SIDE - 1.0), HOME + side * 140.0), FLOOR - down, 148.5, down))
 			await _frames(2)
-			var kormos := _enemy("res://scenes/trial/steppe_kormos.tscn", HOME - side * gap, FLOOR - up) as Kormos
+			var kormos := _enemy("res://scenes/kormos.tscn", HOME - side * gap, FLOOR - up) as Kormos
 			player.place_at(Vector2(HOME, FLOOR - down))
 			await _frames(4)
 			var lost: int = await _axe_blow(kormos, side)
@@ -379,7 +379,7 @@ func _open_curtain_room() -> Enemy:
 	player.combat._rest_timer = 0.0
 	player.health.fill()
 	await _frames(4)
-	var kormos := (load("res://scenes/trial/steppe_kormos.tscn") as PackedScene).instantiate() as Kormos
+	var kormos := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
 	kormos.max_hp = 999
 	kormos.position = CURTAIN + Vector2(8.0 + KORMOS_SIDE, 0.0)
 	world.fight.add_child(kormos)

@@ -7,7 +7,7 @@ const KORMOS := "Kormos"
 const ARCHER := "Okcu"
 const BOAR := "Domuz"
 const SCENES: Dictionary[String, String] = {
-	KORMOS: "res://scenes/trial/steppe_kormos.tscn",
+	KORMOS: "res://scenes/kormos.tscn",
 	ARCHER: "res://scenes/kormos_archer.tscn",
 	BOAR: "res://scenes/boar.tscn",
 }

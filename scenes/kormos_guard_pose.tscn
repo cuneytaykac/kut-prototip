@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/body.png" id="body"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/cloth.png" id="cloth"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/iron.png" id="iron"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/head.png" id="head"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/weapon.png" id="weapon"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/guard/hands.png" id="hands"]
+
+[node name="Guard" type="Node2D"]
+visible = false
+
+[node name="Body" type="Sprite2D" parent="."]
+texture = ExtResource("body")
+centered = false
+offset = Vector2(-266, -371)
+
+[node name="Cloth" type="Sprite2D" parent="."]
+texture = ExtResource("cloth")
+centered = false
+offset = Vector2(-266, -371)
+
+[node name="Iron" type="Sprite2D" parent="."]
+texture = ExtResource("iron")
+centered = false
+offset = Vector2(-266, -371)
+
+[node name="Head" type="Sprite2D" parent="."]
+texture = ExtResource("head")
+centered = false
+offset = Vector2(-266, -371)
+
+[node name="Weapon" type="Sprite2D" parent="."]
+texture = ExtResource("weapon")
+centered = false
+offset = Vector2(-266, -371)
+
+[node name="Hands" type="Sprite2D" parent="."]
+texture = ExtResource("hands")
+centered = false
+offset = Vector2(-266, -371)

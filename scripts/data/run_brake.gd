@@ -12,3 +12,8 @@ extends Resource
 @export var stop_time: float = 0.14          ## Duruşun tamamı (sn)
 @export var push_frame: int = 1              ## Dönünce run_start bu kareden: yeni yöne iter
 @export var run_frame: int = 8               ## Kalkıştan sonra koşu, itişin karesinden girer
+
+@export_group("Koşudan çıkışta ara kare")      ## Kolları kapalı koşu karesi: el tek karede uzağa sıçramasın. Yalnız görüntü
+@export var close_time: float = 0.017        ## Ekranda kalışı (sn); 0: yok
+@export var fall_close: PackedInt32Array     ## Düşerken: koşunun her karesinden hangisine geçilir; -1: el zaten yakın, doğrudan
+@export var heavy_close: PackedInt32Array    ## Yürürken ağır vuruşun hazırlığına girerken

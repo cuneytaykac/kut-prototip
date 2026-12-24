@@ -458,7 +458,8 @@ func _check_pause() -> void:
 func _check_volume() -> void:
 	var bus := AudioServer.get_bus_index("SFX")
 	var voices := sounds.find_children("*", "AudioStreamPlayer", true, false)
-	_check("butun kanallar Efektler hattinda", bus > 0 and voices.size() == 39 and voices.all(func(voice: AudioStreamPlayer) -> bool: return voice.bus == &"SFX"), voices.size())
+	var treads := sounds.player.get_node(^"StepSounds").find_children("*", "AudioStreamPlayer", true, false)
+	_check("butun kanallar Efektler hattinda (kilic 36, adim 6)", bus > 0 and voices.size() == 36 and treads.size() == 6 and (voices + treads).all(func(voice: AudioStreamPlayer) -> bool: return voice.bus == &"SFX"), [voices.size(), treads.size()])
 	var old: float = Settings.volumes["SFX"]
 	Settings.set_volume("SFX", 0.3)
 	var low := AudioServer.get_bus_volume_db(bus)
@@ -480,7 +481,23 @@ func _check_main_game() -> void:
 			paths.append(stream.resource_path)
 			_check("  %s: assets'te, sikistirmasiz, dongusuz" % _title_of(stream), stream.resource_path.get_base_dir() in ["res://assets/audio/sword", "res://assets/audio/fight"] and _title_of(stream).begins_with(kind)
 					and stream.format == AudioStreamWAV.FORMAT_16_BITS and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, stream.resource_path)
-	_check("on uc turde kirk uc ayri ses", streams.size() == 13 and paths.size() == 43 and paths.all(func(path: String) -> bool: return paths.count(path) == 1), paths.size())
+	_check("on iki turde otuz dokuz ayri ses (adim ayri: StepSounds)", streams.size() == 12 and paths.size() == 39 and paths.all(func(path: String) -> bool: return paths.count(path) == 1), paths.size())
+	var treads := scene.find_children("*", "", true, false).filter(func(node: Node) -> bool: return node is StepSounds)
+	_check("oyuncuda tek adim sesi duzeni", treads.size() == 1, treads.size())
+	var steps: Array[String] = []
+	var in_game := (treads[0] as StepSounds).rules.sets
+	_check("adim: oyunda tek takim (D), onunla acilir", in_game.map(func(one: StepSet) -> String: return one.title) == ["D"] and (treads[0] as StepSounds).rules.choice == 0, in_game.size())
+	# Oyundan kalkan takımlar (bugünkü, A, B, C) çalmaz ama diskte durur: onlar da aynı sıkılıkta
+	var shelved: Array[StepSet] = []
+	for path: String in ["res://data/steps/step_today.tres", "res://data/steps/step_a.tres", "res://data/steps/step_b.tres", "res://data/steps/step_c.tres"]:
+		shelved.append(load(path) as StepSet)
+	_check("adim: oyundan kalkan dort takim diskte, oyunun listesinde yok", shelved.size() == 4 and shelved.all(func(one: StepSet) -> bool: return one != null and one not in in_game), shelved.size())
+	for one: StepSet in in_game + shelved:
+		for stream: AudioStreamWAV in one.earth + one.wood:
+			steps.append(stream.resource_path)
+			_check("  adim %s, %s: assets'te, sikistirmasiz, dongusuz" % [one.title, _title_of(stream)], stream.resource_path.get_base_dir() in ["res://assets/audio/fight", "res://assets/audio/steps/adim_%s" % one.title.to_lower()] and _title_of(stream).begins_with("adim")
+					and stream.format == AudioStreamWAV.FORMAT_16_BITS and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, stream.resource_path)
+	_check("adim: bes takimda elli iki ayri ses (oyunda 12, diskte 40)", steps.size() == 52 and steps.all(func(path: String) -> bool: return steps.count(path) == 1), steps.size())
 	scene.free()
 
 

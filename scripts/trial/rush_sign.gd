@@ -1,6 +1,6 @@
 class_name RushSign
 extends Node
-## Bozkır denemesi, sert düşman: arkadaşı için atılan Körmös belli olur. Kalkarken geriye yaylanır, ayağını yere vurur;
+## Sert düşman: arkadaşı için atılan Körmös belli olur. Kalkarken geriye yaylanır, ayağını yere vurur;
 ## koşarken öne eğilir, ardında toz bırakır. Hızını, sırasını ve hamlesini değiştirmez (FriendRush).
 
 const FOOT := 5.0                            ## Tozun kalktığı topuk, ortadan bu kadar geride (birim)

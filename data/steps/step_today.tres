@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StepSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/step_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/adim_1.wav" id="adim_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/adim_2.wav" id="adim_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/adim_3.wav" id="adim_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/adim_4.wav" id="adim_4"]
+
+[resource]
+script = ExtResource("1_set")
+title = "bugünkü"
+earth = Array[AudioStream]([ExtResource("adim_1"), ExtResource("adim_2"), ExtResource("adim_3"), ExtResource("adim_4")])
+wood = Array[AudioStream]([])
+by_foot = true

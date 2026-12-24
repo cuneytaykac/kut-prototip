@@ -1,7 +1,7 @@
 extends Node
 ## Kül Bozkırı denemesinin odalarını kusurlu oynatıcıyla (FlawedPlayer) koşturur, sayıları yazar. Pencere açmaz.
 ## godot --headless --fixed-fps 60 --path . res://tools/measure_steppe.tscn -- <oda 1-3> <tempo 0/1> <geliş 0/1> <koşu> [tohum] [fark etme gecikmesine ek, sn] [acemi: 1, kusursuz: 2; sonunda p: taşların yolunu bilen oynatıcı, çıkışa kadar; y: 2. odayı yerden geçen; b: 3. odayı bacadan çıkan] [yürüyüş] [hamle arası] [fazla düşman] [plan dosyası]
-## [acemi...] sözüne eklenen rakamlar deneme tuşlarını açar: 0p8 = sıradan, sert düşman açık. 3: yalnız kesen, hiç savunmaz. 4: dash'le dalıp ilk vuran, sıradan savunur; 5: dalar, savunmaz. 6: her düşmana ağır vuruşla başlar, sıradan savunur. KUT_SERT="attackers=2,last_life=2" sert düşmanın sayılarını (ToughRules) değiştirir.
+## [acemi...] 3: yalnız kesen, hiç savunmaz. 4: dash'le dalıp ilk vuran, sıradan savunur; 5: dalar, savunmaz. 6: her düşmana ağır vuruşla başlar, sıradan savunur. KUT_SERT="attackers=2,last_life=2" sert düşmanın sayılarını (ToughRules) değiştirir; "is_on=false" yumuşak düşman.
 ## Süreler oyuncunun yaşadığı süredir: duraksamalar da sayılır.
 
 const NEAR := 75.0                           ## Bu kadar yakındaki düşman oyuncuyu meşgul eder
@@ -41,6 +41,7 @@ var last_blow := ""
 var last_blow_at := -1.0
 var first_step_at := -1.0
 var to_third: Array[float] = []              ## Kombonun ilk isabetinden üçüncüsüne (sn, duraksamasız)
+var passing := 0                             ## Üst üste karelerden, çiftin biri oyuncunun öbür yanına dolanırken (FightRanks, PASS) olanlar
 var knots := 0                               ## Üç Körmös'ün 14 birime sığdığı kare
 var tangled := 0                             ## İnerken 14 birim içinde başka Körmös olan balta
 var axes_down := 0
@@ -48,6 +49,18 @@ var rush_ends: Dictionary[String, int] = {}  ## Atılan, hamleye nasıl başlad�
 var rushes := 0                              ## Arkadaşı için atılan
 var runner: Node = null
 var tweaks: Node                             ## TrialTweaks; türü yazılmaz: betikler birbirini yüklerken döngü oluyor
+var landed_blows := 0                        ## Oyuncunun işleyen vuruşu
+var turned_blows := 0                        ## Savunanın geri çevirdiği vuruş
+var last_turn_at := -9.0
+var turner := 0                              ## Geri çevirenin kimliği
+var hurt_after_turn := 0                     ## Sekmeden sonra 0,6 sn içinde başkasından yenen darbe
+var guards_seen := 0
+var iron_ends: Dictionary[String, int] = {}  ## Omuz demiri neyle kırıldı
+var iron_broke_at := -9.0
+var last_clash_at := -9.0
+var duel_id := 0                             ## Üst üste vurulan düşman
+var duel_from := 0.0
+var duel_last := 0.0
 
 
 class Run:
@@ -61,6 +74,7 @@ class Run:
 	var longest_at := 0
 	var blank := 0
 	var pileup := 0
+	var duel := 0.0                          ## İki düşman ayaktayken aynı düşmanla geçen en uzun süre
 	var kills_at: Array[int] = []
 
 
@@ -115,30 +129,27 @@ func _start() -> void:
 	if args.size() > 5:
 		robot.reaction += Vector2.ONE * float(args[5])
 	if args.size() > 6 and args[6].begins_with("1"):     # acemi: parry'nin üçte ikisini kaçırır, vuruşlarının arasını açar
-		robot.miss_share = 2.0 / 3.0
-		robot.tap_gap = Vector2(0.3, 0.6)
+		robot.play_as("acemi")
 		if robot is ParkurPlayer:                        # duvarda geç basar, beş tutunuşun birinde yanlış tuşa basıp düşer
 			(robot as ParkurPlayer).grip_wait = Vector2(0.25, 0.7)
 			(robot as ParkurPlayer).slip_share = 0.2
 	if args.size() > 6 and args[6].begins_with("2"):     # kusursuz: hiç kaçırmaz; can kaybediyorsa kaçılamayan an var demektir
-		robot.miss_share = 0.0
-		robot.dash_share = 0.0
-		robot.reaction = Vector2(0.2, 0.2)
+		robot.play_as("usta")
 	if args.size() > 6 and args[6].begins_with("3"):     # yalnız keser: ne dash ne parry
 		robot.reaction = Vector2(99.0, 99.0)
 	robot.dives = args.size() > 6 and args[6][0] in "45"  # dash'le dalıp ilk vuran; 5 hiç savunmaz
 	robot.opens_heavy = args.size() > 6 and args[6][0] == "6"
 	if robot.dives and args[6][0] == "5":
 		robot.reaction = Vector2(99.0, 99.0)
+	var tough := load("res://data/enemies/kormos_tough.tres") as ToughRules
+	for change: String in OS.get_environment("KUT_SERT").split(",", false):
+		tough.set(change.get_slice("=", 0), str_to_var(change.get_slice("=", 1)))
+	var guard_rules := load("res://data/enemies/kormos_guard.tres") as GuardRules   # elde tutulur: bırakılırsa sahne yenisini yükler
+	guard_rules.is_on = OS.get_environment("KUT_SAVUNAN") == "1"   # 0 tuşu: savunan Körmös (deneme); veri dosyası değişmez
 	world = (load("res://scenes/trial/steppe.tscn") as PackedScene).instantiate() as SteppeTrial
 	add_child(world)
 	get_tree().node_added.connect(func(node: Node) -> void: arrows += int(node is Arrow))
 	tweaks = world.get_node(^"Tweaks")
-	for change: String in OS.get_environment("KUT_SERT").split(",", false):
-		tweaks.rules.tough.set(change.get_slice("=", 0), str_to_var(change.get_slice("=", 1)))
-	for tweak: int in [2, 3, 7, 8]:
-		if args.size() > 6 and args[6].substr(1).contains(str(tweak)):
-			world.call(&"toggle", tweak)
 	world.player.dash.started.connect(_on_dash)
 	robot.world = world
 	add_child(robot)
@@ -157,6 +168,8 @@ func _start() -> void:
 	Events.player_died.connect(func() -> void: run.died = true)
 	Events.enemy_killed.connect(func(_id: String) -> void: run.kills_at.append(run.time); last_hit_tick = tick)
 	world.player.combat.hit_landed.connect(_on_blow)
+	world.player.combat.hit_turned.connect(_on_turned)
+	world.player.parry.clashed.connect(func(_at: Vector2, _facing: float, _feel: ParrySettings) -> void: last_clash_at = game_time)
 	world.player.parry.clashed.connect(func(_at: Vector2, _facing: float, _feel: ParrySettings) -> void: last_hit_tick = tick)
 	world._start_over(room)
 
@@ -177,6 +190,7 @@ func _on_room(index: int) -> void:
 	axes.clear()
 	first_step_at = -1.0
 	last_strike = -1.0
+	_close_duel()
 	run = Run.new()
 	last_hit_tick = -1000
 	if robot is ParkurPlayer:
@@ -217,6 +231,10 @@ func _physics_process(delta: float) -> void:
 	if run == null or world.fight == null:
 		return
 	game_time += delta
+	if iron_broke_at >= 0.0:                 # bir kare sonra: parry ile mi kırıldı belli olur
+		var way := "Q" if absf(iron_broke_at - last_clash_at) < 0.1 else "agir ya da cakis"
+		iron_ends[way] = iron_ends.get(way, 0) + 1
+		iron_broke_at = -9.0
 	_follow_axes()
 	var player := world.player
 	var view := Rect2(player.camera.get_screen_center_position() - Vector2(240, 135), Vector2(480, 270))
@@ -229,6 +247,7 @@ func _physics_process(delta: float) -> void:
 		for j in i:
 			if absf(living[j].global_position.x - enemy.global_position.x) < 12.0 and absf(living[j].global_position.y - enemy.global_position.y) < 20.0:
 				run.pileup += 1
+				passing += int([living[j], enemy].any(func(one: Enemy) -> bool: return one is Kormos and (one as Kormos).order == Kormos.Order.PASS))
 				var pair := "%s+%s" % [living[j].name.rstrip("0123456789@").get_slice("@", 0), "%s/%s" % [living[j].get(&"state"), enemy.get(&"state")]] if living[j] is Kormos and enemy is Kormos else _kind(living[j]) + "+" + _kind(enemy)
 				pairs[pair] = pairs.get(pair, 0) + 1
 		if enemy.hit_in() == INF:
@@ -265,8 +284,37 @@ func _crowd(one: Enemy) -> int:
 
 
 ## Vuruşun adı: kombonun kaçıncısı, ağır, çakış ya da havada
+func _on_turned(_hit: HitData) -> void:
+	last_hit_tick = tick
+	turned_blows += 1
+	last_turn_at = game_time
+	for enemy: Enemy in world.fight.living():
+		if enemy.get(&"guard") != null:
+			turner = enemy.get_instance_id()
+			_blow_on(turner)
+
+
+## Aynı düşmana üst üste vuruş: iki düşman ayaktayken sürerse düello
+func _blow_on(id: int) -> void:
+	if world.fight.living().filter(func(enemy: Enemy) -> bool: return not enemy.dead).size() < 2:
+		_close_duel()
+		return
+	if id != duel_id:
+		_close_duel()
+		duel_id = id
+		duel_from = game_time
+	duel_last = game_time
+
+
+func _close_duel() -> void:
+	if duel_id != 0 and run:
+		run.duel = maxf(run.duel, duel_last - duel_from)
+	duel_id = 0
+
+
 func _on_blow(step: AttackStep) -> void:
 	last_hit_tick = tick
+	landed_blows += 1
 	var combat := world.player.combat
 	var index := combat.combo.steps.find(step)
 	last_blow = ["1.", "2.", "3."][index] if index >= 0 else step.resource_path.get_file().trim_prefix("player_").trim_suffix(".tres")
@@ -352,6 +400,8 @@ func _follow_fates() -> void:
 			fate.met = fate.state if fate.first_blow < 0 else fate.met
 			fate.first_blow = tick if fate.first_blow < 0 else fate.first_blow
 			fate.died = tick
+			if duel_id == id:
+				_close_duel()
 			ended.append(fate)
 			fates.erase(id)
 			continue
@@ -359,6 +409,7 @@ func _follow_fates() -> void:
 		fate.began += int(attacks and not fate.attacking)
 		fate.attacking = attacks
 		if enemy.hp < fate.hp:
+			_blow_on(id)
 			fate.blows += 1
 			fate.free += int(fate.began == 0)
 			fate.met = fate.state if fate.first_blow < 0 else fate.met
@@ -373,6 +424,9 @@ func _follow_fates() -> void:
 			fate.kind = "ok" if enemy is KormosArcher else ("balta" if fate.fell else fate.kind)
 			fate.hp = enemy.hp
 			fates[enemy.get_instance_id()] = fate
+			if enemy.get(&"guard") != null:
+				guards_seen += 1
+				enemy.get(&"guard").iron_broke.connect(func(_direction: float) -> void: iron_broke_at = game_time)
 
 
 func _write_fates() -> void:
@@ -415,6 +469,13 @@ func _on_health(hp: int, max_hp: int) -> void:
 				bad.append("%s kosu %d, %.1f sn, %s: serbest %d kare, ekran disi %s, %s" % ["Oda %d" % (room + 1), results.size() + 1, run.time / 60.0, kind, attack.free, attack.off_screen, attack.doing])
 	if not found:
 		blows["?"] = blows.get("?", 0) + 1
+	if game_time - last_turn_at <= 0.6:
+		last_turn_at = -9.0
+		for id: int in hits_seen:
+			var hitter := instance_from_id(id) as Enemy
+			if hitter and id != turner and hitter.hit_in() <= 0.045:
+				hurt_after_turn += 1
+				break
 
 
 func _kind(enemy: Enemy) -> String:
@@ -443,6 +504,7 @@ func _report() -> void:
 	print("  en uzun bosluk: ortanca %.2f, en kotu %.2f sn (%.1f. saniyede)   ilk temas %.2f sn" % [gaps[gaps.size() / 2], gaps[-1], worst.longest_at / 60.0, results.map(func(one: Run) -> float: return one.contact / 60.0).reduce(func(a: float, b: float) -> float: return a + b, 0.0) / results.size()])
 	print("  iki isabet arasi en az %.2f sn   ust uste govde: kosu basina %.1f sn" % [strike_gaps[0] if not strike_gaps.is_empty() else INF, results.map(func(one: Run) -> int: return one.pileup).reduce(func(a: int, b: int) -> int: return a + b, 0) / 60.0 / results.size()])
 	print("  oynatici: ", robot.counts)
+	print("  ust uste karelerin dolanirken olani: %.1f sn (kosu basina)" % (passing / 60.0 / results.size()))
 	print("  cok yakin isabetler: %d / %d " % [close.size(), struck], close.slice(0, 8))
 	print("  ust uste ciftler: ", pairs)
 	print("  UC IC ICE: kosu basina %.2f sn   IC ICE INEN BALTA: %d / %d (%%%.0f)" % [knots / 60.0 / results.size(), tangled, axes_down, 100.0 * tangled / maxi(axes_down, 1)])
@@ -466,6 +528,10 @@ func _report() -> void:
 			met[name_of] = met.get(name_of, 0) + 1
 	print("  hic kaldirmadan olen, ilk vuruldugunda: ", met, " / ", ended.filter(func(fate: Fate) -> bool: return fate.kind == "balta").size())
 	print("  karsilik: ", answers, "   atilan arkadas: ", rushes)
+	var duels: Array = results.map(func(one: Run) -> float: return one.duel)
+	duels.sort()
+	print("  DUELLO (iki dusman ayaktayken ayni dusmanla): ortanca %.1f, en uzun %.1f sn, 4 sn'yi gecen kosu %d / %d" % [duels[duels.size() / 2], duels[-1], duels.filter(func(time: float) -> bool: return time > 4.0).size(), duels.size()])
+	print("  SAVUNAN: %d geldi   vurus %d, seken %d (%%%.1f)   sekmeden sonra 0,6 sn'de baskasindan darbe: %d (%%%.0f)   demir: " % [guards_seen, landed_blows + turned_blows, turned_blows, 100.0 * turned_blows / maxi(landed_blows + turned_blows, 1), hurt_after_turn, 100.0 * hurt_after_turn / maxi(turned_blows, 1)], iron_ends)
 	print("  kacilamayan ya da ekran disindan: %d" % bad.size())
 	for line: String in bad.slice(0, 6):
 		print("    ", line)

@@ -1,6 +1,6 @@
 class_name FeelRules
 extends Resource
-## Bozkır denemesinin tuşlarının ve ağır seslerin bütün sayıları (data/trial/steppe_feel.tres). Süre saniye, uzaklık birim.
+## Düşen baltanın, atılan arkadaşın ve ağır seslerin bütün sayıları (data/trial/steppe_feel.tres). Süre saniye, uzaklık birim.
 
 @export_group("Düşen balta")
 @export var drop_stop: float = 0.12                   ## Balta düşünce oyunun donması
@@ -29,4 +29,5 @@ extends Resource
 @export var pan: float = 0.5                          ## Sesin geldiği yana kayışı (0: ortada, 1: tek kulak)
 
 @export_group("Sert düşman")
-@export var tough: ToughRules
+@export var guard: GuardRules                         ## Savunan Körmös (deneme, 0 tuşu; data/enemies/kormos_guard.tres)
+@export var tough: ToughRules                         ## Körmös'ün kendisiyle aynı dosya (data/enemies/kormos_tough.tres)
