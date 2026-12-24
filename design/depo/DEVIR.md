@@ -52,6 +52,11 @@ LF/CRLF uyarıları (`LF will be replaced by CRLF`) zararsız, raporlama.
 - Dışarıda: `demirci_kosu3_kare_ham/`, `demirci_kosu4_kare_ham/`, `parry_tepki/ara/` (ham ve ara kareler), `.gitignore`'un dışladıkları (mp4, avi, eski/).
 - `git status` satırı klasörleri toplu sayar: Şef'in 447 dediği iş gerçekte 5435 dosya / 96 MB'dı.
 
+### 25 Aralık gece, dördüncü tur: push yok
+- Önceki uç `5424f983`. `ca43880` omuz parçası kaynakları (50), `3607a20` parry ara kareleri (2), `6149fb5` savunan Körmös kalıcı + omuz parçası KAPALI (`piece_on = false`; 63), `d6d6833` belgeler (9), ardından bu notun commit'i.
+- Temiz kopya (`d6d6833`): 26 denetim çıkış 0, 2.929 geçti, 0 kaldı (`check_guard` 119); gerçek kayıt md5 aynı.
+- Dışarıda yalnız `demirci_kosu3_kare_ham/`, `demirci_kosu4_kare_ham/` (gelenek) ve `.gitignore`'un dışladıkları.
+
 ### Sıradaki adım (yeni commit onayı gelince)
 1. `git rev-parse --short HEAD`; `git status --short -uall` sayımı.
 2. Şef'ten kapsam; 50 MB üstü ve son 30 sn'de değişen dosyayı dışarıda bırak; gizli bilgi taraması.
