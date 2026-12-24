@@ -1,0 +1,50 @@
+DİKİŞ  (dikişteki komşu sütun farkı / dikişin iki yanındaki 24 sütunun ortalaması / şeritteki en yüksek; 1,6 katı geçen BAK)
+  3_bulut_ust.png            0.00 /   0.12 /   6.40   TEMİZ
+  4_bulut_ufuk.png           2.62 /   2.38 /  12.08   TEMİZ
+  5_kul_perdesi.png          7.81 /   8.12 /  10.82   TEMİZ
+  7_tepeler.png              0.53 /   0.82 /   3.12   TEMİZ
+  8_uzak_ova.png             4.59 /   4.85 /   8.06   TEMİZ
+  9_orta_ova.png             1.38 /   1.28 /   3.10   TEMİZ
+  9_orta_ova_ot.png          8.22 /   8.28 /  19.56   TEMİZ
+  zemin acik dolgu           5.08 /   2.21 /   6.49   BAK
+  zemin acik ust             2.58 /   3.26 /   8.13   TEMİZ
+  zemin acik ust_catlak     10.15 /  12.58 /  26.07   TEMİZ
+  zemin acik alt             9.50 /  10.97 /  17.93   TEMİZ
+  zemin acik dolgu dikey     7.07 /   4.23 /   9.62   BAK
+  zemin koyu dolgu           2.69 /   0.86 /   3.35   BAK
+  zemin koyu ust             1.94 /   2.46 /   7.20   TEMİZ
+  zemin koyu ust_catlak      8.66 /   9.99 /  20.84   TEMİZ
+  zemin koyu alt             7.14 /   8.29 /  13.44   TEMİZ
+  zemin koyu dolgu dikey     3.09 /   1.94 /   4.04   TEMİZ
+  Not: kaya dolgusundaki BAK, ince doku kırıntısının farkıdır; dikiş 4 kat büyütülüp gözle bakıldı, çizgi seçilmiyor.
+  dere duvar                 3.41 /   2.33 /   5.69   TEMİZ
+  dere dudak                 1.62 /   3.42 /  22.98   TEMİZ
+TEKRAR  (3840 piksellik odada katmanın görünen en geniş parçası / şerit boyu)
+  tepeler      2112 / 2880   tekrar görünmez
+  uzak_ova     2304 / 2880   tekrar görünmez
+  orta_ova     2880 / 3840   tekrar görünmez
+  zemin dokusu 2048 / 2048  32 hücrede bir döner: 3840 piksellik odada 1,9 kez; en zor durum için denetim/duz_ova_*.png
+GRİ TON  (açıklık 0-100)
+  çırak, düz ova             açıklık  25.8, çevresi  69.3, fark 43.5; koyu piksel payı (çevreden 25+ koyu) %87
+  çırak, film sonu           açıklık  26.7, çevresi  69.0, fark 42.3; koyu piksel payı (çevreden 25+ koyu) %86
+  Körmös 1                   açıklık  35.5, çevresi  68.2, fark 32.7; koyu piksel payı (çevreden 25+ koyu) %67
+  Körmös 2                   açıklık  34.8, çevresi  69.5, fark 34.7; koyu piksel payı (çevreden 25+ koyu) %69
+  zemin: arkasındaki ova 70.7, basılan kenar çizgisi 82.8, altındaki toprak 21.0  → ova-toprak farkı 49.7, kenar-toprak farkı 61.8, kenar-ova farkı +12.1
+EFEKT  (açıklık farkı / toplam renk farkı; ortalama ve en zor %10)
+  saldırı turkuazı         altın ova (720-880)         12.0 /  62.9   en zor %10:  1.5 /  48.5
+  saldırı turkuazı         gök, dövüş boyu (480-700)    8.3 /  52.7   en zor %10:  0.8 /  42.1
+  saldırı turkuazı         dere duvarı (900-1010)      23.4 /  50.8   en zor %10:  8.8 /  41.7
+  saldırı turkuazı         toprak (925-1070)           49.8 /  59.5   en zor %10: 38.1 /  49.1
+  turkuaz parlak çekirdek  altın ova (720-880)         32.2 /  54.4   en zor %10: 18.4 /  45.8
+  turkuaz parlak çekirdek  gök, dövüş boyu (480-700)   28.0 /  42.9   en zor %10: 16.2 /  38.0
+  turkuaz parlak çekirdek  dere duvarı (900-1010)      48.8 /  54.7   en zor %10: 32.6 /  42.8
+  turkuaz parlak çekirdek  toprak (925-1070)           76.6 /  78.5   en zor %10: 64.8 /  66.8
+  ateş turuncusu           altın ova (720-880)         12.5 /  55.2   en zor %10:  1.7 /  41.2
+  ateş turuncusu           gök, dövüş boyu (480-700)    8.5 /  59.6   en zor %10:  0.8 /  50.0
+  ateş turuncusu           dere duvarı (900-1010)      22.6 /  73.3   en zor %10:  7.6 /  59.1
+  ateş turuncusu           toprak (925-1070)           48.8 / 103.0   en zor %10: 36.9 /  99.0
+  ateş koyu kenar          altın ova (720-880)         24.9 /  62.3   en zor %10: 11.9 /  52.7
+  ateş koyu kenar          gök, dövüş boyu (480-700)   25.3 /  65.7   en zor %10: 14.5 /  60.2
+  ateş koyu kenar          dere duvarı (900-1010)      13.1 /  69.3   en zor %10:  1.9 /  60.7
+  ateş koyu kenar          toprak (925-1070)           25.8 /  89.1   en zor %10: 14.0 /  87.8
+SAKİNLİK  dövüşün arkasındaki ovanın açıklık dalgalanması: onaylı sahne 12.2; yeni ova 7.6, 7.7, 6.3

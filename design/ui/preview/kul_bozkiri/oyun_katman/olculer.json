@@ -1,0 +1,254 @@
+{
+ "gok": {
+  "dosya": "1_gok.png",
+  "boy": [1920, 1200],
+  "ufuk_y": 824
+ },
+ "gunes": {
+  "dosya": "2_gunes.png",
+  "boy": [1500, 1000],
+  "merkez": [750, 560],
+  "ufuk_y": 730,
+  "dag_merkezine_gore_x": 4
+ },
+ "dag": {
+  "dosya": "6_dag.png",
+  "isik": "6_dag_yarik_isigi.png",
+  "sonuk": "6_dag_yarik_sonuk.png",
+  "hale": "6_dag_hale.png",
+  "boy": [473, 232],
+  "merkez_x": 243,
+  "ufuk_y": 222,
+  "hale_merkez": [280, 300],
+  "hale_merkezi_ufuktan_yukari": 76,
+  "onayli_sahnede_x": 1226
+ },
+ "bulut_ust": {
+  "dosya": "3_bulut_ust.png",
+  "boy": [3840, 460],
+  "ufuk_y": 704,
+  "doner": 3840
+ },
+ "bulut_ufuk": {
+  "dosya": "4_bulut_ufuk.png",
+  "boy": [2880, 330],
+  "ufuk_y": 290,
+  "doner": 2880
+ },
+ "kul_perdesi": {
+  "dosya": "5_kul_perdesi.png",
+  "boy": [3840, 690],
+  "ufuk_y": 684,
+  "doner": 3840
+ },
+ "tepeler": {
+  "dosya": "7_tepeler.png",
+  "boy": [2880, 130],
+  "ufuk_y": 104,
+  "doner": 2880
+ },
+ "uzak_ova": {
+  "dosya": "8_uzak_ova.png",
+  "boy": [2880, 108],
+  "ufuk_y": -4,
+  "zemin_y": 180,
+  "doner": 2880
+ },
+ "orta_ova": {
+  "dosya": "9_orta_ova.png",
+  "ot": "9_orta_ova_ot.png",
+  "ot_boy": "9_orta_ova_ot_boy.png",
+  "boy": [3840, 366],
+  "ufuk_y": -40,
+  "zemin_y": 144,
+  "doner": 3840
+ },
+ "ova_isigi": {
+  "dosya": "6_ova_isigi.png",
+  "boy": [1700, 250],
+  "merkez_x": 850,
+  "ufuk_y": -4
+ },
+ "zemin": {
+  "acik": "zemin/zemin_acik.png",
+  "koyu": "zemin/zemin_koyu.png",
+  "arka": "zemin/arka_yar.png",
+  "hucre": 64,
+  "parca": {
+   "dolgu": [0, 0, 2048, 256],
+   "ust": [0, 256, 2048, 64],
+   "ust_catlak": [0, 320, 2048, 64],
+   "sol": [0, 440, 56, 256],
+   "sag": [64, 440, 56, 256],
+   "alt": [0, 384, 2048, 52],
+   "dudak_sol_1": [128, 440, 34, 64],
+   "dudak_sol_2": [166, 440, 34, 64],
+   "dudak_sol_3": [204, 440, 34, 64],
+   "dudak_sag_1": [242, 440, 34, 64],
+   "dudak_sag_2": [280, 440, 34, 64],
+   "dudak_sag_3": [318, 440, 34, 64],
+   "kose_sol_1": [356, 440, 84, 44],
+   "kose_sol_2": [444, 440, 84, 44],
+   "kose_sag_1": [532, 440, 84, 44],
+   "kose_sag_2": [620, 440, 84, 44]
+  },
+  "arka_parca": {
+   "duvar": [0, 0, 2048, 256],
+   "dudak": [0, 260, 2048, 40]
+  },
+  "arka_ust_satir": 192,
+  "kayma": {
+   "ust": [0, 0],
+   "ust_catlak": [0, 0],
+   "alt": [0, -40],
+   "sol": [-12, 0],
+   "sag": [-44, 0],
+   "dudak_sol": [-12, 0],
+   "dudak_sag": [-22, 0],
+   "kose_sol": [-8, -29],
+   "kose_sag": [-76, -29],
+   "arka_dudak": [0, -14]
+  }
+ },
+ "nesne": {
+  "bayrak_direk": {
+   "dosya": "nesne/bayrak_direk.png",
+   "boy": [36, 285],
+   "yer": [6, 285]
+  },
+  "bayrak_bez": {
+   "dosya": "nesne/bayrak_bez.png",
+   "boy": [2628, 122],
+   "kare": 12,
+   "kare_boyu": [219, 122],
+   "kare_ms": 100,
+   "yer": [-9, 282]
+  },
+  "balbal_1": {
+   "dosya": "nesne/balbal_1.png",
+   "boy": [131, 208],
+   "yer": [68, 201]
+  },
+  "balbal_2": {
+   "dosya": "nesne/balbal_2.png",
+   "boy": [108, 182],
+   "yer": [50, 175]
+  },
+  "balbal_uzak": {
+   "dosya": "nesne/balbal_uzak.png",
+   "boy": [47, 48],
+   "yer": [25, 48],
+   "kat": "uzak ova"
+  },
+  "kagni_tekeri": {
+   "dosya": "nesne/kagni_tekeri.png",
+   "boy": [196, 130],
+   "yer": [98, 121]
+  },
+  "kul_yigini_1": {
+   "dosya": "nesne/kul_yigini_1.png",
+   "boy": [168, 31],
+   "yer": [84, 24]
+  },
+  "kul_yigini_2": {
+   "dosya": "nesne/kul_yigini_2.png",
+   "boy": [92, 19],
+   "yer": [46, 12]
+  },
+  "ot_1": {
+   "dosya": "nesne/ot_1.png",
+   "boy": [47, 14],
+   "yer": [17, 13]
+  },
+  "ot_2": {
+   "dosya": "nesne/ot_2.png",
+   "boy": [69, 28],
+   "yer": [28, 27]
+  },
+  "ot_3": {
+   "dosya": "nesne/ot_3.png",
+   "boy": [95, 36],
+   "yer": [43, 35]
+  },
+  "ot_4": {
+   "dosya": "nesne/ot_4.png",
+   "boy": [73, 50],
+   "yer": [18, 49]
+  },
+  "ot_5": {
+   "dosya": "nesne/ot_5.png",
+   "boy": [149, 30],
+   "yer": [71, 29]
+  },
+  "catlak_tas_1": {
+   "dosya": "nesne/catlak_tas_1.png",
+   "boy": [155, 75],
+   "yer": [77, 67]
+  },
+  "catlak_tas_2": {
+   "dosya": "nesne/catlak_tas_2.png",
+   "boy": [109, 51],
+   "yer": [58, 43]
+  },
+  "catlak_tas_3": {
+   "dosya": "nesne/catlak_tas_3.png",
+   "boy": [96, 96],
+   "yer": [42, 88]
+  },
+  "cakil_1": {
+   "dosya": "nesne/cakil_1.png",
+   "boy": [15, 11],
+   "yer": [8, 9]
+  },
+  "cakil_2": {
+   "dosya": "nesne/cakil_2.png",
+   "boy": [24, 14],
+   "yer": [13, 12]
+  },
+  "cakil_3": {
+   "dosya": "nesne/cakil_3.png",
+   "boy": [14, 9],
+   "yer": [7, 7]
+  },
+  "cakil_4": {
+   "dosya": "nesne/cakil_4.png",
+   "boy": [33, 17],
+   "yer": [17, 15]
+  },
+  "kok_1": {
+   "dosya": "nesne/kok_1.png",
+   "boy": [109, 121],
+   "yer": [31, 7],
+   "yer_notu": "üst uç: yarın üst kenarına asılır"
+  },
+  "kok_2": {
+   "dosya": "nesne/kok_2.png",
+   "boy": [132, 118],
+   "yer": [9, 66],
+   "yer_notu": "sol uç: sola bakan ya da sağa bakan yar yüzünden çıkar, gerekirse çevrilir"
+  },
+  "kok_3": {
+   "dosya": "nesne/kok_3.png",
+   "boy": [244, 40],
+   "yer": [124, 31]
+  },
+  "on_ot_1": {
+   "dosya": "nesne/on_ot_1.png",
+   "boy": [128, 88],
+   "yer": [50, 87],
+   "kat": "ön plan"
+  },
+  "on_ot_2": {
+   "dosya": "nesne/on_ot_2.png",
+   "boy": [114, 69],
+   "yer": [35, 68],
+   "kat": "ön plan"
+  },
+  "on_ot_3": {
+   "dosya": "nesne/on_ot_3.png",
+   "boy": [176, 75],
+   "yer": [75, 74],
+   "kat": "ön plan"
+  }
+ }
+}

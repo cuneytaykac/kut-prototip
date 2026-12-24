@@ -1,0 +1,31 @@
+Açıklık 0-100. "en az": 12 yerin en kötüsü.
+alçak zemin (240 birim), arkası ova
+  eski çırak   figür  24  arkası 54.5  fark 30.1  en az 24.9  kenar %100
+  eski Körmös  figür  32  arkası 53.9  fark 21.5  en az 17.0  kenar %93
+  yeni çırak   figür  24  arkası 67.4  fark 42.9  en az 40.5  kenar %100
+  yeni Körmös  figür  32  arkası 67.3  fark 34.9  en az 32.8  kenar %100
+onaylı sahnenin zemini
+  eski çırak   figür  24  arkası 55.3  fark 30.8  en az 26.7  kenar %100
+  eski Körmös  figür  32  arkası 54.9  fark 22.5  en az 19.6  kenar %92
+  yeni çırak   figür  24  arkası 68.5  fark 44.0  en az 42.0  kenar %100
+  yeni Körmös  figür  32  arkası 68.7  fark 36.3  en az 34.6  kenar %100
+yüksek zemin (176 birim), arkası ufuk
+  eski çırak   figür  24  arkası 65.2  fark 40.7  en az 35.0  kenar %100
+  eski Körmös  figür  32  arkası 65.5  fark 33.1  en az 26.7  kenar %97
+  yeni çırak   figür  24  arkası 70.9  fark 46.4  en az 40.8  kenar %100
+  yeni Körmös  figür  32  arkası 71.0  fark 38.6  en az 32.0  kenar %97
+Efekt rengi, dövüş yüksekliğinde (ekranda 800-950) ovanın önünde: açıklık farkı / toplam renk farkı; en zor %10
+  eski saldırı turkuazı          18.3 /  61.6   en zor  2.3 /  41.8
+  yeni saldırı turkuazı           6.6 /  71.0   en zor  0.4 /  64.5
+  eski turkuaz parlak çekirdek   42.7 /  60.1   en zor 28.4 /  46.9
+  yeni turkuaz parlak çekirdek   29.5 /  58.8   en zor 22.1 /  53.5
+  eski ateş turuncusu            17.3 /  58.0   en zor  1.2 /  32.5
+  yeni ateş turuncusu             6.5 /  41.6   en zor  1.5 /  37.8
+  eski ateş parlak çekirdek      40.5 /  47.3   en zor 26.2 /  36.6
+  yeni ateş parlak çekirdek      27.3 /  34.7   en zor 19.9 /  28.5
+  eski ateş koyu kenar           12.7 /  60.7   en zor  0.7 /  47.4
+  yeni ateş koyu kenar           21.3 /  52.7   en zor 10.8 /  48.3
+  eski önerilen koyu dış çizgi   47.6 /  62.8   en zor 30.4 /  34.4
+  yeni önerilen koyu dış çizgi   60.8 /  81.9   en zor 50.3 /  71.4
+  eski ovanın ortalaması: açıklık 54.4, sarılık 28.4, dalgalanma 14.2
+  yeni ovanın ortalaması: açıklık 67.6, sarılık 44.5, dalgalanma 9.0

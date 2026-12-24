@@ -1,0 +1,56 @@
+// 3840 piksellik örnek oda. Yalnız üretilen PNG'lerden kurulur; hareketler oyunda gölgelendiricinin yapacağı işin aynısıdır.
+// node oda.js <kareler: 0-20,35> <klasör> | node oda.js uzun <dosya> | node oda.js takim <dosya>
+const O=require('./ortak.js'),{mod,kis,sm,R,rng,Tuval,CIK,A}=O,{dose,C}=require('./dose.js'),fs=require('fs'),path=require('path');const S=O.ayar().S,J=JSON.parse(fs.readFileSync(path.join(CIK,'olculer.json')));
+// KUT_ESKI=1: eski ova (_v1 dosyaları) ile çizer
+if(process.env.KUT_ESKI)for(const k of['uzak_ova','orta_ova'])for(const d of['dosya','ot','ot_boy'])if(J[k][d])J[k][d]=J[k][d].replace('.png','_v1.png');
+const on=new Map(),im=a=>{if(!on.has(a))on.set(a,O.pngOku(path.join(CIK,a)));return on.get(a)},FPS=30,N=288,T=10.8,PI2=Math.PI*2;
+// ---- oda: 60 x 17 hücre
+let ANA=14,DY=ANA*C-868,har=(()=>{const g=Array.from({length:17},(_,r)=>Array(60).fill(r>=ANA?'#':'.'));const d=(a,b,r0,r1,k)=>{for(let c=a;c<=b;c++)for(let r=r0;r<=r1;r++)g[r][c]=k};d(0,4,10,13,'#');d(5,6,12,13,'#');d(16,19,13,13,'#');d(25,27,14,16,'x');d(42,49,14,15,'d');d(56,59,11,13,'#');return g.map(q=>q.join(''))})(),CATLAK=[[42,49]];
+const ustY=x=>{const c=kis(Math.floor(x/C),0,har[0].length-1);for(let r=0;r<17;r++)if(har[r][c]=='#')return r*C;return 1088};
+// nesne, x, y (verilmezse zeminin üstü), çevir, salınım
+const NES=[['kagni_tekeri',812,898],['balbal_2',1452],['kul_yigini_2',1120],['kul_yigini_1',2216],['balbal_1',3700],
+ ['ot_2',40],['ot_3',262],['ot_1',414],['ot_5',520],['ot_1',958],['ot_4',1050],['ot_2',1236],['ot_1',1338],['ot_3',1556],['ot_2',1838],['ot_5',2020],['ot_1',2330],['ot_3',2640],['ot_4',3236],['ot_2',3290],['ot_5',3470],['ot_3',3630],['ot_2',3800],
+ ['cakil_1',700],['cakil_3',742],['cakil_4',1396],['cakil_2',1950],['cakil_1',2420],['cakil_3',2566],['cakil_2',3420],
+ ['kok_1',2716,900],['kok_2',2692,948],['kok_1',3176,902,1],['catlak_tas_1',2838],['kok_3',3016],['catlak_tas_2',3128]];
+const ONOT=[['on_ot_1',260],['on_ot_3',1130],['on_ot_2',2390],['on_ot_1',3900]];
+let yerles;const diz=NL=>yerles=NL.map(([ad,x,y,cv])=>({n:J.nesne[ad],ad,x,y:(y??ustY(x)+(ad.startsWith('ot')?4:3)),cv,ot:ad.startsWith('ot')}));diz(NES);
+// ---- hızlı basma
+const bas=(F,p,sx,sy,w,h,X,Y,al=1,cv=0)=>{const d=F.d,s=p.d,W=F.w,H=F.h;for(let y=Math.max(0,-Y);y<h&&Y+y<H;y++)for(let x=Math.max(0,-X);x<w&&X+x<W;x++){const i=((sy+y)*p.w+sx+(cv?w-1-x:x))*4,a=s[i+3];if(!a)continue;const o=((Y+y)*W+X+x)*4;if(a==255&&al==1){d[o]=s[i];d[o+1]=s[i+1];d[o+2]=s[i+2];d[o+3]=255}else{const q=a/255*al;d[o]+=(s[i]-d[o])*q;d[o+1]+=(s[i+1]-d[o+1])*q;d[o+2]+=(s[i+2]-d[o+2])*q}}};
+const serit=(F,k,kay,al=1)=>{const p=im(k.dosya),L=k.doner,Y=684+DY-k.ufuk_y,s=mod(Math.round(kay),L);for(let x=-s;x<F.w;x+=L)bas(F,p,0,0,L,k.boy[1],x,Y,al)};
+// ---- rüzgâr: şerit boyunca tam sayıda dalga, dikişte kopmaz
+const ruz=(x,t,L=3840)=>{const p=t/T*PI2,X=x/L*PI2;return .46*Math.sin(3*p-7*X)+.30*Math.sin(5*p-12*X+1.3)+.24*Math.sin(2*p-3*X+.6)};
+const otlu=(F,k,kay,t)=>{const p=im(k.ot),b=im(k.ot_boy),L=k.doner,h=k.boy[1],Y=684+DY-k.ufuk_y,s=mod(Math.round(kay),L),dl=new Float32Array(L);for(let x=0;x<L;x++)dl[x]=.35+.65*ruz(x,t);for(let y=0;y<h&&Y+y<F.h;y++)for(let x=0;x<F.w;x++){const X=mod(x+s,L),i=(y*L+X)*4,q=b.d[i];if(!q)continue;const e=Math.round(4.2*Math.pow(q/8/30,1.5)*(RZ?Math.min(1.25,dl[X]+RZ(x,t)):dl[X])),j=(y*L+mod(X-e,L))*4;if(!p.d[j+3])continue;const o=((Y+y)*F.w+x)*4;for(let c=0;c<3;c++)F.d[o+c]=p.d[j+c]}};
+const salla=(F,n,X,Y,wx,t,g=1)=>{const p=im(n.dosya),[w,h]=n.boy,d=ruz(wx,t)+(RZ?RZ(X+w/2,t)*2.6:0);for(let y=0;y<h;y++){const v=1-y/h,e=Math.round((.45+d)*g*h*.13*v*v);bas(F,p,0,y,w,1,X+e,Y+y)}};
+const tumsek=(t,c,a,b)=>t<c?sm(kis((t-c+a)/a)):sm(kis((c+b-t)/b)),nefes=t=>Math.max(tumsek(t,2.3,1.7,2.2),.9*tumsek(t,7.4,1.8,2.3));
+// ---- sabit katmanlar: arka duvar, zemin
+const sab=()=>{const a=new Tuval(har[0].length*C,1088),z=new Tuval(har[0].length*C,1088);dose(a,har,ANA,{on:false});dose(z,har,ANA,{arka:false,catlak:CATLAK});return{a,z}};let SB=null;
+// ---- karakterler: oyundaki kareler, renkleri değiştirilmeden
+const KA=path.join(A,'kare/'),KH=path.join(A,'kare_hareket/'),KJ=JSON.parse(fs.readFileSync(KA+'kareler.json')),KM=JSON.parse(fs.readFileSync(KH+'kareler.json')).kormos,kr=new Map(),kim=f=>{if(!kr.has(f))kr.set(f,O.pngOku(f));return kr.get(f)};
+const kare=(m,ms,don=1)=>{const top=m.ms.reduce((a,b)=>a+b,0);let q=don?mod(ms,top):Math.min(ms,top-1),k=0;while(q>=m.ms[k]){q-=m.ms[k];k++}return m.kare[k]};
+const cirak=(F,ad,ms,x,y,don=1)=>{const m=KJ[ad],k=kare(m,ms,don);bas(F,kim(KA+'cirak_'+ad+'.png'),k*m.w,0,m.w,m.h,Math.round(x-m.ox),Math.round(y+2-m.oy))};
+const kormos=(F,ms,x,y,cv)=>{const k=kare(KM,ms),X=Math.round(x-(cv?KM.w-1-KM.ox:KM.ox)),Y=Math.round(y+2-KM.oy);bas(F,kim(KH+'kormos_idle.png'),k*KM.w,0,KM.w,KM.h,X,Y,1,cv);bas(F,kim(KH+'kormos_idle_goz.png'),k*KM.w,0,KM.w,KM.h,X,Y,1,cv)};
+// çırağın yolu: oyundaki hız (130 birim/sn) ve zıplama (48 birim, tepeye 0,36 sn, iniş 1,6 kat)
+const yol=(()=>{const G=2*192/.36**2,r=[];let x=640,y=ustY(640),vy=0,h='idle',th=0,hav=0,z=[884,1566];for(let f=0;f<N;f++){r.push({x,y,h,ms:(f/FPS-th)*1000});for(let k=0;k<8;k++){const dt=1/FPS/8,t=f/FPS+k*dt;const kos=t>.9&&x<2060;if(kos)x+=520*dt;if(!hav&&z.length&&x>=z[0]){z.shift();vy=-2*192/.36;hav=1;h='jump_rise';th=t}const zy=ustY(x);if(!hav&&zy>y+1){hav=1;vy=0;h='jump_fall';th=t}if(hav){vy+=G*(vy>0?1.6:1)*dt;y+=vy*dt;if(vy>0&&h=='jump_rise'){h='jump_fall';th=t}if(vy>0&&y>=zy){y=zy;hav=0;vy=0;h=kos?'run':'idle';th=t}}else{y=zy;const n=kos?'run':'idle';if(n!=h){h=n;th=t}}}}return r})();
+const kamera=t=>1920*(q=>q*q*q*(q*(q*6-15)+10)*.55+.45*(q-Math.sin(q*PI2)/PI2*.6*(1)))(kis((t-.7)/7.9));
+const ZR=(()=>{const r=rng(91);return Array.from({length:64},()=>({x:r(4000),y:r(90,ANA*C-20),v:r(46,120),a:r(4,16),f:r(PI2),k:r(.35,1.05),b:r()<.25?3:2,o:r(.35,.85),c:R(S.zerre[r(0,3.99)|0])}))})();
+let BY=176,EK=null,RZ=null;/* RZ(ekran x, t): fırtına gibi yerel bir rüzgârın ota eklediği yatış */// oyundaki ikinci oda (levels/kul_bozkiri.ldtk, Steppe2_DryCreek): dere 22-37. sütun, 11-14. satır; ufuk ekranın 600. pikselinde
+function dereOdasi(){const g=Array.from({length:17},(_,r)=>Array(60).fill(r>=11?'#':'.'));for(let r=11;r<15;r++)for(let c=22;c<38;c++)g[r][c]='d';for(const[r,a]of[[11,50],[12,50],[13,54],[14,54]])for(let c=a;c<60;c++)g[r][c]='.';for(let c=38;c<40;c++)g[11][c]=g[12][c]='d';har=g.map(q=>q.join(''));ANA=11;DY=600-684;CATLAK[0]=[22,37];SB=null;BY=705;diz([['balbal_1',1000],['ot_3',1190],['ot_2',2620],['kagni_tekeri',2830],['ot_5',3010],['ot_3',1320]]);
+ EK=(F,t,X0)=>{const ms=t*1000;kormos(F,ms+300,X0+1990,960,0);kormos(F,ms+900,X0+2300,960,0);cirak(F,'idle',ms,X0+1650,960)}}
+// üç ekran genişliğinde düz oda: ölçüsü oyundaki ilk oda gibi (zemin 240 birim, ufuk 150 birim). Üç görüntü, kamera başta, ortada, sonda
+function ucEkran(){har=Array.from({length:17},(_,r)=>Array.from({length:90},(_,c)=>r>=15||(c>=84&&r>=13)?'#':'.').join(''));ANA=15;DY=600-684;CATLAK.length=0;SB=null;BY=2010;diz([['balbal_1',330],['ot_3',210],['ot_2',520],['ot_5',1180],['kul_yigini_2',1700],['ot_3',2300],['kagni_tekeri',3560],['ot_2',3380],['ot_5',3760],['balbal_2',4560],['ot_3',4700],['ot_1',5000],['ot_2',5480],['ot_5',5650]]);
+ EK=(F,t,X0)=>{const ms=t*1000;for(const[x,k]of[[700,300],[2750,900],[3060,300],[4900,500]])kormos(F,ms+k,X0+x,ustY(x),0);for(const x of[455,2520,4660])cirak(F,'idle',ms,X0+x,ustY(x))}}
+function ciz(f,W=1920,{cam=null,kisi=1,sade=0}={}){const t=f/FPS,c=cam??kamera(t),F=new Tuval(W,1080),u=684+DY,g=im(J.gok.dosya);F.d.fill(255);for(let x=0;x<W;x+=1920)bas(F,g,0,J.gok.ufuk_y-u,1920,1080,x,0);
+ const d=J.dag,dx=d.onayli_sahnede_x-Math.round(c*.05),gu=J.gunes,b=cam==null?.30+.70*nefes(t):1;
+ bas(F,im(gu.dosya),0,0,gu.boy[0],gu.boy[1],dx+gu.dag_merkezine_gore_x-gu.merkez[0],u-gu.ufuk_y);serit(F,J.bulut_ufuk,c*.04-t*3.33);serit(F,J.bulut_ust,c*.03-t*10);serit(F,J.kul_perdesi,c*.03-t*10);
+ const dX=dx-d.merkez_x,dY=u-d.ufuk_y,[dw,dh]=d.boy;bas(F,im(d.dosya),0,0,dw,dh,dX,dY);if(b<1)bas(F,im(d.sonuk),0,0,dw,dh,dX,dY,1-b);bas(F,im(d.isik),0,0,dw,dh,dX,dY,b);if(cam==null)bas(F,im(d.hale),0,0,560,520,dx-d.hale_merkez[0],u-d.hale_merkezi_ufuktan_yukari-d.hale_merkez[1],.55*nefes(t));
+ serit(F,J.tepeler,c*.10);serit(F,J.uzak_ova,c*.20);{const n=J.nesne.balbal_uzak;for(const x of[880,2330])bas(F,im(n.dosya),0,0,...n.boy,Math.round(x-c*.24-n.yer[0]),720+DY-n.yer[1])}
+ serit(F,J.orta_ova,c*.5);const v=J.ova_isigi;bas(F,im(v.dosya),0,0,...v.boy,dx-v.merkez_x,u-v.ufuk_y,.35+.65*b);otlu(F,J.orta_ova,c*.5,t);
+ SB=SB||sab();const X0=-Math.round(c);bas(F,SB.a,0,0,SB.a.w,1088,X0,0);
+ const nes=ot=>{for(const q of yerles){if(q.ot!=ot)continue;const n=q.n,[w,h]=n.boy,X=X0+Math.round(q.x-(q.cv?w-1-n.yer[0]:n.yer[0])),Y=q.y-n.yer[1];if(X>W+40||X+w<-40)continue;if(ot)salla(F,n,X,Y,q.x,t);else bas(F,im(n.dosya),0,0,w,h,X,Y,1,q.cv)}};
+ if(yerles.length){const n=J.nesne.bayrak_direk,z=J.nesne.bayrak_bez,x=BY,y=ustY(BY)+4,k=Math.floor(t*1000/z.kare_ms)%z.kare;bas(F,im(n.dosya),0,0,...n.boy,X0+x-n.yer[0],y-n.yer[1]);bas(F,im(z.dosya),k*z.kare_boyu[0],0,...z.kare_boyu,X0+x-z.yer[0],y-z.yer[1])}
+ nes(false);bas(F,SB.z,0,0,SB.z.w,1088,X0,0);nes(true);
+ if(EK)EK(F,t,X0);else if(kisi){const ms=t*1000;kormos(F,ms+300,X0+2470,ustY(2470),0);kormos(F,ms+1040,X0+3392,ustY(3392),0);const p=cam!=null?{x:640,y:ustY(640),h:'idle',ms:0}:yol[f];cirak(F,p.h,p.ms,X0+p.x,p.y,p.h=='run'||p.h=='idle')}
+ for(const z of ZR){const x=mod(z.x+z.v*t-c*z.k,4000)-20,y=z.y+z.a*Math.sin(t*1.3+z.f);if(x<W)for(let j=0;j<z.b;j++)for(let i=0;i<z.b+1;i++)F.ort(x+i,y+j,z.c,z.o)}
+ if(!sade)for(const[ad,x]of ONOT){const n=J.nesne[ad],[w,h]=n.boy;salla(F,n,Math.round(x-c*1.15-n.yer[0]),1096-n.yer[1],x,t,.7)}return F}
+module.exports={ciz,har,ANA,DY,J,im,kamera,yol,yerles,N,FPS,ruz,serit,bas,ucEkran,cirak,kormos,kareler:[KJ,KM],diz,ustY,kur:(ek,rz)=>{EK=ek;RZ=rz}};
+if(require.main===module){const[a,b]=process.argv.slice(2),yaz=(p,F)=>O.pngYaz(p,F.w,F.h,F.d);if(a=='uc'){ucEkran();fs.mkdirSync(b,{recursive:true});[0,1920,3840].forEach((c,i)=>yaz(path.join(b,'uc_'+i+'.png'),ciz(75,1920,{cam:c,sade:1})))}else if(a=='dere'){dereOdasi();const[f,c]=(process.argv[4]||'60,1000').split(',').map(Number);yaz(b,ciz(f,1920,{cam:c,sade:1}))}else if(a=='duz'){SB={a:new Tuval(3840,1088),z:new Tuval(3840,1088)};dose(SB.z,Array.from({length:17},(_,r)=>(r>=ANA?'#':'.').repeat(60)),ANA);yerles.length=0;yaz(b,ciz(60,3840,{cam:0,kisi:0,sade:1}))}else if(a=='uzun')yaz(b,ciz(60,3840,{cam:0}));else if(a=='takim'){const h=['........................','..###...........#####...','..###....#......#####...','................#####...','.........##......###....','####...............#....','####..............###...','#####....###............','#####....###......xx....','######..#####.#...xx####','#############.#...xx####','#############.####xx####','##################xx####'].map(q=>q),t=new Tuval(24*64,13*64),p=R('#d8b878');for(let i=0;i<t.d.length;i+=4){t.d[i]=p[0];t.d[i+1]=p[1];t.d[i+2]=p[2];t.d[i+3]=255}dose(t,h,9,{catlak:[[14,17]]});yaz(b,t)}else{fs.mkdirSync(b,{recursive:true});for(const q of a.split(',')){const[x,y]=q.split('-').map(Number);for(let f=x;f<=(y??x);f++)yaz(path.join(b,'k_'+String(f).padStart(4,'0')+'.png'),ciz(f))}}}
