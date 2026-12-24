@@ -167,7 +167,7 @@ func _set_phase(p: Phase, duration: float) -> void:
 func _check_hits() -> void:
 	for area: Area2D in hitbox.get_overlapping_areas():
 		var target := area as TrialHurtbox
-		if target == null or not target.active or target in _hit_targets:
+		if target == null or not target.active or target in _hit_targets or not HitPath.is_open(hitbox.get_parent() as CollisionObject2D, target):
 			continue
 		_hit_targets.append(target)
 		target.receive(TrialHit.create(_damage, facing, _strike.knockback))

@@ -1,0 +1,382 @@
+[gd_resource type="Resource" script_class="RoomLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/room_look.gd" id="look"]
+[ext_resource type="Script" path="res://scripts/data/backdrop_layer.gd" id="layer"]
+[ext_resource type="Script" path="res://scripts/data/ground_look.gd" id="ground"]
+[ext_resource type="Script" path="res://scripts/data/prop_look.gd" id="prop"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/plain_grass_height.png" id="tex_plain_grass_height"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/sky.png" id="tex_sky"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/sun.png" id="tex_sun"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/clouds_low.png" id="tex_clouds_low"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/clouds.png" id="tex_clouds"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ash_curtain.png" id="tex_ash_curtain"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/mountain.png" id="tex_mountain"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/mountain_dim.png" id="tex_mountain_dim"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/mountain_light.png" id="tex_mountain_light"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/mountain_glow.png" id="tex_mountain_glow"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/hills.png" id="tex_hills"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/plain_far.png" id="tex_plain_far"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/plain_mid.png" id="tex_plain_mid"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/plain_grass.png" id="tex_plain_grass"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/plain_light.png" id="tex_plain_light"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/grass_front.png" id="tex_grass_front"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_top.png" id="tex_ground_top"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_body.png" id="tex_ground_body"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_body_dark.png" id="tex_ground_body_dark"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_cracked.png" id="tex_ground_cracked"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_left.png" id="tex_ground_left"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_right.png" id="tex_ground_right"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_left_dark.png" id="tex_ground_left_dark"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_right_dark.png" id="tex_ground_right_dark"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_bottom.png" id="tex_ground_bottom"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_lip_left_1.png" id="tex_ground_lip_left_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_lip_left_2.png" id="tex_ground_lip_left_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_lip_left_3.png" id="tex_ground_lip_left_3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_lip_right_1.png" id="tex_ground_lip_right_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_lip_right_2.png" id="tex_ground_lip_right_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_lip_right_3.png" id="tex_ground_lip_right_3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_heap_left_1.png" id="tex_ground_heap_left_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_heap_left_2.png" id="tex_ground_heap_left_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_heap_right_1.png" id="tex_ground_heap_right_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ground_heap_right_2.png" id="tex_ground_heap_right_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/back_wall.png" id="tex_back_wall"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/back_lip.png" id="tex_back_lip"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/bayrak_bez.png" id="tex_bayrak_bez"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/bayrak_direk.png" id="tex_bayrak_direk"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/kagni_tekeri.png" id="tex_kagni_tekeri"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/balbal_1.png" id="tex_balbal_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/balbal_2.png" id="tex_balbal_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ot_2.png" id="tex_ot_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ot_3.png" id="tex_ot_3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ot_5.png" id="tex_ot_5"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/ot_4.png" id="tex_ot_4"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/kul_yigini_1.png" id="tex_kul_yigini_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/kul_yigini_2.png" id="tex_kul_yigini_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/catlak_tas_1.png" id="tex_catlak_tas_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/catlak_tas_2.png" id="tex_catlak_tas_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe/catlak_tas_3.png" id="tex_catlak_tas_3"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/grass_sway.gdshader" id="shader_grass_sway"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/plain_sway.gdshader" id="shader_plain_sway"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/plain_glint.gdshader" id="shader_plain_glint"]
+
+[sub_resource type="ShaderMaterial" id="material_plain_sway"]
+shader = ExtResource("shader_plain_sway")
+shader_parameter/height_map = ExtResource("tex_plain_grass_height")
+shader_parameter/span = 1920.0
+
+[sub_resource type="ShaderMaterial" id="material_plain_glint"]
+shader = ExtResource("shader_plain_glint")
+shader_parameter/span = 3840.0
+
+[sub_resource type="ShaderMaterial" id="material_front_sway"]
+shader = ExtResource("shader_grass_sway")
+shader_parameter/tip = 4.2
+
+[sub_resource type="Resource" id="layer_sky"]
+resource_name = "sky"
+script = ExtResource("layer")
+texture = ExtResource("tex_sky")
+spot = Vector2(0, -56)
+follow = 0.0
+sink = 0.2
+repeats = false
+order = -18
+
+[sub_resource type="Resource" id="layer_sun"]
+resource_name = "sun"
+script = ExtResource("layer")
+texture = ExtResource("tex_sun")
+spot = Vector2(120, -32.5)
+follow = 0.05
+repeats = false
+order = -17
+
+[sub_resource type="Resource" id="layer_clouds_low"]
+resource_name = "clouds_low"
+script = ExtResource("layer")
+texture = ExtResource("tex_clouds_low")
+spot = Vector2(0, 77.5)
+follow = 0.04
+sink = 0.2
+drift = 0.83
+order = -16
+
+[sub_resource type="Resource" id="layer_clouds"]
+resource_name = "clouds"
+script = ExtResource("layer")
+texture = ExtResource("tex_clouds")
+spot = Vector2(0, -5)
+follow = 0.03
+drift = 2.5
+order = -15
+
+[sub_resource type="Resource" id="layer_ash_curtain"]
+resource_name = "ash_curtain"
+script = ExtResource("layer")
+texture = ExtResource("tex_ash_curtain")
+spot = Vector2(0, -21)
+follow = 0.03
+drift = 2.5
+order = -14
+
+[sub_resource type="Resource" id="layer_mountain"]
+resource_name = "mountain"
+script = ExtResource("layer")
+texture = ExtResource("tex_mountain")
+spot = Vector2(245.75, 94.5)
+follow = 0.05
+sink = 0.2
+repeats = false
+order = -13
+
+[sub_resource type="Resource" id="layer_mountain_dim"]
+resource_name = "mountain_dim"
+script = ExtResource("layer")
+texture = ExtResource("tex_mountain_dim")
+spot = Vector2(245.75, 94.5)
+follow = 0.05
+sink = 0.2
+repeats = false
+breath = 5.1
+breath_low = 0.7
+breath_high = 0.0
+order = -12
+
+[sub_resource type="Resource" id="layer_mountain_light"]
+resource_name = "mountain_light"
+script = ExtResource("layer")
+texture = ExtResource("tex_mountain_light")
+spot = Vector2(245.75, 94.5)
+follow = 0.05
+sink = 0.2
+repeats = false
+breath = 5.1
+breath_low = 0.3
+breath_high = 1.0
+order = -11
+
+[sub_resource type="Resource" id="layer_mountain_glow"]
+resource_name = "mountain_glow"
+script = ExtResource("layer")
+texture = ExtResource("tex_mountain_glow")
+spot = Vector2(236.5, 56)
+follow = 0.05
+sink = 0.2
+repeats = false
+breath = 5.1
+breath_low = 0.0
+breath_high = 0.55
+order = -10
+
+[sub_resource type="Resource" id="layer_hills"]
+resource_name = "hills"
+script = ExtResource("layer")
+texture = ExtResource("tex_hills")
+spot = Vector2(0, 124)
+follow = 0.1
+sink = 0.2
+order = -9
+
+[sub_resource type="Resource" id="layer_plain_far"]
+resource_name = "plain_far"
+script = ExtResource("layer")
+texture = ExtResource("tex_plain_far")
+spot = Vector2(0, 151)
+follow = 0.2
+sink = 0.2
+material = SubResource("material_plain_glint")
+order = -8
+
+[sub_resource type="Resource" id="layer_plain_mid"]
+resource_name = "plain_mid"
+script = ExtResource("layer")
+texture = ExtResource("tex_plain_mid")
+spot = Vector2(0, 160)
+follow = 0.5
+sink = 0.2
+deepens = true
+order = -7
+
+[sub_resource type="Resource" id="layer_plain_grass"]
+resource_name = "plain_grass"
+script = ExtResource("layer")
+texture = ExtResource("tex_plain_grass")
+spot = Vector2(0, 160)
+follow = 0.5
+sink = 0.2
+deepens = true
+material = SubResource("material_plain_sway")
+order = -6
+
+[sub_resource type="Resource" id="layer_plain_light"]
+resource_name = "plain_light"
+script = ExtResource("layer")
+texture = ExtResource("tex_plain_light")
+spot = Vector2(94, 151)
+follow = 0.05
+sink = 0.2
+repeats = false
+breath = 5.1
+breath_low = 0.545
+breath_high = 1.0
+order = -5
+
+[sub_resource type="Resource" id="layer_grass_front"]
+resource_name = "grass_front"
+script = ExtResource("layer")
+texture = ExtResource("tex_grass_front")
+spot = Vector2(0, 247.5)
+follow = 1.15
+material = SubResource("material_front_sway")
+order = 2
+
+[sub_resource type="Resource" id="ground_ground"]
+resource_name = "ground"
+script = ExtResource("ground")
+top = ExtResource("tex_ground_top")
+body = ExtResource("tex_ground_body")
+body_dark = ExtResource("tex_ground_body_dark")
+rise = 0.0
+cracked_top = ExtResource("tex_ground_cracked")
+left = ExtResource("tex_ground_left")
+right = ExtResource("tex_ground_right")
+left_dark = ExtResource("tex_ground_left_dark")
+right_dark = ExtResource("tex_ground_right_dark")
+side_inset = 3.5
+top_inset = 2.0
+bottom_inset = 4.0
+bottom = ExtResource("tex_ground_bottom")
+left_lips = Array[Texture2D]([ExtResource("tex_ground_lip_left_1"), ExtResource("tex_ground_lip_left_2"), ExtResource("tex_ground_lip_left_3")])
+right_lips = Array[Texture2D]([ExtResource("tex_ground_lip_right_1"), ExtResource("tex_ground_lip_right_2"), ExtResource("tex_ground_lip_right_3")])
+left_heaps = Array[Texture2D]([ExtResource("tex_ground_heap_left_1"), ExtResource("tex_ground_heap_left_2")])
+right_heaps = Array[Texture2D]([ExtResource("tex_ground_heap_right_1"), ExtResource("tex_ground_heap_right_2")])
+back = ExtResource("tex_back_wall")
+back_lip = ExtResource("tex_back_lip")
+overhang = 3.0
+heap_spot = Vector2(-2, -7.25)
+bottom_rise = 10.0
+back_lip_rise = 3.5
+
+[sub_resource type="ShaderMaterial" id="material_grass_sway"]
+shader = ExtResource("shader_grass_sway")
+
+[sub_resource type="Resource" id="prop_bayrak_bez"]
+resource_name = "bayrak_bez"
+script = ExtResource("prop")
+kind = ""
+texture = ExtResource("tex_bayrak_bez")
+foot = Vector2(-9, 279)
+frames = 12
+frame_time = 0.1
+
+[sub_resource type="Resource" id="prop_bayrak_direk"]
+resource_name = "bayrak_direk"
+script = ExtResource("prop")
+kind = "flag"
+texture = ExtResource("tex_bayrak_direk")
+foot = Vector2(6, 282)
+extra = SubResource("prop_bayrak_bez")
+sound = &"kir_direk"
+piece_sound = &"parca_tahta"
+
+[sub_resource type="Resource" id="prop_kagni_tekeri"]
+resource_name = "kagni_tekeri"
+script = ExtResource("prop")
+kind = "wheel"
+texture = ExtResource("tex_kagni_tekeri")
+foot = Vector2(98, 118)
+sound = &"kir_teker"
+piece_sound = &"parca_tahta"
+
+[sub_resource type="Resource" id="prop_balbal_1"]
+resource_name = "balbal_1"
+script = ExtResource("prop")
+kind = "balbal"
+texture = ExtResource("tex_balbal_1")
+foot = Vector2(68, 198)
+
+[sub_resource type="Resource" id="prop_balbal_2"]
+resource_name = "balbal_2"
+script = ExtResource("prop")
+kind = "balbal"
+texture = ExtResource("tex_balbal_2")
+foot = Vector2(50, 172)
+
+[sub_resource type="Resource" id="prop_ot_2"]
+resource_name = "ot_2"
+script = ExtResource("prop")
+kind = "grass"
+texture = ExtResource("tex_ot_2")
+foot = Vector2(28, 23)
+material = SubResource("material_grass_sway")
+
+[sub_resource type="Resource" id="prop_ot_3"]
+resource_name = "ot_3"
+script = ExtResource("prop")
+kind = "grass"
+texture = ExtResource("tex_ot_3")
+foot = Vector2(43, 31)
+material = SubResource("material_grass_sway")
+
+[sub_resource type="Resource" id="prop_ot_5"]
+resource_name = "ot_5"
+script = ExtResource("prop")
+kind = "grass"
+texture = ExtResource("tex_ot_5")
+foot = Vector2(71, 25)
+material = SubResource("material_grass_sway")
+
+[sub_resource type="Resource" id="prop_ot_4"]
+resource_name = "ot_4"
+script = ExtResource("prop")
+kind = "grass"
+texture = ExtResource("tex_ot_4")
+foot = Vector2(18, 45)
+material = SubResource("material_grass_sway")
+
+[sub_resource type="Resource" id="prop_kul_yigini_1"]
+resource_name = "kul_yigini_1"
+script = ExtResource("prop")
+kind = "ash_heap"
+texture = ExtResource("tex_kul_yigini_1")
+foot = Vector2(84, 21)
+
+[sub_resource type="Resource" id="prop_kul_yigini_2"]
+resource_name = "kul_yigini_2"
+script = ExtResource("prop")
+kind = "ash_heap"
+texture = ExtResource("tex_kul_yigini_2")
+foot = Vector2(46, 9)
+
+[sub_resource type="Resource" id="prop_catlak_tas_1"]
+resource_name = "catlak_tas_1"
+script = ExtResource("prop")
+kind = "stone"
+texture = ExtResource("tex_catlak_tas_1")
+foot = Vector2(77, 64)
+sound = &"kir_iri_tas"
+piece_sound = &"parca_tas"
+
+[sub_resource type="Resource" id="prop_catlak_tas_2"]
+resource_name = "catlak_tas_2"
+script = ExtResource("prop")
+kind = "stone"
+texture = ExtResource("tex_catlak_tas_2")
+foot = Vector2(58, 40)
+sound = &"kir_yassi_tas"
+piece_sound = &"parca_tas"
+
+[sub_resource type="Resource" id="prop_catlak_tas_3"]
+resource_name = "catlak_tas_3"
+script = ExtResource("prop")
+kind = "stone"
+texture = ExtResource("tex_catlak_tas_3")
+foot = Vector2(42, 85)
+sound = &"kir_dik_tas"
+piece_sound = &"parca_tas"
+
+[resource]
+script = ExtResource("look")
+layers = Array[ExtResource("layer")]([SubResource("layer_sky"), SubResource("layer_sun"), SubResource("layer_clouds_low"), SubResource("layer_clouds"), SubResource("layer_ash_curtain"), SubResource("layer_mountain"), SubResource("layer_mountain_dim"), SubResource("layer_mountain_light"), SubResource("layer_mountain_glow"), SubResource("layer_hills"), SubResource("layer_plain_far"), SubResource("layer_plain_mid"), SubResource("layer_plain_grass"), SubResource("layer_plain_light"), SubResource("layer_grass_front")])
+ground = SubResource("ground_ground")
+props = Array[ExtResource("prop")]([SubResource("prop_bayrak_direk"), SubResource("prop_kagni_tekeri"), SubResource("prop_balbal_1"), SubResource("prop_balbal_2"), SubResource("prop_ot_2"), SubResource("prop_ot_3"), SubResource("prop_ot_5"), SubResource("prop_ot_4"), SubResource("prop_kul_yigini_1"), SubResource("prop_kul_yigini_2"), SubResource("prop_catlak_tas_1"), SubResource("prop_catlak_tas_2"), SubResource("prop_catlak_tas_3")])

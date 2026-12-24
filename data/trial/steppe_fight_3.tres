@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="RoomFightPlan" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/room_fight_plan.gd" id="plan"]
+[ext_resource type="Script" path="res://scripts/data/fight_wave.gd" id="wave"]
+[ext_resource type="PackedScene" path="res://scenes/kormos_archer.tscn" id="archer"]
+[ext_resource type="PackedScene" path="res://scenes/trial/steppe_kormos.tscn" id="kormos"]
+
+[sub_resource type="Resource" id="wave_1"]
+script = ExtResource("wave")
+enemies = Array[PackedScene]([ExtResource("archer"), ExtResource("kormos"), ExtResource("archer"), ExtResource("kormos")])
+spots = PackedVector2Array(276, 448, 568, 384, 464, 256, 664, 144)
+
+[sub_resource type="Resource" id="wave_climb"]
+script = ExtResource("wave")
+enemies = Array[PackedScene]([ExtResource("archer")])
+zone = Rect2(384, 40, 196, 240)
+lands = PackedVector2Array(604, 256)
+
+[sub_resource type="Resource" id="wave_2"]
+script = ExtResource("wave")
+enemies = Array[PackedScene]([ExtResource("kormos"), ExtResource("kormos"), ExtResource("kormos")])
+zone = Rect2(768, 40, 192, 108)
+standing = true
+most_left = 1
+counts_floor = true
+ground = Vector2(640, 936)
+floor_y = 144.0
+takes_extra = true
+
+[resource]
+script = ExtResource("plan")
+waves = Array[ExtResource("wave")]([SubResource("wave_1"), SubResource("wave_climb"), SubResource("wave_2")])

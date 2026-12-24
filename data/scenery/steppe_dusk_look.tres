@@ -1,0 +1,883 @@
+[gd_resource type="Resource" script_class="RoomLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/room_look.gd" id="look"]
+[ext_resource type="Script" path="res://scripts/data/backdrop_layer.gd" id="layer"]
+[ext_resource type="Script" path="res://scripts/data/ground_look.gd" id="ground"]
+[ext_resource type="Script" path="res://scripts/data/prop_look.gd" id="prop"]
+[ext_resource type="Script" path="res://scripts/data/leap_look.gd" id="leap"]
+[ext_resource type="Resource" path="res://data/scenery/leap_tree.tres" id="leap_tree"]
+[ext_resource type="Resource" path="res://data/scenery/leap_tree_b.tres" id="leap_tree_b"]
+[ext_resource type="Resource" path="res://data/scenery/leap_tree_c.tres" id="leap_tree_c"]
+[ext_resource type="Resource" path="res://data/scenery/leap_bow.tres" id="leap_bow"]
+[ext_resource type="Resource" path="res://data/scenery/leap_bow_b.tres" id="leap_bow_b"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/plain_grass_height.png" id="tex_plain_grass_height"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/sky.png" id="tex_sky"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/sun.png" id="tex_sun"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/blank.png" id="tex_blank"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ash_curtain.png" id="tex_ash_curtain"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/clouds.png" id="tex_clouds"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/clouds_low.png" id="tex_clouds_low"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/mountain_smoke.png" id="tex_mountain_smoke"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/mountain_gap.png" id="tex_mountain_gap"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/mountain.png" id="tex_mountain"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/mountain_glow.png" id="tex_mountain_glow"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/hills.png" id="tex_hills"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/plain_far.png" id="tex_plain_far"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/plain_mid.png" id="tex_plain_mid"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/plain_grass.png" id="tex_plain_grass"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/plain_light.png" id="tex_plain_light"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/cloud_shadow.png" id="tex_cloud_shadow"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/smoke_far.png" id="tex_smoke_far"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/embers_far.png" id="tex_embers_far"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/embers_mid.png" id="tex_embers_mid"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/blown_far.png" id="tex_blown_far"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/blown_mid.png" id="tex_blown_mid"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/grass_front.png" id="tex_grass_front"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_top.png" id="tex_ground_top"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_body.png" id="tex_ground_body"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_body_dark.png" id="tex_ground_body_dark"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_cracked.png" id="tex_ground_cracked"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_left.png" id="tex_ground_left"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_right.png" id="tex_ground_right"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_left_dark.png" id="tex_ground_left_dark"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_right_dark.png" id="tex_ground_right_dark"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_bottom.png" id="tex_ground_bottom"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_lip_left_1.png" id="tex_ground_lip_left_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_lip_left_2.png" id="tex_ground_lip_left_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_lip_left_3.png" id="tex_ground_lip_left_3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_lip_right_1.png" id="tex_ground_lip_right_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_lip_right_2.png" id="tex_ground_lip_right_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_lip_right_3.png" id="tex_ground_lip_right_3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_heap_left_1.png" id="tex_ground_heap_left_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_heap_left_2.png" id="tex_ground_heap_left_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_heap_right_1.png" id="tex_ground_heap_right_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ground_heap_right_2.png" id="tex_ground_heap_right_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/back_wall.png" id="tex_back_wall"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/back_lip.png" id="tex_back_lip"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/basamak_alt_2.png" id="tex_basamak_alt_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/basamak_alt_3.png" id="tex_basamak_alt_3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/basamak_alt_4.png" id="tex_basamak_alt_4"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/sahanlik_2.png" id="tex_sahanlik_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/sahanlik_3.png" id="tex_sahanlik_3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/sahanlik_4.png" id="tex_sahanlik_4"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/bayrak_bez.png" id="tex_bayrak_bez"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/koz_isik.png" id="tex_koz_isik"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/bayrak_direk.png" id="tex_bayrak_direk"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/kagni_tekeri.png" id="tex_kagni_tekeri"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/balbal_1.png" id="tex_balbal_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/balbal_2.png" id="tex_balbal_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/balbal_3.png" id="tex_balbal_3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/balbal_4.png" id="tex_balbal_4"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ot_2.png" id="tex_ot_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ot_3.png" id="tex_ot_3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ot_5.png" id="tex_ot_5"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ot_6.png" id="tex_ot_6"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ot_7.png" id="tex_ot_7"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/kul_yigini_1.png" id="tex_kul_yigini_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/kul_yigini_2.png" id="tex_kul_yigini_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/catlak_tas_1.png" id="tex_catlak_tas_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/catlak_tas_2.png" id="tex_catlak_tas_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/catlak_tas_3.png" id="tex_catlak_tas_3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/cadir_dumani.png" id="tex_cadir_dumani"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/yikik_cadir.png" id="tex_yikik_cadir"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/kasa.png" id="tex_kasa"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/kazan.png" id="tex_kazan"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/agil.png" id="tex_agil"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/odun.png" id="tex_odun"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/cadir_iskelet.png" id="tex_cadir_iskelet"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/siper.png" id="tex_siper"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/koz.png" id="tex_koz"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ayak_kaya.png" id="tex_ayak_kaya"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ayak_sehpa_3.png" id="tex_ayak_sehpa_3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ayak_kule.png" id="tex_ayak_kule"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/kule_ayak.png" id="tex_kule_ayak"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/kutuk_ayak.png" id="tex_kutuk_ayak"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ayak_payanda.png" id="tex_ayak_payanda"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ayak_kol.png" id="tex_ayak_kol"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ayak_kiris.png" id="tex_ayak_kiris"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ayak_sehpa_1.png" id="tex_ayak_sehpa_1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/ayak_sehpa_2.png" id="tex_ayak_sehpa_2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/iz_a1.png" id="tex_iz_a1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/iz_a2.png" id="tex_iz_a2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/iz_a3.png" id="tex_iz_a3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/iz_b1.png" id="tex_iz_b1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/iz_b2.png" id="tex_iz_b2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/kule_duvar.png" id="tex_kule_duvar"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/kutuk_duvar.png" id="tex_kutuk_duvar"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/blown_floor.png" id="tex_blown_floor"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/air_ash.gdshader" id="shader_air_ash"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/blown_ash.gdshader" id="shader_blown_ash"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/ember.gdshader" id="shader_ember"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/grass_sway.gdshader" id="shader_grass_sway"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/hang_sway.gdshader" id="shader_hang_sway"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/plain_glint.gdshader" id="shader_plain_glint"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/plain_sway.gdshader" id="shader_plain_sway"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/smoke.gdshader" id="shader_smoke"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/sparks.gdshader" id="shader_sparks"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/sun_rays.gdshader" id="shader_sun_rays"]
+
+[sub_resource type="ShaderMaterial" id="material_plain_sway"]
+shader = ExtResource("shader_plain_sway")
+shader_parameter/height_map = ExtResource("tex_plain_grass_height")
+shader_parameter/span = 1920.0
+
+[sub_resource type="ShaderMaterial" id="material_plain_glint"]
+shader = ExtResource("shader_plain_glint")
+shader_parameter/span = 3840.0
+
+[sub_resource type="ShaderMaterial" id="material_front_sway"]
+shader = ExtResource("shader_grass_sway")
+shader_parameter/tip = 4.2
+
+[sub_resource type="ShaderMaterial" id="material_rays"]
+shader = ExtResource("shader_sun_rays")
+shader_parameter/size = 760.0
+shader_parameter/strength = 1.0
+
+[sub_resource type="ShaderMaterial" id="material_rays_front"]
+shader = ExtResource("shader_sun_rays")
+shader_parameter/size = 760.0
+shader_parameter/strength = 0.22
+
+[sub_resource type="ShaderMaterial" id="material_mountain_smoke"]
+shader = ExtResource("shader_smoke")
+shader_parameter/travel = Vector2(32, -50)
+shader_parameter/period = 7.0
+shader_parameter/bend = 0.0
+shader_parameter/gain = 2.0
+
+[sub_resource type="ShaderMaterial" id="material_smoke_far"]
+shader = ExtResource("shader_smoke")
+shader_parameter/travel = Vector2(60, -92)
+shader_parameter/period = 9.0
+shader_parameter/bend = 10.0
+shader_parameter/gain = 2.3
+
+[sub_resource type="ShaderMaterial" id="material_embers"]
+shader = ExtResource("shader_ember")
+
+[sub_resource type="ShaderMaterial" id="material_blown"]
+shader = ExtResource("shader_blown_ash")
+shader_parameter/strength = 0.62
+
+[sub_resource type="ShaderMaterial" id="material_air_ash_far"]
+shader = ExtResource("shader_air_ash")
+shader_parameter/kind = 0
+
+[sub_resource type="ShaderMaterial" id="material_air_ash_mid"]
+shader = ExtResource("shader_air_ash")
+shader_parameter/kind = 1
+
+[sub_resource type="ShaderMaterial" id="material_air_ash_near"]
+shader = ExtResource("shader_air_ash")
+shader_parameter/kind = 2
+
+[sub_resource type="Resource" id="layer_sky"]
+resource_name = "sky"
+script = ExtResource("layer")
+texture = ExtResource("tex_sky")
+spot = Vector2(0, -56)
+follow = 0.0
+sink = 0.2
+repeats = false
+order = -29
+
+[sub_resource type="Resource" id="layer_sun"]
+resource_name = "sun"
+script = ExtResource("layer")
+texture = ExtResource("tex_sun")
+spot = Vector2(120, -32.5)
+follow = 0.05
+sink = 0.2
+repeats = false
+order = -28
+
+[sub_resource type="Resource" id="layer_sun_rays"]
+resource_name = "sun_rays"
+script = ExtResource("layer")
+texture = ExtResource("tex_blank")
+spot = Vector2(-73, -259.5)
+follow = 0.05
+sink = 0.2
+repeats = false
+material = SubResource("material_rays")
+order = -27
+pixels_per_unit = 0.01052632
+
+[sub_resource type="Resource" id="layer_ash_curtain"]
+resource_name = "ash_curtain"
+script = ExtResource("layer")
+texture = ExtResource("tex_ash_curtain")
+spot = Vector2(14, -21)
+follow = 0.03
+sink = 0.03
+drift = 1.75
+order = -26
+
+[sub_resource type="Resource" id="layer_clouds"]
+resource_name = "clouds"
+script = ExtResource("layer")
+texture = ExtResource("tex_clouds")
+spot = Vector2(14, -5)
+follow = 0.03
+sink = 0.03
+drift = 1.25
+order = -25
+
+[sub_resource type="Resource" id="layer_clouds_low"]
+resource_name = "clouds_low"
+script = ExtResource("layer")
+texture = ExtResource("tex_clouds_low")
+spot = Vector2(14, 77.5)
+follow = 0.04
+sink = 0.2
+drift = 0.5
+order = -24
+
+[sub_resource type="Resource" id="layer_mountain_smoke"]
+resource_name = "mountain_smoke"
+script = ExtResource("layer")
+texture = ExtResource("tex_mountain_smoke")
+spot = Vector2(210.75, 37.5)
+follow = 0.05
+sink = 0.2
+repeats = false
+material = SubResource("material_mountain_smoke")
+order = -23
+
+[sub_resource type="Resource" id="layer_mountain_gap"]
+resource_name = "mountain_gap"
+script = ExtResource("layer")
+texture = ExtResource("tex_mountain_gap")
+spot = Vector2(210.75, 47.5)
+follow = 0.05
+sink = 0.2
+repeats = false
+order = -22
+
+[sub_resource type="Resource" id="layer_mountain"]
+resource_name = "mountain"
+script = ExtResource("layer")
+texture = ExtResource("tex_mountain")
+spot = Vector2(210.75, 47.5)
+follow = 0.05
+sink = 0.2
+repeats = false
+order = -21
+
+[sub_resource type="Resource" id="layer_mountain_glow"]
+resource_name = "mountain_glow"
+script = ExtResource("layer")
+texture = ExtResource("tex_mountain_glow")
+spot = Vector2(210.75, 47.5)
+follow = 0.05
+sink = 0.2
+repeats = false
+breath = 4.6
+breath_low = 0.58
+breath_high = 1.0
+order = -20
+
+[sub_resource type="Resource" id="layer_sun_rays_front"]
+resource_name = "sun_rays_front"
+script = ExtResource("layer")
+texture = ExtResource("tex_blank")
+spot = Vector2(-73, -259.5)
+follow = 0.05
+sink = 0.2
+repeats = false
+material = SubResource("material_rays_front")
+order = -19
+pixels_per_unit = 0.01052632
+
+[sub_resource type="Resource" id="layer_hills"]
+resource_name = "hills"
+script = ExtResource("layer")
+texture = ExtResource("tex_hills")
+spot = Vector2(0, 124)
+follow = 0.1
+sink = 0.2
+order = -18
+
+[sub_resource type="Resource" id="layer_plain_far"]
+resource_name = "plain_far"
+script = ExtResource("layer")
+texture = ExtResource("tex_plain_far")
+spot = Vector2(0, 141)
+follow = 0.2
+sink = 0.2
+material = SubResource("material_plain_glint")
+order = -17
+
+[sub_resource type="Resource" id="layer_plain_mid"]
+resource_name = "plain_mid"
+script = ExtResource("layer")
+texture = ExtResource("tex_plain_mid")
+spot = Vector2(0, 150)
+follow = 0.5
+sink = 0.2
+order = -16
+deepens = true
+
+[sub_resource type="Resource" id="layer_plain_grass"]
+resource_name = "plain_grass"
+script = ExtResource("layer")
+texture = ExtResource("tex_plain_grass")
+spot = Vector2(0, 150)
+follow = 0.5
+sink = 0.2
+material = SubResource("material_plain_sway")
+order = -15
+deepens = true
+
+[sub_resource type="Resource" id="layer_plain_light"]
+resource_name = "plain_light"
+script = ExtResource("layer")
+texture = ExtResource("tex_plain_light")
+spot = Vector2(94, 151)
+follow = 0.05
+sink = 0.2
+repeats = false
+breath = 7.0
+breath_low = 0.68
+breath_high = 0.9
+order = -14
+
+[sub_resource type="Resource" id="layer_cloud_shadow"]
+resource_name = "cloud_shadow"
+script = ExtResource("layer")
+texture = ExtResource("tex_cloud_shadow")
+spot = Vector2(0, 144)
+follow = 0.3
+sink = 0.2
+drift = 34.0
+order = -13
+pixels_per_unit = 0.5
+
+[sub_resource type="Resource" id="layer_smoke_far"]
+resource_name = "smoke_far"
+script = ExtResource("layer")
+texture = ExtResource("tex_smoke_far")
+spot = Vector2(0, 40)
+follow = 0.2
+sink = 0.2
+material = SubResource("material_smoke_far")
+order = -12
+
+[sub_resource type="Resource" id="layer_embers_far"]
+resource_name = "embers_far"
+script = ExtResource("layer")
+texture = ExtResource("tex_embers_far")
+spot = Vector2(0, 141)
+follow = 0.2
+sink = 0.2
+material = SubResource("material_embers")
+order = -11
+
+[sub_resource type="Resource" id="layer_embers_mid"]
+resource_name = "embers_mid"
+script = ExtResource("layer")
+texture = ExtResource("tex_embers_mid")
+spot = Vector2(0, 150)
+follow = 0.5
+sink = 0.2
+material = SubResource("material_embers")
+order = -10
+
+[sub_resource type="Resource" id="layer_blown_far"]
+resource_name = "blown_far"
+script = ExtResource("layer")
+texture = ExtResource("tex_blown_far")
+spot = Vector2(0, 180)
+follow = 0.2
+sink = 0.2
+drift = 26.0
+material = SubResource("material_blown")
+order = -9
+
+[sub_resource type="Resource" id="layer_blown_mid"]
+resource_name = "blown_mid"
+script = ExtResource("layer")
+texture = ExtResource("tex_blown_mid")
+spot = Vector2(0, 203)
+follow = 0.5
+sink = 0.2
+drift = 58.0
+material = SubResource("material_blown")
+order = -8
+
+[sub_resource type="Resource" id="layer_air_ash_far"]
+resource_name = "air_ash_far"
+script = ExtResource("layer")
+texture = ExtResource("tex_blank")
+spot = Vector2(0, 0)
+follow = 0.3
+sink = 0.1
+material = SubResource("material_air_ash_far")
+order = -7
+pixels_per_unit = 0.01666667
+
+[sub_resource type="Resource" id="layer_air_ash_mid"]
+resource_name = "air_ash_mid"
+script = ExtResource("layer")
+texture = ExtResource("tex_blank")
+spot = Vector2(0, 0)
+follow = 0.9
+sink = 0.4
+material = SubResource("material_air_ash_mid")
+order = -6
+pixels_per_unit = 0.01666667
+
+[sub_resource type="Resource" id="layer_air_ash_near"]
+resource_name = "air_ash_near"
+script = ExtResource("layer")
+texture = ExtResource("tex_blank")
+spot = Vector2(0, 0)
+follow = 1.0
+sink = 0.5
+material = SubResource("material_air_ash_near")
+order = -5
+pixels_per_unit = 0.01666667
+
+[sub_resource type="Resource" id="layer_grass_front"]
+resource_name = "grass_front"
+script = ExtResource("layer")
+texture = ExtResource("tex_grass_front")
+spot = Vector2(0, 247.5)
+follow = 1.15
+material = SubResource("material_front_sway")
+order = 2
+
+[sub_resource type="Resource" id="ground_ground"]
+resource_name = "ground"
+script = ExtResource("ground")
+top = ExtResource("tex_ground_top")
+body = ExtResource("tex_ground_body")
+body_dark = ExtResource("tex_ground_body_dark")
+rise = 0.0
+cracked_top = ExtResource("tex_ground_cracked")
+left = ExtResource("tex_ground_left")
+right = ExtResource("tex_ground_right")
+left_dark = ExtResource("tex_ground_left_dark")
+right_dark = ExtResource("tex_ground_right_dark")
+side_inset = 3.5
+top_inset = 2.0
+bottom_inset = 4.0
+bottom = ExtResource("tex_ground_bottom")
+left_lips = Array[Texture2D]([ExtResource("tex_ground_lip_left_1"), ExtResource("tex_ground_lip_left_2"), ExtResource("tex_ground_lip_left_3")])
+right_lips = Array[Texture2D]([ExtResource("tex_ground_lip_right_1"), ExtResource("tex_ground_lip_right_2"), ExtResource("tex_ground_lip_right_3")])
+left_heaps = Array[Texture2D]([ExtResource("tex_ground_heap_left_1"), ExtResource("tex_ground_heap_left_2")])
+right_heaps = Array[Texture2D]([ExtResource("tex_ground_heap_right_1"), ExtResource("tex_ground_heap_right_2")])
+back = ExtResource("tex_back_wall")
+back_lip = ExtResource("tex_back_lip")
+overhang = 3.0
+heap_spot = Vector2(-2, -7.25)
+bottom_rise = 10.0
+back_lip_rise = 3.5
+rock_steps = Array[Texture2D]([ExtResource("tex_basamak_alt_2"), ExtResource("tex_basamak_alt_3"), ExtResource("tex_basamak_alt_4")])
+rock_step_spot = Vector2(-2, 3)
+plank_steps = Array[Texture2D]([ExtResource("tex_sahanlik_2"), ExtResource("tex_sahanlik_3"), ExtResource("tex_sahanlik_4")])
+plank_step_spot = Vector2(-1.25, -2.25)
+depth_color = Color(0.118, 0.082, 0.149, 0.74)
+depth = Vector2(6.5, 75)
+
+[sub_resource type="ShaderMaterial" id="material_grass_sway"]
+shader = ExtResource("shader_grass_sway")
+
+[sub_resource type="ShaderMaterial" id="material_hang_sway"]
+shader = ExtResource("shader_hang_sway")
+
+[sub_resource type="ShaderMaterial" id="material_hearth"]
+shader = ExtResource("shader_ember")
+shader_parameter/rest = 0.7
+shader_parameter/swing = 0.3
+shader_parameter/pace = 2.4
+
+[sub_resource type="ShaderMaterial" id="material_spark"]
+shader = ExtResource("shader_sparks")
+
+[sub_resource type="ShaderMaterial" id="material_tent_smoke"]
+shader = ExtResource("shader_smoke")
+shader_parameter/travel = Vector2(52, -80)
+shader_parameter/period = 8.0
+shader_parameter/bend = 8.0
+shader_parameter/gain = 3.0
+
+[sub_resource type="Resource" id="prop_bayrak_bez"]
+resource_name = "bayrak_bez"
+script = ExtResource("prop")
+kind = ""
+texture = ExtResource("tex_bayrak_bez")
+foot = Vector2(-20, 277)
+frames = 12
+frame_time = 0.1
+
+[sub_resource type="Resource" id="prop_koz_kivilcim"]
+resource_name = "koz_kivilcim"
+script = ExtResource("prop")
+kind = " "
+texture = ExtResource("tex_blank")
+foot = Vector2(4, 8)
+pixels_per_unit = 0.16666667
+material = SubResource("material_spark")
+
+[sub_resource type="Resource" id="prop_koz_isik"]
+resource_name = "koz_isik"
+script = ExtResource("prop")
+kind = " "
+texture = ExtResource("tex_koz_isik")
+foot = Vector2(150, 100)
+material = SubResource("material_hearth")
+extra = SubResource("prop_koz_kivilcim")
+
+[sub_resource type="Resource" id="prop_bayrak_direk"]
+resource_name = "bayrak_direk"
+script = ExtResource("prop")
+kind = "flag"
+texture = ExtResource("tex_bayrak_direk")
+foot = Vector2(25, 283)
+extra = SubResource("prop_bayrak_bez")
+sound = &"kir_direk"
+piece_sound = &"parca_tahta"
+
+[sub_resource type="Resource" id="prop_kagni_tekeri"]
+resource_name = "kagni_tekeri"
+script = ExtResource("prop")
+kind = "wheel"
+texture = ExtResource("tex_kagni_tekeri")
+foot = Vector2(113, 124)
+sound = &"kir_teker"
+piece_sound = &"parca_tahta"
+
+[sub_resource type="Resource" id="prop_balbal_1"]
+resource_name = "balbal_1"
+script = ExtResource("prop")
+kind = "balbal"
+texture = ExtResource("tex_balbal_1")
+foot = Vector2(41, 174)
+
+[sub_resource type="Resource" id="prop_balbal_2"]
+resource_name = "balbal_2"
+script = ExtResource("prop")
+kind = "balbal"
+texture = ExtResource("tex_balbal_2")
+foot = Vector2(49, 93)
+
+[sub_resource type="Resource" id="prop_balbal_3"]
+resource_name = "balbal_3"
+script = ExtResource("prop")
+kind = "balbal"
+texture = ExtResource("tex_balbal_3")
+foot = Vector2(46, 136)
+
+[sub_resource type="Resource" id="prop_balbal_4"]
+resource_name = "balbal_4"
+script = ExtResource("prop")
+kind = "balbal"
+texture = ExtResource("tex_balbal_4")
+foot = Vector2(95, 102)
+
+[sub_resource type="Resource" id="prop_ot_2"]
+resource_name = "ot_2"
+script = ExtResource("prop")
+kind = "grass"
+texture = ExtResource("tex_ot_2")
+foot = Vector2(30, 33)
+material = SubResource("material_grass_sway")
+
+[sub_resource type="Resource" id="prop_ot_3"]
+resource_name = "ot_3"
+script = ExtResource("prop")
+kind = "grass"
+texture = ExtResource("tex_ot_3")
+foot = Vector2(48, 34)
+material = SubResource("material_grass_sway")
+
+[sub_resource type="Resource" id="prop_ot_5"]
+resource_name = "ot_5"
+script = ExtResource("prop")
+kind = "grass"
+texture = ExtResource("tex_ot_5")
+foot = Vector2(84, 28)
+material = SubResource("material_grass_sway")
+
+[sub_resource type="Resource" id="prop_ot_6"]
+resource_name = "ot_6"
+script = ExtResource("prop")
+kind = "grass"
+texture = ExtResource("tex_ot_6")
+foot = Vector2(28, 13)
+material = SubResource("material_grass_sway")
+
+[sub_resource type="Resource" id="prop_ot_7"]
+resource_name = "ot_7"
+script = ExtResource("prop")
+kind = "grass"
+texture = ExtResource("tex_ot_7")
+foot = Vector2(13, 14)
+material = SubResource("material_grass_sway")
+
+[sub_resource type="Resource" id="prop_kul_yigini_1"]
+resource_name = "kul_yigini_1"
+script = ExtResource("prop")
+kind = "ash_heap"
+texture = ExtResource("tex_kul_yigini_1")
+foot = Vector2(45, 22)
+
+[sub_resource type="Resource" id="prop_kul_yigini_2"]
+resource_name = "kul_yigini_2"
+script = ExtResource("prop")
+kind = "ash_heap"
+texture = ExtResource("tex_kul_yigini_2")
+foot = Vector2(24, 10)
+
+[sub_resource type="Resource" id="prop_catlak_tas_1"]
+resource_name = "catlak_tas_1"
+script = ExtResource("prop")
+kind = "stone"
+texture = ExtResource("tex_catlak_tas_1")
+foot = Vector2(64, 54)
+sound = &"kir_iri_tas"
+piece_sound = &"parca_tas"
+
+[sub_resource type="Resource" id="prop_catlak_tas_2"]
+resource_name = "catlak_tas_2"
+script = ExtResource("prop")
+kind = "stone"
+texture = ExtResource("tex_catlak_tas_2")
+foot = Vector2(46, 36)
+sound = &"kir_yassi_tas"
+piece_sound = &"parca_tas"
+
+[sub_resource type="Resource" id="prop_catlak_tas_3"]
+resource_name = "catlak_tas_3"
+script = ExtResource("prop")
+kind = "stone"
+texture = ExtResource("tex_catlak_tas_3")
+foot = Vector2(50, 86)
+sound = &"kir_dik_tas"
+piece_sound = &"parca_tas"
+
+[sub_resource type="Resource" id="prop_cadir_dumani"]
+resource_name = "cadir_dumani"
+script = ExtResource("prop")
+kind = " "
+texture = ExtResource("tex_cadir_dumani")
+foot = Vector2(20, 344)
+material = SubResource("material_tent_smoke")
+
+[sub_resource type="Resource" id="prop_yikik_cadir"]
+resource_name = "yikik_cadir"
+script = ExtResource("prop")
+kind = "yikik_cadir"
+texture = ExtResource("tex_yikik_cadir")
+foot = Vector2(206, 202)
+behind = true
+extra = SubResource("prop_cadir_dumani")
+
+[sub_resource type="Resource" id="prop_kasa"]
+resource_name = "kasa"
+script = ExtResource("prop")
+kind = "kasa"
+texture = ExtResource("tex_kasa")
+foot = Vector2(127, 104)
+behind = true
+
+[sub_resource type="Resource" id="prop_kazan"]
+resource_name = "kazan"
+script = ExtResource("prop")
+kind = "kazan"
+texture = ExtResource("tex_kazan")
+foot = Vector2(59, 97)
+behind = true
+
+[sub_resource type="Resource" id="prop_agil"]
+resource_name = "agil"
+script = ExtResource("prop")
+kind = "agil"
+texture = ExtResource("tex_agil")
+foot = Vector2(24, 93)
+behind = true
+
+[sub_resource type="Resource" id="prop_odun"]
+resource_name = "odun"
+script = ExtResource("prop")
+kind = "odun"
+texture = ExtResource("tex_odun")
+foot = Vector2(103, 94)
+behind = true
+
+[sub_resource type="Resource" id="prop_cadir_iskelet"]
+resource_name = "cadir_iskelet"
+script = ExtResource("prop")
+kind = "cadir_iskelet"
+texture = ExtResource("tex_cadir_iskelet")
+foot = Vector2(184, 217)
+behind = true
+
+[sub_resource type="Resource" id="prop_siper"]
+resource_name = "siper"
+script = ExtResource("prop")
+kind = "siper"
+texture = ExtResource("tex_siper")
+foot = Vector2(65, 98)
+sound = &"kir_teker"
+piece_sound = &"parca_tahta"
+
+[sub_resource type="Resource" id="prop_koz"]
+resource_name = "koz"
+script = ExtResource("prop")
+kind = "koz"
+texture = ExtResource("tex_koz")
+foot = Vector2(90, 14)
+extra = SubResource("prop_koz_isik")
+
+[sub_resource type="Resource" id="prop_ayak_kaya"]
+resource_name = "ayak_kaya"
+script = ExtResource("prop")
+kind = "ayak_kaya"
+texture = ExtResource("tex_ayak_kaya")
+foot = Vector2(165, 0)
+behind = true
+
+[sub_resource type="Resource" id="prop_ayak_sehpa_3"]
+resource_name = "ayak_sehpa_3"
+script = ExtResource("prop")
+kind = "ayak_sehpa_3"
+texture = ExtResource("tex_ayak_sehpa_3")
+foot = Vector2(110, 0)
+behind = true
+
+[sub_resource type="Resource" id="prop_ayak_kule"]
+resource_name = "ayak_kule"
+script = ExtResource("prop")
+kind = "ayak_kule"
+texture = ExtResource("tex_ayak_kule")
+foot = Vector2(190, 0)
+behind = true
+
+[sub_resource type="Resource" id="prop_kule_ayak"]
+resource_name = "kule_ayak"
+script = ExtResource("prop")
+kind = "kule_ayak"
+texture = ExtResource("tex_kule_ayak")
+foot = Vector2(200, 0)
+behind = true
+
+[sub_resource type="Resource" id="prop_kutuk_ayak"]
+resource_name = "kutuk_ayak"
+script = ExtResource("prop")
+kind = "kutuk_ayak"
+texture = ExtResource("tex_kutuk_ayak")
+foot = Vector2(280, 0)
+behind = true
+
+[sub_resource type="Resource" id="prop_ayak_payanda"]
+resource_name = "ayak_payanda"
+script = ExtResource("prop")
+kind = "ayak_payanda"
+texture = ExtResource("tex_ayak_payanda")
+foot = Vector2(0, 0)
+behind = true
+
+[sub_resource type="Resource" id="prop_ayak_kol"]
+resource_name = "ayak_kol"
+script = ExtResource("prop")
+kind = "ayak_kol"
+texture = ExtResource("tex_ayak_kol")
+foot = Vector2(0, 0)
+behind = true
+
+[sub_resource type="Resource" id="prop_ayak_kiris"]
+resource_name = "ayak_kiris"
+script = ExtResource("prop")
+kind = "ayak_kiris"
+texture = ExtResource("tex_ayak_kiris")
+foot = Vector2(0, 0)
+behind = true
+
+[sub_resource type="Resource" id="prop_ayak_sehpa_1"]
+resource_name = "ayak_sehpa_1"
+script = ExtResource("prop")
+kind = "ayak_sehpa_1"
+texture = ExtResource("tex_ayak_sehpa_1")
+foot = Vector2(150, 6)
+behind = true
+
+[sub_resource type="Resource" id="prop_ayak_sehpa_2"]
+resource_name = "ayak_sehpa_2"
+script = ExtResource("prop")
+kind = "ayak_sehpa_2"
+texture = ExtResource("tex_ayak_sehpa_2")
+foot = Vector2(150, 6)
+behind = true
+
+[sub_resource type="Resource" id="prop_iz_a1"]
+resource_name = "iz_a1"
+script = ExtResource("prop")
+kind = "iz_a1"
+texture = ExtResource("tex_iz_a1")
+foot = Vector2(0, 2)
+buried = true
+
+[sub_resource type="Resource" id="prop_iz_a2"]
+resource_name = "iz_a2"
+script = ExtResource("prop")
+kind = "iz_a2"
+texture = ExtResource("tex_iz_a2")
+foot = Vector2(2, 2)
+buried = true
+
+[sub_resource type="Resource" id="prop_iz_a3"]
+resource_name = "iz_a3"
+script = ExtResource("prop")
+kind = "iz_a3"
+texture = ExtResource("tex_iz_a3")
+foot = Vector2(0, 2)
+buried = true
+
+[sub_resource type="Resource" id="prop_iz_b1"]
+resource_name = "iz_b1"
+script = ExtResource("prop")
+kind = "iz_b1"
+texture = ExtResource("tex_iz_b1")
+foot = Vector2(2, 2)
+buried = true
+
+[sub_resource type="Resource" id="prop_iz_b2"]
+resource_name = "iz_b2"
+script = ExtResource("prop")
+kind = "iz_b2"
+texture = ExtResource("tex_iz_b2")
+foot = Vector2(2, 2)
+buried = true
+
+[sub_resource type="Resource" id="prop_kule_duvar"]
+resource_name = "kule_duvar"
+script = ExtResource("prop")
+kind = "kule_duvar"
+texture = ExtResource("tex_kule_duvar")
+foot = Vector2(46, 0)
+buried = true
+is_log = true
+
+[sub_resource type="Resource" id="prop_kutuk_duvar"]
+resource_name = "kutuk_duvar"
+script = ExtResource("prop")
+kind = "kutuk_duvar"
+texture = ExtResource("tex_kutuk_duvar")
+foot = Vector2(78, 0)
+buried = true
+is_log = true
+
+[resource]
+script = ExtResource("look")
+layers = Array[ExtResource("layer")]([SubResource("layer_sky"), SubResource("layer_sun"), SubResource("layer_sun_rays"), SubResource("layer_ash_curtain"), SubResource("layer_clouds"), SubResource("layer_clouds_low"), SubResource("layer_mountain_smoke"), SubResource("layer_mountain_gap"), SubResource("layer_mountain"), SubResource("layer_mountain_glow"), SubResource("layer_sun_rays_front"), SubResource("layer_hills"), SubResource("layer_plain_far"), SubResource("layer_plain_mid"), SubResource("layer_plain_grass"), SubResource("layer_plain_light"), SubResource("layer_cloud_shadow"), SubResource("layer_smoke_far"), SubResource("layer_embers_far"), SubResource("layer_embers_mid"), SubResource("layer_blown_far"), SubResource("layer_blown_mid"), SubResource("layer_air_ash_far"), SubResource("layer_air_ash_mid"), SubResource("layer_air_ash_near"), SubResource("layer_grass_front")])
+ground = SubResource("ground_ground")
+props = Array[ExtResource("prop")]([SubResource("prop_bayrak_direk"), SubResource("prop_kagni_tekeri"), SubResource("prop_balbal_1"), SubResource("prop_balbal_2"), SubResource("prop_balbal_3"), SubResource("prop_balbal_4"), SubResource("prop_ot_2"), SubResource("prop_ot_3"), SubResource("prop_ot_5"), SubResource("prop_ot_6"), SubResource("prop_ot_7"), SubResource("prop_kul_yigini_1"), SubResource("prop_kul_yigini_2"), SubResource("prop_catlak_tas_1"), SubResource("prop_catlak_tas_2"), SubResource("prop_catlak_tas_3"), SubResource("prop_yikik_cadir"), SubResource("prop_kasa"), SubResource("prop_kazan"), SubResource("prop_agil"), SubResource("prop_odun"), SubResource("prop_cadir_iskelet"), SubResource("prop_siper"), SubResource("prop_koz"), SubResource("prop_ayak_kaya"), SubResource("prop_ayak_sehpa_3"), SubResource("prop_ayak_kule"), SubResource("prop_kule_ayak"), SubResource("prop_kutuk_ayak"), SubResource("prop_ayak_payanda"), SubResource("prop_ayak_kol"), SubResource("prop_ayak_kiris"), SubResource("prop_ayak_sehpa_1"), SubResource("prop_ayak_sehpa_2"), SubResource("prop_iz_a1"), SubResource("prop_iz_a2"), SubResource("prop_iz_a3"), SubResource("prop_iz_b1"), SubResource("prop_iz_b2"), SubResource("prop_kule_duvar"), SubResource("prop_kutuk_duvar")])
+leaps = Array[ExtResource("leap")]([ExtResource("leap_tree"), ExtResource("leap_tree_b"), ExtResource("leap_tree_c"), ExtResource("leap_bow"), ExtResource("leap_bow_b")])
+floor_ash = ExtResource("tex_blown_floor")
+foot_shadow = Color(0.227, 0.102, 0.133, 0.5)
+sun_x = 307.0
+sun_follow = 0.05
+rim = Color(1, 0.835, 0.518, 1)

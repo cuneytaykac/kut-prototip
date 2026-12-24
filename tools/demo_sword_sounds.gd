@@ -15,8 +15,8 @@ func _play() -> void:
 	player.position = Vector2(START, FLOOR)
 	add_child(_room)
 	Events.player_health_changed.connect(_on_health_changed)
-	var sounds := _room.get_node("SwordSounds") as SwordSounds
-	(_room.get_node("SwordSounds/Layer/Switch") as SwordSoundSwitch).choose(OS.get_cmdline_user_args()[0])
+	var sounds := player.get_node("SwordSounds") as SwordSounds
+	(_room.get_node("HUDLayer/SwordSoundSwitch") as SwordSoundSwitch).choose(OS.get_cmdline_user_args()[0])
 	_show_title(OS.get_cmdline_user_args()[0])
 	for kind: StringName in sounds.sounds:
 		sounds.sounds[kind]._random.seed = 7     # takımlar aynı çeşit, perde ve gürlükle çalsın: yalnız dosya farkı duyulsun

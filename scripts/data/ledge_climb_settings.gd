@@ -17,6 +17,10 @@ extends Resource
 @export var body_time: float = 0.295        ## Gövdenin üste vardığı an
 @export_range(0.1, 0.9) var rise_share: float = 0.7 ## Gövde bu sürenin ne kadarında yükselir; kalanında içeri geçer
 
+@export_group("Adalet")
+@export var is_safe: bool = false           ## Çıkarken ve sonraki safe_after boyunca darbe işlemez: o sırada ne dash ne parry vardır
+@export var safe_after: float = 0.1
+
 @export_group("Çizim")
 @export var stand_inset: float = 9.9        ## Bitişte ayağın köşeden içeri uzaklığı; klibin kökü
 @export var first_pose: Vector2 = Vector2(-3.4, 45.6) ## İlk karede çizilen gövdenin köşeye göre yeri

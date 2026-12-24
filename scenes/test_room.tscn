@@ -16,7 +16,8 @@
 [ext_resource type="PackedScene" path="res://scenes/boar.tscn" id="13_boar"]
 [ext_resource type="PackedScene" path="res://scenes/damga/damga_trial.tscn" id="14_damga"]
 [ext_resource type="PackedScene" path="res://scenes/totem/totem_trial.tscn" id="19_totem"]
-[ext_resource type="PackedScene" path="res://scenes/trial/sword_sounds.tscn" id="20_sounds"]
+[ext_resource type="Script" path="res://scripts/trial/sword_sound_switch.gd" id="20_sounds"]
+[ext_resource type="Script" path="res://scripts/trial/kormos_reel_switch.gd" id="21_reel"]
 [ext_resource type="Script" path="res://scripts/trial/chain_switch.gd" id="15_chain"]
 [ext_resource type="Script" path="res://scripts/trial/hold_switch.gd" id="17_hold"]
 [ext_resource type="Resource" path="res://data/player_chain.tres" id="16_rules"]
@@ -562,13 +563,36 @@ script = ExtResource("17_hold")
 player = NodePath("../../Player")
 rules = ExtResource("18_hold_rules")
 
+[node name="SwordSoundSwitch" type="Label" parent="HUDLayer" node_paths=PackedStringArray("player")]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -52.0
+offset_right = 260.0
+offset_bottom = -39.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+script = ExtResource("20_sounds")
+player = NodePath("../../Player")
+
+[node name="KormosReelSwitch" type="Label" parent="HUDLayer" node_paths=PackedStringArray("room")]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -64.0
+offset_right = 260.0
+offset_bottom = -51.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+script = ExtResource("21_reel")
+room = NodePath("../..")
+
 [node name="Damga" parent="." node_paths=PackedStringArray("player") instance=ExtResource("14_damga")]
 player = NodePath("../Player")
 
 [node name="Totem" parent="." node_paths=PackedStringArray("player") instance=ExtResource("19_totem")]
-player = NodePath("../Player")
-
-[node name="SwordSounds" parent="." node_paths=PackedStringArray("player") instance=ExtResource("20_sounds")]
 player = NodePath("../Player")
 
 [editable path="Player"]

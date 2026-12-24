@@ -14,6 +14,7 @@ const OPEN_FRAME := 0                        ## Darbe klibinin en açık karesi:
 @export var bare_death: Texture2D            ## Demiri kırıkken dağıldığı tek kare
 @export var flash_time: float = 0.12
 @export var run_dust_interval: float = 0.05
+@export var halt_frames: Array[int] = [12, 13, 14, 15, 0]    ## Yürüyüşün duruşa en yakın kareleri: devriyede bunlarda durur
 
 @export_group("Toz ve kül")
 @export var hit_ash: DustBurst               ## Her isabette dökülen kül
@@ -81,6 +82,13 @@ func travel(distance: float) -> void:
 		_walked += distance
 
 
+## Ayakları duruşa denk gelene dek yürüyeceği yol, önce `ahead` kadar gitse; 0: orada durabilir
+func way_to_halt(ahead: float = 0.0) -> float:
+	if ahead == 0.0 and _state != Boar.State.BACK:
+		return 0.0
+	return ahead + clips.cycles[&"walk"].way_to(halt_frames, _walk_start() + (_walked if _state == Boar.State.BACK else 0.0) + ahead)
+
+
 ## Hazırlık payı 0 → 1
 func paw(share: float) -> void:
 	var windup := clips.timed[&"windup"]
@@ -140,13 +148,19 @@ func flash(direction: float) -> void:
 		_refresh()
 
 
-## Ölüm: en açık karede küle dağılır. Dönen tween kül de sönünce biter
-func dissolve() -> Tween:
+## Ölürken görünen duruş: en açık kare
+func corpse() -> Sprite2D:
 	set_process(false)
 	_set_flash(0.0)
 	_show(clips.first[&"hurt"] + OPEN_FRAME)
 	if _material.get_shader_parameter(&"broken"):
 		_use_bare_sheet(true)
+	return body
+
+
+## Ölüm: küle dağılır. Dönen tween kül de sönünce biter
+func dissolve() -> Tween:
+	corpse()
 	ash_dissolve.play(body, global_position.y, _hit_direction)
 	_death_tween = create_tween()
 	_death_tween.tween_interval(maxf(ash_dissolve.length(), shards.time_left()))
@@ -188,9 +202,8 @@ func _frame() -> int:
 	if _hurt_time < clips.timed[&"hurt"].length():
 		return clips.once(&"hurt", _hurt_time)
 	match _state:
-		Boar.State.BACK:                     # yol eksi: kareler tersten, duruşa en benzeyenden başlayarak
-			var cycle := clips.cycles[&"walk"]
-			return clips.walked(&"walk", cycle.start_of(cycle.start_frame + 1) - 0.001 + _walked)
+		Boar.State.BACK:                     # geri yürürken yol eksi: kareler tersten
+			return clips.walked(&"walk", _walk_start() + _walked)
 		Boar.State.PAW:
 			return clips.once(&"windup", _windup * clips.timed[&"windup"].length())
 		Boar.State.HOLD:
@@ -205,6 +218,12 @@ func _frame() -> int:
 			var rear := clips.timed[&"rear"].length() if _reared else 0.0
 			return clips.once(&"rear", _time) if _time < rear else clips.looped(&"stun", _time - rear)
 	return clips.looped(&"idle", _time)
+
+
+## Yürüyüş duruşa en benzeyen kareden başlar
+func _walk_start() -> float:
+	var cycle := clips.cycles[&"walk"]
+	return cycle.start_of(cycle.start_frame + 1) - 0.001
 
 
 ## Demiri kırık ölüm karesi tek başına bir resimdir; kül dağılması dokuyu olduğu gibi okur

@@ -12,3 +12,17 @@ art_src/enemies/kul_bozkiri/kormos/olu_savasci_yerel.png
 
 # Sesli parry videolari (20 MB, yeniden cekilebilir)
 design/ui/preview/gorsel/*.mp4
+
+# Ham video kareleri ve kare klasorleri (videodan yeniden cikarilir)
+art_src/enemies/**/*_frames/
+art_src/enemies/**/video_kare/
+art_src/enemies/**/bosta_kare_*/
+art_src/enemies/**/bosta_goz_isik_*/
+art_src/character/anim/*_kare/
+*_ham.png
+
+# Video dosyalari ve eski surumler (diskte kalir)
+*.mp4
+*.avi
+**/eski/
+design/depo/commit-plani.md

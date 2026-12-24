@@ -4,6 +4,8 @@ extends Node2D
 ## savrulup yere iner, kısa süre alçak bir yığın olarak kalıp söner. Sahibini tanımaz; hazır bir Sprite2D ve zemin
 ## yüksekliği verilir. Çözülürken figür aşağı çöker: ayağı gitmiş gövde havada asılı kalmasın.
 
+signal began                                 ## Küle dönmeye başladı
+
 const SHADER := preload("res://assets/effects/ash_dissolve.gdshader")
 const NOISE_SIZE := 256                      ## Gürültü dokusunun kenarı (piksel)
 const NOISE_PIXEL := 0.25                    ## Gürültünün bir pikseli (birim): öbek, parça boyundan bağımsız kalır
@@ -102,6 +104,11 @@ func prepare(sprite: Sprite2D, frame: int) -> void:
 	_read_noise()
 
 
+## Figürün o anki karesi, tek resim olarak
+func picture(sprite: Sprite2D) -> Image:
+	return _read_shape(sprite, sprite.frame).image
+
+
 ## ground: zeminin dünya y'si; direction: vuruşun yönü (0: yönsüz)
 func play(sprite: Sprite2D, ground: float, direction: float) -> void:
 	reset()
@@ -116,6 +123,7 @@ func play(sprite: Sprite2D, ground: float, direction: float) -> void:
 	_pick_sources()
 	_material = _build_material()
 	sprite.material = _material
+	began.emit()
 
 
 ## Figürü eski hâline döndürür, külü siler
@@ -256,6 +264,9 @@ func _build_material() -> ShaderMaterial:
 		[&"roughness", roughness], [&"sink_share", sink], [&"ash", ash_color], [&"ash_lift", ash_lift], [&"ash_contrast", ash_contrast],
 	]:
 		material.set_shader_parameter(entry[0], entry[1])
+	var worn := _sprite_material as ShaderMaterial
+	if worn and worn.get_shader_parameter(&"cap_bone") != null:                  # ölürken börkün rengi atlamasın
+		material.set_shader_parameter(&"cap_bone", worn.get_shader_parameter(&"cap_bone"))
 	return material
 
 

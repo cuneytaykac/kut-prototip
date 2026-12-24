@@ -1,8 +1,8 @@
 class_name KormosVisual
 extends Node2D
-## Körmös'ün görünüşü: beş hâlden biri görünür, hepsi tek parça kareler.
-##   Stance: boşta durma · Walk: yürüyüş · Settle: yürüyüşten duruşa geçiş · Attack: balta vuruşu · Hurt: darbe
-## Yürüyüşü ve vuruşu davranış yürütür (gidilen yol, hamlenin süresi); ötekiler kendi süresiyle oynar, hiçbir şeyi bekletmez.
+## Körmös'ün görünüşü: altı hâlden biri görünür, hepsi tek parça kareler.
+##   Stance: boşta durma · Walk: yürüyüş · Settle: yürüyüşten duruşa geçiş · Attack: balta vuruşu · Hurt: darbe · Reel: parry tepkisi
+## Yürüyüşü, vuruşu ve parry tepkisini davranış yürütür (gidilen yol, hamlenin süresi, kalan sersemlik); ötekiler kendi süresiyle oynar, hiçbir şeyi bekletmez.
 ## Kaynak resim sola bakar; sağa bakış ayna çevirmeyle.
 
 const CLASH_FLASH := 0.75                    ## Parry parlamasının gücü; hasarınki tam beyazdan başlar
@@ -12,6 +12,9 @@ const CLASH_FLASH := 0.75                    ## Parry parlamasının gücü; has
 @export var attack_clip: TimedClip
 @export var idle_clip: TimedClip
 @export var hurt_clip: TimedClip
+@export var reel_clip: ReelClip
+@export var step_poses: StepPoses            ## Diz boyu basamak; boşsa yoktur (ana oyun)
+@export var parry_reel: bool = false         ## Baltası karşılanınca savrulup çöker (Reel); kapalı: en açık darbe karesinde donar
 @export var idle_stagger: float = 0.9        ## Körmösler birlikte solumasın: her biri ilk karede en çok bu kadar, ayrı süre bekler (sn)
 @export var walk_start_distance: float = 1.5 ## Bu kadar yol gitmeden adım görünmez: küçük düzeltmelerde resim titremesin
 @export var finish_speed: float = 110.0      ## Adımın ortasında durunca kalan adım yerinde bu hızla biter (birim/sn)
@@ -44,11 +47,15 @@ var _idle_delay: float = 0.0
 var _hurt_time: float = 0.0
 var _hurt_extra: float = 0.0                 ## Sersemleme klipten uzunsa artanı
 var _flinch_left: float = 0.0                ## Artıysa hafif irkilme: yalnız ilk darbe karesi
+var _reel_from: float = 0.0                  ## Artıysa parry tepkisi oynuyor: göründüğü anda sersemliğin kalanı
+var _reel_left: float = 0.0
+var _flinched_at: float = -1.0               ## Tepkide son irkilmenin anı; eksi: yok
 var _skid_time: float = 0.0
 var _clashing: bool = false                  ## Silahlar değdi, oyun duruyor; duraksama bitince darbeye geçer
 var _flash_tween: Tween
 var _death_tween: Tween
 var _hit_direction: float = 0.0
+var _halt_frames: Array[int] = []            ## Yürüyüşün, duruşa geçilebilen kareleri
 
 static var _born: int = 0                    ## Doğan Körmös sayısı: solumaları ayırır
 
@@ -58,17 +65,22 @@ static var _born: int = 0                    ## Doğan Körmös sayısı: soluma
 @onready var settle_figure: Node2D = $Figure/Settle
 @onready var attack_figure: Node2D = $Figure/Attack
 @onready var hurt_figure: Node2D = $Figure/Hurt
+@onready var reel_figure: Node2D = $Figure/Reel
 @onready var axe_trail: SwordTrail = $AxeTrail
 @onready var ash: PixelDust = $Ash
 @onready var ash_dissolve: AshDissolve = $AshDissolve
 @onready var _hurt_body: Sprite2D = $Figure/Hurt/Body
+@onready var _reel_body: Sprite2D = $Figure/Reel/Body
 @onready var _material: ShaderMaterial = ($Figure/Stance/Body as Sprite2D).material as ShaderMaterial
 
 
 func _ready() -> void:
+	_halt_frames.assign(range(walk_clip.frame_count).filter(func(frame: int) -> bool: return settle_clip.entry_frames[frame] >= 0))
 	_idle_delay = fposmod(_born * 0.618, 1.0) * idle_stagger
 	_born += 1
 	ash_dissolve.prepare(_hurt_body, hurt_clip.hold_frame)
+	if parry_reel:
+		ash_dissolve.prepare(_reel_body, reel_clip.flinch_frame())
 	stand()
 
 
@@ -85,7 +97,12 @@ func _process(delta: float) -> void:
 		if Engine.time_scale == 0.0:
 			return
 		_clashing = false
-		_show(hurt_figure)
+		if _reel_from > 0.0:                 # duraksamanın son karesinde saat işlemiş olabilir: ilk kare yutulmasın
+			_reel_from = _reel_left
+			reel(_reel_left)
+			_show(reel_figure)
+		else:
+			_show(hurt_figure)
 	if walk_figure.visible and _finishing:
 		_travel = fposmod(_travel + finish_speed * delta, walk_clip.distance)
 		_set_frame(walk_figure, walk_clip.frame_at(_travel))
@@ -106,7 +123,7 @@ func _process(delta: float) -> void:
 
 ## Her yürüyüş karesinde, gerçekten gidilen yolla çağrılır
 func walk(distance: float) -> void:
-	_walked += distance
+	_walked += absf(distance)
 	_finishing = false
 	if walk_figure.visible:
 		_travel = fposmod(_travel + distance, walk_clip.distance)
@@ -116,6 +133,13 @@ func walk(distance: float) -> void:
 		_travel = walk_clip.start_of(walk_clip.start_frame) + 0.001  # yuvarlama önceki kareye düşürmesin
 	_set_frame(walk_figure, walk_clip.frame_at(_travel))
 	_show(walk_figure)
+
+
+## Ayakları duruşa denk gelene dek yürüyeceği yol, önce `ahead` kadar gitse; 0: orada durabilir
+func way_to_halt(ahead: float = 0.0) -> float:
+	if walk_figure.visible or settle_figure.visible:
+		return ahead + walk_clip.way_to(_halt_frames, _travel + ahead)
+	return 0.0 if ahead == 0.0 else walk_start_distance + walk_clip.way_to(_halt_frames, walk_clip.start_of(walk_clip.start_frame))
 
 
 func halt() -> void:
@@ -151,20 +175,49 @@ func swing(time: float) -> void:
 		ash.emit_burst(strike_dust, global_position + Vector2(-scale.x * axe_tip, 0.0), 0.0)
 
 
+## Basamağa sıçramadan önce çömelir. share: sürenin geçen payı
+func crouch(share: float) -> void:
+	_step(reel_figure, StepPoses.at(step_poses.crouch_frames, share))
+
+
+func hop(rises: bool) -> void:
+	_step(walk_figure, step_poses.rise_frame if rises else step_poses.fall_frame)
+
+
+## Yere bastı: kül kalkar, dizleri bükülüp açılır
+func tread(share: float) -> void:
+	if not reel_figure.visible:
+		ash.emit_burst(strike_dust, global_position, 0.0)
+	_step(reel_figure, StepPoses.at(step_poses.land_frames, share))
+
+
+func _step(pose: Node2D, frame: int) -> void:
+	_walked = 0.0
+	_finishing = false
+	_set_frame(pose, frame)
+	_show(pose)
+
+
 ## Ağır darbe. Klipten uzun sürerse artan süre en açık karede (hurt_clip.hold_frame) geçer
 func stagger(duration: float) -> void:
 	axe_trail.stop()
 	_clashing = false
 	_flinch_left = 0.0
+	_reel_from = 0.0
 	_hurt_time = 0.0
 	_hurt_extra = maxf(duration - hurt_clip.length(), 0.0)
 	_set_frame(hurt_figure, 0)
 	_show(hurt_figure)
 
 
-## Baltası karşılandı: duraksama boyunca silahlar değer, sonra darbe klibi: balta geriye ve aşağı iner
+## Baltası karşılandı: duraksama boyunca silahlar değer, sonra tepki (parry_reel) ya da darbe klibi: balta geriye ve aşağı iner
 func clash(duration: float, rules: ParrySettings) -> void:
 	stagger(duration)
+	if parry_reel and reel_clip.fits(duration):
+		_reel_from = duration
+		_reel_left = duration
+		_flinched_at = -1.0
+		_set_frame(reel_figure, 0)
 	_set_frame(attack_figure, clash_frame)
 	(attack_figure.get_node("EyeGlow") as Sprite2D).visible = false
 	ash.clear()                              # geç karşılandıysa balta yere değip toprak sıçratmıştı
@@ -172,6 +225,24 @@ func clash(duration: float, rules: ParrySettings) -> void:
 	_clashing = true
 	if rules.enemy_flash > 0.0:
 		_flash_frozen(rules.enemy_flash)
+
+
+## Parry sersemliğinde her fizik karesinde, kalan süreyle çağrılır
+func reel(left: float) -> void:
+	if _reel_from <= 0.0:
+		return
+	# Toparlanırken sert vuruş süreyi uzatabilir: doğrulan gövde yeniden çökmez, bulunduğu karede bekler
+	_reel_left = minf(left, _reel_left)
+	_set_frame(reel_figure, reel_clip.frame_at(_reel_from - _reel_left, _reel_left, _flinched_at))
+
+
+## Parry sersemliğinde vuruldu. Tepki baştan başlamaz: döngüde kısa irkilir, savrulurken ve toparlanırken yalnız parlar
+func jolt(left: float) -> void:
+	if _reel_from <= 0.0:
+		stagger(left)
+	elif reel_clip.in_daze(_reel_from - _reel_left, _reel_left):
+		_flinched_at = _reel_from - _reel_left
+		reel(_reel_left)
 
 
 ## Kısa, düz beyaz: duraksamada da söner (oyunun saati durur)
@@ -216,6 +287,7 @@ func _play_hurt(delta: float) -> void:
 func stand() -> void:
 	_walked = 0.0
 	_flinch_left = 0.0
+	_reel_from = 0.0
 	_idle_time = -_idle_delay
 	_set_frame(stance, 0)
 	_show(stance)
@@ -227,18 +299,27 @@ func flash(direction: float) -> void:
 	ash.emit_burst(hit_ash, global_position + Vector2(0.0, -hit_ash_height), direction)
 
 
-## Ölüm: geriye açılır, küle dönüp dağılır. Dönen tween kül de sönünce biter
+## Ölüm: geriye açılır, küle dönüp dağılır; parry'den çökmüşse çökük kalır. Dönen tween kül de sönünce biter
 func dissolve() -> Tween:
-	set_process(false)
-	axe_trail.stop()
-	_set_frame(hurt_figure, hurt_clip.hold_frame)
-	_show(hurt_figure)
+	var body := corpse()
 	_fade_flash(death_flash_time)
 	_death_tween = create_tween()
 	_death_tween.tween_interval(death_hold)
-	_death_tween.tween_callback(func() -> void: ash_dissolve.play(_hurt_body, global_position.y, _hit_direction))
+	_death_tween.tween_callback(func() -> void: ash_dissolve.play(body, global_position.y, _hit_direction))
 	_death_tween.tween_interval(ash_dissolve.length())
 	return _death_tween
+
+
+## Ölürken görünen duruş
+func corpse() -> Sprite2D:
+	set_process(false)
+	axe_trail.stop()
+	var fallen := reel_figure.visible and _reel_body.frame in reel_clip.low_frames
+	var pose := reel_figure if fallen else hurt_figure
+	var body := _reel_body if fallen else _hurt_body
+	_set_frame(pose, reel_clip.flinch_frame() if fallen else hurt_clip.hold_frame)
+	_show(pose)
+	return body
 
 
 func restore() -> void:
@@ -259,7 +340,7 @@ func _fade_flash(duration: float) -> void:
 
 
 func _show(wanted: Node2D) -> void:
-	for pose: Node2D in [stance, walk_figure, settle_figure, attack_figure, hurt_figure]:
+	for pose: Node2D in [stance, walk_figure, settle_figure, attack_figure, hurt_figure, reel_figure]:
 		pose.visible = pose == wanted
 
 

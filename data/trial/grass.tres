@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GrassSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/grass_settings.gd" id="settings"]
+
+[resource]
+script = ExtResource("settings")
+cover = Dictionary[String, float]({
+"Steppe1_Fight": 0.5,
+"Steppe2_TwoPaths": 0.5,
+"Steppe3_Climb": 0.4
+})

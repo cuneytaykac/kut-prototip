@@ -49,6 +49,13 @@ func drop_buffer() -> void:
 	_buffer_timer = 0.0
 
 
+## Duvara tutunurken duvara çift basış dash sayılmaz: havadaki hak boşa gitmesin
+func forget_double_tap(towards: float) -> void:
+	if _dir_override == towards:
+		_dir_override = 0.0
+		drop_buffer()
+
+
 func is_full() -> bool:
 	return _cooldown_timer <= 0.0 and _air_available
 
@@ -63,15 +70,24 @@ func can_start(on_floor: bool) -> bool:
 	return _buffer_timer > 0.0 and _cooldown_timer <= 0.0 and (on_floor or _air_available)
 
 
+## Şimdi başlasa hangi yöne giderdi: çift basılan yön, basılı yön, bakılan yön
+func aim(input_dir: float, facing: float) -> float:
+	if _dir_override != 0.0:
+		return _dir_override
+	return signf(input_dir) if input_dir != 0.0 else facing
+
+
+## Yerini sıçrayış aldı (PlayerLeap): basış harcandı, bekleme ve havadaki hak geri gelir
+func hand_over() -> void:
+	drop_buffer()
+	_dir_override = 0.0
+	refill()
+
+
 func start(on_floor: bool, input_dir: float, facing: float) -> void:
 	_buffer_timer = 0.0
 	_timer = dash_duration
-	if _dir_override != 0.0:
-		direction = _dir_override
-	elif input_dir != 0.0:
-		direction = signf(input_dir)
-	else:
-		direction = facing
+	direction = aim(input_dir, facing)
 	_dir_override = 0.0
 	_afterimage_timer = 0.0
 	if not on_floor:

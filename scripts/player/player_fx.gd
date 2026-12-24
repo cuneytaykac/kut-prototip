@@ -93,6 +93,12 @@ func hitstop(duration: float, override: bool = false) -> void:
 	_hitstop_running = false
 
 
+## Süren sarsıntı biter: yerine başkası gelecek
+func still() -> void:
+	_shake_id += 1
+	camera.offset = Vector2.ZERO
+
+
 func shake(strength: float, duration: float) -> void:
 	if not Settings.screen_shake:
 		return  # Ayarlar > Oyun > Ekran sarsıntısı kapalı
@@ -107,15 +113,15 @@ func shake(strength: float, duration: float) -> void:
 	camera.offset = Vector2.ZERO
 
 
-## Yönlü sarsıntı: görüntü önce `direction` yönüne itilir, geri sallanarak söner
-func jolt(direction: Vector2, strength: float, duration: float) -> void:
+## Yönlü sarsıntı: görüntü önce `direction` yönüne itilir, geri sallanarak söner. swings 0.5: tek itiş, geri sallanmaz
+func jolt(direction: Vector2, strength: float, duration: float, swings: float = 3.0) -> void:
 	if not Settings.screen_shake:
 		return
 	var id := _shake_id
 	var t := 0.0
 	while t < duration:
 		var left := 1.0 - t / duration
-		camera.offset = (-direction.normalized() * strength * left * cos(t / duration * PI * 3.0)).round()
+		camera.offset = (-direction.normalized() * strength * left * cos(t / duration * PI * swings)).round()
 		await get_tree().create_timer(0.016, true, false, true).timeout
 		if id != _shake_id:
 			return

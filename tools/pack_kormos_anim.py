@@ -1,6 +1,6 @@
-"""Körmös'ün karelerini oyuna paketler: yürüyüş, yürüyüşten duruşa geçiş, balta vuruşu, boşta durma, darbe.
+"""Körmös'ün karelerini oyuna paketler: yürüyüş, yürüyüşten duruşa geçiş, balta vuruşu, boşta durma, darbe, parry tepkisi.
 
-Her hareket kendi sayfasında; göz ışığı aynı düzende ayrı sayfa (boştada ve darbede ışık yanmaz, sayfası yok). Bir hareketin bütün kareleri AYNI kaydırmayla konur:
+Her hareket kendi sayfasında; göz ışığı aynı düzende ayrı sayfa (boştada, darbede ve parry tepkisinde ışık yanmaz, sayfası yok). Bir hareketin bütün kareleri AYNI kaydırmayla konur:
 kare kare ayağa hizalamak gövdenin doğal iniş çıkışını kırıyordu. Yalnız geçişte zemin ve gövde ortası, kaynağın
 verdiği yumuşak yolla yürüyüşünkinden duruşunkine iner.
 Çalıştırma: python tools/pack_kormos_anim.py
@@ -16,6 +16,10 @@ DATA = ROOT / "data/enemies"
 STANCE_X, WALK_X = 266, 224          # kaynak tuvalde kökün yeri: duruşta, yürüyüşte (baş 42 px solda)
 # Geçişte basan ayağın kalan geri kayması (px): Körmös dururken oynadığı için ayak yerinde kalamaz
 SLIDE = [106, 91, 67, 50, 27, 16, 0, 0]
+# Parry tepkisinde baltanın inişi: balta tepeden tek karede geçer (saldırı hazırlığına benziyordu), en açık kare s2 okunacak kadar kalır (ms)
+FAST_THROW = [("s1", 16.7), ("s2", 66.7), ("t1", 16.7), ("t3", 16.7), ("t4", 33.3), ("t5", 33.3), ("t6", 33.3)]
+# Doğrulma (kare, 60'ta bir sn): baltayı söker, balta alçakta kaldırır (r2, t4), duruşa en son gelir
+RECOVERY = [("r0", 1), ("r1", 2), ("r2", 5), ("t4", 5), ("r3", 4)]
 SLIDE_COST = 60                      # bir px kayma, siluette bu kadar farklı piksele bedel
 LEG_ROW, LEG_JUMP = 200, 7000        # bacaklar bu satırın altında; en yakın kare bile bundan farklıysa bacak atlar, adım bitirilir
 
@@ -37,7 +41,7 @@ def pack(name: str, frames: list, columns: int, cell: tuple, root: tuple) -> lis
             left, top = x - root[0], ground - root[1]
             part = image.crop((left, top, left + cell[0], top + cell[1]))
             assert part.getchannel("A").histogram()[1:] == image.getchannel("A").histogram()[1:], f"{path} taştı"
-            if name == "attack":     # ağız zemine girer: çizginin altı görünmez
+            if name in ("attack", "parry_reel"):   # ağız zemine girer: çizginin altı görünmez
                 part.paste((0, 0, 0, 0), (0, root[1], cell[0], cell[1]))
             sheet.paste(part, (i % columns * cell[0], i // columns * cell[1]))
             if path == body:
@@ -69,6 +73,30 @@ def seconds(values: list) -> str:
     return "PackedFloat32Array(" + ", ".join(f"{v / 1000:g}" for v in values) + ")"
 
 
+def body_top(cell: Image.Image) -> int:
+    """Gövdenin tepesi: en az 60 px kalın ilk satır (balta ve kollar sayılmaz)"""
+    alpha = cell.getchannel("A")
+    return next(y for y in range(cell.height) if alpha.crop((0, y, cell.width, y + 1)).histogram()[255] >= 60)
+
+
+def reel() -> None:
+    """Parry tepkisi: savrulma ve tutunma, sersemlik döngüsü, irkilme, toparlanma; kare adları kaynağın"""
+    clip = read("parry_tepki/kormos_parry_taslak.json")
+    parts = [clip["savrulma"] + clip["tutunma"], clip["sersem"], clip["irkilme"], clip["toparlanma"]]
+    frames = [e["kare"] for part in parts for e in part]
+    cells = pack("parry_reel", [(f"parry_tepki/kare/{name}.png", None, *clip["kok"]) for name in frames], 5, (616, 528), (314, 509))
+    tops = [body_top(c) for c in cells]
+    low = tops[frames.index("i0")] - 24    # bundan yukarıda başlayan gövde ayaktadır
+    resource("parry_reel", "ReelClip", "reel_clip",
+         [f"throw_frames = PackedInt32Array({', '.join(str(frames.index(frame)) for frame, _ in FAST_THROW)})",
+          f"throw_times = {seconds([ms for _, ms in FAST_THROW])}", f"daze_start = {len(parts[0])}"]
+         + [f"{key} = {seconds([e['sure_ms'] for e in part])}" for key, part in zip(("daze_times", "flinch_times"), parts[1:3])]
+         + [f"recover_frames = PackedInt32Array({', '.join(str(frames.index(frame)) for frame, _ in RECOVERY)})",
+            f"recover_times = {seconds([round(ticks * 1000 / 60, 1) for _, ticks in RECOVERY])}"]
+         + ["resume_frame = 5", f"low_frames = PackedInt32Array({', '.join(str(i) for i, top in enumerate(tops) if top >= low)})"])
+    print("parry tepkisi:", dict(zip(frames, tops)))
+
+
 def main() -> None:
     cell, root = (344, 368), (187, 344)
     walk = read("yurume_v4.json")
@@ -97,6 +125,7 @@ def main() -> None:
         pack(name, [(f"{folder}/{e['kare']:02d}.png", None, STANCE_X, clip["zemin_y"]) for e in clip["kareler"]], 4, cell, (202, 344))
         resource(name, "TimedClip", "timed_clip", [f"durations = {seconds([e['sure_ms'] for e in clip['kareler']])}"]
                  + ([f"hold_frame = {clip['bekletme_karesi']}"] if "bekletme_karesi" in clip else []))
+    reel()
     print("geçişe giriş:", entry, "| vuruş", sum(times[:6]), sum(times[6:8]), sum(times[8:]), "ms")
     ox, oy = STANCE_X + swing["v6_kayma"][0], swing["zemin_y"]
     print("balta izi (sağa bakan, ayağa göre):", [(ox - x, y - oy) for x, y in swing["balta_izi"]["agiz"]])

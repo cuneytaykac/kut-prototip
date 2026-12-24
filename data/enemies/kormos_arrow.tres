@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ArrowStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/arrow_stats.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/dust_burst.gd" id="2"]
+
+[sub_resource type="Resource" id="spark"]
+script = ExtResource("2")
+count = 10
+side_speed = 130.0
+rise_speed = 90.0
+size = 1
+lifetime = 0.22
+
+[resource]
+script = ExtResource("1")
+spark_burst = SubResource("spark")

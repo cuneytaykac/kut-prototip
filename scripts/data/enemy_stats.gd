@@ -10,3 +10,4 @@ extends Resource
 @export var parry_feel: ParrySettings     ## Vuruşu karşılanınca çarpmanın ağırlığı. Boşsa PlayerParry.settings: sert; hafif istenirse data/player_parry.tres
 @export var parry_contact: Vector2        ## Karşılanınca silahların değdiği yer, çırağın ayağına göre (bakılan yönde). Sıfırsa ParrySettings.contact
 @export var is_corruption_creature: bool = false  ## Çatlak Kıran bu yaratıklara +1 hasar verir
+@export var awareness: AwarenessSettings  ## Devriye, görüş, duyma, unutma (Kül Bozkırı denemesi). Boşsa görüş alanına gireni hep bilir

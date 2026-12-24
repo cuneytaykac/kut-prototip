@@ -2,8 +2,10 @@ class_name Boar
 extends Enemy
 ## Kül Domuzu (tasarim.md, 8. bölüm; ilk sürüm: yalnız koşu, diş yok). Koşusu parry ile karşılanır.
 ## Görür → yeri eşeler, oyuncuya döner → donar, gözü yanar, yönü kilitlenir → koşar → kayar → soluklanır (açığı) → geri yürür.
+## Farkındalığı varsa (EnemyAwareness) görene kadar devriye atar; oyuncu başka yükseklikteyken koşmaz, gezinir.
 ## Koşarken yalnız ön yarısı çarpar; kenardan düşmez, duvara çarparsa uzun süre açık kalır. Ötekilerin içinden geçer.
 
+signal crashed                               ## Duvara tosladı
 signal state_changed(state: State)
 
 const SKID_SPEED := 40.0                     ## Bunun altında kayarken toz kalkmaz
@@ -12,6 +14,7 @@ enum State { IDLE, BACK, PAW, HOLD, RUN, SKID, PANT, STAGGER }
 
 var state: State = State.IDLE
 var facing: float = -1.0
+var entering: bool = false                   ## Ekranın kenarından dalıyor: görününce koşuya hazırlanır (EdgeEntrance)
 var _timer: float = 0.0
 var _cooldown: float = 0.0
 var _crowded: float = 0.0                    ## Koşu için fazla yakın oyuncudan kaçtığı süre
@@ -51,7 +54,7 @@ func _physics_process(delta: float) -> void:
 	var pace := 0.0
 	match state:
 		State.IDLE, State.BACK:
-			pace = _wait_for_player(delta)
+			pace = _trot_in() if entering else _wait_for_player(delta)
 		State.PAW:
 			if target():
 				_face(signf(target().global_position.x - global_position.x))
@@ -61,8 +64,7 @@ func _physics_process(delta: float) -> void:
 		State.RUN:
 			_chase()
 			# Burun değdiği ilk kare yalnız karşılanabilir, hasar sonrakinde: temas görünmeden vurmasın
-			damage_overlapping(tusks, _data.damage, 0, self, not _touching)
-			_touching = tusks.has_overlapping_areas()
+			_touching = damage_overlapping(tusks, _data.damage, 0, self, not _touching)
 			if state == State.RUN:           # karşılanmış olabilir
 				if (_goal - global_position.x) * facing <= 0.0 or _timer <= 0.0:
 					_enter(State.SKID)
@@ -79,7 +81,7 @@ func _physics_process(delta: float) -> void:
 	elif state == State.SKID:
 		velocity.x = move_toward(velocity.x, 0.0, _brake() * delta)
 	elif pace != 0.0:
-		velocity.x = pace * _data.walk_speed
+		velocity.x = pace * (_data.enter_speed if entering else _data.walk_speed)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, _data.push_friction * delta)
 	_move()
@@ -123,6 +125,37 @@ func open_left() -> float:
 	return _timer if state == State.PANT or state == State.STAGGER else 0.0
 
 
+func is_warning() -> bool:
+	return visual.eye_lit()
+
+
+## Koşanın üstünden atlanır
+func can_be_leapt_on() -> bool:
+	return not dead and state != State.RUN
+
+
+func hit_in() -> float:
+	match state:
+		State.PAW:
+			return _timer + _data.hold_time + _run_left()
+		State.HOLD:
+			return _timer + _run_left()
+		State.RUN:
+			return _run_left()
+	return INF
+
+
+func hit_slack() -> float:
+	return 0.2
+
+
+## Burnunun oyuncuya varmasına kalan süre; oyuncu arkasında kaldıysa INF
+func _run_left() -> float:
+	var p := target()
+	var gap := (p.global_position.x - global_position.x) * facing if p else -1.0
+	return INF if gap < 0.0 else maxf(gap - _data.hit_front, 0.0) / _data.run_speed
+
+
 ## Koşusu karşılandı: burnu kılıca değer, çırağın önünde durur, geri teper ve uzun süre açık kalır.
 ## İlkinde demir yüzü donma boyunca akkordur, donma bitince kırılır
 func parried(by: Node2D, rules: ParrySettings) -> void:
@@ -134,6 +167,17 @@ func parried(by: Node2D, rules: ParrySettings) -> void:
 	_breaking = not _iron_broken
 	velocity.x = side * ParrySettings.launch_speed(_data.break_push if _breaking else rules.push, _data.push_friction)
 	visual.clash(rules, _breaking)
+
+
+## Koşan domuzu durdurmaz
+func shaken(direction: float, push: float, time: float) -> void:
+	super(direction, push, time)
+	if state == State.RUN or _breaking:
+		return
+	if _parry == null:
+		_enter(State.STAGGER)
+		_timer = time
+	velocity.x = direction * ParrySettings.launch_speed(push, _data.push_friction)
 
 
 ## Demir yüz parçalanır; parçalar yakındaki öteki düşmanlara çarpar, onları sersemletir
@@ -152,7 +196,7 @@ func _break_iron() -> void:
 	query.exclude = [hurtbox.get_rid()]
 	for result: Dictionary in get_world_2d().direct_space_state.intersect_shape(query):
 		var victim := result["collider"] as Hurtbox
-		if victim == null or not victim.active:
+		if victim == null or not victim.active or not HitPath.is_open(self, victim):
 			continue
 		var side := signf(victim.global_position.x - global_position.x)
 		var hit := HitData.create(_data.shard_damage, side if side != 0.0 else -facing, _data.shard_knockback, global_position.x)
@@ -160,8 +204,15 @@ func _break_iron() -> void:
 		victim.receive_hit(hit)
 
 
+func _trot_in() -> float:
+	_enter(State.BACK)
+	return facing
+
+
 ## Koşular arası; geri yürüyüşün yönünü verir (0: durur)
 func _wait_for_player(delta: float) -> float:
+	if awareness and (not awareness.is_fighting() or awareness.is_out_of_reach()):
+		return _roam(delta)
 	var p := target()
 	if p == null or p.state == Player.State.DEAD:
 		_crowded = 0.0
@@ -171,7 +222,7 @@ func _wait_for_player(delta: float) -> float:
 	_face(signf(gap))
 	var near := absf(gap) < _data.charge_range
 	_crowded = _crowded + delta if near and _cooldown <= 0.0 else 0.0
-	if _cooldown <= 0.0 and is_on_floor() and (not near or _crowded >= _data.crowded_time):
+	if _cooldown <= 0.0 and is_on_floor() and (not near or _crowded >= _data.crowded_time) and not (awareness and awareness.is_off_level) and _may_attack(_data.paw_time + _data.hold_time + _run_left()):
 		_enter(State.PAW)
 		return 0.0
 	if absf(gap) < _data.retreat_range and _floor_ahead(-facing) and not test_move(global_transform, Vector2(-facing, 0.0)):
@@ -179,6 +230,19 @@ func _wait_for_player(delta: float) -> float:
 		return -facing
 	_enter(State.IDLE)
 	return 0.0
+
+
+## Devriye, arama, fark etme ve yetişemediği oyuncunun altında gezinme
+func _roam(delta: float) -> float:
+	_crowded = 0.0
+	_face(awareness.look)
+	var pace := _stride_to(awareness.pace, delta)
+	_enter(State.BACK if pace != 0.0 else State.IDLE)
+	return pace / _data.walk_speed
+
+
+func way_to_halt(ahead: float = 0.0) -> float:
+	return visual.way_to_halt(ahead)
 
 
 ## Oyuncu önünde kaldıkça hedef onunla uzar: geriye kaçmak kurtarmaz. Arkasına düşen kurtulur
@@ -190,6 +254,7 @@ func _chase() -> void:
 
 func _crash() -> void:
 	_crashed = true
+	crashed.emit()
 	visual.crash(facing)
 	_enter(State.PANT)
 	velocity.x = -facing * ParrySettings.launch_speed(_data.light_push, _data.push_friction)
@@ -267,6 +332,10 @@ func _on_hit(direction: float) -> void:
 
 func _show_hit() -> void:
 	pass  # parlama ve kül _on_hit içinde: vuruşun yönü gerekir
+
+
+func corpse() -> Sprite2D:
+	return visual.corpse()
 
 
 func _show_death() -> Tween:

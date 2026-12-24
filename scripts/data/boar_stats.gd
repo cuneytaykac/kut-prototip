@@ -5,6 +5,7 @@ extends EnemyStats
 
 @export_group("Yürüyüş")
 @export var walk_speed: float = 35.0             ## Yalnız geri geri: koşu mesafesi açar
+@export var enter_speed: float = 170.0           ## Ekranın kenarından dalarken (EdgeEntrance)
 @export var sight_range: float = 180.0
 @export var attack_cooldown: float = 0.3         ## İki koşu arası. Tasarımda 0,7: tek açıkta ölüyordu
 @export var retreat_range: float = 110.0         ## Beklerken oyuncu bundan yakınsa geri yürür

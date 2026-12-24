@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="LeapSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/leap_settings.gd" id="settings"]
+[ext_resource type="Script" path="res://scripts/data/crumb_burst.gd" id="crumbs"]
+
+[sub_resource type="Resource" id="kick"]
+script = ExtResource("crumbs")
+crumbs = 20
+ash = 12
+side_speed = Vector2(12, 130)
+rise_speed = Vector2(15, 150)
+lifetime = Vector2(0.4, 0.75)
+
+[sub_resource type="Resource" id="shed"]
+script = ExtResource("crumbs")
+crumbs = 9
+ash = 0
+side_speed = Vector2(4, 34)
+rise_speed = Vector2(-10, 25)
+lifetime = Vector2(0.45, 0.7)
+
+[resource]
+resource_name = "Sıçrama taşı"
+script = ExtResource("settings")
+slam_damage = 3
+kick = SubResource("kick")
+shed = SubResource("shed")

@@ -12,6 +12,8 @@ const CORRUPTION_BG := Color(0.12, 0.1, 0.14)
 const CORRUPTION_COLORS: Array[Color] = [Color(0.55, 0.45, 0.65), Color(0.55, 0.25, 0.75), Color(0.6, 0.12, 0.45)]
 const EMPTY_SLOT := Color(0.2, 0.18, 0.22)
 
+@export var shows_corruption: bool = true    ## Kara İz çubuğu; bozkır denemesinde yok (gösterge 18 Aralık'ta kalktı)
+
 var hp: int = 5
 var max_hp: int = 5
 var sparks: int = 0
@@ -71,7 +73,8 @@ func _draw() -> void:
 	if kut_essence > 0:
 		draw_rect(Rect2(452, 9, 5, 5), ESSENCE_COLOR)
 		draw_string(ThemeDB.fallback_font, Vector2(461, 16), str(kut_essence), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, ESSENCE_COLOR)
-	_draw_corruption()
+	if shows_corruption:
+		_draw_corruption()
 	_draw_totems()
 
 

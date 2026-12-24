@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/check_knee_step.gd" id="1"]
+
+[node name="CheckKneeStep" type="Node"]
+script = ExtResource("1")

@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/smash/smash_room.gd" id="room"]
+[ext_resource type="Script" path="res://scripts/smash/smash_watch.gd" id="watch"]
+[ext_resource type="Script" path="res://scripts/smash/rock_touch.gd" id="rock_touch"]
+[ext_resource type="Script" path="res://scripts/smash/rock_lip.gd" id="rock_lip"]
+[ext_resource type="Script" path="res://scripts/smash/ground_cracks.gd" id="cracks"]
+[ext_resource type="Script" path="res://scripts/smash/rock_hollows.gd" id="hollows"]
+[ext_resource type="Script" path="res://scripts/smash/smash_pieces.gd" id="pieces"]
+[ext_resource type="Script" path="res://scripts/smash/smash_sounds.gd" id="sounds"]
+[ext_resource type="Script" path="res://scripts/smash/piece_knocks.gd" id="knocks"]
+[ext_resource type="Script" path="res://scripts/smash/sound_ceiling.gd" id="ceiling"]
+[ext_resource type="Script" path="res://scripts/smash/crumbs.gd" id="crumbs"]
+[ext_resource type="Script" path="res://scripts/smash/grass_field.gd" id="grass"]
+[ext_resource type="Script" path="res://scripts/smash/grass_watch.gd" id="grass_watch"]
+[ext_resource type="Script" path="res://scripts/smash/straws.gd" id="straws"]
+[ext_resource type="Resource" path="res://data/trial/smash.tres" id="settings"]
+[ext_resource type="Resource" path="res://data/trial/smash_sounds.tres" id="sound_rules"]
+[ext_resource type="Resource" path="res://data/trial/grass.tres" id="grass_settings"]
+[ext_resource type="Resource" path="res://data/scenery/steppe_dusk_look.tres" id="look"]
+
+[node name="SmashRoom" type="Node2D"]
+script = ExtResource("room")
+look = ExtResource("look")
+
+[node name="Grass" type="Node2D" parent="."]
+z_index = -3
+script = ExtResource("grass")
+settings = ExtResource("grass_settings")
+
+[node name="Straws" type="Node2D" parent="Grass"]
+script = ExtResource("straws")
+
+[node name="GrassWatch" type="Node" parent="."]
+process_physics_priority = 1
+script = ExtResource("grass_watch")
+
+[node name="RockTouch" type="Node" parent="."]
+process_physics_priority = 1
+script = ExtResource("rock_touch")
+
+[node name="Lip" type="Node2D" parent="RockTouch"]
+z_index = 1
+script = ExtResource("rock_lip")
+
+[node name="Crumbs" type="Node2D" parent="RockTouch"]
+z_index = 1
+script = ExtResource("crumbs")
+
+[node name="Watch" type="Node2D" parent="."]
+process_physics_priority = -5
+script = ExtResource("watch")
+settings = ExtResource("settings")
+
+[node name="Cracks" type="Node2D" parent="Watch"]
+z_index = -3
+script = ExtResource("cracks")
+
+[node name="Hollows" type="Node" parent="Watch/Cracks"]
+script = ExtResource("hollows")
+
+[node name="Pieces" type="Node2D" parent="Watch"]
+z_index = -3
+script = ExtResource("pieces")
+
+[node name="Crumbs" type="Node2D" parent="Watch"]
+z_index = -3
+script = ExtResource("crumbs")
+
+[node name="Sounds" type="Node" parent="Watch"]
+script = ExtResource("sounds")
+rules = ExtResource("sound_rules")
+
+[node name="Ceiling" type="Node" parent="Watch/Sounds"]
+script = ExtResource("ceiling")
+
+[node name="Knocks" type="Node" parent="Watch"]
+script = ExtResource("knocks")

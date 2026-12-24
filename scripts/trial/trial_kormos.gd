@@ -100,7 +100,7 @@ func _try_bite() -> void:
 		return
 	for area: Area2D in bite.get_overlapping_areas():
 		var target := area as TrialHurtbox
-		if target == null:
+		if target == null or not HitPath.is_open(self, target):
 			continue
 		var hit := TrialHit.create(config.kormos_damage, _dir, 0.0)
 		target.receive(hit)

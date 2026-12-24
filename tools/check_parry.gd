@@ -20,6 +20,8 @@ func _play() -> void:
 	player = room.get_node("Player") as Player
 	kormos = room.get_node("Kormos") as Kormos
 	add_child(room)
+	kormos.visual.parry_reel = false     # ana oyundaki tepki; yenisini check_parry_reel dener
+	kormos.parry_stagger = 0.0           # ana oyundaki sersemlik (1,9)
 	parry = player.parry
 	feel = room.get_node("HUDLayer/ParryFeel") as ParryFeelSwitch
 	_check("test odasi sert acilir", feel.index == HARD and feel.text.contains("sert"), feel.text)

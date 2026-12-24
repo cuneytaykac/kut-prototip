@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StepPoses" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/step_poses.gd" id="1_poses"]
+
+[resource]
+script = ExtResource("1_poses")
+crouch_frames = PackedInt32Array(24, 23, 9, 9)
+land_frames = PackedInt32Array(9, 22, 23, 24)
+rise_frame = 5
+fall_frame = 9

@@ -9,7 +9,13 @@ const STREAK_TIME := 0.03            ## Çizginin boyu: son bu kadar sürede git
 const STREAK_PUSH := 1.5             ## Çizgiler tanelerden hızlı
 const TONES: Array[Color] = [Color(1.0, 0.98, 0.9), Color(1.0, 0.86, 0.5), Color(1.0, 0.58, 0.2), Color(0.78, 0.28, 0.1)]
 
+## Açık zeminde seçilsin diye ince koyu kontur ve sıcak çekirdek; saydamsa yok (EffectOutlines)
+var outline: Color = Color.TRANSPARENT:
+	set(value):
+		outline = value
+		queue_redraw()
 var _clashes: Array[Clash] = []
+var _under: bool = false                     ## Kontur turu çiziliyor
 
 
 class Clash:
@@ -76,6 +82,14 @@ func _finish(clash: Clash) -> void:
 
 func _draw() -> void:
 	var unit := PixelGrid.fit(self, 0.25)
+	if outline.a > 0.0:
+		_under = true
+		_draw_clashes(unit)
+	_under = false
+	_draw_clashes(unit)
+
+
+func _draw_clashes(unit: float) -> void:
 	for clash: Clash in _clashes:
 		for spark: Spark in clash.sparks:
 			if clash.age < spark.lifetime:
@@ -84,18 +98,23 @@ func _draw() -> void:
 			_draw_flash(clash.at, clash.feel.flash_radius * (1.0 - clash.age / clash.feel.flash_time), unit)
 
 
+func _dot(rect: Rect2, tone: Color, unit: float) -> void:
+	draw_rect(rect.grow(unit) if _under else rect, outline if _under else tone)
+
+
 func _draw_spark(clash: Clash, spark: Spark, unit: float) -> void:
-	var tone := TONES[mini(int(clash.age / spark.lifetime * TONES.size()), TONES.size() - 1)]
+	var cooled := int(clash.age / spark.lifetime * TONES.size())
+	var tone := TONES[clampi(cooled - int(outline.a > 0.0), 0, TONES.size() - 1)]
 	var head := clash.at + spark.position_at(clash.age)
 	var side := maxf(snappedf(spark.size, unit), unit)
 	if not spark.streak:
-		draw_rect(Rect2(head.snapped(Vector2(unit, unit)), Vector2(side, side)), tone)
+		_dot(Rect2(head.snapped(Vector2(unit, unit)), Vector2(side, side)), tone, unit)
 		return
 	var tail := clash.at + spark.position_at(maxf(clash.age - STREAK_TIME, 0.0))
 	var steps := maxi(ceili((head - tail).length() / unit), 1)
 	for step in steps:
 		var share := float(step) / steps
-		draw_rect(Rect2(head.lerp(tail, share).snapped(Vector2(unit, unit)), Vector2(unit, unit)), tone if share < 0.6 else TONES[2])
+		_dot(Rect2(head.lerp(tail, share).snapped(Vector2(unit, unit)), Vector2(unit, unit)), tone if share < 0.6 else TONES[2], unit)
 
 
 ## Dört kollu küçük yıldız: ortası beyaz, kolları sıcak
@@ -107,4 +126,4 @@ func _draw_flash(at: Vector2, radius: float, unit: float) -> void:
 			# Yıldız eğrisi: |x|^½ + |y|^½ ≤ r^½
 			var reach := (sqrt(point.x) + sqrt(point.y)) / sqrt(maxf(radius, unit))
 			if reach <= 1.0:
-				draw_rect(Rect2((at + Vector2(x, y) * unit).snapped(Vector2(unit, unit)), Vector2(unit, unit)), TONES[0] if reach < 0.8 else TONES[1])
+				_dot(Rect2((at + Vector2(x, y) * unit).snapped(Vector2(unit, unit)), Vector2(unit, unit)), TONES[0] if reach < 0.8 else TONES[1], unit)

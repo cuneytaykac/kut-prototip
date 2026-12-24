@@ -1,15 +1,16 @@
 class_name Player
 extends CharacterBody2D
 ## R5 — Oyuncu koordinatörü. Durum makinesi + bileşenler:
-##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerPlunge (aşağı vuruş) · PlayerLedgeClimb (tutunup çıkma) · PlayerParry (karşılama) · PlayerChain (kombo zinciri; ana oyunda kapalı) · PlayerFx (görsel geri bildirim)
+##   PlayerMovement (yürüme/zıplama) · PlayerDash · PlayerCombat · PlayerPlunge (aşağı vuruş) · PlayerLedgeClimb (tutunup çıkma) · PlayerParry (karşılama) · PlayerChain (kombo zinciri; ana oyunda kapalı) · PlayerLeap (sıçrama taşı; yalnız taş olan odada) · PlayerWallHold (duvara tutunma; yalnız takan sahnede) · PlayerFx (görsel geri bildirim)
 ##   PlayerVisual (katmanlı karakter) · PlayerAnimator (hangi hareket oynar)
 ##   Health · CorruptionMeter (Kara İz) · SparkWallet (Kut Kıvılcımı) · Hurtbox
 ## Değişiklikleri Events'e bildirir (HUD vb. oyuncuyu aramaz). Totem etkileri Loadout'tan okunur.
 ## Parça 3.6 can/hasar · 4.2 kıvılcım · 4.3 Ocak · 4.4 Kara İz, yatıştırma (R) · 4.6 Son Nefes · 4.7 Totemler
 
+signal hurt                                   ## Darbe canını eksiltti (Son Nefes ve ölüm dahil)
 signal died  ## Dünya bağlıysa koşuyu bitirir; bağlı değilse (test odası) yerinde doğulur
 
-enum State { MOVE, DASH, ATTACK, HURT, SOOTHE, DEAD, PLUNGE, CLIMB }
+enum State { MOVE, DASH, ATTACK, HURT, SOOTHE, DEAD, PLUNGE, CLIMB, LEAP, WALL }
 
 @export var use_character_visual: bool = false  ## Açık: demirci çırağı görünür; kapalı: renkli kutu
 
@@ -35,6 +36,8 @@ var facing: float = 1.0          ## 1 sağ, -1 sol
 var spawn_position: Vector2
 var has_last_breath: bool = false     ## Ocak ağacı "Son Nefes" açık mı
 var last_breath_used: bool = false    ## Bu odada kullanıldı mı (her odada sıfırlanır)
+var leap: PlayerLeap                  ## Sıçrama taşı; ilk taşa yaklaşınca dolar, taş görmemiş oyuncuda boş
+var wall_hold: PlayerWallHold         ## Duvara tutunma; takılmadıysa boş (ana oyun)
 var _state_timer: float = 0.0
 var _iframe_timer: float = 0.0
 var _speed_buff_timer: float = 0.0    ## Yel Adımı: dash sonrası hız
@@ -97,6 +100,9 @@ func _broadcast_state() -> void:
 func _physics_process(delta: float) -> void:
 	var on_floor := is_on_floor()
 	var dir := Input.get_axis("move_left", "move_right")
+	if wall_hold:
+		wall_hold.tick(delta, on_floor)
+		dir = wall_hold.steer(dir)
 	if dir != 0.0 and state == State.MOVE:
 		facing = signf(dir)
 	movement.tick(delta, on_floor)
@@ -118,6 +124,7 @@ func _physics_process(delta: float) -> void:
 		_try_soothe()
 
 	var from_dash := false
+	var from_leap := false
 	match state:
 		State.SOOTHE:
 			_state_timer -= delta
@@ -145,6 +152,11 @@ func _physics_process(delta: float) -> void:
 				move_and_slide()
 				return
 		State.DASH:
+			if leap and leap.catches_passing():
+				fx.clear_color()
+				_start_leap(dash.direction)
+				_process_leap(delta)
+				return
 			if dash.process(self, delta, movement.max_speed):
 				_end_dash()
 				from_dash = chain.strikes_from_dash(on_floor)
@@ -157,6 +169,14 @@ func _physics_process(delta: float) -> void:
 			if is_on_floor():
 				_land_plunge()
 			return
+		State.LEAP:
+			if not _can_leave_leap(on_floor, dir):
+				_process_leap(delta)
+				return
+			state = State.MOVE
+			from_leap = not on_floor and not leap.is_over()
+			if on_floor:
+				velocity.x = clampf(velocity.x, -movement.max_speed, movement.max_speed)  # indiği yerde kalır, kaymaz
 		State.CLIMB:
 			if not climb.accepts_input() or not (dir != 0.0 or movement.wants_jump() or dash.can_start(on_floor)):
 				if climb.process(self, delta):
@@ -165,9 +185,25 @@ func _physics_process(delta: float) -> void:
 			state = State.MOVE  # ayaklar üstte: aşağıdaki serbest hareket aynı karede başlar
 			if dir != 0.0:
 				facing = signf(dir)
+		State.WALL:
+			dash.forget_double_tap(wall_hold.side)
+			var strikes := dash.can_start(on_floor) or combat.wants_attack()
+			if not strikes and wall_hold.process(delta, dir):
+				move_and_slide()
+				return
+			if strikes:
+				wall_hold.let_go()
+			state = State.MOVE  # dash, vuruş ve kopuş aynı karede, açık yana
+			dir = wall_hold.steer(dir)
+			if not wall_hold.is_lost:
+				facing = -wall_hold.side
 
 	# MOVE: dash, vuruş ya da serbest hareket
 	if dash.can_start(on_floor):
+		if leap and leap.catches():
+			_start_leap(dash.aim(dir, facing))
+			_process_leap(delta)
+			return
 		_start_dash(on_floor, dir)
 		dash.process(self, delta, movement.max_speed)
 		move_and_slide()
@@ -188,17 +224,41 @@ func _physics_process(delta: float) -> void:
 		if on_floor:
 			velocity.x = facing * maxf(velocity.x * facing, parry.riposte_speed(combat.startup_time()))
 		state = State.ATTACK
+		if leap:
+			leap.carries_strike = from_leap
 		chain.begin_strike(from_dash, delta)
 		_process_attack(delta, on_floor, dir)
 		move_and_slide()
 		return
-	if not on_floor and not movement.wants_jump() and not Input.is_action_pressed("move_down") and climb.try_start(self, _shape, dir, facing, movement.rise_left(self, delta)):
+	var towards := wall_hold.heading() if wall_hold and dir == 0.0 else dir
+	if not on_floor and not movement.wants_jump() and not Input.is_action_pressed("move_down") and climb.try_start(self, _shape, towards, facing, movement.rise_left(self, delta)):
 		facing = climb.side
 		state = State.CLIMB
 		return
-	var speed_mult := 1.25 if _speed_buff_timer > 0.0 else 1.0
-	movement.process_free_move(self, delta, on_floor, dir, speed_mult)
+	if wall_hold and wall_hold.can_kick(dir):
+		wall_hold.kick()
+		facing = -wall_hold.side
+	elif wall_hold and wall_hold.can_grip(dir):
+		facing = wall_hold.side
+		state = State.WALL
+		wall_hold.grip(delta)
+		move_and_slide()
+		return
+	if wall_hold and wall_hold.coasts(dir):
+		movement.apply_gravity(self, delta, on_floor)
+	else:
+		movement.process_free_move(self, delta, on_floor, dir, _speed_mult())
 	move_and_slide()
+
+
+## Yel Adımı sürerken yürüyüş de havada vuruş da hızlıdır
+func _speed_mult() -> float:
+	return 1.25 if _speed_buff_timer > 0.0 else 1.0
+
+
+## Havada, dibindeki duvardan sekecek ya da ona tutunacak
+func _wants_wall(dir: float) -> bool:
+	return wall_hold != null and (wall_hold.can_kick(dir) or wall_hold.can_grip(dir))
 
 
 ## Toparlanma kesilebilir: her vuruşta dash ve zıplama; havada vuruşta yere inmek ya da aşağı vuruş;
@@ -206,12 +266,12 @@ func _physics_process(delta: float) -> void:
 func _can_leave_attack(on_floor: bool, dir: float) -> bool:
 	var lifting := combat.move == PlayerCombat.Move.HEAVY and combat.phase == PlayerCombat.Phase.STARTUP
 	if not combat.in_recovery() and not lifting:
-		return false
+		return _leap_frees_landing() and dash.can_start(on_floor)
 	if dash.can_start(on_floor) or movement.wants_jump():
 		return true
 	match combat.move:
 		PlayerCombat.Move.AIR:
-			return on_floor or _wants_plunge(on_floor)
+			return on_floor or _wants_plunge(on_floor) or _wants_wall(dir)
 		PlayerCombat.Move.SLAM:
 			return dir != 0.0 or combat.wants_attack()
 		PlayerCombat.Move.HEAVY:
@@ -241,7 +301,7 @@ func _start_plunge(delta: float) -> void:
 
 ## Parry vuruşun hazırlığını ve toparlanmasını keser, isabet karelerini kesmez
 func can_parry() -> bool:
-	return is_on_floor() and (state == State.MOVE or (state == State.ATTACK and combat.phase != PlayerCombat.Phase.ACTIVE))
+	return is_on_floor() and (state == State.MOVE or (state == State.ATTACK and (combat.phase != PlayerCombat.Phase.ACTIVE or _leap_frees_landing())))
 
 
 func begin_parry() -> void:
@@ -256,22 +316,79 @@ func begin_parry() -> void:
 		facing = signf(dir)
 
 
+# ---------------- Sıçrama taşı ----------------
+
+func _start_leap(direction: float) -> void:
+	combat.cancel_charge()
+	chain.forget_order()
+	facing = direction
+	state = State.LEAP
+	leap.start(direction)
+
+
+func _process_leap(delta: float) -> void:
+	leap.process(delta, _air_key())
+	move_and_slide()
+	if leap.has_landed():
+		leap.land()
+		facing = leap.direction
+		_land_plunge()
+		return
+	if leap.strikes() or is_on_floor() or Input.is_action_pressed("move_down"):
+		return
+	var dir := Input.get_axis("move_left", "move_right")
+	if wall_hold:
+		dir = wall_hold.steer(dir)
+	if climb.try_start(self, _shape, dir if dir != 0.0 else leap.direction, facing, leap.rise_left()):
+		facing = climb.side
+		state = State.CLIMB
+
+
+## Uçuşa giden yön. Duvara basılı kalmış tuş sayılmaz (PlayerWallHold.steer): sekip taşa atlayan kısa düşmesin
+func _air_key() -> float:
+	var key := Input.get_axis("move_left", "move_right")
+	return wall_hold.steer(key) if wall_hold else key
+
+
+## İlk atılış kesilmez. Sonra dash her zaman; boşa atılışta vuruş, yere çakış ve duvar da keser
+func _can_leave_leap(on_floor: bool, dir: float) -> bool:
+	if leap.is_bursting():
+		return false
+	if dash.can_start(on_floor):
+		return true
+	return not leap.strikes() and (on_floor or leap.is_over() or combat.wants_attack() or _wants_wall(dir))
+
+
+## Düşmanın üstüne inen, çarpışın bitmesini beklemeden parry ya da dash yapabilir
+func _leap_frees_landing() -> bool:
+	return leap != null and leap.frees_landing()
+
+
 func _land_plunge() -> void:
+	if leap:
+		leap.is_landing = state == State.LEAP
+		leap.carries_strike = false
 	plunge.finish()
 	combat.start_slam(facing)
 	state = State.ATTACK
 
 
 func _process_attack(delta: float, on_floor: bool, dir: float) -> void:
-	movement.apply_gravity(self, delta, on_floor)
-	# Yerde vuruş sırasında hızla yavaşla, havada hızı koru
+	var leaping := leap != null and leap.carries_strike and not on_floor and not leap.is_over()
+	if leaping:
+		leap.process(delta, dir)
+	else:
+		movement.apply_gravity(self, delta, on_floor)
+		if not on_floor and dir != 0.0 and not (wall_hold and wall_hold.coasts(dir)):
+			velocity.x = move_toward(velocity.x, dir * movement.max_speed * _speed_mult(), movement.air_accel * delta)
+	# Yerde vuruş sırasında hızla yavaşla; havada yön tuşu işler, tuşsuz hız korunur
 	if on_floor:
 		movement.decelerate(self, delta, 0.5)
 	combat.process(self, delta, signf(dir))
 	facing = combat.facing
 	chain.drive(delta)
 	if not combat.is_attacking():
-		state = State.MOVE
+		state = State.LEAP if leaping else State.MOVE
 
 
 func _start_dash(on_floor: bool, dir: float) -> void:
@@ -279,6 +396,8 @@ func _start_dash(on_floor: bool, dir: float) -> void:
 	if not on_floor:
 		chain.forget_order()
 	dash.start(on_floor, dir, facing)
+	if leap:
+		leap.from_air = not on_floor
 	facing = dash.direction
 	state = State.DASH
 	fx.set_dash_color(DASH_COLOR)
@@ -309,7 +428,7 @@ func _process(_delta: float) -> void:
 
 
 func is_invulnerable() -> bool:
-	return (state == State.DASH and dash.invulnerable) or _iframe_timer > 0.0 or state == State.DEAD or parry.is_protected()
+	return (state == State.DASH and dash.invulnerable) or (state == State.LEAP and leap.is_protected()) or _iframe_timer > 0.0 or state == State.DEAD or parry.is_protected() or climb.is_protected()
 
 
 # ---------------- Hasar ----------------
@@ -332,6 +451,7 @@ func take_damage(amount: int, from_x: float) -> bool:
 		health.set_hp(1)  # Son Nefes: odada bir kez ölümden kurtarır
 	else:
 		health.damage(amount)
+	hurt.emit()
 	combat.cancel_charge()
 	if state == State.ATTACK:
 		combat.end(false)
@@ -393,14 +513,18 @@ func set_max_hp(value: int) -> void:
 func place_at(pos: Vector2) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
-	if state == State.CLIMB:
-		state = State.MOVE  # çıkış eski odanın köşesine göreydi
+	if state == State.CLIMB or state == State.LEAP or state == State.WALL:
+		state = State.MOVE  # çıkış, sıçrayış ve tutunma eski odaya göreydi
+	if wall_hold:
+		wall_hold.reset()
 	spawn_position = pos
 	camera.reset_smoothing.call_deferred()
 
 
 func on_room_entered() -> void:
 	last_breath_used = false
+	if wall_hold:
+		wall_hold.reset()
 	parry.reset()
 	fx.reset()
 

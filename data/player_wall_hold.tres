@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="WallHoldSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wall_hold_settings.gd" id="settings"]
+[ext_resource type="Script" path="res://scripts/data/crumb_burst.gd" id="crumbs"]
+
+[sub_resource type="Resource" id="grip"]
+script = ExtResource("crumbs")
+crumbs = 9
+ash = 5
+size = Vector2(0.9, 1.8)
+side_speed = Vector2(4, 45)
+rise_speed = Vector2(-40, 25)
+lifetime = Vector2(0.4, 0.75)
+strays = 0.0
+
+[sub_resource type="Resource" id="dust"]
+script = ExtResource("crumbs")
+crumbs = 2
+ash = 4
+size = Vector2(0.6, 1.1)
+side_speed = Vector2(4, 28)
+rise_speed = Vector2(-22, 14)
+lifetime = Vector2(0.35, 0.65)
+strays = 0.0
+
+[sub_resource type="Resource" id="scrape"]
+script = ExtResource("crumbs")
+crumbs = 2
+ash = 1
+size = Vector2(0.7, 1.5)
+side_speed = Vector2(4, 40)
+rise_speed = Vector2(-30, 30)
+lifetime = Vector2(0.35, 0.6)
+strays = 0.0
+
+[sub_resource type="Resource" id="kick"]
+script = ExtResource("crumbs")
+crumbs = 9
+ash = 5
+size = Vector2(0.9, 2)
+side_speed = Vector2(8, 85)
+rise_speed = Vector2(-30, 80)
+lifetime = Vector2(0.4, 0.75)
+strays = 0.0
+
+[resource]
+resource_name = "Duvara tutunma"
+script = ExtResource("settings")
+grip_crumbs = SubResource("grip")
+sole_dust = SubResource("dust")
+scrape_crumbs = SubResource("scrape")
+kick_crumbs = SubResource("kick")

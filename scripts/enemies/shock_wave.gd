@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
 	var step := direction * speed * delta
 	# Önünde duvar var mı (sadece dünya katmanı)
 	var from := global_position + Vector2(0, -SIZE.y / 2.0)
-	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(direction * (SIZE.x / 2.0 + absf(step)), 0), 1)
+	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(direction * (SIZE.x / 2.0 + absf(step)), 0), HitPath.SOLID)
 	if not get_world_2d().direct_space_state.intersect_ray(query).is_empty():
 		queue_free()
 		return
@@ -42,5 +42,5 @@ func _physics_process(delta: float) -> void:
 	_visual.modulate.a = 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.03)
 	for a: Area2D in get_overlapping_areas():
 		var hb := a as Hurtbox
-		if hb:
+		if hb and HitPath.is_open(self, hb):
 			hb.receive_hit(HitData.create(damage, direction, 0.0, global_position.x - direction * 8.0, corruption))

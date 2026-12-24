@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/player_movement.gd" id="2_movement"]
@@ -24,6 +24,8 @@
 [ext_resource type="Script" path="res://scripts/player/player_chain.gd" id="22_chain"]
 [ext_resource type="Resource" path="res://data/player_chain.tres" id="23_chain_rules"]
 [ext_resource type="Resource" path="res://data/player_hold.tres" id="24_hold"]
+[ext_resource type="Script" path="res://scripts/player/sword_sounds.gd" id="25_sounds"]
+[ext_resource type="Resource" path="res://data/player_sword_sounds.tres" id="26_sound_rules"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(14, 30)
@@ -159,6 +161,11 @@ camera = NodePath("../Camera2D")
 script = ExtResource("12_animator")
 player = NodePath("..")
 visual = NodePath("../Visual")
+
+[node name="SwordSounds" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("25_sounds")
+player = NodePath("..")
+rules = ExtResource("26_sound_rules")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("7_health")

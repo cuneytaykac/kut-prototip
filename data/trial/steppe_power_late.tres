@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FightPower" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fight_power.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Güçlenmeden 2. bölge"
+strength = 1.0
+kormos_hp = 59
+archer_hp = 28
+boar_hp = 113

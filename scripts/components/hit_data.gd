@@ -9,6 +9,7 @@ var source_x: float = 0.0       ## Saldıranın x konumu (savrulma yönü için)
 var corruption: int = 0         ## Hasar işlenirse eklenecek Kara İz
 var crushing: bool = false      ## AttackStep.crushing
 var finisher: bool = false      ## Kombonun son vuruşu sayılır (Örs Totem'i)
+var keeps_attack: bool = false  ## Yalnız can eksiltir: hamleyi kesmez, itmez (sıçrama taşından, uyarısı yanan düşmana)
 var attacker: Enemy             ## Vuruşu parry ile karşılanabilen düşman; boşsa karşılanamaz
 var parry_only: bool = false    ## Vuruşun ilk karesi: yalnız karşılanabilir, hasarı sonraki karede gelir
 

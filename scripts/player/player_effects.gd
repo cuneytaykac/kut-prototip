@@ -4,6 +4,9 @@ extends Node2D
 ## Oyuncuyu yalnız okur (PlayerAnimator gibi); hareketi, dövüşü ve zamanlamayı etkilemez.
 ## İşlem önceliği 1: animatör, iz ve toz o kareyi işledikten sonra bakar, iz ilk karede tam görünür.
 
+signal dust_due(kind: StringName, place: Vector2, direction: float)   ## Başkasına bırakılan toz (handed)
+signal leap_landed(foot: Vector2)               ## Taştan sıçrayan yere indi: tozu burada kalkmaz, kırıntısını deneme sahnesi savurur
+
 const AIR_ARC := 3                              ## Havada vuruşun izi: SwordTrail.arcs içinde komboyu izler
 const HEAVY_ARC := 4                            ## Ağır vuruşun izi
 
@@ -27,7 +30,9 @@ const HEAVY_ARC := 4                            ## Ağır vuruşun izi
 @export var stop_from_speed: float = 100.0      ## Duruş tozu için yakın geçmişte bu hıza çıkmış olmalı
 @export var stop_window: float = 0.12           ## "Ani" sayılan yavaşlama süresi
 
+var handed: Array[StringName] = []              ## Bu tozları başkası çizer (GroundDust): &"grab", &"climb", &"run_start", &"run_stop"
 var _trail_shown: bool = false                  ## Bu vuruşun izi başladı mı
+var _by_leap: bool = false                      ## Yerden taşla kalktı
 var _was_on_floor: bool = true
 var _foot: Vector2                              ## Yere son basılan nokta
 var _fall_speed: float = 0.0
@@ -49,8 +54,8 @@ func _ready() -> void:
 	plunge.dive_started.connect(_on_dive_started)
 	plunge.landed.connect(_on_plunge_landed)
 	var climb := player.get_node("LedgeClimb") as PlayerLedgeClimb
-	climb.grabbed.connect(func(corner: Vector2) -> void: dust.emit_burst(grab_dust, corner, 0.0))
-	climb.arrived.connect(func(foot: Vector2) -> void: dust.emit_burst(climb_dust, foot, 0.0))
+	climb.grabbed.connect(func(corner: Vector2) -> void: _raise(&"grab", grab_dust, corner, 0.0))
+	climb.arrived.connect(func(foot: Vector2) -> void: _raise(&"climb", climb_dust, foot, 0.0))
 	(player.get_node("Parry") as PlayerParry).released.connect(_on_parry_released)
 	combat.slash.self_modulate.a = 0.0  # geçici beyaz dikdörtgenin yerini iz alır
 	Events.room_entered.connect(_on_room_entered)
@@ -65,6 +70,13 @@ func _process(_delta: float) -> void:
 		speed_lines.release()
 	if player.state != Player.State.PLUNGE:
 		dive_lines.release()
+
+
+func _raise(kind: StringName, burst: DustBurst, place: Vector2, direction: float) -> void:
+	if kind in handed:
+		dust_due.emit(kind, place, direction)
+	else:
+		dust.emit_burst(burst, place, direction)
 
 
 func _arc_index() -> int:
@@ -97,7 +109,8 @@ func _on_dive_started() -> void:
 func _on_plunge_landed() -> void:
 	_foot = player.global_position
 	_was_on_floor = true  # sıradan iniş tozu ayrıca kalkmasın
-	dust.emit_burst(slam_dust, _foot, 0.0)
+	if player.leap == null or not player.leap.is_landing:
+		dust.emit_burst(slam_dust, _foot, 0.0)
 
 
 ## Oyuncu yeni odaya ışınlandı: eski odanın efektleri kalmasın, hızın sıfırlanması "ani duruş" sayılmasın
@@ -116,14 +129,23 @@ func _physics_process(delta: float) -> void:
 	var moving := player.state == Player.State.MOVE
 	if _was_on_floor and not on_floor and moving and player.velocity.y < 0.0:
 		dust.emit_burst(jump_dust, _foot, 0.0)
+	_by_leap = _by_leap or player.state == Player.State.LEAP
 	if on_floor:
 		_foot = player.global_position
 		if not _was_on_floor and _fall_speed >= land_min_fall_speed:
-			dust.emit_burst(land_dust, _foot, 0.0)
+			_raise_landing_dust()
+		_by_leap = false
 	else:
 		_fall_speed = player.velocity.y
 	_was_on_floor = on_floor
 	_watch_run(delta, on_floor and moving)
+
+
+func _raise_landing_dust() -> void:
+	if _by_leap:
+		leap_landed.emit(_foot)
+	else:
+		dust.emit_burst(land_dust, _foot, 0.0)
 
 
 func _watch_run(delta: float, grounded: bool) -> void:
@@ -135,14 +157,14 @@ func _watch_run(delta: float, grounded: bool) -> void:
 		_fast_timer = 0.0
 		return
 	if speed >= start_speed and _still_timer >= still_time:
-		dust.emit_burst(run_start_dust, _foot, -direction)  # itilen ayağın arkasına
+		_raise(&"run_start", run_start_dust, _foot, -direction)  # itilen ayağın arkasına
 	if speed >= stop_from_speed:
 		_fast_timer = stop_window
 		_fast_direction = direction
 	elif _fast_timer > 0.0 and (speed < still_speed or direction != _fast_direction):
 		_fast_timer = 0.0
 		if not player.is_on_wall():
-			dust.emit_burst(run_stop_dust, _foot, _fast_direction)  # kayan ayağın önüne
+			_raise(&"run_stop", run_stop_dust, _foot, _fast_direction)  # kayan ayağın önüne
 	if speed < still_speed:
 		_still_timer += delta
 	elif speed >= start_speed:

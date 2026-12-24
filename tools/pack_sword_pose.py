@@ -47,6 +47,10 @@ def ends(points):
     return (mx + dx * min(along), my + dy * min(along)), (mx + dx * max(along), my + dy * max(along))
 
 
+def middle(points):
+    return sum(p[0] for p in points) / len(points), sum(p[1] for p in points) / len(points)
+
+
 def distance(a, b):
     return math.hypot(a[0] - b[0], a[1] - b[1])
 
@@ -69,14 +73,16 @@ def main():
             if len(steel) >= MIN_PIXELS:
                 pose = list(ends(steel))
                 if grip:
-                    middle = (sum(p[0] for p in grip) / len(grip), sum(p[1] for p in grip) / len(grip))
-                    pose.sort(key=lambda end: distance(end, middle))
+                    pose.sort(key=lambda end: distance(end, middle(grip)))
                 elif blades and blades[-1] != (0.0, 0.0):   # kabza görünmüyor: önceki karenin yönü
                     pose.sort(key=lambda end: distance(end, blades[-2]))
             blades += pose
             pose = [(0.0, 0.0)] * 2
             if len(steel) < MIN_PIXELS and len(grip) >= MIN_PIXELS:
                 pose = sorted(ends(grip))                   # kında: iç uç (kının ağzı) solda, topuz sağda
+                sheath = pixels(scabbard[clip], cell) if clip.startswith("wall_") and clip in scabbard else []
+                if sheath:                                  # duvarda kabzanın yalnız topuzu görünür, dik durur: ağız, kına yakın uç
+                    pose.sort(key=lambda end: distance(end, middle(sheath)))
             hilts += pose
         if any(p != (0.0, 0.0) for p in blades):
             drawn[clip] = blades

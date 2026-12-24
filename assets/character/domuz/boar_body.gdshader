@@ -14,6 +14,10 @@ uniform vec2 face_at;                                  // ve yüz resimlerindeki
 uniform bool broken = false;
 uniform float heat : hint_range(0.0, 1.0) = 0.0;       // 1 akkor, 0 soğuk
 
+global uniform vec4 sun_rim;                           // Odanın güneşi (RoomLook.rim); saydamsa kenar ışığı yok
+global uniform float sun_place;                        // Güneşin dünyadaki yana yeri (Backdrop)
+varying float sunward;                                 // 1: güneş sağda
+
 const int TAPS = 4;
 const float FACE = 96.0;                               // tools/pack_domuz_anim.py, FACE
 // Soğuk demir, kızıl, turuncu, sarı, akkor (domuz_tav.py, AKKOR)
@@ -27,6 +31,10 @@ vec3 glow(float at) {
 		}
 	}
 	return TONES[4];
+}
+
+void vertex() {
+	sunward = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).x < sun_place ? 1.0 : -1.0;
 }
 
 void fragment() {
@@ -52,6 +60,16 @@ void fragment() {
 		}
 	}
 	sum /= float(TAPS * TAPS);
+	if (sun_rim.a > 0.0 && sum.a > 0.0) {
+		// Güneş arkada: silüetin çevresinde ince altın hat, güneşe bakan yanda ve üstte tam.
+		// Turkuaz göz ışığına değmez: uyarının rengi bozulmasın
+		vec2 pixel = vec2(dFdx(UV.x), abs(dFdy(UV.y)));
+		float all = min(min(texture(TEXTURE, UV + vec2(pixel.x, 0.0)).a, texture(TEXTURE, UV - vec2(pixel.x, 0.0)).a),
+				min(texture(TEXTURE, UV + vec2(0.0, pixel.y)).a, texture(TEXTURE, UV - vec2(0.0, pixel.y)).a));
+		float lit = texture(TEXTURE, UV + vec2(sunward * pixel.x, -pixel.y) * 1.5).a;
+		float edge = max(0.38 * (1.0 - all), 0.92 * (1.0 - lit)) * step(sum.b - sum.r, 0.25);
+		sum.rgb = mix(sum.rgb, sun_rim.rgb * sum.a, sun_rim.a * edge);
+	}
 	vec3 rgb = mix(sum.rgb * tint.rgb, overlay.rgb * sum.a, overlay_amount);
 	COLOR = vec4(rgb, sum.a);
 }

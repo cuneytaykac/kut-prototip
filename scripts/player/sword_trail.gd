@@ -8,6 +8,7 @@ const SAMPLE_STEP := 0.3       ## Hücreleri doldururken örnek aralığı (piks
 const EDGE_SHARE := 0.34       ## Hilalin dıştan içe ne kadarı parlak kenar
 const CORE_SHARE := 0.72       ## Nereye kadar ana renk; kalanı gölge
 const MAX_WIDTH_SHARE := 0.2  ## Kısa yolda hilal yamaya dönmesin: kalınlık yol boyunun en çok bu kadarı
+const CORE_LIFT := 0.35        ## Konturluyken tonlar bu kadar açılır
 const FADE_AT := 0.5           ## Ömrün bu noktasından sonra bütün tonlar bir basamak söner
 
 ## İzin tek renk ayarı; kenar ve gölge tonu bundan türer (ileride kılıcın ısısı bunu değiştirir)
@@ -18,10 +19,14 @@ const FADE_AT := 0.5           ## Ömrün bu noktasından sonra bütün tonlar b
 @export var pixel_size: float = 1.0                       ## Bir iz pikseli kaç dünya birimi (1 = 480×270 tabanın pikseli)
 @export var source_scale: float = 0.125                   ## PlayerVisual.pixel_scale ile aynı
 @export var blade_scale: float = 1.0                      ## Daha uzun ya da kısa kılıç takılınca namlu boyu oranı
+@export var real_time: bool = false                       ## Vuruş duraksamasında da erir: oyun dururken havada asılı kalmaz
 
+## Açık zeminde seçilsin diye ince koyu kontur ve parlak çekirdek; saydamsa yok (EffectOutlines)
+var outline: Color = Color.TRANSPARENT
 var _cells: Array[Dictionary] = []    ## Vuruş → { hücre: Vector3(yol oranı, dış kenardan derinlik, o yerdeki kalınlık) }
 var _index: int = -1                  ## Görünen vuruş; -1: iz yok
 var _elapsed: float = 0.0
+var _clock: Tween                     ## real_time: duraksamada da işleyen saat
 
 
 func _ready() -> void:
@@ -30,9 +35,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _index < 0:
-		return
-	_elapsed += delta
+	if _index >= 0 and not real_time:
+		_set_elapsed(_elapsed + delta)
+
+
+func _set_elapsed(time: float) -> void:
+	_elapsed = time
 	if _elapsed >= duration:
 		_index = -1
 	queue_redraw()
@@ -42,12 +50,23 @@ func play(index: int, facing: float) -> void:
 	_index = index if index < arcs.size() else -1
 	_elapsed = 0.0
 	scale.x = signf(facing)
+	_stop_clock()
+	if real_time and _index >= 0:
+		_clock = create_tween().set_ignore_time_scale(true)
+		_clock.tween_method(_set_elapsed, 0.0, duration, duration)
 	queue_redraw()
 
 
 func stop() -> void:
 	_index = -1
+	_stop_clock()
 	queue_redraw()
+
+
+func _stop_clock() -> void:
+	if _clock:
+		_clock.kill()
+		_clock = null
 
 
 func is_playing() -> bool:
@@ -56,8 +75,13 @@ func is_playing() -> bool:
 
 func _draw() -> void:
 	var shown := pixels()
+	if outline.a > 0.0:
+		var edge := PixelGrid.fit(self, 0.3)
+		for cell: Vector2i in shown:
+			draw_rect(Rect2(Vector2(cell) * pixel_size, Vector2.ONE * pixel_size).grow(edge), outline)
 	for cell: Vector2i in shown:
-		draw_rect(Rect2(Vector2(cell) * pixel_size, Vector2.ONE * pixel_size), shown[cell])
+		var tone := shown[cell] if outline.a == 0.0 else Color(shown[cell].lightened(CORE_LIFT), 1.0)
+		draw_rect(Rect2(Vector2(cell) * pixel_size, Vector2.ONE * pixel_size), tone)
 
 
 ## O an görünen hücreler ve renkleri (sağa bakan karaktere göre)

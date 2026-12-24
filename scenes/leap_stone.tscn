@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/leap_stone.gd" id="stone"]
+[ext_resource type="Script" path="res://scripts/world/leap_cloth.gd" id="cloth"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/cloth_wave.gdshader" id="wave"]
+[ext_resource type="Script" path="res://scripts/world/leap_body.gd" id="body"]
+[ext_resource type="Script" path="res://scripts/smash/crumbs.gd" id="crumbs"]
+[ext_resource type="Resource" path="res://data/leap_stone.tres" id="settings"]
+[ext_resource type="Resource" path="res://data/scenery/leap_bow.tres" id="look"]
+
+[sub_resource type="ShaderMaterial" id="Material_cloth"]
+resource_local_to_scene = true
+shader = ExtResource("wave")
+
+[node name="LeapStone" type="Node2D"]
+script = ExtResource("stone")
+settings = ExtResource("settings")
+look = ExtResource("look")
+
+[node name="Body" type="Node2D" parent="."]
+script = ExtResource("body")
+
+[node name="Picture" type="Sprite2D" parent="Body"]
+centered = false
+
+[node name="Cloth" type="Sprite2D" parent="Body"]
+material = SubResource("Material_cloth")
+centered = false
+script = ExtResource("cloth")
+
+[node name="Near" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Near"]
+
+[node name="Crumbs" type="Node2D" parent="."]
+script = ExtResource("crumbs")

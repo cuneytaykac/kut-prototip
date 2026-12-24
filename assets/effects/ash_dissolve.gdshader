@@ -3,6 +3,8 @@ render_mode blend_premul_alpha;
 // Figürü parça parça siler (scripts/components/ash_dissolve.gd sürer; silinme anı orada `_vanish_at` ile aynı hesaplanır,
 // tanecikler resimle denk çıksın). Küçültme, karakter gölgelendiricisindeki gibi alan ortalamasıdır.
 
+#include "res://assets/effects/cap_bone.gdshaderinc"
+
 uniform sampler2D noise : filter_nearest;          // Öbekli gürültü (0–1), döşenir
 uniform ivec2 noise_shift;                         // Her ölümde başka yerinden okunur
 uniform int noise_step = 1;                        // Bir parça kaç gürültü pikseli
@@ -45,7 +47,7 @@ void fragment() {
 		for (int x = 0; x < TAPS; x++) {
 			vec2 offset = (vec2(float(x), float(y)) + 0.5) / float(TAPS) - 0.5;
 			vec4 texel = texture(TEXTURE, UV + offset * footprint);
-			sum += vec4(texel.rgb * texel.a, texel.a);
+			sum += vec4(with_bone_cap(texel) * texel.a, texel.a);
 		}
 	}
 	sum /= float(TAPS * TAPS);

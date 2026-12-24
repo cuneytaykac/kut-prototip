@@ -133,8 +133,8 @@ func try_parry(hit: HitData) -> bool:
 	_protect = settings.protect_time
 	_target = hit.attacker
 	_feel = feel_for(_target)
-	_riposte = _feel.stagger_time
 	_target.parried(_player, _feel)
+	_riposte = _target.open_left()       # karşılık penceresi düşmanın sersemliği kadar
 	_player.velocity.x = -_player.facing * ParrySettings.launch_speed(_feel.slide, _player.movement.ground_decel)
 	_sliding = true
 	var contact := _target.stats.parry_contact if _target.stats.parry_contact else _feel.contact

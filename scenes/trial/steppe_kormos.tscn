@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/kormos.tscn" id="kormos"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_step.tres" id="step"]
+
+[node name="Kormos" instance=ExtResource("kormos")]
+parry_stagger = 0.8
+
+[node name="Visual" parent="." index="0"]
+parry_reel = true
+step_poses = ExtResource("step")
+
+[node name="AxeTrail" parent="Visual" index="1"]
+real_time = true

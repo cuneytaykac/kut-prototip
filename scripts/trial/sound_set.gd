@@ -1,9 +1,9 @@
 class_name SoundSet
 extends RefCounted
-## Bir ses takımı: klasördeki <ad>.wav ve <ad>_<sayı>.wav dosyaları. Diskten okunur, içe aktarma istemez.
-## Olmayan klasör ya da dosya hata değildir: o sesin çeşidi olmaz.
+## Yalnız test odası: denenecek ses takımı, klasördeki <ad>.wav ve <ad>_<sayı>.wav dosyaları. Diskten okunur, içe aktarma istemez.
+## Sayı, çeşidin sırasıdır; olmayan klasör ya da dosya hata değildir: yeri boş kalır.
 
-var _streams: Dictionary[StringName, Array] = {}
+var streams: Dictionary[StringName, Array] = {}
 
 
 static func load_from(folder: String) -> SoundSet:
@@ -15,22 +15,20 @@ static func load_from(folder: String) -> SoundSet:
 			continue
 		var stream := AudioStreamWAV.load_from_file(folder.path_join(file))
 		if stream:
-			stream.resource_name = file.get_basename()
-			loaded._add(_kind_of(file.get_basename()), stream)
+			stream.resource_name = file.get_basename()   # kayıtlar ve denetim adını yazar
+			loaded._add(file.get_basename(), stream)
 	return loaded
 
 
-func streams(kind: StringName) -> Array:
-	return _streams.get(kind, [])
-
-
-func _add(kind: StringName, stream: AudioStreamWAV) -> void:
-	if not _streams.has(kind):
-		_streams[kind] = []
-	_streams[kind].append(stream)
+func _add(title: String, stream: AudioStreamWAV) -> void:
+	var kind := _kind_of(title)
+	var place := 0 if kind == title else title.get_slice("_", title.get_slice_count("_") - 1).to_int() - 1
+	var list: Array = streams.get_or_add(kind, [])
+	list.resize(maxi(list.size(), place + 1))
+	list[place] = stream
 
 
 ## "savurma_2" → "savurma"
 static func _kind_of(title: String) -> StringName:
 	var cut := title.rfind("_")
-	return StringName(title.left(cut) if cut > 0 and title.substr(cut + 1).is_valid_int() else title)
+	return StringName(title.left(cut) if cut > 0 and title.substr(cut + 1).to_int() > 0 else title)

@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/mountain_entrance.gd" id="entrance"]
+[ext_resource type="Script" path="res://scripts/player/pixel_dust.gd" id="dust"]
+[ext_resource type="Script" path="res://scripts/data/dust_burst.gd" id="burst"]
+
+[sub_resource type="Resource" id="landing"]
+script = ExtResource("burst")
+count = 11
+side_speed = 150.0
+rise_speed = 95.0
+size = 6
+lifetime = 0.42
+
+[node name="MountainEntrance" type="Node2D"]
+script = ExtResource("entrance")
+landing_dust = SubResource("landing")
+
+[node name="Dust" type="Node2D" parent="."]
+z_index = 1
+script = ExtResource("dust")
+light_color = Color(0.78, 0.7, 0.56, 1)
+dark_color = Color(0.4, 0.33, 0.27, 1)

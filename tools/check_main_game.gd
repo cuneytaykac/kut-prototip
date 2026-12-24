@@ -5,6 +5,7 @@ extends Node
 ## godot --headless --fixed-fps 60 --path . res://tools/check_main_game.tscn [-- önizleme.png]
 
 const Snapshot := preload("res://tools/player_snapshot.gd")
+const SwordCheck := preload("res://tools/check_sword_sounds.gd")
 const ZOOM := 4                          ## 1080p ekrandaki gerçek boy
 const VIEW := Vector2(320, 180)          ## Önizlemede görünen alan (birim)
 const COLUMNS := 2
@@ -48,6 +49,7 @@ func _run() -> void:
 	await _check_room_exit()
 	_check_placement()
 	await _check_blocked()
+	await _check_sword_sounds()
 	await _check_fight()
 	await _check_hurt()
 	await _check_parry()
@@ -341,6 +343,76 @@ func _check_room_exit() -> void:
 	await _frames(20)
 
 
+## Kılıcın beş sesi ana oyunda: sonda oyuncunun hareketini seslerden bağımsız yazar, sesler o karelerde birer kez çalmalı
+func _check_sword_sounds() -> void:
+	await _until(func() -> bool: return _kormos() != null, 5)
+	var kormos := _kormos()
+	var kept := [kormos.max_hp, kormos.hp, player.global_position]
+	kormos.max_hp = 999
+	kormos.hp = 999
+	kormos.set_physics_process(false)                # yalnız ses sınanır
+	player.place_at(kormos.global_position + Vector2(-24.0, 0.0))
+	player.facing = 1.0
+	await _frames(30)
+	var sounds := player.get_node("SwordSounds") as SwordSounds
+	var probe := SwordCheck.Probe.new()
+	probe.player = player
+	add_child(probe)
+	var heard: Dictionary[StringName, Array] = {}
+	var hits: Array[int] = []
+	var note := func(_variant: int, _pitch: float, _db: float, kind: StringName) -> void: heard[kind].append(probe.tick + 1)
+	var note_hit := func(_step: AttackStep) -> void:
+		if player.combat.is_first_target():          # aynı savuruşta ikinci düşman yeni ses çıkarmaz
+			hits.append(probe.tick + 1)
+	for kind: StringName in SwordSounds.KINDS:
+		heard[kind] = []
+		sounds.sounds[kind].played.connect(note.bind(kind))
+	player.combat.hit_landed.connect(note_hit)
+	for i in 3:                                      # kombo
+		_tap(&"attack")
+		await _until(func() -> bool: return probe.strikes.size() == i + 1, 20)
+		await _until(func() -> bool: return player.combat.in_recovery(), 40)
+	await _frames(40)
+	Input.action_press(&"attack")                    # ilk vuruş, sonra ağır vuruş
+	await _until(func() -> bool: return probe.grounded.size() == 1, 90)
+	Input.action_release(&"attack")
+	await _frames(50)
+	Input.action_press(&"jump")
+	await _frames(15)
+	Input.action_press(&"move_down")
+	_tap(&"attack")
+	await _until(func() -> bool: return probe.slams.size() == 1, 60)
+	_release()
+	await _frames(40)
+	var swings := probe.strikes.duplicate()
+	if swings.size() > 2:
+		swings[2] += 2                               # 3. vuruşun sesi 33 ms geç başlar
+	var wanted := {SwordSounds.SWING: swings, SwordSounds.HIT: hits, SwordSounds.CHARGE: probe.charges, SwordSounds.LANDING: probe.grounded, SwordSounds.SLAM: probe.slams}
+	var counts := {SwordSounds.SWING: 4, SwordSounds.HIT: 6, SwordSounds.CHARGE: 1, SwordSounds.LANDING: 1, SwordSounds.SLAM: 1}
+	for kind: StringName in SwordSounds.KINDS:
+		_check("kilic sesi %s: %d kez, tam karesinde" % [kind, counts[kind]], heard[kind].size() == counts[kind] and heard[kind] == Array(wanted[kind]), [heard[kind], wanted[kind]])
+		sounds.sounds[kind].played.disconnect(note.bind(kind))
+	player.combat.hit_landed.disconnect(note_hit)
+	Input.action_press(&"attack")                    # hazırlık sürerken duraklatma
+	await _until(player.combat.is_charging, 40)
+	await _frames(12)
+	var voice := sounds._charge_voice
+	var rang := voice.playing
+	await _key(KEY_ESCAPE)
+	var held := get_tree().paused and voice.stream_paused
+	Input.action_release(&"attack")
+	await _key(KEY_ESCAPE)
+	await _frames(8)
+	_check("duraklatinca hazirlik sesi durur, donuste susar", rang and held and not get_tree().paused and not voice.playing, [rang, held, voice.playing])
+	_check("test odasinin ses anahtari ana oyunda yok", game.find_children("*", "", true, false).all(func(node: Node) -> bool: return node is not SwordSoundSwitch))
+	probe.queue_free()
+	kormos.max_hp = kept[0]
+	kormos.hp = kept[1]
+	kormos.set_physics_process(true)
+	player.place_at(kept[2])
+	await _frames(20)
+
+
 func _check_fight() -> void:
 	await _until(func() -> bool: return _kormos() != null, 5)
 	var kormos := _kormos()
@@ -624,6 +696,8 @@ func _check_parry() -> void:
 	_check("  carpmada oyun donar", parry.frozen and Engine.time_scale == 0.0)
 	await _until(func() -> bool: return not parry.frozen, 30)
 	_check("  donma biter", Engine.time_scale == 1.0 and not parry.frozen)
+	await _frames(12)
+	_check("  tepki eski darbe klibi: yenisi yalniz test odasinda", not kormos.visual.parry_reel and kormos.visual.hurt_figure.visible and not kormos.visual.reel_figure.visible)
 	var sparks := _level_sparks()
 	await _until(func() -> bool:
 		if player.state == Player.State.MOVE and not kormos.dead:

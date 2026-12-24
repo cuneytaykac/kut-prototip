@@ -355,3 +355,14 @@ soothe={
 
 textures/canvas_textures/default_texture_filter=0
 2d/snap/snap_2d_vertices_to_pixel=true
+
+[shader_globals]
+
+sun_rim={
+"type": "color",
+"value": Color(0, 0, 0, 0)
+}
+sun_place={
+"type": "float",
+"value": 0.0
+}

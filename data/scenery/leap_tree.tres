@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LeapLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/leap_look.gd" id="look"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/leap_tree_1.png" id="f1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/leap_tree_1_cloth.png" id="c1"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/leap_tree_2.png" id="f2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/leap_tree_2_cloth.png" id="c2"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/leap_tree_3.png" id="f3"]
+[ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/leap_tree_3_cloth.png" id="c3"]
+
+[resource]
+resource_name = "Eğilmiş ağaç"
+script = ExtResource("look")
+frames = Array[Texture2D]([ExtResource("f1"), ExtResource("f2"), ExtResource("f3")])
+cloths = Array[Texture2D]([ExtResource("c1"), ExtResource("c2"), ExtResource("c3")])
+knot = 210.0
+place = 1
+share = 2

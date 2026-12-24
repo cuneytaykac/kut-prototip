@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/demo_awareness.gd" id="1"]
+
+[node name="DemoAwareness" type="Node"]
+script = ExtResource("1")

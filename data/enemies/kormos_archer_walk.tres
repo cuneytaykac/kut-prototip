@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="WalkCycle" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/walk_cycle.gd" id="1_clip"]
+
+[resource]
+script = ExtResource("1_clip")
+distance = 28
+frame_count = 28
+start_frame = 2

@@ -218,7 +218,7 @@ func _contact_damage() -> void:
 func _damage_area(area: Area2D, amount: int, corruption: int) -> void:
 	for a: Area2D in area.get_overlapping_areas():
 		var hb := a as Hurtbox
-		if hb:
+		if hb and HitPath.is_open(contact, hb):
 			hb.receive_hit(HitData.create(amount, signf(hb.global_position.x - global_position.x), 0.0, global_position.x, corruption))
 
 

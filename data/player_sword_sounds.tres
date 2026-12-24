@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="SwordSoundRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/sword_sound_rules.gd" id="1_rules"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/savurma_1.wav" id="2_savurma_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/savurma_2.wav" id="3_savurma_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/savurma_3.wav" id="4_savurma_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/isabet_1.wav" id="5_isabet_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/isabet_2.wav" id="6_isabet_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/isabet_3.wav" id="7_isabet_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/hazirlik.wav" id="8_hazirlik"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/inis_1.wav" id="9_inis_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/inis_2.wav" id="10_inis_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/cakis_1.wav" id="11_cakis_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/cakis_2.wav" id="12_cakis_2"]
+
+[resource]
+script = ExtResource("1_rules")
+swings = Array[AudioStream]([ExtResource("2_savurma_1"), ExtResource("3_savurma_2"), ExtResource("4_savurma_3")])
+hits = Array[AudioStream]([ExtResource("5_isabet_1"), ExtResource("6_isabet_2"), ExtResource("7_isabet_3")])
+charges = Array[AudioStream]([ExtResource("8_hazirlik")])
+landings = Array[AudioStream]([ExtResource("9_inis_1"), ExtResource("10_inis_2")])
+slams = Array[AudioStream]([ExtResource("11_cakis_1"), ExtResource("12_cakis_2")])
+volume_db = 0.0
+pitch_spread = 0.05
+hit_pitch_spread = 0.015
+hit_under_landing_db = -6.0
+volume_spread = 1.0
+swing_delays = PackedFloat32Array(0, 0, 0.033)
+charge_fade_in = 0.12
+charge_fade_out = 0.06

@@ -13,5 +13,14 @@ func start_of(frame: int) -> float:
 	return distance * frame / frame_count
 
 
+## Bu yoldan, verilen karelerden birine varana dek gidilecek yol; zaten birindeyse 0
+func way_to(frames: Array[int], travelled: float) -> float:
+	var frame := frame_at(travelled)
+	for i in frame_count:
+		if (frame + i) % frame_count in frames:
+			return 0.0 if i == 0 else start_of(frame + i) - fposmod(travelled, distance)
+	return 0.0
+
+
 func frame_at(travelled: float) -> int:
 	return mini(int(fposmod(travelled, distance) / distance * frame_count), frame_count - 1)

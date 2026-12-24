@@ -245,6 +245,7 @@ func _check_kormos_opening() -> void:
 	_check("Kormos: balta saplaninca kizarir, sokunce soner", result[1] == 0 and absf(result[0] - 0.8) < 0.035, "%.3f sn, uymayan kare %d" % [result[0], result[1]])
 	var heats: Array[float] = result[2]
 	_check("  tam kizil baslar, sonunda sogur", heats[0] == 1.0 and heats[int(heats.size() * 0.5)] == 1.0 and heats[-1] < 0.5, [heats[0], heats[-1]])
+	enemy.parry_stagger = 0.0                    # ana oyundaki sersemlik
 	enemy.parried(player, player.parry.settings)
 	result = await _follow(enemy, [Kormos.State.STUCK, Kormos.State.PULL, Kormos.State.STAGGER], func() -> bool: return enemy.state != Kormos.State.STAGGER)
 	_check("  karsilaninca: sersemligi boyunca", result[1] == 0 and absf(result[0] - 1.9) < 0.035, "%.3f sn, uymayan kare %d" % [result[0], result[1]])

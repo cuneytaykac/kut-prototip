@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/components/target_detector.gd" id="detector"]
 [ext_resource type="Texture2D" path="res://assets/character/kormos/idle.png" id="tex_idle"]
 [ext_resource type="Texture2D" path="res://assets/character/kormos/hurt.png" id="tex_hurt"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos/parry_reel.png" id="tex_reel"]
 [ext_resource type="Texture2D" path="res://assets/character/kormos/walk.png" id="tex_walk"]
 [ext_resource type="Texture2D" path="res://assets/character/kormos/walk_eye_glow.png" id="tex_walk_glow"]
 [ext_resource type="Texture2D" path="res://assets/character/kormos/settle.png" id="tex_settle"]
@@ -22,6 +23,7 @@
 [ext_resource type="Resource" path="res://data/enemies/kormos_attack.tres" id="attack"]
 [ext_resource type="Resource" path="res://data/enemies/kormos_idle.tres" id="idle"]
 [ext_resource type="Resource" path="res://data/enemies/kormos_hurt.tres" id="hurt"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_parry_reel.tres" id="reel"]
 [ext_resource type="Script" path="res://scripts/player/sword_trail.gd" id="trail"]
 [ext_resource type="Script" path="res://scripts/data/sword_trail_arc.gd" id="arc"]
 
@@ -88,6 +90,7 @@ settle_clip = ExtResource("settle")
 attack_clip = ExtResource("attack")
 idle_clip = ExtResource("idle")
 hurt_clip = ExtResource("hurt")
+reel_clip = ExtResource("reel")
 strike_dust = SubResource("Dust_strike")
 
 [node name="Figure" type="Node2D" parent="Visual"]
@@ -173,6 +176,17 @@ centered = false
 offset = Vector2(-202, -344)
 hframes = 4
 vframes = 1
+
+[node name="Reel" type="Node2D" parent="Visual/Figure"]
+visible = false
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Reel"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_reel")
+centered = false
+offset = Vector2(-314, -509)
+hframes = 5
+vframes = 6
 
 [node name="AxeTrail" type="Node2D" parent="Visual"]
 script = ExtResource("trail")

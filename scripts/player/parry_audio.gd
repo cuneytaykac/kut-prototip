@@ -8,6 +8,7 @@ const CLASHES: Array[AudioStream] = [
 	preload("res://assets/trial/parry_3.wav"),
 ]
 
+var trial_clashes: Array = []        ## Denenen takımın çarpmaları; boşsa oyununkiler. Gürlükleri dosyanın kendisinde
 var clash_count: int = 0             ## Denetim betiği okur
 var swing_count: int = 0
 var _last: int = -1
@@ -24,10 +25,10 @@ func play_swing(settings: ParrySettings) -> void:
 func play_clash(_contact: Vector2, _facing: float, feel: ParrySettings) -> void:
 	clash_count += 1
 	_swing.stop()
-	var sounds := feel.clash_sounds if feel.clash_sounds else CLASHES
+	var sounds: Array = trial_clashes if trial_clashes else feel.clash_sounds if feel.clash_sounds else CLASHES
 	_last = (_last + randi_range(1, sounds.size() - 1)) % sounds.size()  # aynı çeşit üst üste gelmez
 	_clash.stream = sounds[_last]
-	_play(_clash, feel.clash_db, feel.pitch_spread)
+	_play(_clash, 0.0 if trial_clashes else feel.clash_db, feel.pitch_spread)
 
 
 func stop() -> void:

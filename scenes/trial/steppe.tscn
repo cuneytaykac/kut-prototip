@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/trial/steppe_trial.gd" id="trial"]
+[ext_resource type="Script" path="res://scripts/world/ldtk_level_loader.gd" id="loader"]
+[ext_resource type="Script" path="res://scripts/ui/screen_fade.gd" id="fade"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/data/room_look.gd" id="look_type"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
+[ext_resource type="Resource" path="res://data/scenery/steppe_dusk_look.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/data/room_fight_plan.gd" id="plan_type"]
+[ext_resource type="Script" path="res://scripts/data/fight_tempo.gd" id="tempo_type"]
+[ext_resource type="Script" path="res://scripts/data/fight_power.gd" id="power_type"]
+[ext_resource type="Resource" path="res://data/trial/steppe_power_start.tres" id="power_start"]
+[ext_resource type="Resource" path="res://data/trial/steppe_power_mastery.tres" id="power_mastery"]
+[ext_resource type="Resource" path="res://data/trial/steppe_power_late.tres" id="power_late"]
+[ext_resource type="Resource" path="res://data/trial/steppe_power_return.tres" id="power_return"]
+[ext_resource type="Script" path="res://scripts/trial/trial_switch.gd" id="switch"]
+[ext_resource type="Resource" path="res://data/trial/steppe_fight_1.tres" id="fight_1"]
+[ext_resource type="Resource" path="res://data/trial/steppe_fight_2.tres" id="fight_2"]
+[ext_resource type="Resource" path="res://data/trial/steppe_fight_3.tres" id="fight_3"]
+[ext_resource type="Resource" path="res://data/trial/steppe_fast.tres" id="fast"]
+[ext_resource type="Resource" path="res://data/trial/steppe_faster.tres" id="faster"]
+[ext_resource type="PackedScene" path="res://scenes/trial/mountain_entrance.tscn" id="mountain"]
+[ext_resource type="PackedScene" path="res://scenes/leap_stone.tscn" id="leap_stone"]
+[ext_resource type="PackedScene" path="res://scenes/trial/slam_entrance.tscn" id="slam"]
+[ext_resource type="PackedScene" path="res://scenes/trial/breakable.tscn" id="breakable"]
+[ext_resource type="PackedScene" path="res://scenes/trial/cracked_wall.tscn" id="cracked_wall"]
+[ext_resource type="PackedScene" path="res://scenes/trial/smash_room.tscn" id="smash_room"]
+[ext_resource type="Resource" path="res://data/player_wall_hold.tres" id="wall_hold"]
+[ext_resource type="Script" path="res://scripts/trial/trial_tweaks.gd" id="tweaks"]
+[ext_resource type="Resource" path="res://data/trial/steppe_feel.tres" id="feel"]
+[ext_resource type="Script" path="res://scripts/trial/sword_sound_switch.gd" id="sound_switch"]
+
+[node name="SteppeTrial" type="Node2D"]
+script = ExtResource("trial")
+player_scene = ExtResource("player")
+fights = Dictionary[String, ExtResource("plan_type")]({
+"Steppe1_Fight": ExtResource("fight_1"),
+"Steppe2_TwoPaths": ExtResource("fight_2"),
+"Steppe3_Climb": ExtResource("fight_3")
+})
+tempos = Array[ExtResource("tempo_type")]([ExtResource("fast"), ExtResource("faster")])
+powers = Array[ExtResource("power_type")]([ExtResource("power_start"), ExtResource("power_mastery"), ExtResource("power_late"), ExtResource("power_return")])
+entrances = Dictionary[String, PackedScene]({
+"Çakılanlar": ExtResource("slam"),
+"Dağdan inenler": ExtResource("mountain")
+})
+smash_scene = ExtResource("smash_room")
+smash_index = 1
+wall_hold = ExtResource("wall_hold")
+safe_climb = true
+
+[node name="LevelLoader" type="Node" parent="."]
+script = ExtResource("loader")
+ldtk_path = "res://levels/kul_bozkiri.ldtk"
+entity_scenes = {
+"Breakable": ExtResource("breakable"),
+"CrackedWall": ExtResource("cracked_wall"),
+"LeapStone": ExtResource("leap_stone")
+}
+room_looks = Dictionary[String, ExtResource("look_type")]({
+"Steppe1_Fight": ExtResource("look"),
+"Steppe2_TwoPaths": ExtResource("look"),
+"Steppe3_Climb": ExtResource("look")
+})
+
+[node name="Tweaks" type="Node2D" parent="."]
+script = ExtResource("tweaks")
+rules = ExtResource("feel")
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="HUDLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("hud")
+shows_corruption = false
+
+[node name="TrialSwitch" type="Label" parent="HUDLayer" node_paths=PackedStringArray("trial")]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -46.0
+offset_right = 460.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.08, 1)
+theme_override_constants/outline_size = 3
+script = ExtResource("switch")
+trial = NodePath("../..")
+
+[node name="SwordSoundSwitch" type="Label" parent="HUDLayer"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -61.0
+offset_right = 460.0
+offset_bottom = -47.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.08, 1)
+theme_override_constants/outline_size = 3
+script = ExtResource("sound_switch")
+pick_key = 85
+only = PackedStringArray("set_6")
+title = "Dövüş sesi"
+
+[node name="ScreenFade" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("fade")

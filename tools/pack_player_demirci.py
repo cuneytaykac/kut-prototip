@@ -1,6 +1,7 @@
 """Demirci çırağının beklemesini, koşusunu, zıplamasını, atılmasını ve vuruşlarını katmanlarıyla oyuna paketler.
 
-Kullanım (proje kökünden):  python tools/pack_player_demirci.py
+Kullanım (proje kökünden):  python tools/pack_player_demirci.py [--out KLASÖR]
+        --out verilirse oyuna değil o klasöre yazar; ağaç aynıdır, olduğu gibi kopyalanır (.tres içindeki yollar hep oyundaki yeri gösterir)
 
 Kaynak: art_src/character/anim/demirci_{idle,run,gecis}_katman/ (demirci_video_katman.py üretir),
         demirci_jump_{rise,fall,land}_katman/ (demirci_jump_video_katman.py üretir),
@@ -9,11 +10,13 @@ Kaynak: art_src/character/anim/demirci_{idle,run,gecis}_katman/ (demirci_video_k
         demirci_{air_attack,down_attack,down_land}_katman/ (demirci_hava_video_katman.py üretir)
         demirci_{hurt,death}_katman/ (demirci_darbe_video_katman.py üretir)
         demirci_ledge_climb_katman/ (demirci_tutunma2_katman.py üretir)
+        demirci_wall_{catch,hold_v2,kick}_katman/ (demirci_tutunma3_katman.py üretir)
 Çıktı:  assets/character/player_demirci/ (katman görselleri, klipler, player_sprites.tres)
 Zıplama, düşme ve iniş zıplama videosundandır; yükselme ve düşme son karesinde durur. Eski kam çırağına dokunmaz.
 """
 from __future__ import annotations
 
+import argparse
 import json
 
 import pack_player_layers as base
@@ -51,6 +54,12 @@ MOVES |= {clip: (f"demirci_{clip}_katman", 0.0) for clip in HURT}
 # Tutunup çıkma: tek klip. Kök klip boyunca bloğun üstündeki son duruş noktasıdır (demirci_tutunma2_kod_notu.md)
 CLIMB = ["ledge_climb"]
 MOVES |= {clip: (f"demirci_{clip}_katman", 0.0) for clip in CLIMB}
+# Duvara tek elle tutunma: yakalama, asılı durma (döngü), kopuş. Kopuş yeni yöne bakar (demirci_tutunma3_kod_notu.md).
+# İlk, tek kareli tutunma "demirci_wall_hold_katman" içinde durur, kullanılmaz
+HOLD = {"wall_catch": "demirci_wall_catch_katman", "wall_hold": "demirci_wall_hold_v2_katman", "wall_kick": "demirci_wall_kick_katman"}
+MOVES |= {clip: (source, 0.0) for clip, source in HOLD.items()}
+
+LOOPS = ("idle", "run", "wall_hold")
 
 
 def save(image: base.Image.Image, layer: str, name: str) -> None:
@@ -101,6 +110,9 @@ def bounds(cells: list[tuple[int, int, int, int]]) -> tuple[int, int, int, int]:
 
 
 def main() -> None:
+    args = argparse.ArgumentParser(description="Demirci çırağını katmanlarıyla oyuna paketler")
+    args.add_argument("--out", type=base.Path, default=base.OUT, help="çıktı klasörü (verilmezse assets/character/player_demirci)")
+    base.OUT = args.parse_args().out.resolve()
     moves: dict[str, dict[str, dict]] = {}
     for clip, (source, speed) in MOVES.items():
         folder = ANIM / source
@@ -109,7 +121,7 @@ def main() -> None:
             raise SystemExit(f"{source}: katman sırası LAYERS ile uyuşmuyor")
         moves[clip] = pack_move(clip, folder, info)
         repeated = info["dizi"] != list(range(len(info["dizi"])))      # aynı çizim döngüde birden çok geçiyor
-        base.write_clip({"name": clip, "loop": clip in ("idle", "run"), "ms": info["ms"], "reference_speed": speed,
+        base.write_clip({"name": clip, "loop": clip in LOOPS, "ms": info["ms"], "reference_speed": speed,
                          "cells": info["dizi"] if repeated else [],
                          "orders": [list(LAYERS.values())] * len(info["ms"]),
                          "bounds": bounds([s["cell"] for s in moves[clip].values()])})
@@ -121,8 +133,9 @@ def main() -> None:
     for layer in LAYERS.values():
         write_skin(layer, {c: m[layer] for c, m in moves.items() if layer in m})
     order = list(LAYERS.values())
-    base.write_set(["idle", "run", "run_start", "run_stop", "jump_rise", "jump_fall", "jump_land", "dash", *ATTACKS, *AIR, *HURT, *CLIMB], order)
+    base.write_set(["idle", "run", "run_start", "run_stop", "jump_rise", "jump_fall", "jump_land", "dash", *ATTACKS, *AIR, *HURT, *CLIMB, *HOLD], order)
     print(len(LAYERS), "katman; hareketler", list(moves))
+    print(base.OUT)
 
 
 if __name__ == "__main__":

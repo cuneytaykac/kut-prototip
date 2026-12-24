@@ -1,6 +1,6 @@
 extends "res://tools/check_chain.gd"
-## Kılıç seslerinin deneme düzeni (pencere açmaz): her ses doğru karede, doğru sayıda. Sesin güzelliğini ölçmez.
-## Kendi ürettiği dosyalarla sınar, art_src/audio/setler dolu olmasa da çalışır.
+## Kılıç sesleri (pencere açmaz): her ses doğru karede, doğru sayıda; test odasının anahtarı. Sesin güzelliğini ölçmez.
+## Oyunun kendi sesleriyle ve kendi ürettiği dosyalarla sınar, art_src/audio/setler dolu olmasa da çalışır. Ana oyundaki sınama: check_main_game.
 ## godot --headless --fixed-fps 60 --path . res://tools/check_sword_sounds.tscn   (APPDATA yolunda kut_demo olmalı)
 
 const SETS := "user://ses_sinama"
@@ -55,24 +55,27 @@ func _play() -> void:
 	await _open_room()
 	probe.player = player
 	add_child(probe)
-	sounds = room.get_node("SwordSounds") as SwordSounds
-	picker = room.get_node("SwordSounds/Layer/Switch") as SwordSoundSwitch
+	sounds = player.get_node("SwordSounds") as SwordSounds
+	picker = room.get_node("HUDLayer/SwordSoundSwitch") as SwordSoundSwitch
 	for kind: StringName in SwordSounds.KINDS:
 		heard[kind] = []
 		sounds.sounds[kind].played.connect(func(variant: int, pitch: float, db: float) -> void:
 			heard[kind].append({"tick": probe.tick + 1, "variant": variant, "pitch": pitch, "db": db}))   # sonda bu kareyi birazdan sayar
 	player.combat.hit_landed.connect(func(_step: AttackStep) -> void: hurt_ticks.append(probe.tick + 1))
 	await _check_key()
-	for title: String in ["set_0", ""]:
+	for title: String in [SwordSoundSwitch.GAME, "set_0", SwordSoundSwitch.SILENT]:
 		picker.choose(title)
 		print("--- %s ---" % picker.text)
-		await _check_moves(title != "")
+		await _check_moves(title != SwordSoundSwitch.SILENT)
 	picker.choose("set_0")
 	await _check_swing_cases()
 	await _check_landing_cut()
 	await _check_breaks()
 	await _check_late_release()
 	await _check_hitstop()
+	await _check_helpless()
+	await _check_pause()
+	_check_volume()
 	_check_variety()
 	_check_missing()
 	_check_main_game()
@@ -123,14 +126,18 @@ func _expect(label: String, on: bool, expected: Dictionary) -> void:
 
 
 func _check_key() -> void:
-	_check("oda sessiz acilir", picker.text == "Kılıç sesi: sessiz  [K]" and sounds.sounds[&"savurma"].variants.is_empty(), picker.text)
+	_check("oda oyunun sesiyle acilir", picker.text == "Kılıç sesi: oyundaki  [T]" and _loaded() == [3, 3, 1, 2, 2], [picker.text, _loaded()])
+	_check("odada tek ses duzeni", room.find_children("*", "", true, false).filter(func(node: Node) -> bool: return node is SwordSounds).size() == 1)
+	await _key(KEY_K)
+	_check("K artik yalniz dash", picker.current == SwordSoundSwitch.GAME)
+	await _idle()
 	picker.folder = SETS
 	var seen: Array[String] = []
-	for i in 5:
-		await _key(KEY_K)
+	for i in 6:
+		await _key(KEY_T)
 		seen.append(picker.text)
-	var wanted: Array[String] = ["Kılıç sesi: set_0  [K]", "Kılıç sesi: set_1  [K]", "Kılıç sesi: set_2 (eksik: isabet, hazirlik, inis, cakis)  [K]", "Kılıç sesi: set_3 (boş)  [K]", "Kılıç sesi: sessiz  [K]"]
-	_check("K: set_0, 1, 2, 3, sessiz", seen == wanted, seen)
+	var wanted: Array[String] = ["Kılıç sesi: set_0  [T]", "Kılıç sesi: set_1  [T]", "Kılıç sesi: set_2 (eksik: isabet, hazirlik, inis, cakis)  [T]", "Kılıç sesi: set_3 (boş)  [T]", "Kılıç sesi: sessiz  [T]", "Kılıç sesi: oyundaki  [T]"]
+	_check("T: set_0, 1, 2, 3, sessiz, oyundaki", seen == wanted, seen)
 	_check("oteki anahtarlar yerinde", switch.is_on() and hold.is_on())
 
 
@@ -236,7 +243,7 @@ func _check_landing_cut() -> void:
 
 
 func _check_swing_order(label: String) -> void:
-	var order := heard[&"savurma"].map(func(entry: Dictionary) -> String: return sounds.sounds[&"savurma"].variants[entry["variant"]].resource_name)
+	var order := heard[&"savurma"].map(func(entry: Dictionary) -> String: return _title_of(sounds.sounds[&"savurma"].variants[entry["variant"]]))
 	var pitches := heard[&"savurma"].map(func(entry: Dictionary) -> float: return entry["pitch"])
 	_check("  %s: savurma_1, 2, 3 sirayla, hicbiri pes degil" % label, order == ["savurma_1", "savurma_2", "savurma_3"] and pitches.min() >= 0.95 and pitches.max() <= 1.05, [order, pitches])
 
@@ -363,30 +370,110 @@ func _check_variety() -> void:
 		_check("%s 200 kez: art arda ayni cesit yok, hepsi kullanilir" % kind, repeats == 0 and used.size() == COUNTS[kind], [repeats, used.size()])
 		var spread := 0.015 if kind == &"isabet" else 0.05
 		_check("  perde ±%%%.1f, gurluk ±1 dB icinde oynar" % (spread * 100.0), low >= 1.0 - spread and high <= 1.0 + spread and high - low > spread and quiet >= -1.0 and loud <= 1.0 and loud - quiet > 1.0, "%.3f-%.3f, %.1f/%.1f dB" % [low, high, quiet, loud])
-	picker.choose("")
+	picker.choose(SwordSoundSwitch.SILENT)
 
 
 func _check_missing() -> void:
 	picker.choose("set_9")
-	_check("olmayan takim: bos, hata yok", picker.text == "Kılıç sesi: set_9 (boş)  [K]", picker.text)
+	_check("olmayan takim: bos, hata yok", picker.text == "Kılıç sesi: set_9 (boş)  [T]", picker.text)
 	picker.folder = "user://olmayan_klasor"
-	_check("olmayan ana klasor: yalniz sessiz", picker.set_names() == PackedStringArray([""]), picker.set_names())
+	_check("olmayan ana klasor: yalniz oyundaki ve sessiz", picker.set_names() == PackedStringArray(["oyundaki", "sessiz"]), picker.set_names())
 	picker.folder = SETS
 	_write(SETS + "/set_4/isabet_1.wav", 0.2)
 	picker.choose("set_4")
 	_check("oyun acikken gelen takim gorulur", "set_4" in picker.set_names() and sounds.sounds[&"isabet"].variants.size() == 1, picker.text)
 	DirAccess.remove_absolute(SETS + "/set_4/isabet_1.wav")
 	DirAccess.remove_absolute(SETS + "/set_4")
-	picker.choose("")
+	picker.choose(SwordSoundSwitch.SILENT)
 
 
+func _title_of(stream: AudioStream) -> String:
+	return stream.resource_name if stream.resource_name else stream.resource_path.get_file().get_basename()
+
+
+func _loaded() -> Array:
+	return SwordSounds.KINDS.map(func(kind: StringName) -> int: return sounds.sounds[kind].variants.size())
+
+
+## Süren her ses döngüsüzdür, kendi sonunda biter: başsız kipte oyun sesten hızlı aktığı için kuyruklar burada beklenmez
+func _ringing() -> bool:
+	return sounds.find_children("*", "AudioStreamPlayer", true, false).any(func(voice: AudioStreamPlayer) -> bool: return voice.playing and not voice.stream_paused)
+
+
+## Sersemken ve ölüyken basılı tutulan tuş hazırlık sesi çıkarmaz; ölümde süren ses kesilir
+func _check_helpless() -> void:
+	await _fresh()
+	_reset_log()
+	player.take_damage(1, player.global_position.x + 10.0)
+	_press(&"attack")
+	await _until(func() -> bool: return player.state != Player.State.HURT)
+	_check("sersemken basili tus: hazirlik sesi yok", heard[&"hazirlik"].is_empty(), heard[&"hazirlik"].size())
+	await _fresh()
+	_press(&"attack")
+	await _until(player.combat.is_charging)
+	await _wait(0.2)
+	_reset_log()
+	player.take_damage(player.health.hp, player.global_position.x + 10.0)
+	await _wait(0.1)
+	var quiet := not sounds._charge_voice.playing
+	_release(&"attack")
+	await _frames(2)
+	_press(&"attack")
+	await _wait(0.8)
+	_check("olurken: hazirlik 0,1 sn icinde susar, basili tus yenisini baslatmaz", player.state == Player.State.DEAD and quiet and not sounds._charge_voice.playing and heard[&"hazirlik"].is_empty(), [quiet, heard[&"hazirlik"].size()])
+	_release(&"attack")
+	await _until(func() -> bool: return player.state == Player.State.MOVE)
+
+
+## Duraklatınca ses durur; duraklatmada bırakılan tuşun sesi dönüşte susar
+func _check_pause() -> void:
+	await _fresh()
+	_reset_log()
+	_press(&"attack")
+	await _until(player.combat.is_charging)
+	await _wait(0.2)
+	var before := _ringing()
+	get_tree().paused = true
+	await get_tree().process_frame
+	var held := not _ringing()
+	_release(&"attack")
+	for i in 30:
+		await get_tree().process_frame
+	held = held and not _ringing()
+	get_tree().paused = false
+	await _wait(0.1)
+	var quiet := not sounds._charge_voice.playing
+	_check("duraklatmada ses durur, donuste asili kalmaz", before and held and quiet and heard[&"inis"].is_empty() and heard[&"hazirlik"].size() == 1, [before, held, quiet])
+
+
+## Ayarlardaki Efektler düğmesi
+func _check_volume() -> void:
+	var bus := AudioServer.get_bus_index("SFX")
+	var voices := sounds.find_children("*", "AudioStreamPlayer", true, false)
+	_check("butun kanallar Efektler hattinda", bus > 0 and voices.size() == 15 and voices.all(func(voice: AudioStreamPlayer) -> bool: return voice.bus == &"SFX"), voices.size())
+	var old: float = Settings.volumes["SFX"]
+	Settings.set_volume("SFX", 0.3)
+	var low := AudioServer.get_bus_volume_db(bus)
+	Settings.set_volume("SFX", 0.0)
+	var muted := AudioServer.is_bus_mute(bus)
+	Settings.set_volume("SFX", old)
+	_check("Efektler dugmesi kisar, 0'da kapatir", is_equal_approx(low, linear_to_db(0.3)) and muted and not AudioServer.is_bus_mute(bus), [low, muted])
+
+
+## Seçilen on bir ses oyuncunun ayar dosyasında, assets altında
 func _check_main_game() -> void:
-	var found := 0
-	for path: String in [GAME, "res://scenes/player.tscn"]:
-		var scene := (load(path) as PackedScene).instantiate()
-		found += scene.find_children("*", "", true, false).filter(func(node: Node) -> bool: return node is SwordSounds or node is VariedSound or node is SwordSoundSwitch).size()
-		scene.free()
-	_check("ana oyunda kilic sesi yok", found == 0, found)
+	var scene := (load("res://scenes/player.tscn") as PackedScene).instantiate()
+	var found := scene.find_children("*", "", true, false).filter(func(node: Node) -> bool: return node is SwordSounds)
+	_check("oyuncuda tek kilic sesi duzeni", found.size() == 1, found.size())
+	var streams := (found[0] as SwordSounds).rules.streams()
+	var paths: Array[String] = []
+	for kind: StringName in streams:
+		for stream: AudioStreamWAV in streams[kind]:
+			paths.append(stream.resource_path)
+			_check("  %s: assets'te, sikistirmasiz, dongusuz" % _title_of(stream), stream.resource_path.begins_with("res://assets/audio/sword/%s" % kind)
+					and stream.format == AudioStreamWAV.FORMAT_16_BITS and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, stream.resource_path)
+	_check("on bir ayri ses", paths.size() == 11 and paths.all(func(path: String) -> bool: return paths.count(path) == 1), paths.size())
+	scene.free()
 
 
 ## Bilgi: gerçek takımların durumu; eksik olması hata değildir
@@ -395,4 +482,4 @@ func _check_real_sets() -> void:
 	for title: String in picker.set_names():
 		picker.choose(title)
 		print("bilgi  %s  %s" % [picker.text, SwordSounds.KINDS.map(func(kind: StringName) -> int: return sounds.sounds[kind].variants.size())])
-	picker.choose("")
+	picker.choose(SwordSoundSwitch.SILENT)

@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/slam_entrance.gd" id="entrance"]
+[ext_resource type="Script" path="res://scripts/player/pixel_dust.gd" id="dust"]
+[ext_resource type="Script" path="res://scripts/data/dust_burst.gd" id="burst"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/cakis_1.wav" id="thud_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/cakis_2.wav" id="thud_2"]
+
+[sub_resource type="Resource" id="landing"]
+script = ExtResource("burst")
+count = 14
+side_speed = 210.0
+rise_speed = 60.0
+size = 6
+lifetime = 0.4
+
+[sub_resource type="AudioStreamRandomizer" id="thud"]
+playback_mode = 1
+random_pitch = 1.06
+streams_count = 2
+stream_0/stream = ExtResource("thud_1")
+stream_1/stream = ExtResource("thud_2")
+
+[node name="SlamEntrance" type="Node2D"]
+script = ExtResource("entrance")
+impact_sound = SubResource("thud")
+fall_time = 0.55
+leave_time = 0.14
+pull_time = 0.3
+arc_height = 60.0
+arc_speed = 1.9
+smoke_life = 0.18
+smoke_size = Vector2(0.5, 1.6)
+smoke_drift = Vector2(2, 9)
+landing_dust = SubResource("landing")
+landing_shake = Vector2(3, 0.14)
+strikes = true
+
+[node name="Dust" type="Node2D" parent="."]
+z_index = 1
+script = ExtResource("dust")
+light_color = Color(0.78, 0.7, 0.56, 1)
+dark_color = Color(0.4, 0.33, 0.27, 1)

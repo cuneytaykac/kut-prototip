@@ -22,6 +22,11 @@ var corner: Vector2
 var target: Vector2                         ## Bitişte ayağın yeri
 var _start: Vector2
 var _elapsed: float = 0.0
+var _safe_left: float = 0.0                 ## Darbe işlemeyen sürenin kalanı (settings.is_safe)
+
+
+func _physics_process(delta: float) -> void:
+	_safe_left -= delta
 
 
 ## Koşullar tutuyorsa köşeyi bulur ve çıkışı başlatır. rise_left: gövde daha ne kadar yükselecek; aşacağı köşeye tutunmaz
@@ -35,6 +40,7 @@ func try_start(body: CharacterBody2D, shape: CollisionShape2D, dir: float, facin
 		return false
 	_start = body.global_position
 	_elapsed = 0.0
+	_keep_safe()
 	body.velocity = Vector2.ZERO
 	return true
 
@@ -43,6 +49,7 @@ func try_start(body: CharacterBody2D, shape: CollisionShape2D, dir: float, facin
 func process(body: CharacterBody2D, delta: float) -> bool:
 	var before := _elapsed
 	_elapsed += delta
+	_keep_safe()
 	body.velocity = Vector2.ZERO
 	if before < settings.grab_time and _elapsed >= settings.grab_time:
 		grabbed.emit(corner)
@@ -60,6 +67,15 @@ func process(body: CharacterBody2D, delta: float) -> bool:
 
 func accepts_input() -> bool:
 	return _elapsed >= settings.input_time
+
+
+func is_protected() -> bool:
+	return _safe_left > 0.0
+
+
+func _keep_safe() -> void:
+	if settings.is_safe:
+		_safe_left = settings.safe_after
 
 
 ## Klibin kökü varış noktasında durur; yalnız ilk karede oyuncunun yerinden oraya kayar

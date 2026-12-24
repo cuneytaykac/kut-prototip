@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AimPose" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/aim_pose.gd" id="1_clip"]
+
+[resource]
+script = ExtResource("1_clip")
+first_frame = 7
+waist = PackedVector2Array(0, -131, 0, -106, 0, -107, 0, -111, 0, -112, 0, -112, 0, -113, 0, -113, 0, -113, 0, -112)
+shoulder = PackedVector2Array(-1, -14, 0, -22, 0, -24, -1, -38, 2, -40, 6, -40, 6, -39, 6, -39, 6, -39, 2, -33)
+eye = PackedVector2Array(-52, -83, -47, -74, -38, -73, -24, -63, -19, -61)
+lowest = PackedFloat32Array(-3, -3, -14, -42, -90, -90, -90, -90, -90, -90)
+waist_height = 14
+joint = Vector2(-0.25, 5)
+tip = Vector2(31.25, 8.5)

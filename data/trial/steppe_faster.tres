@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FightTempo" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fight_tempo.gd" id="1"]
+[ext_resource type="Resource" path="res://data/trial/steppe_kormos_awareness.tres" id="kormos"]
+[ext_resource type="Resource" path="res://data/trial/steppe_archer_awareness.tres" id="archer"]
+[ext_resource type="Resource" path="res://data/trial/steppe_boar_awareness.tres" id="boar"]
+
+[resource]
+script = ExtResource("1")
+title = "Daha hızlı"
+kormos_walk_speed = 100.0
+max_attackers = 3
+hit_gap = 0.4
+extra_enemies = 2
+kormos_awareness = ExtResource("kormos")
+archer_awareness = ExtResource("archer")
+boar_awareness = ExtResource("boar")

@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="FeelRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/feel_rules.gd" id="rules"]
+[ext_resource type="Script" path="res://scripts/data/run_brake.gd" id="brake"]
+[ext_resource type="Script" path="res://scripts/data/crumb_burst.gd" id="crumbs"]
+[ext_resource type="Script" path="res://scripts/data/parry_settings.gd" id="sparks"]
+[ext_resource type="Script" path="res://scripts/data/sound_spec.gd" id="sound"]
+
+[sub_resource type="Resource" id="run_brake"]
+script = ExtResource("brake")
+
+[sub_resource type="Resource" id="step"]
+script = ExtResource("crumbs")
+crumbs = 8
+ash = 44
+size = Vector2(0.25, 0.5)
+side_speed = Vector2(4, 62)
+rise_speed = Vector2(2, 46)
+lifetime = Vector2(0.2, 0.46)
+
+[sub_resource type="Resource" id="skid"]
+script = ExtResource("crumbs")
+crumbs = 22
+ash = 130
+size = Vector2(0.25, 0.75)
+side_speed = Vector2(6, 120)
+rise_speed = Vector2(2, 58)
+lifetime = Vector2(0.26, 0.62)
+strays = 0.1
+
+[sub_resource type="Resource" id="edge"]
+script = ExtResource("crumbs")
+crumbs = 10
+ash = 48
+size = Vector2(0.25, 0.75)
+side_speed = Vector2(4, 48)
+rise_speed = Vector2(4, 30)
+lifetime = Vector2(0.25, 0.45)
+
+[sub_resource type="Resource" id="drop"]
+script = ExtResource("sparks")
+grain_count = 14
+streak_count = 5
+spark_speed = Vector2(35, 140)
+spark_lifetime = Vector2(0.12, 0.26)
+flash_radius = 5.5
+pitch_spread = 0.05
+
+[sub_resource type="Resource" id="axe"]
+script = ExtResource("sound")
+kind = &"balta_yer"
+pitch_spread = 0.04
+volume_spread = 1.0
+voices = 2
+
+[sub_resource type="Resource" id="crash"]
+script = ExtResource("sound")
+kind = &"domuz_duvar"
+pitch_spread = 0.04
+volume_spread = 1.0
+voices = 1
+
+[sub_resource type="Resource" id="wound"]
+script = ExtResource("sound")
+kind = &"can_gitti"
+pitch_spread = 0.05
+volume_spread = 0.0
+voices = 1
+
+[sub_resource type="Resource" id="ash"]
+script = ExtResource("sound")
+kind = &"dusman_kul"
+pitch_spread = 0.08
+volume_spread = 2.0
+voices = 3
+
+[sub_resource type="Resource" id="fall"]
+script = ExtResource("sound")
+kind = &"gok_in"
+pitch_spread = 0.02
+volume_spread = 0.0
+voices = 2
+
+[resource]
+script = ExtResource("rules")
+brake = SubResource("run_brake")
+step_dust = SubResource("step")
+brake_dust = SubResource("skid")
+edge_dust = SubResource("edge")
+drop_sparks = SubResource("drop")
+sounds = Array[ExtResource("sound")]([SubResource("axe"), SubResource("crash"), SubResource("wound"), SubResource("ash"), SubResource("fall")])

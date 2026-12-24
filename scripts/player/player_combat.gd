@@ -3,11 +3,12 @@ extends Node
 ## R5 — Vuruş kombosu (Parça 3.5): J / sol fare tuşu. 3 vuruş, veriler data/player_combo.tres.
 ## Tuş yerde basılı tutulunca ağır vuruş (start_heavy): ilk vuruş beklemeden çıkar, tuş hâlâ basılıysa ağır vuruş toplanır.
 ## Havada tek vuruş (start_air) ve aşağı vuruşun çarpışı (start_slam) aynı alanı ve aşamaları kullanır.
-## Vuruş alanına giren Hurtbox'lara HitData gönderir; isabette hit_landed yayar.
+## Vuruş alanına giren Hurtbox'lara, arada duvar yoksa (HitPath) HitData gönderir; isabette hit_landed yayar.
 
 signal hit_aimed(target: Hurtbox, hit: HitData)   ## Vuruş işlenmeden önce: dinleyen değiştirebilir
 signal hit_landed(step: AttackStep)               ## Son vuruş sayılan isabette kombonun son adımı gelir
 signal slammed(hit_any: bool)   ## Çarpışın ilk isabet taraması bitti
+signal phase_started(new_phase: Phase, new_move: Move, index: int)   ## Vuruşun bir aşaması başladı (index: kombonun kaçıncı vuruşu); ses ve efekt dinler
 
 enum Phase { NONE, STARTUP, ACTIVE, RECOVERY }
 enum Move { COMBO, AIR, SLAM, HEAVY }
@@ -161,7 +162,7 @@ func _begin(new_move: Move, index: int, dir: float) -> void:
 ## chain_facing: zincirlenen sonraki vuruşun yönü (o an basılı yön tuşu)
 func process(body: CharacterBody2D, delta: float, chain_facing: float) -> void:
 	if phase == Phase.ACTIVE:
-		_check_hits()
+		_check_hits(body)
 		if _slam_unchecked:
 			_slam_unchecked = false
 			slammed.emit(not _hit_targets.is_empty())
@@ -220,6 +221,17 @@ func walk_out() -> void:
 	end(false)
 
 
+## Vuruş alanının dünyadaki yeri
+func area() -> Rect2:
+	var size := (hitbox_shape.shape as RectangleShape2D).size
+	return Rect2(hitbox.global_position - size / 2.0, size)
+
+
+## Çarpışın isabet taraması bitti (alanı bir süre daha açıktır)
+func has_slammed() -> bool:
+	return move == Move.SLAM and phase == Phase.ACTIVE and not _slam_unchecked
+
+
 func startup_time() -> float:
 	return _step().startup
 
@@ -227,6 +239,11 @@ func startup_time() -> float:
 ## hit_landed içinde: bu savuruşun değdiği ilk düşman mı
 func is_first_target() -> bool:
 	return _hit_targets.size() == 1
+
+
+## hit_landed içinde: şimdi vurulan
+func last_target() -> Hurtbox:
+	return _hit_targets[-1]
 
 
 func _step() -> AttackStep:
@@ -246,13 +263,14 @@ func _set_phase(p: Phase, duration: float, body: CharacterBody2D) -> void:
 	slash.visible = p == Phase.ACTIVE
 	if p == Phase.ACTIVE and body and _step().lunge > 0.0:
 		body.velocity.x = facing * _step().lunge  # vuruşla birlikte küçük ileri adım
+	phase_started.emit(p, move, _index)
 
 
-func _check_hits() -> void:
+func _check_hits(body: CharacterBody2D) -> void:
 	var s := _step()
 	for area: Area2D in hitbox.get_overlapping_areas():
 		var target := area as Hurtbox
-		if target == null or not target.active or target in _hit_targets:
+		if target == null or not target.active or target in _hit_targets or not HitPath.is_open(body, target):
 			continue
 		_hit_targets.append(target)
 		var direction := facing

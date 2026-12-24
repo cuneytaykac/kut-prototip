@@ -27,6 +27,9 @@
 [ext_resource type="Resource" path="res://assets/character/player_demirci/clips/hurt.tres" id="c_hurt"]
 [ext_resource type="Resource" path="res://assets/character/player_demirci/clips/death.tres" id="c_death"]
 [ext_resource type="Resource" path="res://assets/character/player_demirci/clips/ledge_climb.tres" id="c_ledge_climb"]
+[ext_resource type="Resource" path="res://assets/character/player_demirci/clips/wall_catch.tres" id="c_wall_catch"]
+[ext_resource type="Resource" path="res://assets/character/player_demirci/clips/wall_hold.tres" id="c_wall_hold"]
+[ext_resource type="Resource" path="res://assets/character/player_demirci/clips/wall_kick.tres" id="c_wall_kick"]
 [ext_resource type="Resource" path="res://assets/character/player_demirci/base/arm_far.tres" id="l_arm_far"]
 [ext_resource type="Resource" path="res://assets/character/player_demirci/base/scabbard.tres" id="l_scabbard"]
 [ext_resource type="Resource" path="res://assets/character/player_demirci/base/boots.tres" id="l_boots"]
@@ -43,5 +46,5 @@
 
 [resource]
 script = ExtResource("1_set")
-clips = Array[ExtResource("2_clip")]([ExtResource("c_idle"), ExtResource("c_run"), ExtResource("c_run_start"), ExtResource("c_run_stop"), ExtResource("c_jump_rise"), ExtResource("c_jump_fall"), ExtResource("c_jump_land"), ExtResource("c_dash"), ExtResource("c_attack_1"), ExtResource("c_attack_1_rec"), ExtResource("c_attack_2"), ExtResource("c_attack_2_rec"), ExtResource("c_attack_3"), ExtResource("c_attack_3_rec"), ExtResource("c_heavy_windup"), ExtResource("c_heavy"), ExtResource("c_heavy_rec"), ExtResource("c_air_attack"), ExtResource("c_plunge"), ExtResource("c_plunge_land"), ExtResource("c_plunge_rec"), ExtResource("c_hurt"), ExtResource("c_death"), ExtResource("c_ledge_climb")])
+clips = Array[ExtResource("2_clip")]([ExtResource("c_idle"), ExtResource("c_run"), ExtResource("c_run_start"), ExtResource("c_run_stop"), ExtResource("c_jump_rise"), ExtResource("c_jump_fall"), ExtResource("c_jump_land"), ExtResource("c_dash"), ExtResource("c_attack_1"), ExtResource("c_attack_1_rec"), ExtResource("c_attack_2"), ExtResource("c_attack_2_rec"), ExtResource("c_attack_3"), ExtResource("c_attack_3_rec"), ExtResource("c_heavy_windup"), ExtResource("c_heavy"), ExtResource("c_heavy_rec"), ExtResource("c_air_attack"), ExtResource("c_plunge"), ExtResource("c_plunge_land"), ExtResource("c_plunge_rec"), ExtResource("c_hurt"), ExtResource("c_death"), ExtResource("c_ledge_climb"), ExtResource("c_wall_catch"), ExtResource("c_wall_hold"), ExtResource("c_wall_kick")])
 skins = Array[ExtResource("3_skin")]([ExtResource("l_arm_far"), ExtResource("l_scabbard"), ExtResource("l_boots"), ExtResource("l_trousers"), ExtResource("l_head"), ExtResource("l_face"), ExtResource("l_shirt"), ExtResource("l_apron"), ExtResource("l_sword"), ExtResource("l_blade"), ExtResource("l_sash"), ExtResource("l_ember"), ExtResource("l_arm")])

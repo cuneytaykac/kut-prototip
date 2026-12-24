@@ -14,6 +14,13 @@ const HURT_FALL_SPEED := 240.0               ## Darbe savrulmasının en hızlı
 const PLUNGE_DIVE_FRAME := 3                 ## Aşağı vuruş: iniş boyunca tutulan kare
 const PLUNGE_WINDUP := 0.19                  ## Ondan önceki karelerin klipteki süresi; asılı kalma süresine sığdırılır
 
+const WALL_CATCH := &"wall_catch"            ## Duvarı yakalayış: kol uzanır, yumruk kapanır, dizler yükü alır
+const WALL_HOLD := &"wall_hold"              ## Asılı duruş, nefesli döngü
+const WALL_KICK := &"wall_kick"              ## Kopuş: sıkışır, bacaklar açılır, ayrılır
+const CATCH_SLIDE_FRAME := 3                 ## Aşağı kayarken tutulan kare: dizler kırık, kol gergin
+const KICK_FREE_FRAME := 4                   ## Kopuşta ayakların duvardan ayrıldığı ilk kare
+const KICK_RISE_FRAME := 3                   ## Kopuştan sonra yükseliş buradan sürer: önlük ve kuşak savrulmuş
+
 const EMBER_LAYER := &"ember"
 
 const PARRY_CLIP := &"attack_2_rec"          ## Parry duruşu: 2. vuruşun bitişi, kılıç baş üstünde yatay
@@ -39,12 +46,15 @@ const PARRY_PASS_FRAME := 1                  ## Duruşa girerken ve çıkarken: 
 @export_group("Geçici duruşlar")
 @export var down_frame: int = 2              ## Ölünce tutulan iniş karesi (en alçak duruş)
 
+var brake: RunBrake              ## Dönüşün ve duruşun freni; boşsa yok (ana oyun)
+var _braking: float = -1.0       ## Frenin süresi; eksi: frenlemiyor
 var _was_airborne: bool = false
 var _landing: bool = false       ## İniş hareketi oynuyor (koşu, zıplama ya da başka durum hemen keser)
 var _fall_speed: float = 0.0
 var _slow_time: float = 0.0
 var _walk_charge: bool = false   ## Hazırlık yürürken başladı, parlaması verildi
 var _windup_rate: float = 1.0
+var _kicks: int = 0              ## Görülen son kopuş
 
 
 func _process(delta: float) -> void:
@@ -60,11 +70,18 @@ func _process(delta: float) -> void:
 	var ground_move := player.state == Player.State.MOVE or air_strike_landed
 	_landing = _landing and on_floor and ground_move
 	var climbing := player.state == Player.State.CLIMB and _has_clip(&"ledge_climb")
-	visual.position = player.climb.visual_position() - player.global_position if climbing else Vector2.ZERO
+	var kicked := player.wall_hold != null and player.wall_hold.kicks != _kicks
+	if kicked:
+		_kicks = player.wall_hold.kicks
+	visual.position = _offset(climbing)
 	if climbing:
 		visual.play(&"ledge_climb")
+	elif player.state == Player.State.WALL:
+		_show_wall()
 	elif player.state == Player.State.DASH:
 		visual.play(&"dash")  # tek kare; havada da yerde de aynı
+	elif player.state == Player.State.LEAP:
+		_show_leap()
 	elif player.state == Player.State.PLUNGE and _has_clip(&"plunge"):
 		visual.play(&"plunge", PLUNGE_WINDUP / player.plunge.hang_time)
 		if player.plunge.diving:
@@ -82,16 +99,54 @@ func _process(delta: float) -> void:
 		visual.play(&"hurt")
 	elif player.state == Player.State.DEAD and _has_clip(&"death") and (on_floor or visual.clip.clip_name == &"death"):
 		visual.play(&"death")  # havada ölen önce düşer, yere değince yığılır
+	elif not on_floor and (kicked or visual.clip.clip_name == WALL_KICK and not visual.is_finished()):
+		visual.play(WALL_KICK)
+		if kicked and player.wall_hold.is_far:
+			visual.skip_to(KICK_FREE_FRAME)
 	elif not on_floor and visual.clip.clip_name == &"hurt" and player.velocity.y >= 0.0 and player.velocity.y <= HURT_FALL_SPEED:
 		pass  # savrulma bitene kadar darbenin son karesi durur
+	elif not on_floor and player.velocity.y < 0.0:
+		var from_kick := visual.clip.clip_name == WALL_KICK
+		visual.play(&"jump_rise")
+		if from_kick:
+			visual.skip_to(KICK_RISE_FRAME)
 	elif not on_floor:
-		visual.play(&"jump_rise" if player.velocity.y < 0.0 else &"jump_fall")
+		visual.play(&"jump_fall")
 	elif player.state == Player.State.DEAD:
 		visual.hold(&"jump_land", down_frame)
 	elif ground_move:
 		_show_ground_move(delta, landed)
 	else:
 		visual.hold(&"idle", 0)  # kendi hareketi gelene kadar duruşun tek karesi
+
+
+## Çizimin gövdeden kayması: çıkışta klibin kökü varış noktasında, tutunurken el duvarda durur
+func _offset(climbing: bool) -> Vector2:
+	if climbing:
+		return player.climb.visual_position() - player.global_position
+	return player.wall_hold.visual_offset() if player.wall_hold else Vector2.ZERO
+
+
+## Yakalar, asılır; aşağı kayarken yük altındaki kare durur, kayma bitince oradan toparlanır
+func _show_wall() -> void:
+	var shown := visual.clip.clip_name
+	if player.velocity.y > 0.0:
+		visual.hold(WALL_CATCH, CATCH_SLIDE_FRAME)
+	elif shown == WALL_HOLD or shown == WALL_CATCH and visual.is_finished():
+		visual.play(WALL_HOLD)
+	else:
+		visual.play(WALL_CATCH)
+
+
+## Sıçrama taşı: atılırken dash duruşu; sonra boşa düşüş, düşmana kılıcı aşağıda iniş
+func _show_leap() -> void:
+	if player.leap.is_bursting():
+		visual.play(&"dash")
+	elif player.leap.strikes() and _has_clip(&"plunge"):
+		visual.play(&"plunge")
+		visual.skip_to(PLUNGE_DIVE_FRAME)
+	else:
+		visual.play(&"jump_fall")
 
 
 ## Dönüş karesi yürüyüşü bekletmez
@@ -152,6 +207,8 @@ func _has_clip(clip_name: StringName) -> bool:
 
 
 func _show_ground_move(delta: float, landed: bool) -> void:
+	if brake and _show_brake(delta):
+		return
 	var speed := absf(player.velocity.x)
 	_slow_time = 0.0 if speed > run_min_speed else _slow_time + delta
 	var shown := visual.clip.clip_name
@@ -163,6 +220,8 @@ func _show_ground_move(delta: float, landed: bool) -> void:
 			visual.play(&"run_start")
 		else:
 			visual.play_at_speed(&"run", speed)
+			if brake and shown == &"run_start":
+				visual.skip_to(brake.run_frame)
 		return
 	if landed and _fall_speed >= land_min_fall_speed:
 		_landing = true
@@ -178,3 +237,32 @@ func _show_ground_move(delta: float, landed: bool) -> void:
 		visual.play(&"run_stop")
 	else:
 		visual.play(&"idle")
+
+
+## Dönerken eski yöne bakarak kayar, hız bitince yeni yöne iter; tuş bırakılınca çömelip doğrulur. Fren gösterdiyse true
+func _show_brake(delta: float) -> bool:
+	var shown := visual.clip.clip_name
+	if shown != brake.clip:
+		_braking = -1.0
+	var running := shown == &"run" or shown == &"run_start"
+	var speed := player.velocity.x
+	var key := Input.get_axis("move_left", "move_right")
+	if (running or _braking >= 0.0) and key * speed < 0.0 and absf(speed) > run_min_speed:
+		_braking = 0.0
+		visual.set_facing(-key)
+		visual.hold(brake.clip, brake.skid_frame)
+		return true
+	if _braking < 0.0 and not (running and key == 0.0 and not player.is_on_wall()):
+		return false
+	if key != 0.0:
+		_braking = -1.0
+		visual.play(&"run_start")
+		visual.skip_to(brake.push_frame)
+		return true
+	_braking = maxf(_braking, 0.0) + delta
+	if _braking >= brake.stop_time:
+		_braking = -1.0
+		visual.play(&"idle")
+	else:
+		visual.hold(brake.clip, brake.skid_frame if _braking < brake.skid_time else brake.rise_frame)
+	return true

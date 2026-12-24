@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AwarenessSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/awareness_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sight_range = 200.0
+sight_angle = 35.0
+eye_height = 18.0
+search_speed = 35.0
+patrol_speed = 20.0
+patrol_reach = 40.0
+edge_gap = 26.0
+friend_gap = 48.0
+above = 40.0
+below = 40.0
+pace_speed = 20.0
