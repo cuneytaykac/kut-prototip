@@ -265,11 +265,33 @@
 - Sıçranan ağaç ve yay artık tepki veriyor: ağaç bükülüp kül döküyor, yay gerilip tepiyor.
 - İki tur commit atıldı. Eski bir yedek silindi; ardından kural geldi: hiçbir şey silinmeyecek. Bu günlük de o gün başladı.
 
+Akşam (gün uzun sürdü, liste bu yüzden iki parça):
+- Çırağın ağaçtan ve yaydan sıçrayışı için video üretildi ve hareket oyuna girdi; o güne dek sıçrarken atılma duruşu oynuyordu. Ağaçta uzanan elin parmağı kusurlu çıktı: "kalsın böyle." Yay için çizilen öne takla üretilmedi: "şimdiki hali kalsın, bu fikirleri bi kenarda tut, beğendim bu fikri."
+- Adım sesi beğenilmedi: "alakasız bir sesti, bu zemine uygun bir ses ürettir." Üç takım hazırlandı, biri için yeni kayıt üretildi; o da toprak gibi duyulmadı. Araştırıp ölçtükten sonra kredisiz dördüncü takım yapıldı: "D olsun."
+- Baltalı Körmös'ün boynundaki beyaz leke düzeltildi. Oyunun sahibi oynarken görmüştü: yüzün kemik rengi boyna taşmıştı, 88 karenin hepsinde vardı.
+- Üstüne gelen iki üç Körmös tek gövde gibi iç içe duruyordu; artık biri yana kayıp yer açıyor. Bitmedi, azaldı.
+- Düşmanın da savunması denendi: son dalgada tek bir Körmös duruş alıyor, vuruş sekiyor, karşılık baltası geliyor. Bir tuşla açılıp kapanıyor; oyunun sahibi daha oynamadı. Kalıcı olup olmayacağı kesin değil (gece karar çıktı, aşağıda).
+- İkinci bir kodlama sohbeti açıldı. Akşamın işleri yedi commit'le kayda girdi.
+
+Gece (22:45'ten gece yarısını 26 dakika geçeye kadar):
+- Oyunun sahibi savunan Körmös'ü denedi ve kararı yönetici yapay zekâya bıraktı: "sana bıraktım, yap bitir artık." Savunan kalıcı oldu, deneme tuşu kalktı; karşılama tuşu da savunmasını kırıyor. Artık oyuncunun tepesine değil yanına iniyor.
+- Tasarım belgesine oyunun sahibinin onayıyla tek satır yazıldı: savunanın omuz demirini karşılama da kırar.
+- Savunanın omzundaki düz turuncu top beğenilmedi: "sırıtmış, sen kontrol etmiyor musun." Kredisiz üç seçenek çizildi: dağ parçası, teke başı, pul omuzluk. Dağ parçası seçildi, 88 kareye yerleştirildi, oyuna bağlandı.
+- Oyunda görünce: "bu güzel mi sence, bunu kaldır." Kaldırıldı; savunan şimdi sıradan görünüşüyle geliyor. Hiçbir çizim silinmedi.
+
 **Günün hikâyesi:** İlk yeni koşu yavaşken güzeldi ama oyun onu 2,5 kat hızlı oynatıyordu: "yavaşken güzel ama bizim oyunda bu kadar yavaş değil, bu kriteri unutma." İkinci video ancak kol hareketi oyun hızında, gri bir mankenle denendikten sonra üretildi. Yönetici yapay zekânın hataları da günün parçasıydı: commit için "777 dosya" dedi, gerçek sayı 4.309'du; düşmanın neden kolay olduğunu yanlış teşhis etti, kodu okuyan düzeltti. Eski yedeği "Sil" onayıyla sildi; hemen ardından gelen cümle bu serinin başlangıcı oldu: "dur silme ya, en son sileriz."
+
+Akşamın hikâyesi adım sesiydi. Yeni kayda 24 kredi verildi, ses yine toprak gibi değildi: "toprakta yürüyor hissiyatı vermiyor, tahtada tahta biraz olmuş; git düzgün araştır da gel, varsayım yapma." Ölçünce sebep çıktı: toprak sesi 20 milisaniyede biten tek kuru bir tıktı, tahtayla neredeyse aynı. Toprağı toprak yapan, adımın ardından dökülen tanelerdi; o kuyruk, önceki bir kusur düzeltilirken kesilmişti. Yeni kayıt gerekmedi, adım bütün bırakıldı. Yönetici yapay zekâ o akşam bir soruyu da yanlış anladı: "zıplama efektleri ne oldu" denince zıplama tozuna baktı, sorulan yeni sıçrayıştı. Kodlama sohbeti tek işte iki saat kalınca oyunun sahibi iki kez sordu ve ikinci bir sohbet açtırdı; adım sesi işi orada yarım saatte bitti.
+
+Gecenin hikâyesi "çalışıyor ama çirkin" oldu. Savunan Körmös bütün denetimlerden geçmişti; yönetici yapay zekâ yalnız denetimlere bakmış, görünüşe bakmamıştı. Oyunun sahibi filmi açınca omuzdaki turuncu topu ilk bakışta gördü. Yerine çizilen dağ parçası kâğıt üstünde seçildi ama oyunda o da tutmadı; yaklaşık bir saatlik iş, tek cümleyle kalktı. Çıkan ders iki tane: denetimin geçmesi görünüşün iyi olduğunu göstermez; karaktere eklenen parça elle yama olarak değil, düzgün üretimle yapılır.
 
 **Video fikri**
 - Açılış: "Bu koşuya 7.456 kredi verdim. İlki yine robotikti."
 - Görüntüler: 1) eski koşu ile yeni koşu yan yana; 2) gri mankenle kol denemesi; 3) ikinci videonun oyundaki hâli; 4) sert düşman: balta parlar, karşılama yetişir.
+- İkinci video (akşam), açılış: "Toprakta koşuyorum ama ses tahta gibi. Sebebi 20 milisaniye."
+- Görüntüler: 1) oyundan sesli film, iki adım sesi arka arkaya; 2) sesin ölçümü: tek kuru tık ile taneleri dökülen adım; 3) "varsayım yapma" cümlesi yazıyla; 4) yeni sıçrayış, eskisiyle yan yana.
+- Üçüncü video (gece), açılış: "Bütün testler geçti. Sonra filme baktım: omzunda turuncu bir top."
+- Görüntüler: 1) turuncu toplu savunan Körmös oyunda; 2) üç seçenek yan yana; 3) seçilen dağ parçası oyunda; 4) "bunu kaldır": sıradan görünüşlü son hâl.
 
 **Eldeki görüntüler**
 - `N/gosterim/6_uc_dag_sahnede.png`, `N/gorunus/dag/daglar.png` (üç dağ), `N/gorunus/1/yay_agac.png`, `N/gorunus/1/b_ova.gif`, `N/gorunus/1/a_dovus.gif` (Akşam altını), `N/gorunus/3/b_hareket.gif`, `N/gorunus/3/a_hareket.gif` (saklanan Yırtık gök)
@@ -282,12 +304,25 @@
 - `N/guncel_oynanis/oynanis_24_aralik.mp4`, `N/guncel_oynanis/sert_dusman_acik_24_aralik.mp4`, `N/guncel_oynanis/karsilik_baltasi_parlama_24_aralik.mp4`, `N/guncel_oynanis/yeni_sesler_bozkir_24_aralik.mp4`, `N/guncel_oynanis/agac_ve_yay_2_24_aralik.mp4` (gösterime hazır filmler)
 - `N/sesler_denetim/eski_yeni_ses.mp4` (eski ve yeni ses takımı, sesli), `N/sesler_denetim/kalici/ses_bozkir.mp4`
 - `N/sicrayis_nesneleri/agac_kopus_once_sonra.png`, `art_src/character/anim/demirci_sicrayis_agac_hedef.gif`, `art_src/character/anim/demirci_sicrayis_yay_hedef.gif` (sıradaki iş: çırağın sıçrayış hareketi, manken)
+- Akşam, sıçrayış: `art_src/character/anim/demirci_sicrayis_v1.mp4` (ham video), `art_src/character/anim/demirci_sicrayis_kareler.png` (çizim; en alt satır üretilmeyen öne takla), `art_src/character/anim/demirci_sicrayis_agac_oyun.gif`, `art_src/character/anim/demirci_sicrayis_yay_oyun.gif`, `N/sicrayis_kod/sicrayis_eski_yeni.mp4` (eski ve yeni yan yana), `N/sicrayis_kod/kare_sayfasi.png`, `N/sicrayis_kod/sicrayis_ek_yakin_yavas.mp4`
+- Akşam, adım sesi: `N/adim_sesi_d/adim_d_sonra_c.mp4` (oyundan, sesli; önce seçilen, sonra reddedilen), `N/adim_sesi_d/kare_sayfasi.png`, `N/adim_sesi/dizi_adim_c.wav`, `N/adim_sesi/dizi_adim_d.wav`, `N/adim_sesi/dizi_adim_a.wav`, `N/adim_sesi/dizi_adim_b.wav`, `N/adim_sesi/dizi_set_6.wav` (ilk beğenilmeyen ses), `N/adim_sesi/arastirma.md` (ölçüm ve kaynaklar; yazı)
+- Akşam, boyun lekesi: `N/boyun_duzeltme/boyun_once_sonra.gif`, `N/boyun_duzeltme/boyun_oyun_boyu.png`, `N/boyun_duzeltme/boyun_yakin.png`
+- Akşam, iç içe Körmös'ler: `N/omuz_mesafesi/omuz_once_sonra.mp4`, `N/omuz_mesafesi/kare_sayfasi.png` (yapanın notu: filmin dövüş bölümünde fark seçilmiyor, kanıt sayılar; ilk bölümdeki üç Körmös kullanılmalı)
+- Akşam, savunan Körmös: `N/savunan_kormos/2_kombo_sekme_q.mp4`, `N/savunan_kormos/3_agir_vurus.mp4`, `N/savunan_kormos/4_arkadan.mp4`, `N/savunan_kormos/5_korleme.mp4`, `N/savunan_kormos/durusa_giris_kareleri.png`, `N/savunan_kormos/eski_poz/2_kombo_sekme_q.mp4` (savunma duruşu çizilmeden önceki hâl)
+- Akşam, zıplama tozu: `N/zipla_tozu/zipla_sayfa.png`, `N/zipla_tozu/zipla_tam.png` (toz duruyor ama altın bozkırda neredeyse görünmüyor; iş açılmadı)
+- Gece, savunan Körmös kalıcı: `N/savunan_kormos/6_son_dalga_kalici.mp4`, `N/savunan_kormos/6_son_dalga_kalici_kareler.png` (omuzda düz turuncu top bu filmde)
+- Gece, omuz seçenekleri: `N/savunan_kormos/omuz_demiri_secenekler.png` (dağ parçası, teke başı, pul omuzluk), `N/savunan_kormos/dag_parcasi_kanit.png`, `N/savunan_kormos/dag_parcasi_oyun_hizi.gif`
+- Gece, dağ parçası oyunda ve kalkışı: `N/savunan_kormos/7_dag_parcasi_oyunda.mp4`, `N/savunan_kormos/7_dag_parcasi_oyunda_kareler.png`, `N/savunan_kormos/7_dag_parcasi_olurken.png`, `N/savunan_kormos/8_parcasiz_kareler.png` (son hâl, parçasız)
 - Görüntü yok, çekilmesi gerek: çırağın eski bej gömleği ile al gömleği aynı sahnede, oyundan.
 
-**Sayılar:** 10 commit · 7.477 kredi (koşu videoları 3.733 + 3.723, sesler 12 + 9) · 2 video, 7 ses kaydı · commit'e giren dosya sayısı önce "777" sanıldı, gerçekte 4.309 · açılan 9 deneme tuşundan akşama 1 kaldı · oyunun otomatik denetimi 2.616 maddeye çıktı, 0 hata · gün sonunda hesapta 104.007 kredi.
+**Sayılar:** 17 commit (gündüz 10, akşam 7) · 9.966 kredi (koşu videoları 3.733 + 3.723, sıçrayış videosu 2.465, sesler 12 + 9 + 24) · 3 video, 10 ses kaydı · commit'e giren dosya sayısı önce "777" sanıldı, gerçekte 4.309 · açılan 9 deneme tuşundan akşamüstü 1 kaldı; gece adım sesi tuşu karardan sonra kalktı, savunan Körmös için yeni bir tuş açıldı · adım sesi 4 takım denendi, seçilen kredisiz · iç içe Körmös'ler 600 koşuda ölçüldü: iç içeyken inen balta yarıya indi, acemi oyuncunun ölümü yaklaşık 3 puan arttı · savunan Körmös açıkken acemi ölümü 400 koşuda %13'ten %19'a çıktı (ölçüm gürültülü, kesin değil) · oyunun otomatik denetimi gündüz 2.616, gece 2.892 maddeye çıktı (26 denetim), 0 hata · gün sonunda hesapta 101.518 kredi (akşamüstü 104.007).
+
+Karara bağlanmayanlar (kesin değil): savunan Körmös kalıcı olacak mı; düşmanın omuz demirini karşılama tuşu kırsın mı.
+
+Gece eki: iki soru da gece karara bağlandı (savunan kalıcı, karşılama da kırar) · gece commit yok, kredi harcanmadı; 17 commit ve 9.966 kredi değişmedi, gece işleri henüz kayıtta değil · omuz için 3 kredisiz seçenek çizildi, seçilen 88 kareye yerleştirildi ve aynı gece oyundan kalktı · savunan yana inince 200 koşuda acemi ölümü artmadı (%15,5'ten %12,5'e; fark ölçümün gürültüsü içinde), ama seken vuruş %4,1'den %2,0'a indi: savunma yarı yarıya az görülüyor · son denetim 25 denetim, 2.872 madde, 0 hata (akşamki sayım 26 denetim, 2.892 maddeydi; iki sayım ayrı sohbetlerin, farkın sebebi kesin değil).
 
 ---
 
 ## Toplam (17–24 Aralık)
 
-8 çalışma günü · 36 commit · kayıtlı harcama yaklaşık 55.000 kredi (22 Aralık'taki kayıtsız fark sayılırsa yaklaşık 57.000; kesin değil) · üretilen video 25 · oyuncu karakteri 2 kez baştan çizildi, koşusu için 5 video üretildi · hikâye 5 kez yeniden başladı.
+8 çalışma günü · 43 commit · kayıtlı harcama yaklaşık 57.100 kredi (22 Aralık'taki kayıtsız fark sayılırsa yaklaşık 59.500; kesin değil) · üretilen video 26 · oyuncu karakteri 2 kez baştan çizildi, koşusu için 5 video üretildi · hikâye 5 kez yeniden başladı.

@@ -213,6 +213,7 @@ Tam kombo 0,99 saniyedir ve 4 hasar verir; son vuruşu 0,63 saniyede değer (dur
 | Karşılanan | Bugün Körmös'ün baltası ve Kül Domuzu'nun koşusu. Tasarımda turkuaz yakın saldırılar; ok kırılıp düşer, Okçu sersemlemez |
 | Karşılanmayan | Mor saldırılar, yer dalgası, arkadan gelen |
 | Boss ve elit (öneri) | Hamle kesilir, sersemlik 500 ms. Baş Körmös'ün zırhını kırmaz. Orman İyesi bugün karşılanamaz, ayrı kod ister |
+| KARAR 24 Aralık 2026: | Savunan Körmös'ün omuz demirini Q da kırar; Baş Körmös'ün zırhı kuralı değişmedi. |
 
 - **Tuşa basıp durmak:** Robot ölçümünde saldırıların en çok beşte birini karşılar; doğru anda basan 30'da 30 tutturur. Yarım saniyede bir basan hâlâ yarıya yakınını karşılar.
 - **Dash'ten farkı:** Dash güvenlidir ve kalabalıktan çıkarır; balta indikten sonra tam komboya yer açar. Parry yerinde tutar ve daha çok yer açar (6 canlı Körmös'e tam kombo ve iki vuruş). Parry bilmeyen oyuncu da oyunu bitirebilmeli; fark denemede tartılacak.

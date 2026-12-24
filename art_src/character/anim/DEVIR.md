@@ -165,3 +165,8 @@ Kusur boyadandı: yüzün kemik rengi elipsle sürülüp boyna ve omza taşmış
 - Betik: `art_src/enemies/kul_bozkiri/tools/kormos_boyun.py` (kanıt: `kormos_boyun_kanit.py`). Eski resimler, not ve kanıt: `art_src/enemies/kul_bozkiri/kormos/anim/boyun_duzeltme/`.
 - `karakter_al.py` ya da `pack_kormos_anim.py` yeniden çalıştırılırsa kusur geri gelir.
 - Bekleyen: kullanıcı oyunda baksın. Şef bu işten sonra yeni iş vermeyecek; sohbet temizlenebilir.
+
+## Savunan Körmös'ün omuzluğu: dağ parçası SEÇİLDİ, resimleri hazır (24 Aralık gece, kredisiz)
+Kullanıcı 1. seçeneği seçti (iri ham demir, kor yarığı, zincir). 88 kare ve savunma pozu için taş ve kor iki ayrı katman `assets/character/kormos/guard/iron*.png`; eski demir `iron_eski.png`. Gövde resimleri değişmedi. Commit yok, Godot'da bakılmadı.
+- Not, kanıt, kaynak: `art_src/enemies/kul_bozkiri/kormos/anim/savunma/omuz_demiri_secenek/` (`kod_notu.md`). Betikler: `art_src/enemies/kul_bozkiri/tools/kormos_dag.py`, `kormos_dag_kanit.py`.
+- Sıradaki adım: Kodlama bağlar. Bağlanana kadar duruşta parça düz turuncu görünür. Seçilmeyen teke başı ve pul omuzluk yerinde durur, silinmez.

@@ -150,7 +150,7 @@ Raporlar depoda değil, ortak not klasöründe: `C:\Users\User\AppData\Local\Cla
 - Savunan Körmös: 3. odanın son dalgasında bir tane, 60 can, bir omuz demiri, tuş 0. 84 can acemiyi öldürdü.
 - Kalkmış baltaya yarım hasar ve değişen balta süresi ölçülüp elendi.
 
-**Belge değişmedi. Sorulacak:** Q, savunanın omuz demirini kırsın mı? (`tasarim.md`, 215. satır "kırmaz" diyor.)
+**Karar (24 Aralık gece, Şef aktardı):** savunan Körmös kalıcı, yukarıdaki "onay yok" onun için geçersiz; omuz demirini Q da kırar, `tasarim.md` 216. satıra yazıldı. Kodu Kodlama yapıyor.
 
 **Sırada:** Şef tarifi Kodlama'ya verirse sonucu beklemek; ardından ağır vuruş işareti. Şef'in gözlemlerinden "ilk Körmös kenarda bekleyip arkaya iniyor" incelenmedi.
 
