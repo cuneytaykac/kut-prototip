@@ -41,6 +41,11 @@ LF/CRLF uyarıları (`LF will be replaced by CRLF`) zararsız, raporlama.
 - Kılıç sesi düzeni taşındı: `sword_sounds.gd`, `varied_sound.gd` → `scripts/player/`, `sword_sound_rules.gd` → `scripts/data/`; `sword_sounds.tres/.tscn` silindi.
 - Kişisel yol (`C:/Users/User/...`) `gorunus_2/**/araclar/*.py` betiklerinde ve bazı DEVIR notlarında var (ayar değil). E-posta/anahtar/token bulunmadı.
 
+### 24 Aralık ikinci tur (16:00 dolayı): push yok
+- `ea8ff94` oyun (kod, veri, sahne, assets, araçlar, `art_src/audio`; 379), `015dd6d` koşu çizim kaynakları, planlar, kredi (3325), `0f6d5ae` devir notları (karakter, kod), ardından bu notun commit'i. Önceki uç `0039c99`.
+- Dışarıda (diskte): `demirci_boya2/` (2655) ve `demirci_boya2_paket/` (122; UI/UX o sırada yazıyordu, boya yarım), `tools/demirci_boya_{klip,paketle,sahip}.py`, `demirci_kosu3_kare_ham/` ve `demirci_kosu4_kare_ham/` (ham kareler), `parry_tepki/ara/`, `*.mp4` (.gitignore). Toplam 2860 dosya, 38 MB.
+- Sonraki commit'te: boya2 bitince girsin mi Şef'e sor.
+
 ### Sıradaki adım (yeni commit onayı gelince)
 1. `git rev-parse --short HEAD`; `git status --short -uall` sayımı.
 2. Şef'ten kapsam; 50 MB üstü ve son 30 sn'de değişen dosyayı dışarıda bırak; gizli bilgi taraması; `res://` bağı kontrolü.
