@@ -49,7 +49,7 @@ extends Resource
 @export var flash_time: float = 0.08
 
 @export_group("Ses")
-@export var clash_sounds: Array[AudioStream]   ## Boşsa ParryAudio.CLASHES
+@export var clash_sounds: Array[AudioStream]   ## En az iki: aynısı üst üste gelmez
 @export var clash_db: float = -4.0
 @export var swing_db: float = -20.0
 @export var pitch_spread: float = 0.04

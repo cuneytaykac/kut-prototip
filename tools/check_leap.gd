@@ -661,43 +661,145 @@ func _is_red(cloth: Texture2D) -> bool:
 
 # ---------------- Görünüş ----------------
 
+## Ağaç ve yay ayrı karşılık verir; oyuncunun yolu ikisinde aynıdır
 func _check_push() -> void:
-	for side: float in [1.0, -1.0]:
-		await _fresh(HOME, FLOOR, side)
-		var stone := _stone()
-		await _frames(4)
-		var before := stone.body.lean()
-		var kicked: Array[float] = [0.0]
-		stone.used.connect(func() -> void: kicked[0] = clock)
-		await _tap(&"dash")
-		var most := 0.0
-		var shown: Array[int] = []
-		for i in 60:
-			most = maxf(most, stone.body.lean() * -side)
-			var frame := stone.look.frames.find((stone.get_node(^"Body/Picture") as Sprite2D).texture)
-			if shown.is_empty() or shown[-1] != frame:
-				shown.append(frame)
-			if stone.cloth.texture != stone.look.cloths[frame]:
-				shown.append(-1)
-			if stone.body.lean() == 0.0:
+	var paths: Array[PackedVector2Array] = []
+	for look: LeapLook in [LOOKS[0], LOOKS[3]]:
+		for side: float in [1.0, -1.0]:
+			paths.append(await _check_sway(look, side))
+	_check("oyuncu ikisinden de ayni yoldan ucar", paths[0] == paths[2] and paths[1] == paths[3] and paths[0].size() > 30, paths[0].size())
+	for look: LeapLook in LOOKS:
+		_check("  %s: salinimi ve hareket adi turune gore" % look.resource_name, look.sway == LOOKS[0 if look.place == LeapLook.Place.SOIL else 3].sway and look.clip == (&"leap_tree" if look.place == LeapLook.Place.SOIL else &"leap_bow"), look.clip)
+	await _check_shed()
+	await _check_push_again()
+	await _check_clip()
+
+
+func _check_sway(look: LeapLook, side: float) -> PackedVector2Array:
+	var is_tree := look.sway.fall != null
+	await _fresh(HOME, FLOOR, side)
+	var stone := _stone()
+	stone.look = look
+	stone.body.dress(look)
+	await _frames(4)
+	var before := stone.body.lean()
+	var kicked: Array[float] = [0.0]
+	stone.used.connect(func() -> void: kicked[0] = clock)
+	await _tap(&"dash")
+	var picture := stone.get_node(^"Body/Picture") as Sprite2D
+	var bend := picture.material as ShaderMaterial
+	var path := PackedVector2Array()
+	var most := 0.0
+	var full := 0.0                          # en bükülü hâline ilk vardığı an
+	var last := 0.0                          # ve oradan ayrıldığı
+	var back := 0.0
+	var passes := 0
+	var was := 0.0
+	var hum := 0.0
+	var cloth_off := 0.0
+	var shown: Array[int] = []
+	var time := 0.0
+	for i in 110:
+		var lean := stone.body.lean()
+		var frame := look.frames.find(picture.texture)
+		if player.state == Player.State.LEAP:
+			path.append(player.global_position)
+		if lean * -side > look.sway.push * 0.9:
+			full = clock - kicked[0] if full == 0.0 else full
+			last = clock - kicked[0]
+		most = maxf(most, lean * -side)
+		back = maxf(back, lean * side)
+		if absf(lean) > 1.0:                  # görülecek kadar
+			passes += int(was * lean < 0.0)
+			was = lean
+			hum = maxf(hum, absf(bend.get_shader_parameter(&"hum")))
+			if is_tree:
+				cloth_off = maxf(cloth_off, absf(stone.cloth.position.x / lean - (0.25 if frame == 1 else 0.4)) if absf(lean) > 2.0 else 0.0)
+		if shown.is_empty() or shown[-1] != frame:
+			shown.append(frame)
+		if stone.cloth.texture != look.cloths[frame]:
+			shown.append(-1)
+		if lean == 0.0 and frame == 0:
+			time = clock - kicked[0] if time == 0.0 else time
+			if player.state != Player.State.LEAP:
 				break
-			await _frames(1)
-		var time := clock - kicked[0]
-		_check("yon %+d: tas geriye 1-2 birim yatar, 0,15-0,2 sn'de dogrulur" % side, before == 0.0 and most >= 1.0 and most <= 2.0 and time >= 0.14 and time <= 0.21, "%.2f birim, %.2f sn" % [most, time])
-		_check("  gerilir, bosalir, durur; bez hep ayni karede", shown == ([1, 2, 0] as Array[int]), shown)
-		_check("  dibi yerinde", stone.body.transform.origin == Vector2.ZERO and stone.global_position == Vector2(HOME, FLOOR))
+		await _frames(1)
+	_check("%s, yon %+d: ters yana bukulur, tepesi %.1f birim" % [look.resource_name, side, look.sway.push], before == 0.0 and absf(most - look.sway.push) < 0.5, snappedf(most, 0.01))
+	_check("  en bukulu hali kopus aninda%s" % (", 0,05 sn kalir" if is_tree else ""), full <= 0.07 and last <= 0.15 and (last - full >= 0.045 or not is_tree), [snappedf(full, 0.001), snappedf(last, 0.001)])
+	_check("  sonra oyuncunun gittigi yana gecer, %s" % ("bir iki kez sallanir" if is_tree else "cok ve kisa titrer"), back > look.sway.push * 0.4 and (passes in [2, 3] if is_tree else passes >= 4), [snappedf(back, 0.01), passes])
+	_check("  %.2f sn'de durur" % look.sway.time, absf(time - look.sway.time) < 0.05, snappedf(time, 0.01))
+	_check("  %s" % ("kirisi titremez; bezi ipiyle birlikte kayar" if is_tree else "kirisi titrer"), hum == 0.0 and cloth_off < 0.12 if is_tree else hum > 1.0, [hum, cloth_off])
+	_check("  gerilir, bosalir, durur; bez hep ayni karede", shown == ([1, 2, 0] as Array[int]), shown)
+	_check("  dibi yerinde, sonunda dumduz", stone.body.transform == Transform2D.IDENTITY and stone.global_position == Vector2(HOME, FLOOR) and stone.cloth.position.x == 0.0 and bend.get_shader_parameter(&"bend") == 0.0)
+	return path
+
+
+func _check_shed() -> void:
+	for look: LeapLook in [LOOKS[0], LOOKS[3]]:
+		await _fresh(HOME)
+		var stone := _stone()
+		stone.look = look
+		stone.body.dress(look)
+		var crumbs := stone.body.crumbs
+		await _frames(4)
+		await _tap(&"dash")
+		var grains := crumbs._grains.duplicate()
+		var ash := grains.filter(func(grain: Crumbs.Grain) -> bool: return grain.color in look.sway.fall_colors)
+		var palette := look.frames.reduce(func(all: PackedColorArray, frame: Texture2D) -> PackedColorArray: return all + Crumbs.colors_of(frame), PackedColorArray()) as PackedColorArray
+		_check("%s: kirinti ve kul doker" % look.resource_name, grains.size() == RULES.kick.crumbs + RULES.kick.ash + look.sway.shed.crumbs + (look.sway.burst.ash if look.sway.burst else 0), grains.size())
+		_check("    tanesi 0,25-1,3 birim", grains.all(func(grain: Crumbs.Grain) -> bool: return grain.size >= 0.25 and grain.size <= 1.3))
+		_check("    rengi kendi rengi ya da kul, turkuaz yok", grains.all(func(grain: Crumbs.Grain) -> bool: return grain in ash or grain.color in palette) and not Array(palette + look.sway.fall_colors).any(_is_turquoise))
+		var low := FLOOR
+		for grain: Crumbs.Grain in ash:
+			low = minf(low, FLOOR - grain.position.y)
+		_check("    %s" % ("dallarinin ustunden kul savrulur; dibinden savrulan silinmez" if look.sway.fall else "dali yok, kul suzulmez"), ash.size() == look.sway.burst.ash and low > 15.0 if look.sway.fall else ash.is_empty(), [ash.size(), low])
+		await _frames(24)
+		var later := crumbs._grains.filter(func(grain: Crumbs.Grain) -> bool: return grain.color in look.sway.fall_colors and grain not in grains).size()
+		_check("    ilk geri donuste %s" % ("bir daha" if look.sway.fall else "de yok"), later == (look.sway.fall.ash if look.sway.fall else 0), later)
+		await _frames(110)
+		_check("    sonra kalkar", crumbs.count() == 0, crumbs.count())
+
+
+## Sallanırken yeniden itilen ağaç salındığı yerden sürer, sıçramaz
+func _check_push_again() -> void:
 	await _fresh(HOME)
 	var stone := _stone()
-	var crumbs := stone.body.crumbs
+	stone.look = LOOKS[0]
+	stone.body.dress(LOOKS[0])
+	await _frames(4)
+	stone.use(1.0)
+	await _frames(16)
+	var was := stone.body.lean()
+	stone.use(-1.0)
+	_check("sallanirken yeniden itilen, oldugu yerden surer", absf(was) > 0.5 and stone.body.lean() == was, [was, stone.body.lean()])
+	await _frames(70)
+	_check("  yine dumduz durur", stone.body.lean() == 0.0)
+
+
+## Nesnenin kendi kopuş hareketi gelince o oynar; gelene dek dash duruşu
+func _check_clip() -> void:
+	await _fresh(HOME)
+	_stone().look = LOOKS[0]
 	await _frames(4)
 	await _tap(&"dash")
-	var grains := crumbs._grains
-	var palette := stone.look.frames.reduce(func(all: PackedColorArray, frame: Texture2D) -> PackedColorArray: return all + Crumbs.colors_of(frame), PackedColorArray()) as PackedColorArray
-	_check("  kirinti ve kul doker", grains.size() > 25, grains.size())
-	_check("    tanesi 0,25-1 birim", grains.all(func(grain: Crumbs.Grain) -> bool: return grain.size >= 0.25 and grain.size <= 1.0))
-	_check("    rengi tasin kendi rengi, turkuaz yok", grains.all(func(grain: Crumbs.Grain) -> bool: return grain.color in palette) and not Array(palette).any(_is_turquoise))
-	await _frames(70)
-	_check("    sonra kalkar", crumbs.count() == 0, crumbs.count())
+	await _frames(2)
+	_check("kendi hareketi yokken dash durusu", player.visual.clip.clip_name == &"dash", player.visual.clip.clip_name)
+	var sprites := player.visual.sprites
+	var own := sprites.clips[0].duplicate() as CharacterClip
+	own.clip_name = &"leap_tree"
+	player.visual.sprites = sprites.duplicate()
+	player.visual.sprites.clips = sprites.clips + ([own] as Array[CharacterClip])
+	player.visual._clips[&"leap_tree"] = own
+	for look: LeapLook in [LOOKS[0], LOOKS[3]]:
+		await _fresh(HOME)
+		_stone().look = look
+		await _frames(4)
+		await _tap(&"dash")
+		await _frames(2)
+		_check("  agaca hareket gelince: %s" % ("o oynar" if look == LOOKS[0] else "yayda yine dash"), player.visual.clip.clip_name == (&"leap_tree" if look == LOOKS[0] else &"dash"), player.visual.clip.clip_name)
+	player.visual.sprites = sprites
+	player.visual._clips.erase(&"leap_tree")
+	await _fresh(HOME)
 
 
 ## Saldırı uyarısının rengine yakın: canlı mavi yeşil

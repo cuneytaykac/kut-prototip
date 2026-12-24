@@ -1,37 +1,36 @@
 class_name TrialTweaks
 extends Node2D
-## Yalnız Kül Bozkırı denemesi: 2, 3 ve 4 tuşlarıyla açılıp kapanan üç his denemesi ve ağır anların sesi. Sayıları rules'ta.
+## Yalnız Kül Bozkırı denemesi: 8 tuşuyla açılıp kapanan his denemesi (sert düşman) ve ağır anların sesi. Sayıları rules'ta.
 ## Açılıp kapanınca oda sürer: aynı yerde ikisi karşılaştırılabilsin. Oyuncu ve düşman bunları bilmez, yalnız anahtarı okur.
 
-## Değeri, açıp kapatan rakam tuşudur. 1 kalıcı oldu (havada yön); ötekilerin numarası kaymasın diye yeniden verilmedi
-enum Tweak { KEY_SIGNS = 2, BRAKE = 3, ANSWER = 4 }
+## Değeri, açıp kapatan rakam tuşudur; kararı verilenin (1–7, 9) numarası yeniden verilmez, ötekilerinki kaymaz
+enum Tweak { TOUGH = 8 }
 
 const TITLES: Dictionary[Tweak, String] = {
-	Tweak.KEY_SIGNS: "Tuş işareti",
-	Tweak.BRAKE: "Fren ve toz",
-	Tweak.ANSWER: "Hızlı karşılık",
+	Tweak.TOUGH: "Sert düşman",
 }
 
 @export var rules: FeelRules
 @export var starts_on: Dictionary[Tweak, bool] = {
-	Tweak.KEY_SIGNS: true,
-	Tweak.BRAKE: true,
-	Tweak.ANSWER: false,
+	Tweak.TOUGH: false,
 }
 
-var dust := GroundDust.new()
-var signs := KeySigns.new()
 var axe_drop := AxeDrop.new()
 var sounds := HeavySounds.new()
+var friends := FriendRush.new()
+var queue := ToughQueue.new()
+var rush_sign := RushSign.new()
 var _on: Dictionary[Tweak, bool] = {}
-var _player: Player
+var _dust: GroundDust
 
 
 func setup(player: Player) -> void:
-	_player = player
-	for part: Node in [dust, signs, axe_drop, sounds]:
+	_dust = player.get_node(^"GroundDust") as GroundDust
+	for part: Node in [axe_drop, sounds, friends, queue]:
 		add_child(part)
 		part.call(&"setup", player, rules)
+	add_child(rush_sign)
+	rush_sign.setup(rules, friends, _dust)
 	_on = starts_on.duplicate()
 	for tweak: Tweak in TITLES:
 		_apply(tweak)
@@ -49,7 +48,9 @@ func toggle(tweak: Tweak) -> void:
 ## Yeni oda: dövüşü ve kırılmaları dinler
 func enter(fight: RoomFight, smash: SmashRoom) -> void:
 	sounds.leave_room()
-	dust.watch = smash.watch if smash else null
+	_dust.settle(smash.watch.ground if smash else null, smash.watch.earth if smash else Callable())
+	friends.enter(fight)
+	queue.enter(fight)
 	if fight:
 		fight.joined.connect(_join)
 		fight.set_off.connect(sounds.set_off)
@@ -57,19 +58,23 @@ func enter(fight: RoomFight, smash: SmashRoom) -> void:
 
 func _join(enemy: Enemy) -> void:
 	sounds.join(enemy)
-	if enemy is Kormos:
-		(enemy as Kormos).answers_hit = _on[Tweak.ANSWER]
-		axe_drop.watch(enemy as Kormos)
+	friends.watch(enemy)
+	var kormos := enemy as Kormos
+	if kormos:
+		_teach(kormos)
+		axe_drop.watch(kormos)
+
+
+func _teach(kormos: Kormos) -> void:
+	kormos.tough = rules.tough if _on[Tweak.TOUGH] else null
 
 
 func _apply(tweak: Tweak) -> void:
 	var on := _on[tweak]
 	match tweak:
-		Tweak.KEY_SIGNS:
-			signs.is_shown = on
-		Tweak.BRAKE:
-			dust.is_running = on
-			(_player.get_node(^"Animator") as PlayerAnimator).brake = rules.brake if on else null
-		Tweak.ANSWER:
+		Tweak.TOUGH:
 			for kormos: Kormos in get_tree().get_nodes_in_group(Kormos.GROUP):
-				kormos.answers_hit = on
+				_teach(kormos)
+			friends.is_on = on
+			queue.is_on = on
+

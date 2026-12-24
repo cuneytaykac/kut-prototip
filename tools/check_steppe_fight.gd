@@ -798,6 +798,7 @@ func _check_choices() -> void:
 	world.load_room(1)
 	await _press_key(KEY_T)
 	_check("  T geri getirir", world.tempo_title() == "Hızlı" and (_of(Kormos)[0].stats as KormosStats).walk_speed == 85.0)
+	_check("  acilistaki guc sol altta yazmaz", not label.text.contains("Güç") and not label.text.contains("F7"), label.text)
 	await _press_key(KEY_F7)
 	_check("F7: Ustaligi aldin, ayni oda bastan", world.power_title() == "Ustalığı aldın" and label.text.contains("Güç: Ustalığı aldın") and world.current_index == 1 and player.health.is_full() and _living().size() == 4, label.text)
 	await _press_key(KEY_Y)
@@ -805,18 +806,18 @@ func _check_choices() -> void:
 	await _press_key(KEY_F7)
 	await _press_key(KEY_F7)
 	_check("  dort hal, basa doner", world.power_title() == "Yeni geldin" and _of(Kormos)[0].hp == 42)
-	await _press_key(KEY_F9)
-	_check("F9: Dagdan inenler", world.entrance_title() == "Dağdan inenler" and label.text.contains("Dağdan inenler") and world.current_index == 1)
-	await _press_key(KEY_G)
-	_check("  G geri getirir", world.entrance_title() == "Çakılanlar" and label.text.contains("Çakılanlar"))
+	var before := label.text
+	var room := world._room
+	for key: Key in [KEY_F9, KEY_G, KEY_F10, KEY_H]:
+		await _press_key(key)
+	_check("F9, G, F10, H bos: oda surer, yazi degismez", world._room == room and label.text == before and not before.contains("Geliş") and not before.contains("Kırılma"), before)
+	var plain := (load(SCENE) as PackedScene).instantiate() as SteppeTrial      # denetimin değiştirmediği sahne
+	_check("  gelis hep Cakilanlar", plain.entrance == ENTRANCES[SLAM], plain.entrance.resource_path)
+	plain.free()
 	var trail := (_of(Kormos)[0] as Kormos).visual.axe_trail
 	_check("balta izi kontursuz", trail.outline.a == 0.0)
-	var watch := world.smash.watch
-	_check("kirilma Daha sert baslar", label.text.contains("Kırılma: Daha sert") and watch.level().title == "Daha sert" and is_equal_approx(watch.level().pieces, 1.5))
-	await _press_key(KEY_F10)
-	_check("  F10: Sert; oda bastan baslamaz", label.text.contains("Kırılma: Sert ") and world.smash.watch == watch and watch.level().title == "Sert")
+	var power := world.smash.watch.settings.level
+	_check("kirilmanin gucu hep Daha sert", is_equal_approx(power.pieces, 1.5) and power.slam_hitstop > SmashLevel.new().slam_hitstop and power.wall_shake > SmashLevel.new().wall_shake, power.pieces)
 	world.load_room(1)
 	await _frames(3)
-	_check("  secim odayla degismez", world.smash.watch.level().title == "Sert")
-	await _press_key(KEY_H)
-	_check("  H geri getirir", label.text.contains("Kırılma: Daha sert") and world.smash.watch.level().title == "Daha sert")
+	_check("  odayla degismez", world.smash.watch.settings.level == power)

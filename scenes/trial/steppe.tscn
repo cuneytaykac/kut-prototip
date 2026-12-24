@@ -20,7 +20,6 @@
 [ext_resource type="Resource" path="res://data/trial/steppe_fight_3.tres" id="fight_3"]
 [ext_resource type="Resource" path="res://data/trial/steppe_fast.tres" id="fast"]
 [ext_resource type="Resource" path="res://data/trial/steppe_faster.tres" id="faster"]
-[ext_resource type="PackedScene" path="res://scenes/trial/mountain_entrance.tscn" id="mountain"]
 [ext_resource type="PackedScene" path="res://scenes/leap_stone.tscn" id="leap_stone"]
 [ext_resource type="PackedScene" path="res://scenes/trial/slam_entrance.tscn" id="slam"]
 [ext_resource type="PackedScene" path="res://scenes/trial/breakable.tscn" id="breakable"]
@@ -29,7 +28,6 @@
 [ext_resource type="Resource" path="res://data/player_wall_hold.tres" id="wall_hold"]
 [ext_resource type="Script" path="res://scripts/trial/trial_tweaks.gd" id="tweaks"]
 [ext_resource type="Resource" path="res://data/trial/steppe_feel.tres" id="feel"]
-[ext_resource type="Script" path="res://scripts/trial/sword_sound_switch.gd" id="sound_switch"]
 
 [node name="SteppeTrial" type="Node2D"]
 script = ExtResource("trial")
@@ -41,12 +39,8 @@ fights = Dictionary[String, ExtResource("plan_type")]({
 })
 tempos = Array[ExtResource("tempo_type")]([ExtResource("fast"), ExtResource("faster")])
 powers = Array[ExtResource("power_type")]([ExtResource("power_start"), ExtResource("power_mastery"), ExtResource("power_late"), ExtResource("power_return")])
-entrances = Dictionary[String, PackedScene]({
-"Çakılanlar": ExtResource("slam"),
-"Dağdan inenler": ExtResource("mountain")
-})
+entrance = ExtResource("slam")
 smash_scene = ExtResource("smash_room")
-smash_index = 1
 wall_hold = ExtResource("wall_hold")
 safe_climb = true
 
@@ -86,32 +80,15 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 6.0
-offset_top = -46.0
+offset_top = -31.0
 offset_right = 460.0
-offset_bottom = -2.0
+offset_bottom = -5.0
 mouse_filter = 2
 theme_override_font_sizes/font_size = 8
 theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.08, 1)
 theme_override_constants/outline_size = 3
 script = ExtResource("switch")
 trial = NodePath("../..")
-
-[node name="SwordSoundSwitch" type="Label" parent="HUDLayer"]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 6.0
-offset_top = -61.0
-offset_right = 460.0
-offset_bottom = -47.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 8
-theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.08, 1)
-theme_override_constants/outline_size = 3
-script = ExtResource("sound_switch")
-pick_key = 85
-only = PackedStringArray("set_6")
-title = "Dövüş sesi"
 
 [node name="ScreenFade" type="CanvasLayer" parent="."]
 layer = 10

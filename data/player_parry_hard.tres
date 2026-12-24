@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/data/parry_settings.gd" id="1_parry"]
 [ext_resource type="Script" path="res://scripts/data/dust_burst.gd" id="2_dust"]
-[ext_resource type="AudioStream" path="res://assets/trial/parry_hard_1.wav" id="3_one"]
-[ext_resource type="AudioStream" path="res://assets/trial/parry_hard_2.wav" id="4_two"]
-[ext_resource type="AudioStream" path="res://assets/trial/parry_hard_3.wav" id="5_three"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/parry_1.wav" id="3_one"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/parry_2.wav" id="4_two"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/parry_3.wav" id="5_three"]
 
 [sub_resource type="Resource" id="Dust_player"]
 script = ExtResource("2_dust")
@@ -54,7 +54,7 @@ spark_lifetime = Vector2(0.14, 0.34)
 spark_spread = 80.0
 flash_radius = 8.0
 flash_time = 0.1
-clash_db = -4.0
+clash_db = 0.0
 clash_sounds = Array[AudioStream]([ExtResource("3_one"), ExtResource("4_two"), ExtResource("5_three")])
 swing_db = -20.0
 pitch_spread = 0.04

@@ -16,7 +16,6 @@ const SLIVER_WIDE := Vector2(3, 6)
 const UNDERFOOT := 6.0                      ## Çakış ayağın altındakini de kırar: perdenin tepesine çakılınca
 
 @export var settings: SmashSettings
-@export var level_index: int = 0
 
 var player: Player
 var ground: RoomGround
@@ -58,10 +57,6 @@ func setup(who: Player, room: Node2D, room_ground: RoomGround, look: GroundLook)
 	for stone: LeapStone in room.find_children("*", "LeapStone", true, false):
 		stone.body.crumbs.ground = ground
 		stone.used.connect(_on_stone_used.bind(stone))
-
-
-func level() -> SmashLevel:
-	return settings.levels[level_index]
 
 
 ## Kırılmamış eşya ve perde
@@ -167,8 +162,8 @@ func _break_wall(wall: CrackedWall, blow: Blow) -> void:
 				-randf_range(settings.wall_rise.x, settings.wall_rise.y) * near), wall.piece_scale()))
 	knocks.choose(flying, wall.piece_sound, sounds.rules.most_wall_knocks)
 	crumbs.burst(settings.wall_puff, wall.box(), side, soil)
-	player.fx.hitstop(level().wall_hitstop, true)
-	_jolt(Vector2(side, 0.0), level().wall_shake, level().wall_shake_time)
+	player.fx.hitstop(settings.level.wall_hitstop, true)
+	_jolt(Vector2(side, 0.0), settings.level.wall_shake, settings.level.wall_shake_time)
 	_stagger(wall.global_position, wall.box(), side)
 	broke.emit(wall, blow)
 
@@ -248,7 +243,7 @@ func _on_slammed(_hit_any: bool) -> void:
 	if not _is_leap_slam():
 		return
 	var foot := player.global_position
-	var now := level()
+	var now := settings.level
 	player.fx.hitstop(now.slam_hitstop, true)
 	_jolt(Vector2.DOWN, now.slam_shake, now.slam_shake_time)
 	cracks.open(foot, settings.crack_reach)
@@ -378,13 +373,12 @@ func _shatter(enemy: Enemy) -> Tween:
 func _on_stone_used(stone: LeapStone) -> void:
 	for part: Array in _ground_parts(stone.global_position, _many(settings.chips)).slice(0, _many(settings.chips)):
 		pieces.throw(part[0], stone.global_position + Vector2(part[1]), Vector2(-player.leap.direction * randf_range(-0.3, 1.0), -randf_range(0.5, 1.4)) * settings.chip_speed, Vector2.ONE / _look.pixels_per_unit * 0.7)
-	sounds.play(SmashSounds.LAUNCH, sounds.rules.launch_db, stone.global_position)
 
 
 # ---------------- Yardımcı ----------------
 
 func _many(count: int) -> int:
-	return roundi(count * level().pieces)
+	return roundi(count * settings.level.pieces)
 
 
 func _jolt(direction: Vector2, strength: float, duration: float) -> void:

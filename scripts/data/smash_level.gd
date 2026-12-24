@@ -1,8 +1,7 @@
 class_name SmashLevel
 extends Resource
-## Kırılmanın gücü: denemede F10 ile seçilir.
+## Kırılmanın gücü (SmashSettings.level)
 
-@export var title: String = "Sert"
 @export var slam_hitstop: float = 0.12       ## Taştan sıçrayıp çakınca duraklama (sn)
 @export var slam_shake: float = 4.0          ## Aşağı yönlü tek sarsıntı (piksel)
 @export var slam_shake_time: float = 0.18

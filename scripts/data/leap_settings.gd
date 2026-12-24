@@ -29,7 +29,4 @@ extends Resource
 
 @export_group("Kopuş")
 @export var hitstop: float = 0.035           ## Çok kısa duraklama
-@export var lean: float = 1.6                ## Taşın tepesi geriye bu kadar yatar (birim)
-@export var lean_time: float = 0.18          ## Doğrulması
 @export var kick: CrumbBurst                 ## Dibinden savrulan kırıntı ve kül
-@export var shed: CrumbBurst                 ## Yüzünden dökülen birkaç kırıntı

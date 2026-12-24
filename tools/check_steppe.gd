@@ -4,6 +4,7 @@ extends Node
 ## Kullanıcının kaydına yazmasın diye AYRI bir kullanıcı klasörüyle çalıştırılır; kayıt bulursa çıkar.
 ## godot --headless --fixed-fps 60 --path . res://tools/check_steppe.tscn
 
+const ENTRANCES: Array[PackedScene] = [preload("res://scenes/trial/slam_entrance.tscn"), preload("res://scenes/trial/mountain_entrance.tscn")]    ## Oyundaki Çakılanlar; dağdan inen dosyada durur
 const SCENE := "res://scenes/trial/steppe.tscn"
 const FLOOR := 240.0
 const VIEW := Vector2(480, 270)
@@ -738,7 +739,7 @@ func _quiet_room(index: int) -> void:
 
 
 func _open_room(index: int, entrance: int = 0, tempo: int = 0) -> void:
-	world.entrance_index = entrance
+	world.entrance = ENTRANCES[entrance]
 	world.tempo_index = tempo
 	player.health.fill()
 	world.load_room(index)

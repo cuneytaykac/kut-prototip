@@ -16,7 +16,11 @@ func _play() -> void:
 	add_child(_room)
 	Events.player_health_changed.connect(_on_health_changed)
 	var sounds := player.get_node("SwordSounds") as SwordSounds
-	(_room.get_node("HUDLayer/SwordSoundSwitch") as SwordSoundSwitch).choose(OS.get_cmdline_user_args()[0])
+	var picker := SwordSoundSwitch.new()
+	picker.player = player
+	add_child(picker)
+	picker.choose(OS.get_cmdline_user_args()[0])
+	picker.queue_free()
 	_show_title(OS.get_cmdline_user_args()[0])
 	for kind: StringName in sounds.sounds:
 		sounds.sounds[kind]._random.seed = 7     # takımlar aynı çeşit, perde ve gürlükle çalsın: yalnız dosya farkı duyulsun

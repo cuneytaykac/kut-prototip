@@ -1,8 +1,8 @@
 class_name SwordSounds
 extends Node
-## Kılıç seslerini doğru anda çalar. Oyuncuyu yalnız dinler ve okur (PlayerEffects gibi), hiçbir şeyini değiştirmez.
+## Çırağın dövüş ve adım seslerini doğru anda çalar. Oyuncuyu yalnız dinler ve okur (PlayerEffects gibi), hiçbir şeyini değiştirmez.
 ## Fizik önceliği 1: oyuncu o kareyi işledikten sonra bakar, ses vuruşla aynı karede başlar.
-## Bir savuruş kaç düşmana değerse değsin tek isabet sesi çıkar; hangisi olduğu, o karedeki bütün isabetlerden sonra seçilir.
+## Bir savuruş kaç düşmana değerse değsin tek isabet sesi ve altında tek düşman sesi çıkar; hangisi olduğu, o karedeki bütün isabetlerden sonra seçilir.
 
 const SWING := &"savurma"
 const HIT := &"isabet"
@@ -12,8 +12,14 @@ const SLAM := &"cakis"
 const KINDS: Array[StringName] = [SWING, HIT, CHARGE, LANDING, SLAM]
 const FINISH := &"isabet_son"                ## Kombonun son vuruşu; takımda yoksa isabet çalar
 const KILL := &"olum"                        ## Öldüren vuruş; takımda yoksa isabet çalar
-const DASH := &"dash"                        ## Takımda yoksa susar
-const EXTRAS: Array[StringName] = [FINISH, KILL, DASH]   ## Oyunun kendi seslerinde yok: kanalları, takım getirince kurulur
+const HELD := &"darbe_kormos_direnc"         ## Kalkmış baltayı durdurmayan vuruş; takımda yoksa isabet çalar
+const DASH := &"dash"
+const BONE := &"darbe_kormos"                ## Vurulan Körmös, isabetin altında
+const HIDE := &"darbe_domuz"                 ## Vurulan domuz
+const LEAP := &"sicrayis"
+const STEP := &"adim"
+const EXTRAS: Array[StringName] = [FINISH, KILL, HELD, DASH, BONE, HIDE, LEAP, STEP]   ## Takımda yoksa susar; kanalları, takım getirince kurulur
+const STRUCK: Array[StringName] = [HIT, FINISH, KILL, HELD]   ## Hepsi isabettir: perdesi az oynar, gürlüğü birlikte kısılır
 const QUIET := 0.001                         ## Hazırlığın girişteki ve çıkıştaki gürlüğü
 
 @export var player: Player
@@ -32,6 +38,7 @@ var _struck: Array[Enemy] = []               ## Bu karede vurulan düşmanlar
 var _hit_kind: StringName = &""              ## Bu karede çalacak isabet sesi; boş: yok
 var _hit_gain: float = 0.0
 var _has_mourned: bool = false               ## Bu savuruşun ölüm sesi çaldı
+var _feet := RandomNumberGenerator.new()     ## Kendi zarı: oyunun rastgeleliğini kaydırmaz
 
 @onready var _combat: PlayerCombat = player.get_node("Combat") as PlayerCombat   # player.combat oyuncu hazır olunca dolar
 
@@ -44,6 +51,7 @@ func _ready() -> void:
 	_combat.phase_started.connect(_on_phase_started)
 	_combat.hit_landed.connect(_on_hit_landed)
 	(player.get_node("Dash") as PlayerDash).started.connect(_on_dash_started)
+	(player.get_node("GroundDust") as GroundDust).stepped.connect(_tread)
 	(player.get_node("Plunge") as PlayerPlunge).landed.connect(func() -> void: sounds[SLAM].play(_hushed.get(SLAM, 0.0)))
 
 
@@ -51,17 +59,21 @@ func _add(kind: StringName) -> void:
 	var sound := VariedSound.new()
 	sound.name = String(kind)
 	sound.volume_db = rules.volume_db
-	sound.pitch_spread = rules.hit_pitch_spread if kind in [HIT, FINISH, KILL] else rules.pitch_spread
-	sound.volume_spread = rules.volume_spread
+	sound.pitch_spread = rules.hit_pitch_spread if kind in STRUCK else rules.pitch_spread
+	sound.volume_spread = _spread_of(kind)
 	add_child(sound)
 	sounds[kind] = sound
+
+
+func _spread_of(kind: StringName) -> float:
+	return rules.step_volume_spread if kind == STEP else rules.volume_spread
 
 
 ## Verilen sesler, boşu verilene dek bu düzeyde ve oynamadan çalar (kırılma denemesi: SmashSounds)
 func hush(levels: Dictionary[StringName, float]) -> void:
 	_hushed = levels
 	for kind: StringName in sounds:
-		sounds[kind].volume_spread = 0.0 if levels.has(HIT if kind in [FINISH, KILL] else kind) else rules.volume_spread
+		sounds[kind].volume_spread = 0.0 if levels.has(HIT if kind in STRUCK or kind in [BONE, HIDE] else kind) else _spread_of(kind)
 
 
 ## Çalınacak sesler (ses → çeşitleri); verilmeyen ses susar
@@ -114,6 +126,8 @@ func _on_hit_landed(step: AttackStep) -> void:
 	_hit_gain = _hushed.get(HIT, rules.hit_under_landing_db if on_landing else 0.0)
 	if _combat.is_first_target():
 		_hit_kind = FINISH if step == _combat.combo.steps[-1] and _has(FINISH) else HIT
+	if _hit_kind and enemy is Kormos and (enemy as Kormos).holds_axe() and _has(HELD):   # sonra bakılmaz: boştaki, vuruşun ardından aynı karede kalkabilir
+		_hit_kind = HELD
 
 
 ## Ölen varsa ölüm sesi, isabetinkinin yerine. Savuruş sürerken sonradan değdiği ölürse o da duyulur, bir kez
@@ -121,10 +135,34 @@ func _play_hit() -> void:
 	if not _has_mourned and _has(KILL) and _struck.any(func(enemy: Enemy) -> bool: return enemy.dead):
 		_has_mourned = true
 		_hit_kind = KILL
-	_struck.clear()
 	if _hit_kind:
 		sounds[_hit_kind].play(_hit_gain)
+	if _hit_kind in [HIT, FINISH]:
+		_play_answer()
+	_struck.clear()
 	_hit_kind = &""
+
+
+## Vurulanın sesi; aynı anda ikisine değen savuruşta bir kez
+func _play_answer() -> void:
+	for enemy: Enemy in _struck:
+		var kind := HIDE if enemy is Boar else BONE if enemy is Kormos or enemy is KormosArcher else &""
+		if kind and _has(kind):
+			sounds[kind].play(_hit_gain)
+			return
+
+
+## Taştan kopuş (PlayerLeap). Havadaki dash taşta yakalandıysa onun sesi kesilir
+func kick_off() -> void:
+	if _has(LEAP):
+		sounds[DASH].stop()
+		sounds[LEAP].play()
+
+
+## Ayak yere değdi (0 ya da 1)
+func _tread(foot: int) -> void:
+	if _has(STEP):
+		sounds[STEP].play_at(foot + 2 * _feet.randi_range(0, 1))
 
 
 func _has(kind: StringName) -> bool:

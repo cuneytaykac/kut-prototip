@@ -5,6 +5,7 @@ extends Node
 
 var max_attackers: int = 2
 var hit_gap: float = 0.65
+var first: Enemy                             ## Sırayı alan: hamleye başlayana dek ona bir yer ayrılır (FriendRush). Boşsa kimseye
 var _enemies: Array[Enemy] = []
 var _falling: Array[Enemy] = []              ## Henüz sahnede değil, inişi vuracak
 var _since_hit: float = INF
@@ -52,7 +53,7 @@ func _physics_process(delta: float) -> void:
 func may_attack(enemy: Enemy, lead: float) -> bool:
 	if _since_hit + lead < hit_gap:
 		return false
-	var attacking := 0
+	var attacking := int(is_instance_valid(first) and not first.dead and first != enemy and first.hit_in() == INF)
 	for other: Enemy in attackers():
 		var left := other.hit_in()
 		if other == enemy:

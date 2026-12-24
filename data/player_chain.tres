@@ -4,7 +4,6 @@
 
 [resource]
 script = ExtResource("1_rules")
-enabled = true
 link_time = 0.25
 lunge_distance = 20.0
 lunge_time = 0.034

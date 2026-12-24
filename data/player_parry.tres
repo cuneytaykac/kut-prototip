@@ -1,6 +1,9 @@
 [gd_resource type="Resource" script_class="ParrySettings" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/parry_settings.gd" id="1_parry"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/parry_1.wav" id="2_one"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/parry_2.wav" id="3_two"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/parry_3.wav" id="4_three"]
 
 [resource]
 script = ExtResource("1_parry")
@@ -29,6 +32,7 @@ spark_lifetime = Vector2(0.14, 0.34)
 spark_spread = 80.0
 flash_radius = 5.0
 flash_time = 0.08
-clash_db = -4.0
+clash_db = 0.0
+clash_sounds = Array[AudioStream]([ExtResource("2_one"), ExtResource("3_two"), ExtResource("4_three")])
 swing_db = -20.0
 pitch_spread = 0.04

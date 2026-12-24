@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="LeapSway" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/leap_sway.gd" id="sway"]
+[ext_resource type="Script" path="res://scripts/data/crumb_burst.gd" id="crumbs"]
+
+[sub_resource type="Resource" id="shed"]
+script = ExtResource("crumbs")
+crumbs = 9
+ash = 0
+side_speed = Vector2(4, 34)
+rise_speed = Vector2(-10, 25)
+lifetime = Vector2(0.45, 0.7)
+
+[sub_resource type="Resource" id="fall"]
+script = ExtResource("crumbs")
+crumbs = 0
+ash = 40
+ash_size = Vector2(0.5, 1.0)
+side_speed = Vector2(0, 30)
+rise_speed = Vector2(-90, 0)
+lifetime = Vector2(0.7, 1.5)
+
+[sub_resource type="Resource" id="burst"]
+script = ExtResource("crumbs")
+crumbs = 0
+ash = 130
+ash_size = Vector2(0.4, 1.3)
+side_speed = Vector2(0, 75)
+rise_speed = Vector2(-45, 75)
+lifetime = Vector2(0.3, 0.95)
+strays = 0.35
+
+[resource]
+resource_name = "Ağaç: ağır sallanır, kül döker"
+script = ExtResource("sway")
+push = 15.0
+bend_time = 0.05
+hold_time = 0.05
+drawn_time = 0.1
+shiver = 1.5
+period = 0.44
+time = 1.15
+calm = 1.6
+shed = SubResource("shed")
+burst = SubResource("burst")
+fall = SubResource("fall")
+fall_colors = PackedColorArray(0.34, 0.3, 0.29, 1, 0.47, 0.42, 0.4, 1, 0.6, 0.54, 0.5, 1)

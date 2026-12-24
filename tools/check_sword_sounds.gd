@@ -1,5 +1,6 @@
 extends "res://tools/check_chain.gd"
-## Kılıç sesleri (pencere açmaz): her ses doğru karede, doğru sayıda; test odasının anahtarı. Sesin güzelliğini ölçmez.
+## Kılıç sesleri (pencere açmaz): her ses doğru karede, doğru sayıda; ses anahtarı (hiçbir sahnede durmaz, burada kurulur).
+## Sesin güzelliğini ölçmez. İsabet sesinin çeşidi (son vuruş, öldüren, kalkmış balta) ve düşmanın sesi: check_feel.
 ## Oyunun kendi sesleriyle ve kendi ürettiği dosyalarla sınar, art_src/audio/setler dolu olmasa da çalışır. Ana oyundaki sınama: check_main_game.
 ## godot --headless --fixed-fps 60 --path . res://tools/check_sword_sounds.tscn   (APPDATA yolunda kut_demo olmalı)
 
@@ -56,11 +57,18 @@ func _play() -> void:
 	probe.player = player
 	add_child(probe)
 	sounds = player.get_node("SwordSounds") as SwordSounds
-	picker = room.get_node("HUDLayer/SwordSoundSwitch") as SwordSoundSwitch
+	_check("odada ses anahtari yok", room.find_children("*", "", true, false).all(func(node: Node) -> bool: return node is not SwordSoundSwitch))
+	picker = SwordSoundSwitch.new()
+	picker.player = player
+	add_child(picker)
 	for kind: StringName in SwordSounds.KINDS:
 		heard[kind] = []
 		sounds.sounds[kind].played.connect(func(variant: int, pitch: float, db: float) -> void:
 			heard[kind].append({"tick": probe.tick + 1, "variant": variant, "pitch": pitch, "db": db}))   # sonda bu kareyi birazdan sayar
+	for kind: StringName in SwordSounds.STRUCK:
+		if kind != SwordSounds.HIT:
+			sounds.sounds[kind].played.connect(func(variant: int, pitch: float, db: float) -> void:
+				heard[SwordSounds.HIT].append({"tick": probe.tick + 1, "variant": variant, "pitch": pitch, "db": db}))
 	player.combat.hit_landed.connect(func(_step: AttackStep) -> void: hurt_ticks.append(probe.tick + 1))
 	await _check_key()
 	for title: String in [SwordSoundSwitch.GAME, "set_0", SwordSoundSwitch.SILENT]:
@@ -126,7 +134,7 @@ func _expect(label: String, on: bool, expected: Dictionary) -> void:
 
 
 func _check_key() -> void:
-	_check("oda oyunun sesiyle acilir", picker.text == "Kılıç sesi: oyundaki  [T]" and _loaded() == [3, 3, 1, 2, 2], [picker.text, _loaded()])
+	_check("oda oyunun sesiyle acilir", picker.text == "Kılıç sesi: oyundaki  [T]" and _loaded() == [5, 6, 1, 2, 2], [picker.text, _loaded()])
 	_check("odada tek ses duzeni", room.find_children("*", "", true, false).filter(func(node: Node) -> bool: return node is SwordSounds).size() == 1)
 	await _key(KEY_K)
 	_check("K artik yalniz dash", picker.current == SwordSoundSwitch.GAME)
@@ -138,7 +146,7 @@ func _check_key() -> void:
 		seen.append(picker.text)
 	var wanted: Array[String] = ["Kılıç sesi: set_0  [T]", "Kılıç sesi: set_1  [T]", "Kılıç sesi: set_2 (eksik: isabet, hazirlik, inis, cakis)  [T]", "Kılıç sesi: set_3 (boş)  [T]", "Kılıç sesi: sessiz  [T]", "Kılıç sesi: oyundaki  [T]"]
 	_check("T: set_0, 1, 2, 3, sessiz, oyundaki", seen == wanted, seen)
-	_check("oteki anahtarlar yerinde", switch.is_on() and hold.is_on())
+	_check("zincir ve agir vurus oyundaki kuralla", player.chain.rules.resource_path == "res://data/player_chain.tres" and player.combat.hold.resource_path == "res://data/player_hold.tres")
 
 
 func _check_moves(on: bool) -> void:
@@ -450,7 +458,7 @@ func _check_pause() -> void:
 func _check_volume() -> void:
 	var bus := AudioServer.get_bus_index("SFX")
 	var voices := sounds.find_children("*", "AudioStreamPlayer", true, false)
-	_check("butun kanallar Efektler hattinda", bus > 0 and voices.size() == 15 and voices.all(func(voice: AudioStreamPlayer) -> bool: return voice.bus == &"SFX"), voices.size())
+	_check("butun kanallar Efektler hattinda", bus > 0 and voices.size() == 39 and voices.all(func(voice: AudioStreamPlayer) -> bool: return voice.bus == &"SFX"), voices.size())
 	var old: float = Settings.volumes["SFX"]
 	Settings.set_volume("SFX", 0.3)
 	var low := AudioServer.get_bus_volume_db(bus)
@@ -460,7 +468,7 @@ func _check_volume() -> void:
 	_check("Efektler dugmesi kisar, 0'da kapatir", is_equal_approx(low, linear_to_db(0.3)) and muted and not AudioServer.is_bus_mute(bus), [low, muted])
 
 
-## Seçilen on bir ses oyuncunun ayar dosyasında, assets altında
+## Seçilen sesler oyuncunun ayar dosyasında, assets altında
 func _check_main_game() -> void:
 	var scene := (load("res://scenes/player.tscn") as PackedScene).instantiate()
 	var found := scene.find_children("*", "", true, false).filter(func(node: Node) -> bool: return node is SwordSounds)
@@ -470,9 +478,9 @@ func _check_main_game() -> void:
 	for kind: StringName in streams:
 		for stream: AudioStreamWAV in streams[kind]:
 			paths.append(stream.resource_path)
-			_check("  %s: assets'te, sikistirmasiz, dongusuz" % _title_of(stream), stream.resource_path.begins_with("res://assets/audio/sword/%s" % kind)
+			_check("  %s: assets'te, sikistirmasiz, dongusuz" % _title_of(stream), stream.resource_path.get_base_dir() in ["res://assets/audio/sword", "res://assets/audio/fight"] and _title_of(stream).begins_with(kind)
 					and stream.format == AudioStreamWAV.FORMAT_16_BITS and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, stream.resource_path)
-	_check("on bir ayri ses", paths.size() == 11 and paths.all(func(path: String) -> bool: return paths.count(path) == 1), paths.size())
+	_check("on uc turde kirk uc ayri ses", streams.size() == 13 and paths.size() == 43 and paths.all(func(path: String) -> bool: return paths.count(path) == 1), paths.size())
 	scene.free()
 
 

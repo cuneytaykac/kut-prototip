@@ -202,11 +202,32 @@ func _check_look() -> void:
 	_snap()
 
 
+## Koşarken her basışta ayağın dünyada gezindiği yol (ekran pikseli): tablodan ve gölgelendiriciye giden kaymadan
+func _foot_slips(ticks: int) -> Array[float]:
+	var visual := player.visual
+	var spans: Array[float] = []
+	var step: Array[float] = []
+	for i in ticks:
+		await late.done
+		var plant := visual.plant
+		if plant == null or visual.clip.clip_name != plant.clip or not plant.is_down(plant.clip, visual.frame):
+			if step.size() > 2:
+				spans.append(snappedf((float(step.max()) - float(step.min())) * ZOOM, 0.01))
+			step.clear()
+			continue
+		var shift: float = visual._material.get_shader_parameter(&"foot_shift")
+		step.append(player.global_position.x + plant.x_of(plant.clip, visual.frame) + shift * visual.pixel_scale)
+	return spans
+
+
 func _check_moves() -> void:
 	_check("dururken bekleme", _clip() == &"idle", _clip())
 	Input.action_press(&"move_right")
 	await _frames(25)
-	_check("kosu", _clip() == &"run", _clip())
+	_check("kosu", _clip() == &"run_v3" and player.visual.plant.resource_path == "res://data/player_run_plant.tres", _clip())
+	var slips := await _foot_slips(40)
+	_check("  basan ayak yerinde: en cok 1 ekran pikseli", slips.size() >= 2 and slips.max() <= 1.0, slips)
+	_check("kosunun ince tozu", (player.get_node(^"GroundDust") as GroundDust).crumbs.count() > 0 and _effects().dust._grains.is_empty())
 	await _tap(&"jump", 12)
 	_check("kosarken ziplama", _clip() == &"jump_rise", _clip())
 	Input.action_release(&"move_right")
@@ -277,7 +298,7 @@ func _check_chain_and_hold() -> void:
 			shown[_clip()] = shown.get(_clip(), 0) + 1
 	_release()
 	_check("yeni agir vurus ana oyunda: ilk vurus bittikten ~350 ms sonra", combat.move == PlayerCombat.Move.HEAVY and absf(waited / 60.0 - 0.35) <= 0.035, waited)
-	_check("  yururken kosu surer, durus yalniz sonda", shown.get(&"run", 0) >= 12 and shown.get(&"heavy_windup", 0) in [2, 3, 4], shown)
+	_check("  yururken kosu surer, durus yalniz sonda", shown.get(&"run_v3", 0) >= 12 and shown.get(&"heavy_windup", 0) in [2, 3, 4], shown)
 	await _frames(60)
 
 
@@ -336,7 +357,7 @@ func _check_room_exit() -> void:
 	_check("cikistan sonraki odaya gecilir", game.current_index != before, game.loader.level_id(game.current_index))
 	var leftovers := 0
 	for i in 12:
-		leftovers += _effects().dust._grains.size() + int(_effects().speed_lines.is_playing()) + int(_effects().trail.is_playing())
+		leftovers += _effects().dust._grains.size() + (player.get_node(^"GroundDust") as GroundDust).crumbs.count() + int(_effects().speed_lines.is_playing()) + int(_effects().trail.is_playing())
 		await _frames(1)
 	_check("yeni odada eski oda efekti ya da sahte toz yok", leftovers == 0, leftovers)
 	_check("yeni odada karakter cizilir", player.visual.is_visible_in_tree() and game.get_child(0) == game._level_root)
@@ -367,6 +388,13 @@ func _check_sword_sounds() -> void:
 	for kind: StringName in SwordSounds.KINDS:
 		heard[kind] = []
 		sounds.sounds[kind].played.connect(note.bind(kind))
+	for kind: StringName in SwordSounds.STRUCK.slice(1):       # onlar da isabettir
+		sounds.sounds[kind].played.connect(note.bind(SwordSounds.HIT))
+	var others: Dictionary[StringName, Array] = {}
+	var note_other := func(_variant: int, _pitch: float, _db: float, kind: StringName) -> void: others[kind].append(probe.tick + 1)
+	for kind: StringName in SwordSounds.EXTRAS:
+		others[kind] = []
+		sounds.sounds[kind].played.connect(note_other.bind(kind))
 	player.combat.hit_landed.connect(note_hit)
 	for i in 3:                                      # kombo
 		_tap(&"attack")
@@ -393,6 +421,16 @@ func _check_sword_sounds() -> void:
 		_check("kilic sesi %s: %d kez, tam karesinde" % [kind, counts[kind]], heard[kind].size() == counts[kind] and heard[kind] == Array(wanted[kind]), [heard[kind], wanted[kind]])
 		sounds.sounds[kind].played.disconnect(note.bind(kind))
 	player.combat.hit_landed.disconnect(note_hit)
+	_check("  komboyu bitiren vurusun sesi ayri, Kormos'un sesi her isabette", others[SwordSounds.FINISH] == [hits[2]] and others[SwordSounds.BONE] == hits, others)
+	_check("  olen, kalkmis balta, domuz ve sicrayis sesi yok", [SwordSounds.KILL, SwordSounds.HELD, SwordSounds.HIDE, SwordSounds.LEAP].all(func(kind: StringName) -> bool: return others[kind].is_empty()), others)
+	others[SwordSounds.DASH].clear()
+	_tap(&"dash")
+	await _frames(20)
+	_check("dash'in sesi ana oyunda da: bir kez", others[SwordSounds.DASH].size() == 1, others[SwordSounds.DASH])
+	for kind: StringName in SwordSounds.EXTRAS:
+		sounds.sounds[kind].played.disconnect(note_other.bind(kind))
+	for kind: StringName in SwordSounds.STRUCK.slice(1):
+		sounds.sounds[kind].played.disconnect(note.bind(SwordSounds.HIT))
 	Input.action_press(&"attack")                    # hazırlık sürerken duraklatma
 	await _until(player.combat.is_charging, 40)
 	await _frames(12)
@@ -683,15 +721,25 @@ func _meet(kormos: Kormos, early: float = 0.08) -> bool:
 func _check_parry() -> void:
 	var parry := player.parry
 	var audio := parry.get_node("Audio") as ParryAudio
-	_check("parry acik ve sert", parry.enabled and parry.is_physics_processing() and parry.settings.resource_path.ends_with("player_parry_hard.tres") and parry.feel_override == null)
+	_check("parry acik ve sert", parry.enabled and parry.is_physics_processing() and parry.settings.resource_path.ends_with("player_parry_hard.tres"))
 	await _key(KEY_F2)
-	_check("F2 ve kose yazisi yok", parry.feel_override == null and get_tree().root.find_children("*", "ParryFeelSwitch", true, false).is_empty())
+	_check("F2 hissi degistirmez, kose yazisi yok", parry.feel_for(_kormos()) == parry.settings and get_tree().root.find_children("*", "Label", true, false).all(func(label: Label) -> bool: return not label.text.contains("[F2]")))
 	game.load_level(game.current_index)
 	await _frames(10)
 	var kormos := _kormos()
 	var id := kormos.entity_iid
 	var hp := player.health.hp
+	var signs := player.get_node(^"KeySigns") as KeySigns
+	signs.start_over()
+	var told: Array[String] = []
+	var watcher := func() -> void:
+		for mark: KeySigns.Sign in signs.shown():
+			if not told.has(mark.text):
+				told.append(mark.text)
+	get_tree().physics_frame.connect(watcher)
 	var met := await _meet(kormos)
+	get_tree().physics_frame.disconnect(watcher)
+	_check("ana oyunda da balta kalkinca Q isareti; karsilama sayilir", told == ["Q"] and signs._met[KeySigns.Lesson.AXE] == 1, [told, signs._met])
 	_check("Q: balta karsilanir, can gitmez, Kormos sersemler", met and player.health.hp == hp and kormos.state == Kormos.State.STAGGER, kormos.state)
 	_check("  carpmada oyun donar", parry.frozen and Engine.time_scale == 0.0)
 	await _until(func() -> bool: return not parry.frozen, 30)
@@ -907,6 +955,10 @@ func _await_charge(boar: Boar, x: float) -> bool:
 	return await _until(func() -> bool: return boar.state == Boar.State.RUN, 200)
 
 
+func _rings(sound: VariedSound) -> bool:
+	return sound._voices.any(func(voice: AudioStreamPlayer) -> bool: return voice.playing)
+
+
 ## Koşan domuzu gerçek Q ile karşılar
 func _meet_boar(boar: Boar, x: float) -> bool:
 	player._iframe_timer = 0.0
@@ -993,7 +1045,7 @@ func _check_boars() -> void:
 	for i in 4:
 		await _frames(1)
 		shaken = shaken or player.camera.offset != Vector2.ZERO
-	_check("  donma bitince demir kirilir: parcalar, iki ses, sarsinti", boar._iron_broken and boar.visual.shards.shown() == 14 and boar.visual._crack.playing and boar.visual._debris.playing and shaken and Engine.time_scale == 1.0, [boar.visual.shards.shown(), shaken])
+	_check("  donma bitince demir kirilir: parcalar, iki ses, sarsinti", boar._iron_broken and boar.visual.shards.shown() == 14 and _rings(boar.visual._crack) and _rings(boar.visual._debris) and shaken and Engine.time_scale == 1.0, [boar.visual.shards.shown(), shaken])
 	# Odadan çıkıp dönmek: ölmeyen yeniden kurulur, demiri sağlam
 	game.load_level(game.main_order[1])
 	await _frames(10)

@@ -1,6 +1,6 @@
 extends "res://tools/demo_gameplay.gd"
-## Ana oyunun dövüş odalarını ve boss'u robotla ölçer (pencere açmaz): süre, alınan darbe, ölüm. Aynı robot, aynı tohum, iki kural.
-## godot --headless --fixed-fps 60 --path . res://tools/measure_rooms.tscn -- <eski|yeni> <oda adının başı | pencere> <kacan|karsilayan|sokulan|israrci> [deneme sayısı]
+## Ana oyunun dövüş odalarını ve boss'u robotla ölçer (pencere açmaz): süre, alınan darbe, ölüm. Aynı robot, aynı tohum.
+## godot --headless --fixed-fps 60 --path . res://tools/measure_rooms.tscn -- <oda adının başı | pencere> <kacan|karsilayan|sokulan|israrci> [deneme sayısı]
 ## APPDATA yolunda kut_demo olmalı. Can ve hasar oyundaki gibidir; oda, bütün düşmanlar ölünce biter, boss katmanı kırılınca.
 
 const LIMIT := 90.0                          ## Bu sürede bitmeyen deneme (oyun süresi, sn)
@@ -42,13 +42,7 @@ func _play() -> void:
 	game = (load(GAME) as PackedScene).instantiate() as GameWorld
 	add_child(game)
 	player = game.player
-	var chain := player.chain.rules.duplicate() as ChainRules
-	chain.enabled = args[0] == "yeni"
-	player.chain.rules = chain
-	var hold := player.combat.hold.duplicate() as HoldRules
-	hold.after_strike = args[0] == "yeni"
-	player.combat.hold = hold
-	style = args[2]
+	style = args[1]
 	player.died.connect(func() -> void: _fallen = true)
 	player.health.changed.connect(func(hp: int, _max: int) -> void:
 		if hp < _last_hp:
@@ -60,22 +54,22 @@ func _play() -> void:
 	player.combat.hit_landed.connect(func(_s: AttackStep) -> void:
 		_sums["isabet"] += 1
 		_sums["agir"] += int(player.combat.move == PlayerCombat.Move.HEAVY))
-	if args[1] == "pencere":
-		await _measure_window(args[0])
+	if args[0] == "pencere":
+		await _measure_window()
 		get_tree().quit()
 		return
 	var index := -1
 	for i in game.loader.level_count():
-		if game.loader.level_id(i).begins_with(args[1]):
+		if game.loader.level_id(i).begins_with(args[0]):
 			index = i
-	var count := int(args[3]) if args.size() > 3 else 20
+	var count := int(args[2]) if args.size() > 2 else 20
 	for attempt in count:
 		seed(500 + attempt)
 		await _attempt(index)
 	var line := ""
 	for key: String in _sums:
 		line += "%s %.2f  " % [key, _sums[key] / float(count)]
-	print("ODA %s %s %s (%d deneme)  %s" % [args[1], args[0], args[2], count, line])
+	print("ODA %s %s (%d deneme)  %s" % [args[0], args[1], count, line])
 	print("  darbeler: ", _causes)
 	get_tree().quit()
 
@@ -381,7 +375,7 @@ func _sees(what: String) -> bool:
 
 
 ## Boss'un açık penceresine sığan en çok hasar: yanında durup durmadan vuran, dash'le toparlanmayı kesen, ağır vuruşa basan
-func _measure_window(rule: String) -> void:
+func _measure_window() -> void:
 	for how: String in ["kombo", "kombo ve dash", "basili"]:
 		var text := ""
 		for start: float in [34.0, 90.0]:                # yanında, uzakta
@@ -421,7 +415,7 @@ func _measure_window(rule: String) -> void:
 				_lift()
 				await _frames(1)
 			text += "  %s: 1,3 sn'de %d, 1,5 sn'de %d, 6 sn'de %d" % ["yaninda" if start < 50.0 else "uzaktan", at[1.3], at[1.5], at[6.0]]
-		print("PENCERE %s %s %s" % [rule, how, text])
+		print("PENCERE %s %s" % [how, text])
 
 
 ## Hatasız vuruş: toparlanırken hep basılmış olur

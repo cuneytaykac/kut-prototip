@@ -5,5 +5,3 @@
 [resource]
 script = ExtResource("1_rules")
 time = 0.35
-after_strike = true
-show_time = 0.2

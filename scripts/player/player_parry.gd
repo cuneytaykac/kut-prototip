@@ -9,6 +9,7 @@ const SLIDE_END_SPEED := 8.0         ## Altında kayma bitmiş sayılır (Player
 
 signal started(settings: ParrySettings)
 signal clashed(contact: Vector2, facing: float, feel: ParrySettings)
+signal met(enemy: Enemy)             ## Kimin hamlesi karşılandı; düşman daha tepki vermedi
 signal cleared                       ## Oda değişti: görünüş ve ses de silinir
 signal released(feel: ParrySettings) ## Çarpma duraksaması bitti, kayma başlıyor
 
@@ -17,7 +18,6 @@ enum Pose { NONE, RAISE, GUARD, RELEASE }
 @export var enabled: bool = false
 @export var settings: ParrySettings  ## Pencere ve ceza hep buradan; çarpma da, düşman başkasını istemezse
 
-var feel_override: ParrySettings     ## Doluysa düşmanın isteğini ezer (test odası, F2)
 var frozen: bool = false             ## Çarpma duraksaması: basılan tuşlar bekler, bitince çıkar
 var _buffer: float = 0.0
 var _window: float = 0.0
@@ -113,8 +113,6 @@ func pose() -> Pose:
 
 ## Çarpmanın ağırlığını düşman söyler (EnemyStats.parry_feel)
 func feel_for(enemy: Enemy) -> ParrySettings:
-	if feel_override:
-		return feel_override
 	return enemy.stats.parry_feel if enemy.stats.parry_feel else settings
 
 
@@ -133,6 +131,7 @@ func try_parry(hit: HitData) -> bool:
 	_protect = settings.protect_time
 	_target = hit.attacker
 	_feel = feel_for(_target)
+	met.emit(_target)                    # düşman o anki hamlesindeyken
 	_target.parried(_player, _feel)
 	_riposte = _target.open_left()       # karşılık penceresi düşmanın sersemliği kadar
 	_player.velocity.x = -_player.facing * ParrySettings.launch_speed(_feel.slide, _player.movement.ground_decel)

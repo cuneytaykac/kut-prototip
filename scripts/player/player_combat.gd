@@ -58,7 +58,7 @@ func tick(delta: float, on_floor: bool) -> void:
 		_hold_armed = true
 	else:
 		_buffer_timer -= delta
-		if not hold.after_strike or _hold_runs():
+		if _hold_runs():
 			_hold_timer += delta
 	if not on_floor or not Input.is_action_pressed("attack"):
 		_hold_armed = false  # ağır vuruş yalnız yerde: zıplamak ya da düşmek de hazırlığı bozar
@@ -90,21 +90,19 @@ func _hold_runs() -> bool:
 	return phase == Phase.NONE and _buffer_timer <= 0.0 and _rest_timer <= 0.0
 
 
-## Hazırlığın göründüğü süre
-func charge_time() -> float:
-	return hold.time if hold.after_strike else hold.time - hold.show_time
-
-
 ## Ağır vuruşun başlamasına kalan süre
 func charge_left() -> float:
 	return hold.time - _hold_timer
 
 
-## Ağır vuruş hazırlanıyor (eski kuralda önceki vuruşun toparlanması sürerken de başlar)
+## Ağır vuruş hazırlanıyor
 func is_charging() -> bool:
-	if hold.after_strike:
-		return _hold_armed and _hold_runs()
-	return _hold_armed and _hold_timer >= hold.show_time and (phase == Phase.NONE or phase == Phase.RECOVERY)
+	return _hold_armed and _hold_runs()
+
+
+## Süren vuruşu çıkaran tuş hâlâ basılı: ardından ağır vuruş toplanacak
+func holds_strike() -> bool:
+	return _hold_armed and is_attacking()
 
 
 ## Hazırlıktan vazgeçilir; yeniden toplamak için tuşa yeniden basılır

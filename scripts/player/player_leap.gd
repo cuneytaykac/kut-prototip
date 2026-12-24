@@ -16,6 +16,8 @@ const LIFT := 2.0                            ## Yay yoklanırken gövde yerden b
 
 var direction: float = 1.0
 var from_air: bool = false                   ## Süren dash havada başladı: üstünden geçtiği taş onu tutar
+var clip: StringName                         ## Son fırlatan nesneden kopuş hareketi (LeapLook.clip)
+var kicks: int = 0                           ## Kaç kez fırlatıldı
 var target: Enemy                            ## Üstüne inilen; boşsa ileri atılış
 var is_landing: bool = false                 ## Süren çarpış bu sıçrayışın inişi
 var carries_strike: bool = false             ## Süren havada vuruş bu sıçrayışın içinde: yol aynı kalır
@@ -41,6 +43,9 @@ static func of(player: Player) -> PlayerLeap:
 		player.add_child(player.leap)
 		player.combat.hit_aimed.connect(player.leap._shape_slam)
 		LeapLines.follow(player)
+		var sounds := player.get_node_or_null(^"SwordSounds") as SwordSounds
+		if sounds:
+			player.leap.kicked_off.connect(sounds.kick_off)
 	return player.leap
 
 
@@ -74,6 +79,8 @@ func start(towards: float) -> void:
 	var stone := _stone_here()
 	_thrown_by = stone.get_instance_id()
 	_rules = stone.settings
+	clip = stone.look.clip
+	kicks += 1
 	direction = towards
 	is_landing = false
 	carries_strike = false

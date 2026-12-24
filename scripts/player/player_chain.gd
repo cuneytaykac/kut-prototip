@@ -1,12 +1,12 @@
 class_name PlayerChain
 extends Node
 ## Kombo zinciri. Üç kural: dash ve parry kombonun sırasını silmez; dash sürerken basılan vuruş ileri atılarak çıkar;
-## dash basışı daha uzun hatırlanır. Oyuncu çağırır. Kapatmak: data/player_chain.tres içinde enabled.
+## dash basışı daha uzun hatırlanır. Oyuncu çağırır.
 
 const SIGHT_HEIGHT := 28.0                   ## Öndeki düşmanı arayan alanın boyu
 const FLOOR_DROP := 8.0                      ## Zemin ayağın bu kadar altındaysa kenar sayılmaz
 
-@export var rules: ChainRules                ## Boşsa ya da enabled değilse zincir hiçbir şey yapmaz
+@export var rules: ChainRules
 
 var _lunging: bool = false                   ## Süren vuruş dash'ten çıktı
 var _left: float = 0.0                       ## Atılmanın kalan yolu
@@ -16,22 +16,8 @@ var _late_timer: float = 0.0                 ## Dash bittikten sonra atılmanın
 @onready var _player: Player = get_parent() as Player
 
 
-func is_on() -> bool:
-	return rules != null and rules.enabled
-
-
-func dash_memory() -> float:
-	return rules.dash_memory if is_on() else 0.0
-
-
-func link_time() -> float:
-	return rules.link_time if is_on() else 0.0
-
-
 ## Dash ya da parry sürerken sıranın süresi işlemez: bitince baştan sayılır. Geç basışın süresi de burada işler
 func tick(delta: float, on_floor: bool) -> void:
-	if not is_on():
-		return
 	var parrying := _player.parry.blocks_attack()
 	if _player.state == Player.State.DASH or parrying:
 		_player.combat.keep_order(rules.link_time)
@@ -47,19 +33,17 @@ func tick(delta: float, on_floor: bool) -> void:
 
 ## Darbe ve havada dash sırayı siler
 func forget_order() -> void:
-	if is_on():
-		_player.combat.drop_order()
+	_player.combat.drop_order()
 
 
 ## Son komut geçerlidir: parry'den önce basılmış dash pencereyi sonradan kapatmaz
 func forget_dash() -> void:
-	if is_on():
-		_player.dash.drop_buffer()
+	_player.dash.drop_buffer()
 
 
 ## Dash bittiği karede bekleyen vuruş varsa ara vermeden çıkar
 func strikes_from_dash(on_floor: bool) -> bool:
-	return is_on() and on_floor and _player.combat.wants_attack() and not _player.parry.blocks_attack()
+	return on_floor and _player.combat.wants_attack() and not _player.parry.blocks_attack()
 
 
 ## Her vuruşun başında çağrılır; dash'ten çıkan atılır, az sonra basılan da önünde erişilecek düşman varsa.

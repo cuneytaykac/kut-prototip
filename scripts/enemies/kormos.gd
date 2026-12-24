@@ -6,7 +6,7 @@ extends Enemy
 ## Farkındalığı varsa (EnemyAwareness) görene kadar devriye atar, unutunca döner; yetişemediği oyuncunun altında gezinir.
 
 signal state_changed(state: State)
-signal axe_dropped                           ## answers_hit: kalkan baltası vuruşla düştü
+signal axe_dropped                           ## Sert düşmanın kalkan baltası vuruşla düştü
 signal trod                                  ## Basamaktan indi ya da çıktı, yere bastı
 
 const GROUP := &"kormos"
@@ -19,14 +19,17 @@ enum Order { NONE, BACK_OFF, PASS }          ## Dizilişin isteği (FightRanks):
 
 @export var parry_stagger: float = 0.0       ## Baltası karşılanınca sersemliği (sn); 0: çarpmanın ayarındaki (ParrySettings)
 
-var answers_hit: bool = false                ## İlk yediği vuruşa bir kez, baltasını hemen kaldırarak karşılık verir; ana oyunda kapalı
+var tough: ToughRules                        ## Doluysa sert düşman: kalkan baltası iner, vurulunca borçlanır. Ana oyunda boş
+var is_answering: bool = false               ## Süren hamlesi, yediği vuruşun karşılığı
 var state: State = State.IDLE
 var facing: float = -1.0
 var order: Order = Order.NONE                ## Ana oyunda hep NONE
 var pass_side: float = 0.0                   ## PASS: gideceği yan
 var _timer: float = 0.0
 var _cooldown: float = 0.0
-var _answered: bool = false
+var _haste: float = 1.0                      ## Süren hamlenin hazırlığı, saplılığı ve söküşü bu oranda kısalır
+var _debt: float = 0.0                       ## Artıysa vuruşun karşılığını borçlu: serbest kaldığı ilk karede baltasını kaldırır
+var _rush: float = 1.0                       ## Yürüyüş hızının çarpanı (FriendRush)
 var _offered: bool = false                   ## Bu hamle parry'ye sunuldu (bir kez)
 var _parry: ParrySettings                    ## Doluysa baltası karşılandı, sersem: yediği vuruş süreyi kısaltmaz
 var _knee: KneeStep
@@ -55,10 +58,14 @@ func _physics_process(delta: float) -> void:
 	_timer -= delta
 	_cooldown -= delta
 	_knock_timer -= delta
+	_debt -= delta
 	var walking := 0.0
 	match state:
 		State.IDLE, State.WALK:
-			walking = _approach(delta)
+			if _can_pay():
+				_answer(tough.answer_time)
+			else:
+				walking = _approach(delta) if _rush > 0.0 else 0.0
 		State.CROUCH:
 			_advance(State.HOP)
 		State.HOP:
@@ -92,14 +99,14 @@ func _physics_process(delta: float) -> void:
 			elif _parry:
 				visual.reel(_timer)
 	if walking != 0.0 and _knee.is_past_edge():
-		velocity = Vector2(walking * _data.walk_speed, -_data.step_off_speed)
+		velocity = Vector2(walking * _data.walk_speed * _rush, -_data.step_off_speed)
 		_hop_speed = velocity.x
 		_enter(State.HOP)
 		walking = 0.0
 	if state == State.HOP:
 		velocity.x = _hop_speed
 	elif walking != 0.0:
-		velocity.x = walking * _data.walk_speed
+		velocity.x = walking * _data.walk_speed * _rush
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, _data.push_friction * delta)
 	move_and_slide()
@@ -112,6 +119,11 @@ func _physics_process(delta: float) -> void:
 
 
 func take_hit(hit: HitData) -> void:
+	var is_up := state >= State.RAISE and state <= State.STRIKE
+	if tough and is_up and not hit.crushing and not _drops_axe(hit):
+		_take_on_axe(hit)
+		return
+	var saw_it := is_alert() or facing * hit.direction <= 0.0
 	super(hit)
 	if dead:
 		return
@@ -123,20 +135,75 @@ func take_hit(hit: HitData) -> void:
 	elif strong:
 		var had_axe := state == State.RAISE or state == State.HOLD
 		_enter(State.STAGGER)
-		if answers_hit and had_axe:
+		if tough and had_axe:
 			axe_dropped.emit()
-	elif answers_hit and not _answered and state < State.RAISE and is_on_floor() and _may_attack(_data.axe_raise_time + _data.axe_hold_time):
-		_answered = true
-		_face(-hit.direction if hit.direction != 0.0 else facing)
-		_enter(State.RAISE)
-		visual.swing(_swing_time())          # irkilme karesi araya girmesin
+	if tough and not is_up and saw_it:
+		_debt = tough.debt_time
+
+
+## Vuruşu yiyince irkilmez, baltasını hemen ve biraz daha hızlı kaldırır
+func _answer(time: float) -> void:
+	_debt = 0.0
+	is_answering = true
+	_haste = time / (_data.axe_raise_time + _data.axe_hold_time)
+	_enter(State.RAISE)
+	visual.swing(_swing_time())              # irkilme karesi araya girmesin
+	if tough.glint:
+		visual.flare(tough.glint)
+
+
+## Kalkmış baltada vurulan sert düşman: canı eksilir, sarsılır, baltası sürer
+func _take_on_axe(hit: HitData) -> void:
+	super.take_hit(hit)
+	if dead:
+		return
+	var most := tough.push * _data.knockback_mult
+	velocity.x = clampf(velocity.x, -most, most)
+	visual.bear(hit.direction, tough)
+
+
+## Sert vuruş, hazırlığın drop_share kadarı dolmadıysa sert düşmanın da baltasını düşürür
+func _drops_axe(hit: HitData) -> bool:
+	if hit.knockback < _data.stagger_knockback or state > State.HOLD:
+		return false
+	return 1.0 - hit_in() / ((_data.axe_raise_time + _data.axe_hold_time) * _haste) < tough.drop_share
+
+
+## Borcunu şimdi ödeyebilir: oyuncu görünüyor, baltasının boyunda ve yakınında, sıra boş. Oyuncuya döner
+func _can_pay() -> bool:
+	if tough == null or _debt <= 0.0 or not is_on_floor() or not is_alert() or not sees_target():
+		return false
+	var p := target()
+	if p == null or p.state == Player.State.DEAD or not p.is_on_floor() and not p.dash.is_full():
+		return false                             # havada, dash'i boş: savunamaz; borç inişini bekler
+	if p.combat.holds_strike():
+		return false                             # ağır vuruşa başlayan: karşılık ilk vuruş bitince kalkar, ağır ona yetişir
+	var gap := p.global_position - global_position
+	if absf(gap.x) > tough.answer_range or -gap.y >= _data.axe_reach.y or _knee.is_below(gap.y) or _data.keeps_ledge and gap.y > _data.axe_low_height or not _may_attack(tough.answer_time):
+		return false
+	_face(signf(gap.x))
+	return true
+
+
+## Boşta ve oyuncunun peşinde: arkadaşı vurulunca atılabilir
+func can_rush() -> bool:
+	return is_alert() and state <= State.WALK and is_on_floor()
+
+
+## speed: yürüyüş hızının çarpanı. Hızlanan, hamle arasını da beklemez; 1 olağan hâli, 0 yerinde durur
+func rush(speed: float) -> void:
+	_rush = speed
+	if speed == 0.0:
+		velocity.x = 0.0                         # ayağı kaymasın
+	if speed > 1.0:
+		_cooldown = 0.0
 
 
 ## Balta saplıyken ve sökülürken açık; sersemken de
 func open_left() -> float:
 	match state:
 		State.STUCK:
-			return _timer + _data.axe_pull_time
+			return _timer + (tough.pull_time if tough else _data.axe_pull_time)
 		State.PULL, State.STAGGER:
 			return _timer
 	return 0.0
@@ -151,7 +218,7 @@ func hit_in() -> float:
 		return falling_in
 	match state:
 		State.RAISE:
-			return _timer + _data.axe_hold_time
+			return _timer + _data.axe_hold_time * _haste
 		State.HOLD:
 			return _timer
 		State.STRIKE:
@@ -163,6 +230,7 @@ func hit_in() -> float:
 func land(time: float) -> void:
 	_enter(State.PULL)
 	_timer = time
+	_haste = 1.0
 	visual.swing(_swing_time())
 	visual.axe_trail.stop()                  # indi, vurmadı: kesme izi yok
 
@@ -174,6 +242,11 @@ func is_landing() -> bool:
 ## Adımının ortasında belirir (MountainEntrance, SlamEntrance)
 func walk_in() -> void:
 	visual.walk(visual.walk_start_distance)
+
+
+## Baltası havada ve yediği vuruş onu durdurmadı (Sert düşman)
+func holds_axe() -> bool:
+	return tough != null and not dead and state >= State.RAISE and state <= State.STRIKE
 
 
 ## Baltası karşılandı: silahlar değerken donar, geri teper, uzun süre açık kalır
@@ -284,13 +357,13 @@ func _ally_ahead() -> bool:
 	return false
 
 
-## Hazırlığın başından beri geçen süre; resim bununla yürür, hasarla aynı saatte kalır
+## Hazırlığın başından beri geçen süre; resim bununla yürür, hasarla aynı saatte kalır. Hızlı hazırlıkta kareler de hızlanır
 func _swing_time() -> float:
 	var end := 0.0
 	var phases: Array[float] = [_data.axe_raise_time, _data.axe_hold_time, _data.axe_active_time, _data.axe_stuck_time, _data.axe_pull_time]
 	for i in state - State.RAISE + 1:
 		end += phases[i]
-	return end - maxf(_timer, 0.0)
+	return end - maxf(_timer, 0.0) / (_haste if state != State.STRIKE else 1.0)
 
 
 ## Süre dolunca geçer; artan süre sonrakinden düşülür, aşamalar eklenirken hamle uzamaz
@@ -308,19 +381,24 @@ func _enter(next: State) -> void:
 	state = next
 	if next != State.STAGGER:
 		_parry = null
+	if next < State.RAISE or next > State.STRIKE:
+		_haste = 1.0
+		is_answering = false
 	match next:
 		State.RAISE:
-			_timer = _data.axe_raise_time
+			_timer = _data.axe_raise_time * _haste
 			_offered = false
 			_fit_axe(_data.axe_reach.y)
 		State.HOLD:
-			_timer = _data.axe_hold_time
+			_timer = _data.axe_hold_time * _haste
 		State.STRIKE:
 			_timer = _data.axe_active_time
 		State.STUCK:
-			_timer = _data.axe_stuck_time
+			_timer = tough.stuck_time if tough else _data.axe_stuck_time
+			_haste = _timer / _data.axe_stuck_time
 		State.PULL:
-			_timer = _data.axe_pull_time
+			_timer = tough.pull_time if tough else _data.axe_pull_time
+			_haste = _timer / _data.axe_pull_time
 		State.STAGGER:
 			_timer = _data.stagger_time
 			visual.stagger(_data.stagger_time)
@@ -387,5 +465,5 @@ func _show_alive() -> void:
 func _on_respawn() -> void:
 	velocity = Vector2.ZERO
 	_cooldown = 0.0
-	_answered = false
+	_debt = 0.0
 	_enter(State.IDLE)

@@ -1,5 +1,5 @@
 extends "res://tools/demo_gameplay.gd"
-## Kombo zincirinin denetimi (pencere açmaz): üç kural açıkken ve kapalıyken, test odasındaki anahtar, ana oyunda açık olduğu.
+## Kombo zincirinin denetimi (pencere açmaz): üç kural, ana oyunda aynı veriyle çalıştığı, test odasında anahtarının kalmadığı.
 ## godot --headless --fixed-fps 60 --path . res://tools/check_chain.tscn   (APPDATA yolunda kut_demo olmalı). Ölçüm: measure_chain.
 
 const ROOM := "res://scenes/test_room.tscn"
@@ -11,8 +11,6 @@ const BLOCK_FACE := 1108.0           ## Yerdeki engelin sol yüzü
 const HALF := 7.0                    ## Çırağın gövdesinin yarısı
 
 var room: Node
-var switch: ChainSwitch
-var hold: HoldSwitch
 var targets: Array[Enemy] = []
 var strikes: Array[Dictionary] = []          ## Başlayan vuruşlar: index, move, at, x, facing
 var dashes := 0
@@ -44,18 +42,14 @@ func _physics_process(delta: float) -> void:
 
 func _play() -> void:
 	await _open_room()
-	await _check_switch()
-	for on: bool in [true, false]:
-		print("--- zincir %s ---" % ("acik" if on else "kapali"))
-		switch.set_on(on)
-		await _check_order(on)
-		await _check_resets(on)
-		await _check_parry_order(on)
-		await _check_lunge(on)
-		await _check_turn(on)
-		await _check_late(on)
-		await _check_memory(on)
-	switch.set_on(true)
+	await _check_retired_keys()
+	await _check_order()
+	await _check_resets()
+	await _check_parry_order()
+	await _check_lunge()
+	await _check_turn()
+	await _check_late()
+	await _check_memory()
 	await _check_edges()
 	await _check_crossing()
 	await _check_inside()
@@ -78,8 +72,6 @@ func _open_room() -> void:
 			room.remove_child(node)
 			node.free()
 	player = room.get_node("Player") as Player
-	switch = room.get_node("HUDLayer/ChainSwitch") as ChainSwitch
-	hold = room.get_node("HUDLayer/HoldSwitch") as HoldSwitch
 	add_child(room)
 	player.dash.started.connect(func() -> void: dashes += 1)
 	player.dash.ended.connect(func() -> void: dash_end = player.global_position.x)
@@ -176,14 +168,14 @@ func _next_index() -> int:
 
 # ---------------- Kural A ----------------
 
-func _check_order(on: bool) -> void:
+func _check_order() -> void:
 	for count in [1, 2, 3]:
 		await _fresh()
 		for i in count:
 			await _strike_once()
 		await _dash_through()
 		var next := await _next_index()
-		var wanted: int = count % 3 if on else 0
+		var wanted: int = count % 3
 		_check("%d vurus, dash: siradaki %d. vurus" % [count, wanted + 1], next == wanted, next + 1)
 	for pause: float in [0.2, 0.3]:
 		await _fresh()
@@ -192,7 +184,7 @@ func _check_order(on: bool) -> void:
 		await _dash_through()
 		await _wait(pause)
 		var next := await _next_index()
-		var wanted := 2 if on and pause < 0.25 else 0
+		var wanted := 2 if pause < 0.25 else 0
 		_check("dash'ten %d ms sonra: %d. vurus" % [int(pause * 1000.0), wanted + 1], next == wanted, next + 1)
 	# Vuruş kendiliğinden bitti, sıranın süresi işlerken dash
 	await _fresh()
@@ -202,7 +194,7 @@ func _check_order(on: bool) -> void:
 	await _wait(0.1)
 	await _dash_through()
 	var late := await _next_index()
-	_check("biten vurustan sonra dash: %s" % ("sira durur" if on else "sira silinir"), late == (2 if on else 0), late + 1)
+	_check("biten vurustan sonra dash: sira durur", late == 2, late + 1)
 	# Sıra yokken dash sıra doğurmaz
 	await _fresh()
 	await _strike_once()
@@ -211,7 +203,7 @@ func _check_order(on: bool) -> void:
 	_check("eski kombodan sonra dash: bastan", await _next_index() == 0)
 
 
-func _check_resets(on: bool) -> void:
+func _check_resets() -> void:
 	for how: StringName in [&"ziplama", &"havada vurus", &"asagi vurus", &"agir vurus", &"darbe", &"dash sonrasi darbe", &"havada dash"]:
 		await _fresh()
 		await _strike_once()
@@ -250,13 +242,13 @@ func _check_resets(on: bool) -> void:
 				await _frames(3)
 				await _dash_through()
 				_release(&"jump")
-				_check("  havada dash sirayi silmis", player.combat._grace_timer <= 0.0 or not on, player.combat._grace_timer)
+				_check("  havada dash sirayi silmis", player.combat._grace_timer <= 0.0, player.combat._grace_timer)
 				await _until(player.is_on_floor)
 		var next := await _next_index()
 		_check("%s: sira bastan" % how, next == 0, next + 1)
 
 
-func _check_parry_order(on: bool) -> void:
+func _check_parry_order() -> void:
 	# [önce kaç vuruş, parry hangi aşamada, açıkken beklenen]
 	for item: Array in [[1, PlayerCombat.Phase.RECOVERY, 1], [2, PlayerCombat.Phase.RECOVERY, 2], [3, PlayerCombat.Phase.RECOVERY, 0], [3, PlayerCombat.Phase.STARTUP, 2]]:
 		await _fresh()
@@ -269,7 +261,7 @@ func _check_parry_order(on: bool) -> void:
 		await _until(func() -> bool: return not player.parry.blocks_attack())
 		await _wait(0.15)
 		var next := await _next_index()
-		_check("  bosa parry, sonra: %d. vurus" % ((item[2] if on else 0) + 1), next == (item[2] if on else 0), next + 1)
+		_check("  bosa parry, sonra: %d. vurus" % (item[2] + 1), next == item[2], next + 1)
 	# Karşılanan balta: donma bitince sıra durur
 	await _fresh()
 	await _strike_once()
@@ -284,7 +276,7 @@ func _check_parry_order(on: bool) -> void:
 	await _until(func() -> bool: return not player.parry.frozen)
 	await _wait(0.1)
 	var after := await _next_index()
-	_check("karsiladiktan sonra: %d. vurus" % (3 if on else 1), after == (2 if on else 0), after + 1)
+	_check("karsiladiktan sonra: 3. vurus", after == 2, after + 1)
 
 
 # ---------------- Kural B ----------------
@@ -314,7 +306,7 @@ func _dash_strike(direction: StringName, at: int, turn: StringName = &"") -> int
 	return wait
 
 
-func _check_lunge(on: bool) -> void:
+func _check_lunge() -> void:
 	# Yerinde vuruşun kendi yolu
 	var own: Array[float] = []
 	for index in 3:
@@ -333,9 +325,8 @@ func _check_lunge(on: bool) -> void:
 		var wait := await _dash_strike(&"", 4)
 		var got: Dictionary = strikes[0]
 		var went := player.global_position.x - dash_end
-		_check("dash icinde vurus: %d. vurus, %s" % [index + 1 if on else 1, "ara vermeden" if on else "bir kare sonra"], got["index"] == (index if on else 0) and wait == (0 if on else 1), "%d. vurus, %d kare" % [got["index"] + 1, wait])
-		if on:
-			_check("  yaklasik 20 birim daha sokulur", absf(went - own[index] - 20.0) < 3.5, "%.1f - %.1f" % [went, own[index]])
+		_check("dash icinde vurus: %d. vurus, ara vermeden" % (index + 1), got["index"] == index and wait == 0, "%d. vurus, %d kare" % [got["index"] + 1, wait])
+		_check("  yaklasik 20 birim daha sokulur", absf(went - own[index] - 20.0) < 3.5, "%.1f - %.1f" % [went, own[index]])
 	# Dash'in her karesinde basış aynı sonucu verir, hasar artmaz
 	var early := 0
 	for at in 8:                              # basış bir kare sonra görülür: sonuncusu dash'in son karesi
@@ -343,13 +334,13 @@ func _check_lunge(on: bool) -> void:
 		var enemy := _stand(player.global_position.x + 98.0)
 		await _frames(2)
 		var wait := await _dash_strike(&"", at)
-		early += int(wait == (0 if on else 1) and enemy.hp == 998)
+		early += int(wait == 0 and enemy.hp == 998)
 		await _wait(0.1)
 	_check("dash'in her karesinde basis: vurus cikar, 1 hasar", early == 8, early)
 
 
 ## İçinden geçilen düşmana dönüp son vuruş: yön tuşu belirler
-func _check_turn(on: bool) -> void:
+func _check_turn() -> void:
 	var hits := ""
 	var landed := 0
 	for gap in range(8, 46, 4):
@@ -360,14 +351,11 @@ func _check_turn(on: bool) -> void:
 		await _frames(1)
 		strikes.clear()
 		await _dash_strike(&"move_right", 4, &"move_left")
-		var hit: bool = enemy.hp == 999 - (2 if on else 1)
+		var hit: bool = enemy.hp == 997
 		landed += int(hit)
 		hits += "%d:%s " % [gap, "+" if hit else "-"]
-		_check("  %d birimden gecip donus: sola, %d. vurus" % [gap, 3 if on else 1], strikes[0]["facing"] == -1.0 and strikes[0]["index"] == (2 if on else 0), strikes[0])
-	if on:
-		_check("gecilen dusmana donen son vurus her mesafede deger", landed == 10, hits)
-	else:
-		print("olcum  kapali: gecip donen vurus (mesafe:degdi)  ", hits)
+		_check("  %d birimden gecip donus: sola, 3. vurus" % gap, strikes[0]["facing"] == -1.0 and strikes[0]["index"] == 2, strikes[0])
+	_check("gecilen dusmana donen son vurus her mesafede deger", landed == 10, hits)
 
 
 ## Dash bittikten `late` kare sonra vuruş. before: basıştan önce yapılacak iş. Dönen: vuruş başlayınca hazırlıkta alınan yol
@@ -396,21 +384,20 @@ func _late_strike(late: int, turn: StringName = &"", before: Callable = Callable
 
 
 ## Dash'ten az sonra basılan vuruş
-func _check_late(on: bool) -> void:
-	if on:
-		var landed := ""
-		var count := 0
-		for late in 7:
-			for gap: float in [16.0, 18.0, 20.0]:
-				await _fresh()
-				await _strike_once()
-				await _strike_once()
-				var enemy := _stand(player.global_position.x + gap)
-				await _frames(1)
-				await _late_strike(late, &"move_left")
-				count += int(enemy.hp == 997)
-				landed += "%d/%d:%s " % [late, int(gap), "+" if enemy.hp == 997 else "-"]
-		_check("gec basis: 16-20 birimden gecilen dusmana donen son vurus deger", count == 21, landed)
+func _check_late() -> void:
+	var landed := ""
+	var count := 0
+	for late in 7:
+		for gap: float in [16.0, 18.0, 20.0]:
+			await _fresh()
+			await _strike_once()
+			await _strike_once()
+			var enemy := _stand(player.global_position.x + gap)
+			await _frames(1)
+			await _late_strike(late, &"move_left")
+			count += int(enemy.hp == 997)
+			landed += "%d/%d:%s " % [late, int(gap), "+" if enemy.hp == 997 else "-"]
+	_check("gec basis: 16-20 birimden gecilen dusmana donen son vurus deger", count == 21, landed)
 	# Atılma çıkmaması gerekenler: vuruş dash'siz hâlindeki kadar yol alır
 	var runs := func(_late: int) -> void: _press(&"move_right")
 	for item: Array in [["onunde dusman yok", 2, 0.0, Callable()], ["yurumeye baslamis, onu bos", 3, 0.0, runs.bind(0)], ["sure dolmus, dusman onunde", 11, 45.0, Callable()]]:
@@ -527,7 +514,7 @@ func _check_inside() -> void:
 # ---------------- Kural C ----------------
 
 ## Vuruşun her karesinde basılan dash
-func _check_memory(on: bool) -> void:
+func _check_memory() -> void:
 	for index in 3:
 		var lost := 0
 		var twice := 0
@@ -547,7 +534,7 @@ func _check_memory(on: bool) -> void:
 			await _wait(0.9)
 			lost += int(dashes == 0)
 			twice += int(dashes > 1)
-		_check("%d. vurusun her karesinde dash: %s" % [index + 1, "hepsi cikar" if on else "bastakiler cikmaz"], (lost == 0) == on and twice == 0, "%d basis, %d cikmadi" % [total, lost])
+		_check("%d. vurusun her karesinde dash: hepsi cikar" % (index + 1), lost == 0 and twice == 0, "%d basis, %d cikmadi" % [total, lost])
 
 
 func _check_old_presses() -> void:
@@ -589,22 +576,20 @@ func _key(code: Key) -> void:
 	await _frames(2)
 
 
-func _check_switch() -> void:
-	_check("test odasinda acik baslar", switch.is_on() and player.chain.is_on() and switch.text.contains("Zincir: açık"), switch.text)
-	await _key(KEY_F6)
-	_check("F6 kapatir", not player.chain.is_on() and switch.text.contains("Zincir: kapalı"), switch.text)
-	await _key(KEY_F6)
-	_check("F6 acar", player.chain.is_on() and switch.text.contains("Zincir: açık"), switch.text)
+func _check_retired_keys() -> void:
+	var usual := [player.chain.rules, player.combat.hold, player.parry.feel_for(_stand(SPOT + 60.0))]
+	for key: Key in [KEY_F2, KEY_F6, KEY_F9]:
+		await _key(key)
+	_check("F2, F6, F9 bir sey degistirmez", usual == [player.chain.rules, player.combat.hold, player.parry.feel_for(targets[0])] and usual.map(func(one: Resource) -> String: return one.resource_path) == ["res://data/player_chain.tres", "res://data/player_hold.tres", "res://data/player_parry_hard.tres"], usual)
+	var texts := room.find_children("*", "Label", true, false).filter(func(label: Label) -> bool: return label.is_visible_in_tree()).map(func(label: Label) -> String: return label.text)
+	_check("  yazilari da yok", texts.size() > 0 and texts.all(func(text: String) -> bool: return not ["[F2]", "[F6]", "[F9]"].any(func(name_of: String) -> bool: return text.contains(name_of))), texts)
 
 
 func _check_main_game() -> void:
 	var world := (load(GAME) as PackedScene).instantiate()
 	var plain := (world as GameWorld).player_scene.instantiate()
 	var chain := plain.get_node("Chain") as PlayerChain
-	_check("ana oyunda acik, data/player_chain.tres dosyasindan", chain.is_on() and chain.rules.resource_path == "res://data/player_chain.tres")
-	chain.rules = chain.rules.duplicate() as ChainRules
-	chain.rules.enabled = false
-	_check("  dosyadaki enabled kapatir", not chain.is_on() and chain.link_time() == 0.0 and chain.dash_memory() == 0.0)
+	_check("ana oyunda ayni kurallar, data/player_chain.tres dosyasindan", chain.rules.resource_path == "res://data/player_chain.tres" and chain.rules.link_time == 0.25 and chain.rules.dash_memory == 0.2)
 	plain.free()
 	world.free()
 

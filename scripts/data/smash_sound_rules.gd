@@ -19,7 +19,6 @@ extends Resource
 @export var wood_kick_db: float = -4.0       ## ayak kütüğü iter
 @export var wood_db: float = -5.0            ## kılıç kütüğe değer
 @export var heavy_wood_db: float = -2.0      ## ve ağır vuruşta
-@export var launch_db: float = 0.0           ## firla: taş oyuncuyu fırlatır
 @export var grass_db: float = 0.0            ## ot: biçilen ot
 @export var pitch_spread: float = 0.04       ## Çakış anı dışında perde en çok bu oranda oynar
 @export var tread_db: float = -13.0           ## Basamaktan inen ya da çıkan Körmös'ün yere basışı

@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/leap_bow_b_2_cloth.png" id="c2"]
 [ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/leap_bow_b_3.png" id="f3"]
 [ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/leap_bow_b_3_cloth.png" id="c3"]
+[ext_resource type="Resource" path="res://data/scenery/leap_sway_bow.tres" id="sway"]
 
 [resource]
 resource_name = "Düz karınlı yay"
@@ -15,3 +16,6 @@ frames = Array[Texture2D]([ExtResource("f1"), ExtResource("f2"), ExtResource("f3
 cloths = Array[Texture2D]([ExtResource("c1"), ExtResource("c2"), ExtResource("c3")])
 knot = 172.0
 share = 1
+sway = ExtResource("sway")
+clip = &"leap_bow"
+knot_rows = Vector3(163, 165, 161)

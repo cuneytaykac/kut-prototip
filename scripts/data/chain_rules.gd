@@ -1,8 +1,7 @@
 class_name ChainRules
 extends Resource
-## Kombo zincirinin sayıları (PlayerChain; data/player_chain.tres). Üç kural birlikte açılır kapanır.
+## Kombo zincirinin sayıları (PlayerChain; data/player_chain.tres).
 
-@export var enabled: bool = true             ## Kapalı: eski hâl, dash ve parry kombonun sırasını siler
 @export var link_time: float = 0.25          ## Dash ya da parry bittikten sonra sıradaki vuruşun çıkabildiği süre (sn)
 @export var lunge_distance: float = 20.0     ## Dash'ten çıkan vuruş ne kadar daha sokulur (birim); en çok
 @export var lunge_time: float = 0.034       ## Sokulma bu sürede biter (sn): dash'in devamı gibi, vuruş duruşunda ayak kaymaz

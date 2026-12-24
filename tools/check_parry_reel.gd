@@ -326,7 +326,7 @@ func _check_short() -> void:
 		var short := rules.duplicate() as ParrySettings
 		short.stagger_time = time
 		kormos.parry_stagger = 0.0
-		parry.feel_override = short
+		kormos.stats.parry_feel = short
 		await _parried()
 		await _thaw()
 		_record()
@@ -334,7 +334,7 @@ func _check_short() -> void:
 		recording = false
 		var reeled := _reel_frames().size() > 0
 		_check("%.2f sn'lik parry sersemligi: %s" % [time, "yeni tepki" if time == 0.75 else "eski darbe klibi"], reeled == (time == 0.75), _runs().slice(0, 4))
-	parry.feel_override = null
+	kormos.stats.parry_feel = null
 	switch.choose(0)
 	await _reset(-200.0)
 	_record()

@@ -54,6 +54,10 @@ var _skid_time: float = 0.0
 var _clashing: bool = false                  ## Silahlar değdi, oyun duruyor; duraksama bitince darbeye geçer
 var _flash_tween: Tween
 var _death_tween: Tween
+var _bear_tween: Tween
+var _lean_tween: Tween
+var _glint: AxeGlint                         ## Karşılık baltasının parlaması; ilk karşılıkta kurulur
+var _fierce_eyes: ShaderMaterial             ## Kalkmış baltada vurulunca gözün parlak hâli
 var _hit_direction: float = 0.0
 var _halt_frames: Array[int] = []            ## Yürüyüşün, duruşa geçilebilen kareleri
 
@@ -329,6 +333,39 @@ func restore() -> void:
 	set_process(true)
 	_set_flash(0.0)
 	stand()
+
+
+## Kalkmış baltada vuruldu: gövdesi vuruşun yönünde sarsılıp döner, gözü bir an daha parlak yanar. Hamlesi sürer
+func bear(direction: float, rules: ToughRules) -> void:
+	var eyes := attack_figure.get_node("EyeGlow") as Sprite2D
+	if _fierce_eyes == null:
+		_fierce_eyes = _material.duplicate() as ShaderMaterial
+		_fierce_eyes.set_shader_parameter(&"overlay_amount", 0.0)
+	_fierce_eyes.set_shader_parameter(&"tint", Color(rules.eye_light, rules.eye_light, rules.eye_light))
+	eyes.material = _fierce_eyes
+	figure.position.x = direction * rules.shake * signf(scale.x)
+	if _bear_tween:
+		_bear_tween.kill()
+	_bear_tween = create_tween()
+	_bear_tween.tween_property(figure, "position:x", 0.0, rules.shake_time)
+	_bear_tween.tween_callback(func() -> void: eyes.material = _material)
+
+
+## Kalkan baltasının ağzı bir an parlar
+func flare(look: AxeGlintLook) -> void:
+	if _glint == null:
+		_glint = AxeGlint.new()
+		_glint.setup(attack_figure.get_node(^"Body") as Sprite2D)
+		figure.add_child(_glint)
+	_glint.flare(look)
+
+
+## Gövdesi ayağının üstünde, baktığı yöne eğilir (radyan; eksi: geriye). 0: dik
+func lean(amount: float, time: float) -> void:
+	if _lean_tween:
+		_lean_tween.kill()
+	_lean_tween = create_tween()
+	_lean_tween.tween_property(figure, ^"skew", -amount, time)
 
 
 func _fade_flash(duration: float) -> void:

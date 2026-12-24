@@ -34,7 +34,7 @@ func choose(new_index: int) -> void:
 
 
 func _build(wanted: EnemySet) -> void:
-	text = "Düşman: %s  [F3]     Zincir dövüşü  [F7]" % wanted.title
+	text = "%s  [F3]   dövüş  [F7]" % wanted.title
 	for enemy: Variant in _living:           # ölen geri gelmiyorsa listede silinmiş durur
 		if is_instance_valid(enemy):
 			_room.remove_child(enemy)

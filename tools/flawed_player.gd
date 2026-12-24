@@ -4,6 +4,7 @@ extends Node
 ## gördüğü en yakına saldırır. Ölçüm (measure_steppe) ve film (demo_steppe_fight) kullanır.
 
 const STRIKE_RANGE := 30.0
+const DIVE_RANGE := 105.0                    ## Bu uzaklıktan dash'le girer
 const PLUNGE_DROP := 26.0                    ## Bu kadar yukarıdan yere çakılır
 const SLAM_NOTICE := 0.55                    ## Halka inişten bu kadar önce belirir
 const SLAM_RANGE := 26.0
@@ -19,11 +20,14 @@ var miss_share := 1.0 / 3.0                  ## Kaçırılan parry
 var dash_share := 0.25                       ## Parry yerine dash
 var heavy_share := 0.35                      ## Açığa ağır vuruş
 var tap_gap := Vector2(0.09, 0.2)            ## İki vuruş basışı arası
-var counts: Dictionary[String, int] = {"parry": 0, "missed": 0, "dash": 0, "heavy": 0, "plunge": 0, "leap": 0}
+var opens_heavy := false                     ## Her düşmana ağır vuruşla başlar
+var dives := false                           ## Yürümez, dash'le dalıp ilk vuran olur
+var counts: Dictionary[String, int] = {"parry": 0, "missed": 0, "dash": 0, "heavy": 0, "plunge": 0, "leap": 0, "dive": 0}
 var _threats: Dictionary[int, Threat] = {}   ## Hamledeki düşmanın kimliğiyle
 var _tap_left: float = 0.0
 var _heavy_on: Enemy = null
 var _judged: Dictionary[int, bool] = {}      ## Bu açığa ağır vuruş kararı verildi
+var _opened: Dictionary[int, bool] = {}      ## Ağır vuruşla başlanan
 var _jump_left: float = 0.0
 var _guard_left: float = 0.0                 ## Parry'ye bastı: karşılayana dek hamlenin geldiği yana bakar
 var _guarded: int = 0
@@ -183,6 +187,8 @@ func _attack(player: Player, enemies: Array[Enemy]) -> void:
 		_drop_heavy()
 		_go(side)
 		_hop(player)
+		if dives and absf(gap.y) < 12.0 and absf(gap.x) < DIVE_RANGE and player.facing == side and goal.hit_in() == INF and player.state == Player.State.MOVE and player.dash.is_full():
+			_tap(&"dash", "dive")
 		return
 	_go(side if player.facing != side else 0.0)
 	_strike(goal)
@@ -192,6 +198,12 @@ func _strike(goal: Enemy) -> void:
 	if _heavy_on:
 		if _heavy_on != goal or world.player.combat.move == PlayerCombat.Move.HEAVY and world.player.combat.is_attacking():
 			_drop_heavy()
+		return
+	if opens_heavy and not _opened.has(goal.get_instance_id()):
+		_opened[goal.get_instance_id()] = true
+		_heavy_on = goal
+		counts["heavy"] += 1
+		Input.action_press(&"attack")
 		return
 	if goal.open_left() > 0.55 and not _judged.has(goal.get_instance_id()):
 		_judged[goal.get_instance_id()] = true

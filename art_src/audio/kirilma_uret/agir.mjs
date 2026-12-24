@@ -31,7 +31,7 @@ export const TARIF = {
 };
 
 // ---------- araçlar
-const HAM = {}, yeri = ad => ["kirilma_uret/ham_wav/nesne", "kirilma_uret/ham_wav", "takim_uret/ham_wav", "setler/set_4"].map(k => path.join(KOK, "..", k, ad + ".wav")).find(f => fs.existsSync(f));
+const HAM = {}, yeri = ad => ["kirilma_uret/ham_wav/nesne", "kirilma_uret/ham_wav", "takim_uret/ham_wav", "setler/set_4", "darbe_uret/ham_wav"].map(k => path.join(KOK, "..", k, ad + ".wav")).find(f => fs.existsSync(f));
 const tepe = s => s.reduce((m, x) => Math.max(m, Math.abs(x)), 0), yumusak = x => Math.sin(Math.PI / 2 * Math.min(1, Math.max(0, x))) ** 2;
 function suz(s, f, tiz) {   // 2. derece Butterworth, iki kez
   const K = Math.tan(Math.PI * f / R), a = 1 + K * Math.SQRT2 + K * K, b = tiz ? [1 / a, -2 / a, 1 / a] : [K * K / a, 2 * K * K / a, K * K / a], a1 = 2 * (K * K - 1) / a, a2 = (1 - K * Math.SQRT2 + K * K) / a;

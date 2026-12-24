@@ -763,22 +763,26 @@ func _check_sword_clear() -> void:
 
 # ---------------- Ölçülmüş veriler ----------------
 
+## Yeni koşuda kabzayı elin örttüğü kareler: orada işaret elin üstünde durur, yeri komşu karelerin arasıdır
+const COVERED: Dictionary[StringName, Array] = {&"run_v2": [13, 14, 27], &"run_v3": [10]}
+
 ## İşaret, kılıcın göründüğü her karede kılıcın kendi pikselinin üstünde
 func _check_mark() -> void:
 	var pose := (slots.get_node("SwordMark") as SwordMark).pose
+	_check("kosunun kabza yeri olculmus, her karesi", pose.hilt.get(player.visual.run_clip(), PackedVector2Array()).size() == player.visual._clips[player.visual.run_clip()].frame_count() * 2)
 	for layer: StringName in [&"blade", &"sword"]:
 		var poses := pose.blade if layer == &"blade" else pose.hilt
-		var skin := player.visual._skins[layer]
 		var total := 0
 		var near := 0
 		for clip_name: StringName in poses:
-			var sheet := skin.sheet_for(clip_name)
-			var image := sheet.texture.get_image()
-			for cell in poses[clip_name].size() / 2:
+			for cell: int in poses[clip_name].size() / 2:
 				var ends := poses[clip_name].slice(cell * 2, cell * 2 + 2)
 				if ends[0] == ends[1]:
 					continue
 				total += 1
+				var is_covered: bool = layer == &"sword" and cell in COVERED.get(clip_name, [])
+				var sheet := player.visual._skins[&"arm" if is_covered else layer].sheet_for(clip_name)
+				var image := sheet.texture.get_image()
 				var at := ends[0].lerp(ends[1], SwordMark.ALONG if layer == &"blade" else 0.0) - Vector2(sheet.cell.position)
 				var region := sheet.region(cell)
 				var touches := false

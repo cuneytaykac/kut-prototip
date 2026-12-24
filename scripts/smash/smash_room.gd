@@ -17,9 +17,8 @@ var ground: RoomGround
 
 
 ## Çizim sırası (hepsi SCENERY_Z): zemin, ot, çatlak, kırılan eşya, parçalar, kırıntı
-func setup(player: Player, room: Node2D, loader: LdtkLevelLoader, index: int, level_index: int) -> void:
+func setup(player: Player, room: Node2D, loader: LdtkLevelLoader, index: int) -> void:
 	ground = RoomGround.read(loader.levels[index])
-	watch.level_index = level_index
 	watch.timber.setup(loader.levels[index], look, ground)
 	watch.setup(player, room, ground, look.ground)
 	rock_touch.setup(player, watch, RockFace.edges_of(ground.width()), look.ground)

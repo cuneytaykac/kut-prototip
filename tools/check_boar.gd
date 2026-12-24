@@ -710,7 +710,7 @@ func _check_switch() -> void:
 	_check("F3: odanin kendi dusmanlari", list.call().has("Kormos") and list.call().has("Kormos2") and not list.call().has("domuz"), list.call())
 	await _key(KEY_F3)
 	_check("F3: basa doner", list.call() == ["domuz"], list.call())
-	_check("F2 durur", (full.get_node("HUDLayer/ParryFeel") as Label).visible)
+	_check("  sinama tuslarinin yazisi tek kisa satir", label.text == "domuz  [F3]   dövüş  [F7]", label.text)
 	full.queue_free()
 
 

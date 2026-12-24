@@ -67,6 +67,10 @@ func player() -> Player:
 	return _player
 
 
+func tempo() -> FightTempo:
+	return _tempo
+
+
 ## Süren hamleler; gökten çakılmakta olanlar da
 func attackers() -> Array[Enemy]:
 	return queue.attackers()
@@ -176,8 +180,12 @@ func _make(scenes: Array[PackedScene]) -> Array[Enemy]:
 
 ## Ekran dışındaki hamleye başlamaz
 func _may_attack(enemy: Enemy, lead: float) -> bool:
+	return is_on_screen(enemy) and queue.may_attack(enemy, lead)
+
+
+static func is_on_screen(enemy: Enemy) -> bool:
 	var view := enemy.get_canvas_transform().affine_inverse() * enemy.get_viewport_rect()
-	return view.grow(-ON_SCREEN).has_point(enemy.global_position) and queue.may_attack(enemy, lead)
+	return view.grow(-ON_SCREEN).has_point(enemy.global_position)
 
 
 ## knows_player: dalgayla gelen baştan savaşta, hiç unutmaz. Yerinde duran devriyede başlar

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/world/leap_cloth.gd" id="cloth"]
 [ext_resource type="Shader" path="res://assets/scenery/shaders/cloth_wave.gdshader" id="wave"]
 [ext_resource type="Script" path="res://scripts/world/leap_body.gd" id="body"]
+[ext_resource type="Shader" path="res://assets/scenery/shaders/leap_bend.gdshader" id="bend"]
 [ext_resource type="Script" path="res://scripts/smash/crumbs.gd" id="crumbs"]
 [ext_resource type="Resource" path="res://data/leap_stone.tres" id="settings"]
 [ext_resource type="Resource" path="res://data/scenery/leap_bow.tres" id="look"]
@@ -11,6 +12,10 @@
 [sub_resource type="ShaderMaterial" id="Material_cloth"]
 resource_local_to_scene = true
 shader = ExtResource("wave")
+
+[sub_resource type="ShaderMaterial" id="Material_bend"]
+resource_local_to_scene = true
+shader = ExtResource("bend")
 
 [node name="LeapStone" type="Node2D"]
 script = ExtResource("stone")
@@ -21,6 +26,7 @@ look = ExtResource("look")
 script = ExtResource("body")
 
 [node name="Picture" type="Sprite2D" parent="Body"]
+material = SubResource("Material_bend")
 centered = false
 
 [node name="Cloth" type="Sprite2D" parent="Body"]

@@ -7,10 +7,9 @@ const GROUND := &"yer"
 const BODY := &"govde"
 const CHIP := &"kiymik"
 const ROCK := &"kaya"
-const LAUNCH := &"firla"
 const GRASS := &"ot"
 const WOOD := &"parca_tahta"
-const KINDS: Array[StringName] = [GROUND, BODY, CHIP, ROCK, LAUNCH, GRASS, WOOD]   ## Her odada gereken
+const KINDS: Array[StringName] = [GROUND, BODY, CHIP, ROCK, GRASS, WOOD]   ## Her odada gereken
 const MOST_VARIANTS := 6
 
 @export var rules: SmashSoundRules

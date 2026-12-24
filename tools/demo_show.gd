@@ -58,7 +58,7 @@ func _play() -> void:
 
 
 func _hide_trial_labels() -> void:
-	for path: String in ["HUDLayer/ParryFeel", "HUDLayer/EnemySwitch", "HUDLayer/ChainSwitch", "HUDLayer/HoldSwitch", "Damga/Layer", "Totem/Layer", "HUDLayer/SwordSoundSwitch"]:
+	for path: String in ["HUDLayer/EnemySwitch", "Damga/Layer", "Totem/Layer"]:
 		_room.get_node(path).set("visible", false)
 
 

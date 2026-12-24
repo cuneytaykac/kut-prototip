@@ -106,7 +106,7 @@ func _physics_process(delta: float) -> void:
 	if dir != 0.0 and state == State.MOVE:
 		facing = signf(dir)
 	movement.tick(delta, on_floor)
-	dash.memory = chain.dash_memory()
+	dash.memory = chain.rules.dash_memory
 	dash.tick(delta, on_floor)
 	combat.tick(delta, on_floor)
 	if combat.is_charging() and (Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right")):
@@ -281,7 +281,7 @@ func _can_leave_attack(on_floor: bool, dir: float) -> bool:
 
 func _leave_attack(on_floor: bool) -> void:
 	if on_floor and dash.can_start(on_floor):
-		combat.break_off(chain.link_time())
+		combat.break_off(chain.rules.link_time)
 	elif combat.move == PlayerCombat.Move.HEAVY and not dash.can_start(on_floor) and not movement.wants_jump():
 		combat.walk_out()
 	else:
@@ -309,7 +309,7 @@ func begin_parry() -> void:
 	combat.drop_buffer()
 	chain.forget_dash()
 	if state == State.ATTACK:
-		combat.break_off(chain.link_time())
+		combat.break_off(chain.rules.link_time)
 	state = State.MOVE
 	var dir := Input.get_axis("move_left", "move_right")
 	if dir != 0.0:

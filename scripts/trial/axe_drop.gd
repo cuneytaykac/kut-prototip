@@ -2,6 +2,12 @@ class_name AxeDrop
 extends Node2D
 ## Bozkır denemesi: kalkan baltayı vuruşuyla düşüren oyuncu bunu görür ve duyar: kıvılcım, demir sesi, kısa donma.
 
+const CLASHES: Array[AudioStream] = [
+	preload("res://assets/trial/parry_1.wav"),
+	preload("res://assets/trial/parry_2.wav"),
+	preload("res://assets/trial/parry_3.wav"),
+]
+
 var rules: FeelRules
 var _player: Player
 var _sparks := ParrySparks.new()
@@ -13,7 +19,7 @@ func setup(player: Player, with_rules: FeelRules) -> void:
 	rules = with_rules
 	z_index = 1
 	add_child(_sparks)
-	_sound.variants = ParryAudio.CLASHES
+	_sound.variants = CLASHES
 	_sound.volume_db = rules.drop_db
 	_sound.pitch_spread = rules.drop_sparks.pitch_spread
 	add_child(_sound)

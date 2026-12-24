@@ -77,16 +77,18 @@ func _process(_delta: float) -> void:
 # ---------------- Yardımcı ----------------
 
 ## Oda baştan; kimse gelmez, var olanlar kıpırdamaz. enemies: kalsın mı
-func _fresh(index: int, enemies: bool = false, level: int = 0) -> void:
+func _fresh(index: int, enemies: bool = false, is_mild: bool = false) -> void:
 	for action: StringName in [&"move_left", &"move_right", &"move_down", &"jump", &"dash", &"attack"]:
 		Input.action_release(action)
-	world.smash_index = level
 	await _quiet_room(index)
 	for enemy: Enemy in _living():
 		enemy.set_physics_process(false)
 		if not enemies:
 			enemy.queue_free()
 	watch = world.smash.watch
+	if is_mild:                              # SmashLevel'in kendi sayıları: karşılaştırmak için
+		watch.settings = watch.settings.duplicate() as SmashSettings
+		watch.settings.level = SmashLevel.new()
 	blows.clear()
 	broken.clear()
 	watch.broke.connect(func(thing: Node2D, blow: Blow) -> void:
@@ -148,8 +150,8 @@ func _ash() -> Array:
 
 
 ## T1'den K1'e çakar; çakış ânında döner
-func _slam_down(hp: int, level: int = 0) -> Enemy:
-	await _fresh(0, false, level)
+func _slam_down(hp: int, is_mild: bool = false) -> Enemy:
+	await _fresh(0, false, is_mild)
 	var enemy := _enemy("res://scenes/trial/steppe_kormos.tscn", Vector2(328, HIGH), hp)
 	await _put(Vector2(168, HIGH))
 	landed = false
@@ -165,7 +167,7 @@ func _check_slam_kill() -> void:
 	var enemy := await _slam_down(2)
 	var foot := player.global_position
 	var body := _ash()
-	_check("cakisla olen parcalanir: 8-14 parca", enemy.dead and body.size() >= 8 and body.size() <= 14, body.size())
+	_check("cakisla olen parcalanir: 12-21 parca", enemy.dead and body.size() >= 12 and body.size() <= 21, body.size())
 	_check("  govdesi yerinde kalmaz", not enemy.visible)
 	_check("  parcalar vurusun yonune, yukari", body.all(func(piece: SmashPieces.Piece) -> bool: return piece.velocity.x > 0.0 and piece.velocity.y < 0.0))
 	_check("  yer catlar", watch.cracks.count() == 1)
@@ -179,8 +181,8 @@ func _check_slam_kill() -> void:
 	var turns := 0
 	for i in range(1, pushes.size()):
 		turns += int(signf(pushes[i].y) * signf(pushes[i - 1].y) < 0.0)
-	_check("  asagi tek sarsinti, geri sallanmaz en cok bir kez", pushes[0].y < -3.0 and absf(pushes[0].y) <= 4.0 and pushes.all(func(push: Vector2) -> bool: return push.x == 0.0) and turns <= 1, pushes.slice(0, 13).map(func(push: Vector2) -> float: return push.y))
-	_check("    0,18 sn'de biter", pushes.slice(13).all(func(push: Vector2) -> bool: return push == Vector2.ZERO))
+	_check("  asagi tek sarsinti, geri sallanmaz en cok bir kez", pushes[0].y < -3.0 and absf(pushes[0].y) <= 6.2 and pushes.all(func(push: Vector2) -> bool: return push.x == 0.0) and turns <= 1, pushes.slice(0, 13).map(func(push: Vector2) -> float: return push.y))
+	_check("    0,22 sn'de biter", pushes.slice(13).all(func(push: Vector2) -> bool: return push == Vector2.ZERO))
 	var resting := func() -> int: return _ash().filter(func(piece: SmashPieces.Piece) -> bool: return piece.resting).size()
 	await _until(func() -> bool: return resting.call() >= 4, 40)   # iniş ânı her parçada başka
 	_check("  yere iner", resting.call() >= 4, resting.call())
@@ -195,7 +197,7 @@ func _check_slam_kill() -> void:
 		await _slam_down(2)
 		stops.append((await _feel())[0])
 	stops.sort()
-	_check("  duraklama 0,11-0,13 sn", stops[2] >= 0.108 and stops[2] <= 0.135, stops)
+	_check("  duraklama 0,15-0,17 sn", stops[2] >= 0.148 and stops[2] <= 0.175, stops)
 	Settings.screen_shake = false
 	await _slam_down(2)
 	feel = await _feel()
@@ -324,7 +326,7 @@ func _check_props_break() -> void:
 	await _until(func() -> bool: return not broken.is_empty(), 20)
 	_check("kilic kirar", broken.size() == 1 and blows[0].kind == Blow.Kind.COMBO)
 	var count := watch.pieces.shown()
-	_check("  6-12 parca, vurusun yonune", count >= 6 and count <= 13 and watch.pieces.pieces().all(func(piece: SmashPieces.Piece) -> bool: return piece.velocity.x > 0.0), count)
+	_check("  9-19 parca, vurusun yonune", count >= 9 and count <= 20 and watch.pieces.pieces().all(func(piece: SmashPieces.Piece) -> bool: return piece.velocity.x > 0.0), count)
 	_check("  duraklama yok", Engine.time_scale == 1.0)
 	await _tap(&"attack", 20)
 	_check("  tek kullanimlik", broken.size() == 1 and _thing(WHEEL) == null)
@@ -498,18 +500,18 @@ func _check_leap_through() -> void:
 
 func _check_levels() -> void:
 	var rows: Array[Array] = []
-	for level in 2:
-		await _slam_down(2, level)
+	for is_mild: bool in [true, false]:
+		await _slam_down(2, is_mild)
 		var count := _ash().size()
 		var feel: Array = await _feel()
 		rows.append([count, feel[0], absf((feel[1] as Array[Vector2])[0].y)])
-	_check("Daha sert: duraklama, sarsinti, parca artar", rows[1][0] > rows[0][0] and rows[1][1] > rows[0][1] + 0.02 and rows[1][2] > rows[0][2], rows)
+	_check("oyunun gucu: duraklama, sarsinti, parca SmashLevel'in kendisinden cok", rows[1][0] > rows[0][0] and rows[1][1] > rows[0][1] + 0.02 and rows[1][2] > rows[0][2], rows)
 
 
 ## En kalabalık an: çakış, ölüm, teker, ardından perde ve direk
 func _check_limits() -> void:
-	for level in 2:
-		await _slam_down(2, level)
+	for is_mild: bool in [true, false]:
+		await _slam_down(2, is_mild)
 		await _frames(10)
 		await _put(Vector2(584, 240))
 		await _tap(&"dash", 40)
@@ -556,7 +558,7 @@ func _check_mix() -> void:
 	var listen := func(sound: VariedSound) -> void:
 		sound.played.connect(func(_variant: int, _pitch: float, volume_db: float) -> void: heard.get_or_add(sound.name, []).append(volume_db))
 	listen.call(sword.sounds[SwordSounds.SLAM])
-	listen.call(sword.sounds[SwordSounds.HIT])
+	listen.call(sword.sounds[SwordSounds.KILL])      # ikisi de ölür: isabetin yerine
 	var killed := 0
 	for i in 4:
 		await _fresh(0)
@@ -573,7 +575,7 @@ func _check_mix() -> void:
 		await _frames(6)
 	var steady := func(kind: StringName, level: float) -> bool:
 		return heard.get(kind, []).size() == 4 and heard[kind].all(func(db: float) -> bool: return is_equal_approx(db, level))
-	_check("cakis karisimi: cakis -8, isabet -12, yer -3, govde -5 dB, oynamaz", steady.call(SwordSounds.SLAM, -8.0) and steady.call(SwordSounds.HIT, -12.0) and steady.call(SmashSounds.GROUND, -3.0) and steady.call(SmashSounds.BODY, -5.0) and is_equal_approx(watch.sounds.rules.body_delay, 0.015), heard)
+	_check("cakis karisimi: cakis -8, olum -12, yer -3, govde -5 dB, oynamaz", steady.call(SwordSounds.SLAM, -8.0) and steady.call(SwordSounds.KILL, -12.0) and steady.call(SmashSounds.GROUND, -3.0) and steady.call(SmashSounds.BODY, -5.0) and is_equal_approx(watch.sounds.rules.body_delay, 0.015), heard)
 	_check("  iki olene tek govde sesi, ot sesi karismaz", killed == 8 and not heard.has(SmashSounds.GRASS), killed)
 	await _until(func() -> bool: return not player.combat.is_attacking(), 90)
 	await _frames(2)
@@ -697,12 +699,12 @@ func _check_knocks() -> void:
 	var gap := INF
 	var loudest := -INF                      # her eşyanın alışılmış (ortanca) kırılması; tek tük üst üste binen parçayı SoundCeiling tutar
 	var top := -INF
-	for level in 2:
-		await _fresh(0, false, level)
+	for is_mild: bool in [true, false]:
+		await _fresh(0, false, is_mild)
 		for picture: String in OWN_SOUNDS:
 			var peaks: Array[float] = []
 			for i in 12:
-				var name_of := "kademe %d %s" % [level, picture]
+				var name_of := "%s %s" % ["hafif" if is_mild else "oyundaki", picture]
 				watch.pieces.clear()
 				var thing := _place(picture, Vector2(800, 240))
 				_listen()

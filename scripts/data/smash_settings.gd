@@ -2,7 +2,7 @@ class_name SmashSettings
 extends Resource
 ## Kırıp parçalamanın bütün sayıları (data/trial/smash.tres). Uzaklık birim, süre saniye.
 
-@export var levels: Array[SmashLevel] = []
+@export var level: SmashLevel
 
 @export_group("Parça")
 @export var most_pieces: int = 60            ## Ekranda en çok

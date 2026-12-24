@@ -87,7 +87,7 @@ func _check_totem_switch() -> void:
 	for i in wanted.size():
 		await _key(KEY_F1)
 		_check("F1: %s" % wanted[i], label.text == wanted[i] and slots.equipped().size() == [1, 1, 2, 0][i] and slots.get_child_count() == 1 + [1, 1, 2, 0][i], label.text)
-	_check("oteki anahtarlar yerinde", switch.is_on() and hold.is_on() and not (room.get_node("Damga/Layer/Switch") as DamgaSwitch).is_on())
+	_check("oteki anahtarlar yerinde", (room.get_node("HUDLayer/EnemySwitch") as Label) != null and not (room.get_node("Damga/Layer/Switch") as DamgaSwitch).is_on())
 	_check("kapaliyken vurusu dinleyen yok", player.combat.hit_aimed.get_connections().is_empty())
 
 

@@ -11,9 +11,9 @@ const CENTER_DB := 6.02                      ## 2B kanal ortadaki sesi iki kula�
 const FAR := 100000.0
 
 var voices: int = VOICES                     ## Aynı anda en çok; fazlası en eskisini keser
-var variants: Array = []                     ## AudioStream; sırası play_at içindir. Boş yer (null): o çeşit yok, susar
+@export var variants: Array = []                     ## AudioStream; sırası play_at içindir. Boş yer (null): o çeşit yok, susar
 var volume_db: float = 0.0
-var pitch_spread: float = 0.0                ## 0,05: perde en çok %5 oynar
+@export var pitch_spread: float = 0.0                ## 0,05: perde en çok %5 oynar
 var volume_spread: float = 0.0               ## dB
 
 var _random := RandomNumberGenerator.new()   ## Kendi zarı: oyunun rastgeleliğini kaydırmaz

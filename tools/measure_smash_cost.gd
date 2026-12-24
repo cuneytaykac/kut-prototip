@@ -102,7 +102,6 @@ func _summary(runs: Array) -> String:
 ## "Daha sert": perde, direk ve çakışla ölen düşman bir arada; en yavaş kareler
 func _smash_moment() -> void:
 	for turn in 3:
-		world.smash_index = 1
 		world.load_room(0)
 		await get_tree().process_frame
 		world.fight.set_physics_process(false)

@@ -1,12 +1,6 @@
 class_name ParryAudio
 extends Node
-## Parry sesleri (tools/trial/make_parry_sounds.py üretir): basışta kısık savurma, çarpmada üç çeşit demir.
-
-const CLASHES: Array[AudioStream] = [
-	preload("res://assets/trial/parry_1.wav"),
-	preload("res://assets/trial/parry_2.wav"),
-	preload("res://assets/trial/parry_3.wav"),
-]
+## Parry sesleri: basışta kısık savurma, çarpmada üç çeşit demir (ParrySettings.clash_sounds).
 
 var trial_clashes: Array = []        ## Denenen takımın çarpmaları; boşsa oyununkiler. Gürlükleri dosyanın kendisinde
 var clash_count: int = 0             ## Denetim betiği okur
@@ -25,7 +19,7 @@ func play_swing(settings: ParrySettings) -> void:
 func play_clash(_contact: Vector2, _facing: float, feel: ParrySettings) -> void:
 	clash_count += 1
 	_swing.stop()
-	var sounds: Array = trial_clashes if trial_clashes else feel.clash_sounds if feel.clash_sounds else CLASHES
+	var sounds: Array = trial_clashes if trial_clashes else feel.clash_sounds
 	_last = (_last + randi_range(1, sounds.size() - 1)) % sounds.size()  # aynı çeşit üst üste gelmez
 	_clash.stream = sounds[_last]
 	_play(_clash, 0.0 if trial_clashes else feel.clash_db, feel.pitch_spread)

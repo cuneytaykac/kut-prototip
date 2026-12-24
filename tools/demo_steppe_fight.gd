@@ -29,7 +29,7 @@ func _play() -> void:
 	_world = (load("res://scenes/trial/steppe.tscn") as PackedScene).instantiate() as SteppeTrial
 	add_child(_world)
 	_world.tempo_index = int(args[1])
-	_world.entrance_index = int(args[2])
+	_world.entrance = load("res://scenes/trial/%s_entrance.tscn" % ["slam", "mountain"][int(args[2])]) as PackedScene
 	_world.choice_changed.emit()
 	_world.load_room(int(args[0]) - 1)
 	_robot = FlawedPlayer.new()

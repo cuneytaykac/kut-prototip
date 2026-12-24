@@ -31,8 +31,9 @@ func _smash() -> void:
 	for level in 2:
 		world.load_room(0)
 		await _frames(3)
-		world.smash_index = level
-		world.smash.watch.level_index = level
+		if level == 0:
+			world.smash.watch.settings = world.smash.watch.settings.duplicate() as SmashSettings
+			world.smash.watch.settings.level = SmashLevel.new()
 		await _look(Vector2(104, 208), NEAR, 5)
 		var victim := world.fight.living()[0]
 		victim.hp = 2

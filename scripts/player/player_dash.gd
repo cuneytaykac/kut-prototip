@@ -67,7 +67,12 @@ func refill() -> void:
 
 
 func can_start(on_floor: bool) -> bool:
-	return _buffer_timer > 0.0 and _cooldown_timer <= 0.0 and (on_floor or _air_available)
+	return _buffer_timer > 0.0 and is_ready(on_floor)
+
+
+## Tuşa şimdi basılsa dash çıkar
+func is_ready(on_floor: bool) -> bool:
+	return _cooldown_timer <= 0.0 and (on_floor or _air_available)
 
 
 ## Şimdi başlasa hangi yöne giderdi: çift basılan yön, basılı yön, bakılan yön

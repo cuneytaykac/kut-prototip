@@ -2,7 +2,7 @@ class_name SteppeTrial
 extends Node2D
 ## Kül Bozkırı denemesi: odaları sırayla kurar, dövüşünü başlatır, çıkıştan sıradakine geçer (dövüş bitmeden de); son odadan sonra başa döner.
 ## Ölünce aynı oda hemen baştan, can dolu. R ilk odaya döner. Oda değişince can dolmaz.
-## Güç, tempo ve düşmanın gelişi seçilebilir (TrialSwitch); değişince oda baştan kurulur. Kırılmanın gücü de seçilir, oda sürer.
+## Güç ve tempo seçilebilir (TrialSwitch); değişince oda baştan kurulur.
 ## Kayda (Meta) hiçbir şey yazmaz.
 
 signal room_changed(index: int)
@@ -16,9 +16,8 @@ const NO_LOOK_COLOR := Color(0.16, 0.18, 0.24, 1)
 @export var fights: Dictionary[String, RoomFightPlan] = {} ## LDtk oda adı → dövüşü
 @export var tempos: Array[FightTempo] = []
 @export var powers: Array[FightPower] = []                 ## Oyuncunun gücü ve düşmanların canı; ilki açılıştaki
-@export var entrances: Dictionary[String, PackedScene] = {}   ## Ekrandaki adı → dalgaların gelişi
+@export var entrance: PackedScene                          ## Dalgaların gelişi
 @export var smash_scene: PackedScene                       ## Kırıp parçalama ve tepki veren ot (SmashRoom); boşsa hiçbiri yoktur
-@export var smash_index: int = 0                           ## Kırılmanın gücü (SmashSettings.levels): açılıştaki, sonra seçilen
 @export var wall_hold: WallHoldSettings                    ## Duvara tutunma ve karşıya kopuş; boşsa yoktur
 @export var safe_climb: bool = false                       ## Asılıp çıkarken darbe işlemez (LedgeClimbSettings.is_safe)
 
@@ -27,7 +26,6 @@ var fight: RoomFight
 var current_index: int = -1
 var tempo_index: int = 0
 var power_index: int = 0
-var entrance_index: int = 0
 var smash: SmashRoom
 var _room: Node2D
 var _view: FloorCamera
@@ -36,7 +34,6 @@ var _changing: bool = false
 @onready var loader: LdtkLevelLoader = $LevelLoader
 @onready var tweaks: TrialTweaks = $Tweaks
 @onready var fade: ScreenFade = $ScreenFade
-@onready var sound_switch: SwordSoundSwitch = $HUDLayer/SwordSoundSwitch
 
 
 func _ready() -> void:
@@ -45,7 +42,6 @@ func _ready() -> void:
 	player = player_scene.instantiate() as Player
 	player.respawn_delay = restart_delay
 	add_child(player)
-	sound_switch.player = player
 	_view = FloorCamera.on(player)
 	if wall_hold:
 		PlayerWallHold.on(player, wall_hold)
@@ -67,9 +63,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		restart.call_deferred()
 
 
-## Yeni koşu: sıçrama nesneleri yeniden seçilir. Ölünce (retry) aynı kalırlar
+## Yeni koşu: sıçrama nesneleri yeniden seçilir, tuş işaretleri yeniden öğretir. Ölünce (retry) ikisi de olduğu gibi kalır
 func restart() -> void:
 	loader.run_seed = _draw_seed()
+	(player.get_node(^"KeySigns") as KeySigns).start_over()
 	_start_over(0)
 
 
@@ -86,10 +83,6 @@ func power_title() -> String:
 	return powers[power_index].title
 
 
-func entrance_title() -> String:
-	return entrances.keys()[entrance_index]
-
-
 func next_tempo() -> void:
 	tempo_index = (tempo_index + 1) % tempos.size()
 	choice_changed.emit()
@@ -100,25 +93,6 @@ func next_power() -> void:
 	power_index = (power_index + 1) % powers.size()
 	choice_changed.emit()
 	retry()
-
-
-func next_entrance() -> void:
-	entrance_index = (entrance_index + 1) % entrances.size()
-	choice_changed.emit()
-	retry()
-
-
-func smash_title() -> String:
-	return smash.watch.level().title if smash else "yok"
-
-
-## Oda baştan kurulmaz: aynı yerde ikisi karşılaştırılabilsin
-func next_smash() -> void:
-	if smash == null:
-		return
-	smash_index = (smash_index + 1) % smash.watch.settings.levels.size()
-	smash.watch.level_index = smash_index
-	choice_changed.emit()
 
 
 func toggle(tweak: TrialTweaks.Tweak) -> void:
@@ -147,11 +121,11 @@ func load_room(index: int) -> void:
 	if fights.has(loader.level_id(index)):
 		fight = RoomFight.new()
 		_room.add_child(fight)
-		fight.setup(player, fights[loader.level_id(index)], tempos[tempo_index], powers[power_index], entrances.values()[entrance_index], size.x)
+		fight.setup(player, fights[loader.level_id(index)], tempos[tempo_index], powers[power_index], entrance, size.x)
 	if smash_scene:
 		smash = smash_scene.instantiate() as SmashRoom
 		_room.add_child(smash)
-		smash.setup(player, _room, loader, index, smash_index)
+		smash.setup(player, _room, loader, index)
 		if fight:
 			fight.startled.connect(smash.watch.kick_up)
 			fight.trod.connect(smash.watch.tread)

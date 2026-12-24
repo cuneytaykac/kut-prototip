@@ -426,7 +426,7 @@ func _check_curtain() -> void:
 func _fall_beside(kormos: Enemy) -> bool:
 	player.health.fill()
 	player._iframe_timer = 0.0
-	var entrance := (world.entrances.values()[0] as PackedScene).instantiate() as SlamEntrance
+	var entrance := world.entrance.instantiate() as SlamEntrance
 	entrance.fight = world.fight
 	entrance._hit_player(kormos, CURTAIN, false)
 	entrance.free()

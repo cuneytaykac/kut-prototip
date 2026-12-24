@@ -43,8 +43,8 @@ var _death_tween: Tween
 @onready var ash: PixelDust = $Ash
 @onready var ash_dissolve: AshDissolve = $AshDissolve
 @onready var _material: ShaderMaterial = body.material as ShaderMaterial
-@onready var _crack: AudioStreamPlayer = $Crack
-@onready var _debris: AudioStreamPlayer = $Debris
+@onready var _crack: VariedSound = $Crack
+@onready var _debris: VariedSound = $Debris
 @onready var _sheet: Texture2D = body.texture
 @onready var _layout: Vector2i = Vector2i(body.hframes, body.vframes)
 

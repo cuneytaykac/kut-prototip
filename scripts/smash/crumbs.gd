@@ -69,18 +69,18 @@ func clear() -> void:
 	queue_redraw()
 
 
-## area: tanelerin çıktığı yer, alt kenarı zemin. direction 0: ortadan iki yana; -1 / 1: çoğu o yana
-func burst(spec: CrumbBurst, area: Rect2, direction: float, colors: PackedColorArray) -> void:
+## area: tanelerin çıktığı yer, alt kenarı zemin. direction 0: ortadan iki yana; -1 / 1: çoğu o yana. spots: verilirse yalnız bu noktalardan
+func burst(spec: CrumbBurst, area: Rect2, direction: float, colors: PackedColorArray, spots: PackedVector2Array = []) -> void:
 	for i in spec.crumbs + spec.ash:
 		var grain := Grain.new()
 		grain.is_ash = i >= spec.crumbs
-		grain.position = area.position + Vector2(_dice.randf(), _dice.randf()) * area.size
+		grain.position = area.position + Vector2(_dice.randf(), _dice.randf()) * area.size if spots.is_empty() else spots[_dice.randi() % spots.size()]
 		var side := direction if direction != 0.0 else signf(grain.position.x - area.get_center().x)
 		if direction != 0.0 and _dice.randf() < spec.strays:
 			side *= -0.5
 		grain.velocity = Vector2(side * _dice.randf_range(spec.side_speed.x, spec.side_speed.y), -_dice.randf_range(spec.rise_speed.x, spec.rise_speed.y))
 		grain.floor_y = area.end.y
-		grain.size = FINEST if grain.is_ash else _dice.randf_range(spec.size.x, spec.size.y)
+		grain.size = _ash_size(spec) if grain.is_ash else _dice.randf_range(spec.size.x, spec.size.y)
 		grain.is_flat = _dice.randf() < 0.6
 		grain.lifetime = _dice.randf_range(spec.lifetime.x, spec.lifetime.y)
 		grain.color = colors[_dice.randi() % colors.size()]
@@ -88,6 +88,11 @@ func burst(spec: CrumbBurst, area: Rect2, direction: float, colors: PackedColorA
 	if _grains.size() > most:
 		_grains = _grains.slice(-most)
 	queue_redraw()
+
+
+## İnce kül zar atmaz: eski savruluşlar aynı kalır
+func _ash_size(spec: CrumbBurst) -> float:
+	return spec.ash_size.x if spec.ash_size.x == spec.ash_size.y else _dice.randf_range(spec.ash_size.x, spec.ash_size.y)
 
 
 func _process(delta: float) -> void:

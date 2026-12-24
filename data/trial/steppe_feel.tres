@@ -1,41 +1,34 @@
 [gd_resource type="Resource" script_class="FeelRules" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/feel_rules.gd" id="rules"]
-[ext_resource type="Script" path="res://scripts/data/run_brake.gd" id="brake"]
+[ext_resource type="Script" path="res://scripts/data/tough_rules.gd" id="tough"]
+[ext_resource type="Script" path="res://scripts/data/axe_glint_look.gd" id="glint"]
 [ext_resource type="Script" path="res://scripts/data/crumb_burst.gd" id="crumbs"]
 [ext_resource type="Script" path="res://scripts/data/parry_settings.gd" id="sparks"]
 [ext_resource type="Script" path="res://scripts/data/sound_spec.gd" id="sound"]
 
-[sub_resource type="Resource" id="run_brake"]
-script = ExtResource("brake")
+[ext_resource type="AudioStream" path="res://assets/audio/smash/kaya_1.wav" id="stamp_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/smash/kaya_2.wav" id="stamp_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/smash/kaya_3.wav" id="stamp_3"]
 
-[sub_resource type="Resource" id="step"]
+[sub_resource type="Resource" id="rush"]
 script = ExtResource("crumbs")
-crumbs = 8
-ash = 44
-size = Vector2(0.25, 0.5)
-side_speed = Vector2(4, 62)
-rise_speed = Vector2(2, 46)
-lifetime = Vector2(0.2, 0.46)
-
-[sub_resource type="Resource" id="skid"]
-script = ExtResource("crumbs")
-crumbs = 22
-ash = 130
-size = Vector2(0.25, 0.75)
-side_speed = Vector2(6, 120)
-rise_speed = Vector2(2, 58)
-lifetime = Vector2(0.26, 0.62)
+crumbs = 80
+ash = 60
+size = Vector2(0.75, 2)
+side_speed = Vector2(10, 110)
+rise_speed = Vector2(10, 95)
+lifetime = Vector2(0.35, 0.7)
 strays = 0.1
 
-[sub_resource type="Resource" id="edge"]
+[sub_resource type="Resource" id="rush_step"]
 script = ExtResource("crumbs")
-crumbs = 10
-ash = 48
-size = Vector2(0.25, 0.75)
-side_speed = Vector2(4, 48)
-rise_speed = Vector2(4, 30)
-lifetime = Vector2(0.25, 0.45)
+crumbs = 34
+ash = 24
+size = Vector2(0.75, 1.5)
+side_speed = Vector2(6, 70)
+rise_speed = Vector2(8, 70)
+lifetime = Vector2(0.3, 0.6)
 
 [sub_resource type="Resource" id="drop"]
 script = ExtResource("sparks")
@@ -81,11 +74,23 @@ pitch_spread = 0.02
 volume_spread = 0.0
 voices = 2
 
+[sub_resource type="Resource" id="axe_glint"]
+script = ExtResource("glint")
+blades = Array[Rect2]([Rect2(126, 206, 90, 86), Rect2(136, 104, 100, 106), Rect2(236, 8, 114, 102), Rect2(280, 4, 104, 104), Rect2(424, 98, 104, 116), Rect2(448, 178, 100, 100)])
+
+[sub_resource type="Resource" id="tough_rules"]
+script = ExtResource("tough")
+glint = SubResource("axe_glint")
+answer_time = 0.5
+stuck_time = 0.4
+pull_time = 0.15
+drop_share = 0.0
+
 [resource]
 script = ExtResource("rules")
-brake = SubResource("run_brake")
-step_dust = SubResource("step")
-brake_dust = SubResource("skid")
-edge_dust = SubResource("edge")
+tough = SubResource("tough_rules")
 drop_sparks = SubResource("drop")
+rush_dust = SubResource("rush")
+rush_step_dust = SubResource("rush_step")
+rush_stamps = Array[AudioStream]([ExtResource("stamp_1"), ExtResource("stamp_2"), ExtResource("stamp_3")])
 sounds = Array[ExtResource("sound")]([SubResource("axe"), SubResource("crash"), SubResource("wound"), SubResource("ash"), SubResource("fall")])

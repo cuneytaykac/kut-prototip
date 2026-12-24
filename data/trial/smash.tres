@@ -4,13 +4,8 @@
 [ext_resource type="Script" path="res://scripts/data/smash_level.gd" id="level"]
 [ext_resource type="Script" path="res://scripts/data/crumb_burst.gd" id="crumbs"]
 
-[sub_resource type="Resource" id="hard"]
-script = ExtResource("level")
-title = "Sert"
-
 [sub_resource type="Resource" id="harder"]
 script = ExtResource("level")
-title = "Daha sert"
 slam_hitstop = 0.16
 slam_shake = 6.2
 slam_shake_time = 0.22
@@ -93,7 +88,7 @@ strays = 0.35
 [resource]
 script = ExtResource("settings")
 arrow_crumbs = SubResource("arrow")
-levels = Array[ExtResource("level")]([SubResource("hard"), SubResource("harder")])
+level = SubResource("harder")
 puff = SubResource("puff")
 wall_puff = SubResource("wall_puff")
 ring = SubResource("ring")

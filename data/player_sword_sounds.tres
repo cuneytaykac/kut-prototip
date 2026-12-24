@@ -1,30 +1,71 @@
 [gd_resource type="Resource" script_class="SwordSoundRules" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/sword_sound_rules.gd" id="1_rules"]
-[ext_resource type="AudioStream" path="res://assets/audio/sword/savurma_1.wav" id="2_savurma_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sword/savurma_2.wav" id="3_savurma_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sword/savurma_3.wav" id="4_savurma_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sword/isabet_1.wav" id="5_isabet_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sword/isabet_2.wav" id="6_isabet_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sword/isabet_3.wav" id="7_isabet_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sword/hazirlik.wav" id="8_hazirlik"]
-[ext_resource type="AudioStream" path="res://assets/audio/sword/inis_1.wav" id="9_inis_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sword/inis_2.wav" id="10_inis_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sword/cakis_1.wav" id="11_cakis_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sword/cakis_2.wav" id="12_cakis_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/savurma_1.wav" id="savurma_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/savurma_2.wav" id="savurma_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/savurma_3.wav" id="savurma_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/savurma_4.wav" id="savurma_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/savurma_5.wav" id="savurma_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/isabet_1.wav" id="isabet_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/isabet_2.wav" id="isabet_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/isabet_3.wav" id="isabet_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/isabet_4.wav" id="isabet_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/isabet_5.wav" id="isabet_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/isabet_6.wav" id="isabet_6"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/hazirlik.wav" id="hazirlik"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/inis_1.wav" id="inis_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/inis_2.wav" id="inis_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/cakis_1.wav" id="cakis_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sword/cakis_2.wav" id="cakis_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/isabet_son_1.wav" id="isabet_son_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/isabet_son_2.wav" id="isabet_son_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/isabet_son_3.wav" id="isabet_son_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/olum_1.wav" id="olum_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/olum_2.wav" id="olum_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/dash_1.wav" id="dash_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/dash_2.wav" id="dash_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/dash_3.wav" id="dash_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_kormos_1.wav" id="darbe_kormos_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_kormos_2.wav" id="darbe_kormos_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_kormos_3.wav" id="darbe_kormos_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_kormos_4.wav" id="darbe_kormos_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_kormos_5.wav" id="darbe_kormos_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_domuz_1.wav" id="darbe_domuz_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_domuz_2.wav" id="darbe_domuz_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_domuz_3.wav" id="darbe_domuz_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_domuz_4.wav" id="darbe_domuz_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_kormos_direnc_1.wav" id="darbe_kormos_direnc_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_kormos_direnc_2.wav" id="darbe_kormos_direnc_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/darbe_kormos_direnc_3.wav" id="darbe_kormos_direnc_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/sicrayis_1.wav" id="sicrayis_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/sicrayis_2.wav" id="sicrayis_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/sicrayis_3.wav" id="sicrayis_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/adim_1.wav" id="adim_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/adim_2.wav" id="adim_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/adim_3.wav" id="adim_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/fight/adim_4.wav" id="adim_4"]
 
 [resource]
 script = ExtResource("1_rules")
-swings = Array[AudioStream]([ExtResource("2_savurma_1"), ExtResource("3_savurma_2"), ExtResource("4_savurma_3")])
-hits = Array[AudioStream]([ExtResource("5_isabet_1"), ExtResource("6_isabet_2"), ExtResource("7_isabet_3")])
-charges = Array[AudioStream]([ExtResource("8_hazirlik")])
-landings = Array[AudioStream]([ExtResource("9_inis_1"), ExtResource("10_inis_2")])
-slams = Array[AudioStream]([ExtResource("11_cakis_1"), ExtResource("12_cakis_2")])
+swings = Array[AudioStream]([ExtResource("savurma_1"), ExtResource("savurma_2"), ExtResource("savurma_3"), ExtResource("savurma_4"), ExtResource("savurma_5")])
+hits = Array[AudioStream]([ExtResource("isabet_1"), ExtResource("isabet_2"), ExtResource("isabet_3"), ExtResource("isabet_4"), ExtResource("isabet_5"), ExtResource("isabet_6")])
+charges = Array[AudioStream]([ExtResource("hazirlik")])
+landings = Array[AudioStream]([ExtResource("inis_1"), ExtResource("inis_2")])
+slams = Array[AudioStream]([ExtResource("cakis_1"), ExtResource("cakis_2")])
+finishes = Array[AudioStream]([ExtResource("isabet_son_1"), ExtResource("isabet_son_2"), ExtResource("isabet_son_3")])
+kills = Array[AudioStream]([ExtResource("olum_1"), ExtResource("olum_2")])
+dashes = Array[AudioStream]([ExtResource("dash_1"), ExtResource("dash_2"), ExtResource("dash_3")])
+bones = Array[AudioStream]([ExtResource("darbe_kormos_1"), ExtResource("darbe_kormos_2"), ExtResource("darbe_kormos_3"), ExtResource("darbe_kormos_4"), ExtResource("darbe_kormos_5")])
+hides = Array[AudioStream]([ExtResource("darbe_domuz_1"), ExtResource("darbe_domuz_2"), ExtResource("darbe_domuz_3"), ExtResource("darbe_domuz_4")])
+held = Array[AudioStream]([ExtResource("darbe_kormos_direnc_1"), ExtResource("darbe_kormos_direnc_2"), ExtResource("darbe_kormos_direnc_3")])
+leaps = Array[AudioStream]([ExtResource("sicrayis_1"), ExtResource("sicrayis_2"), ExtResource("sicrayis_3")])
+steps = Array[AudioStream]([ExtResource("adim_1"), ExtResource("adim_2"), ExtResource("adim_3"), ExtResource("adim_4")])
 volume_db = 0.0
 pitch_spread = 0.05
 hit_pitch_spread = 0.015
 hit_under_landing_db = -6.0
 volume_spread = 1.0
+step_volume_spread = 1.5
 swing_delays = PackedFloat32Array(0, 0, 0.033)
 charge_fade_in = 0.12
 charge_fade_out = 0.06

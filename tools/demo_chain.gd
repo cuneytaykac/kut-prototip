@@ -1,5 +1,5 @@
 extends "res://tools/demo_damga.gd"
-## Kombo zincirinin çekimi (test odası): Kaç ve Bitir, sonra Birinden Ötekine; önce zincir açık, sonra aynı tuşlarla kapalı.
+## Kombo zincirinin çekimi (test odası): Kaç ve Bitir, sonra Birinden Ötekine.
 ## `-- ates`: dash ve kombo ateşi takılı (ana oyundaki gibi). Çalıştırma koşulu demo_gameplay.gd ile aynı.
 
 const START := 850.0
@@ -21,16 +21,14 @@ func _play() -> void:
 	player.combat.hit_landed.connect(func(_step: AttackStep) -> void: _stage("    isabet: %d. vurus" % (player.combat._index + 1)))
 	if "ates" in OS.get_cmdline_user_args():
 		await _press_key(KEY_F4)
-	for on: bool in [true, false]:
-		for part: Callable in [_escape_finish, _one_to_other]:
-			(_room.get_node("HUDLayer/ChainSwitch") as ChainSwitch).set_on(on)
-			await part.call()
-			await _clear()
+	for part: Callable in [_escape_finish, _one_to_other]:
+		await part.call()
+		await _clear()
 	print("SONUC: %.1f sn, alinan darbe %d" % [_elapsed / float(FPS), _hurts])
 	get_tree().quit()
 
 
-## Tuş sırası ikisinde de aynıdır; vuruşa dash sürerken basılır
+## Vuruşa dash sürerken basılır
 func _dash_strike(turn: StringName) -> void:
 	_press(&"move_right")
 	_press(&"dash")

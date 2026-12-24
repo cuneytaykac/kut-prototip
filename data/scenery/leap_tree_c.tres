@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/leap_tree_c_2_cloth.png" id="c2"]
 [ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/leap_tree_c_3.png" id="f3"]
 [ext_resource type="Texture2D" path="res://assets/scenery/steppe_dusk/leap_tree_c_3_cloth.png" id="c3"]
+[ext_resource type="Resource" path="res://data/scenery/leap_sway_tree.tres" id="sway"]
 
 [resource]
 resource_name = "Tepesi kırık ağaç"
@@ -16,3 +17,5 @@ cloths = Array[Texture2D]([ExtResource("c1"), ExtResource("c2"), ExtResource("c3
 knot = 210.0
 place = 1
 share = 2
+sway = ExtResource("sway")
+clip = &"leap_tree"

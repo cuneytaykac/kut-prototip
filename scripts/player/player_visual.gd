@@ -11,8 +11,18 @@ const SILHOUETTE_SHADER := preload("res://assets/character/player/character_silh
 @export var sprites: CharacterSpriteSet
 @export var pixel_scale: float = 0.125       ## Kaynak pikseli → dünya birimi (294 px karakter = 36,75 birim)
 
+## Koşu ve basan ayağın yeri: ayak yerde durur. Boşsa eski koşu zamanla oynar, bacak eğilmez
+@export var plant: FootPlant:
+	set(value):
+		plant = value
+		if is_node_ready():
+			_last_x = global_position.x
+			_lean(0.0)
+
 var clip: CharacterClip                      ## Oynayan hareket
 var frame: int = 0
+var _shift: float = 0.0                      ## Basan ayağın resimde öne kayması (birim)
+var _last_x: float = 0.0
 var _rate: float = 1.0
 var _time_ms: float = 0.0
 var _finished: bool = false
@@ -46,20 +56,27 @@ func _ready() -> void:
 	for skin: CharacterLayerSkin in sprites.skins:
 		_skins[skin.layer] = skin
 		_nodes[skin.layer] = _create_layer_node(skin.layer, _layers)
+	_last_x = global_position.x
 	play(sprites.clips[0].clip_name)
 
 
 func _process(delta: float) -> void:
+	var way := _travel()
 	if _finished:
 		return
-	_time_ms += delta * 1000.0 * _rate
+	if plant and plant.covers(clip.clip_name):
+		_time_ms += absf(way) / plant.way_of(clip.clip_name, frame) * clip.frame_ms[frame]
+	else:
+		_time_ms += delta * 1000.0 * _rate
 	var shown := frame
 	while _time_ms >= clip.frame_ms[frame]:
 		if not clip.loop and frame == clip.frame_count() - 1:
 			_finished = true  # tekrarlamayan hareket son karesinde kalır
 			break
 		_time_ms -= clip.frame_ms[frame]
-		frame = wrapi(frame + 1, 0, clip.frame_count())
+		var next := wrapi(frame + 1, 0, clip.frame_count())
+		_step(clip.clip_name, next)
+		frame = next
 	if frame != shown:
 		_refresh()
 
@@ -93,6 +110,11 @@ func skip_to(target_frame: int) -> void:
 		_show(clip.clip_name, target_frame)
 
 
+## Oyuncunun koşusu
+func run_clip() -> StringName:
+	return plant.clip if plant else &"run"
+
+
 ## Tekrarlamayan hareket sonuna kadar oynadı mı
 func is_finished() -> bool:
 	return _finished
@@ -103,11 +125,69 @@ func set_facing(direction: float) -> void:
 
 
 func _show(clip_name: StringName, new_frame: int) -> void:
+	if plant and clip and clip_name == plant.clip and new_frame == 0:
+		new_frame = plant.entry_of(clip.clip_name)
+	_step(clip_name, new_frame)
 	clip = _clips[clip_name]
 	frame = new_frame
 	_time_ms = 0.0
 	_finished = false
 	_refresh()
+
+
+# ---------------- Basan ayak ----------------
+
+## Bir önceki kareden beri baktığı yöne gidilen yol. Basan ayak geride kalır, havadaki sıradaki basışa hazırlanır
+func _travel() -> float:
+	if plant == null:
+		return 0.0
+	var way := (global_position.x - _last_x) * signf(_body.scale.x)
+	_last_x = global_position.x
+	if absf(way) > plant.jump:
+		return 0.0                              # başka yere konuldu, yürümedi
+	if way == 0.0 or not plant.covers(clip.clip_name):
+		return way
+	if plant.is_down(clip.clip_name, frame):
+		_lean(_shift - way)
+	else:
+		var goal := plant.next_down(frame)
+		var left := -_time_ms * clip.reference_speed / 1000.0
+		for ahead in posmod(goal - frame, clip.frame_count()):
+			left += plant.frame_way[posmod(frame + ahead, clip.frame_count())]
+		_lean(lerpf(_shift, plant.rest_shift(goal), clampf(absf(way) / maxf(left, 0.01), 0.0, 1.0)))
+	return way
+
+
+## Kare değişti: aynı ayak basıyorsa dünyadaki yeri değişmez
+func _step(clip_name: StringName, to: int) -> void:
+	if plant == null or clip == null:
+		return
+	if not plant.covers(clip_name):
+		_lean(0.0)
+	elif plant.is_same_step(clip.clip_name, frame, clip_name, to):
+		_lean(_shift + plant.x_of(clip.clip_name, frame) - plant.x_of(clip_name, to))
+	elif not plant.covers(clip.clip_name):
+		_lean(plant.rest_shift(to) if clip_name == plant.clip and plant.is_down(clip_name, to) else 0.0)
+
+
+func _lean(shift: float) -> void:
+	_shift = shift
+	_material.set_shader_parameter(&"foot_shift", lean() / pixel_scale)
+	if plant:
+		_material.set_shader_parameter(&"foot_ground", -_body.offset.y)
+		_material.set_shader_parameter(&"foot_heights", Vector2(plant.boot_height, plant.hip_height) / pixel_scale)
+
+
+## Çizmenin ekranda görünen kayması
+func lean() -> float:
+	return clampf(_shift, -plant.most, plant.most) if plant else 0.0
+
+
+## Basan ayağın dünyadaki x'i; havadaysa NAN
+func foot_place() -> float:
+	if plant == null or not plant.covers(clip.clip_name) or not plant.is_down(clip.clip_name, frame):
+		return NAN
+	return global_position.x + (plant.x_of(clip.clip_name, frame) + lean()) * signf(_body.scale.x)
 
 
 # ---------------- Katmanlar ----------------

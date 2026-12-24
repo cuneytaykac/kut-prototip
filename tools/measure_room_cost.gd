@@ -26,7 +26,7 @@ func _run() -> void:
 		if String(item[0]).ends_with("katsiz"):
 			(scene.find_children("*", "Backdrop", true, false)[0] as Backdrop).visible = false
 		if item[0] in ["dagdan inenler", "cakilanlar"]:
-			(scene as SteppeTrial).entrance_index = int(item[0] != "cakilanlar")
+			(scene as SteppeTrial).entrance = load("res://scenes/trial/%s_entrance.tscn" % ("slam" if item[0] == "cakilanlar" else "mountain")) as PackedScene
 			_keep_coming(scene as SteppeTrial)
 		await _measure(item[0], scene.find_children("*", "Player", true, false)[0] as Player)
 		scene.queue_free()

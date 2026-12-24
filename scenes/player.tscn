@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/player_movement.gd" id="2_movement"]
@@ -26,6 +26,13 @@
 [ext_resource type="Resource" path="res://data/player_hold.tres" id="24_hold"]
 [ext_resource type="Script" path="res://scripts/player/sword_sounds.gd" id="25_sounds"]
 [ext_resource type="Resource" path="res://data/player_sword_sounds.tres" id="26_sound_rules"]
+
+[ext_resource type="Script" path="res://scripts/player/ground_dust.gd" id="27_dust"]
+[ext_resource type="Resource" path="res://data/player_run_dust.tres" id="28_dust_rules"]
+[ext_resource type="Script" path="res://scripts/player/key_signs.gd" id="29_signs"]
+[ext_resource type="Resource" path="res://data/key_signs.tres" id="30_sign_rules"]
+[ext_resource type="Resource" path="res://data/player_run_brake.tres" id="31_brake"]
+[ext_resource type="Resource" path="res://data/player_run_plant.tres" id="32_plant"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(14, 30)
@@ -73,7 +80,16 @@ length = Vector2(22, 46)
 gap = Vector2(8, 22)
 start_back = 34.0
 
+[node name="GroundDust" type="Node" parent="." node_paths=PackedStringArray("player", "effects", "animator")]
+process_priority = 1
+script = ExtResource("27_dust")
+player = NodePath("..")
+effects = NodePath("../Effects")
+rules = ExtResource("28_dust_rules")
+animator = NodePath("../Animator")
+
 [node name="Visual" parent="." instance=ExtResource("11_visual")]
+plant = ExtResource("32_plant")
 
 [node name="Effects" parent="." node_paths=PackedStringArray("player", "speed_lines", "dive_lines") instance=ExtResource("13_effects")]
 player = NodePath("..")
@@ -161,11 +177,20 @@ camera = NodePath("../Camera2D")
 script = ExtResource("12_animator")
 player = NodePath("..")
 visual = NodePath("../Visual")
+brake = ExtResource("31_brake")
 
 [node name="SwordSounds" type="Node" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("25_sounds")
 player = NodePath("..")
 rules = ExtResource("26_sound_rules")
+
+[node name="KeySigns" type="Node2D" parent="." node_paths=PackedStringArray("player")]
+z_index = 5
+z_as_relative = false
+process_physics_priority = 2
+script = ExtResource("29_signs")
+player = NodePath("..")
+rules = ExtResource("30_sign_rules")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("7_health")

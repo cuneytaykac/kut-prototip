@@ -214,7 +214,17 @@ func _grains() -> int:
 	return effects.dust._grains.size()
 
 
+## Koşunun ve kenarın ince tozu (GroundDust)
+func _crumbs(young: float = INF) -> int:
+	return (player.get_node(^"GroundDust") as GroundDust).crumbs._grains.filter(func(grain: Crumbs.Grain) -> bool: return grain.age < young).size()
+
+
+func _total(burst: CrumbBurst) -> int:
+	return burst.crumbs + burst.ash
+
+
 func _check_dust() -> void:
+	var rules := (player.get_node(^"GroundDust") as GroundDust).rules
 	await _open()
 	Input.action_press(&"jump")
 	await _until(func() -> bool: return not player.is_on_floor(), 10)
@@ -230,14 +240,14 @@ func _check_dust() -> void:
 	_check("toz kisa omurlu", _grains() == 0, _grains())
 	Input.action_press(&"move_right")
 	await _until(func() -> bool: return player.velocity.x > 60.0, 10)
-	_check("kosuya kalkista kucuk toz", _grains() == effects.run_start_dust.count, _grains())
+	_check("kosuya kalkista kucuk toz, eski gri toz yok", _crumbs() == _total(rules.step) and _grains() == 0, _crumbs())
 	await _frames(3)
 	_snap()
 	await _frames(40)
-	_check("kosarken toz yok", _grains() == 0, _grains())
+	_check("kosarken yalniz adimin ince tozu", _grains() == 0 and _crumbs() <= _total(rules.step) * 2, [_grains(), _crumbs()])
 	Input.action_release(&"move_right")
 	await _until(func() -> bool: return player.velocity.x < 1.0, 10)
-	_check("ani durusta kucuk toz", _grains() == effects.run_stop_dust.count, _grains())
+	_check("ani durusta frenin tozu", _crumbs(0.12) >= _total(rules.skid) and _grains() == 0, _crumbs(0.12))
 	await _frames(3)
 	_snap()
 	await _frames(40)
@@ -540,7 +550,7 @@ func _check_plunge_exits() -> void:
 			Input.action_press(action)
 			await _frames(3)
 			var shown := player.visual.clip.clip_name
-			var expected: StringName = {&"move_right": &"run", &"dash": &"dash", &"jump": &"jump_rise", &"attack": &"attack_1"}[action]
+			var expected: StringName = {&"move_right": &"run_v3", &"dash": &"dash", &"jump": &"jump_rise", &"attack": &"attack_1"}[action]
 			if not reached or shown != expected:
 				stuck[[action, target]] = [reached, shown]
 			_release()
@@ -738,7 +748,7 @@ func _check_heavy_exits() -> void:
 	Input.action_press(&"move_right")
 	await _until(func() -> bool: return player.combat.is_charging() and player.state == Player.State.MOVE, 60)
 	await _frames(3)
-	_check("hazirlanirken kosulur, durus daha gorunmez", player.velocity.x > 60.0 and player.visual.clip.clip_name == &"run", [player.velocity.x, player.visual.clip.clip_name])
+	_check("hazirlanirken kosulur, durus daha gorunmez", player.velocity.x > 60.0 and player.visual.clip.clip_name == &"run_v3", [player.velocity.x, player.visual.clip.clip_name])
 	var posed := 0
 	for i in 30:
 		if _is_heavy():
@@ -752,7 +762,7 @@ func _check_heavy_exits() -> void:
 	while player.velocity.x < 100.0 and since < 30:
 		await late.done
 		since += 1
-	_check("toparlanirken yurunur", since <= 6 and player.state == Player.State.MOVE and player.visual.clip.clip_name == &"run", "%d ms" % roundi(since * 1000.0 / 60.0))
+	_check("toparlanirken yurunur", since <= 6 and player.state == Player.State.MOVE and player.visual.clip.clip_name == &"run_v3", "%d ms" % roundi(since * 1000.0 / 60.0))
 	while not player.combat.is_attacking() and since < 60:
 		if since % 4 == 0:
 			_tap(&"attack")
@@ -858,6 +868,7 @@ func _inside_block() -> bool:
 
 
 func _check_climb() -> void:
+	var edge := _total((player.get_node(^"GroundDust") as GroundDust).rules.edge)
 	await _open()
 	for node: Node in room.get_children():
 		if node is Enemy:
@@ -877,8 +888,8 @@ func _check_climb() -> void:
 		var anchored := true
 		var jumped := 0.0
 		var last := player.global_position
-		var dust := 0
 		var grab_grains := 0
+		var dust := 0
 		var ticks := 0
 		while _climbing() and ticks < 60:
 			if not frames.has(player.visual.frame):
@@ -887,9 +898,10 @@ func _check_climb() -> void:
 			inside = inside or _inside_block()
 			if climb._elapsed >= climb.settings.blend_time:
 				anchored = anchored and player.visual.global_position.is_equal_approx(climb.target)
-			dust = maxi(dust, _grains())
 			if ticks < 6:
-				grab_grains = maxi(grab_grains, _grains())
+				grab_grains = maxi(grab_grains, _crumbs())
+			else:
+				dust = maxi(dust, _crumbs(0.04))
 			jumped = maxf(jumped, player.global_position.distance_to(last))
 			last = player.global_position
 			await late.done
@@ -897,7 +909,7 @@ func _check_climb() -> void:
 		_check("%s: klip bastan sona, ~365 ms" % name, frames.size() == 11 and absf(ticks / 60.0 - 0.365) < 0.04, [frames.keys(), roundi(ticks * 1000.0 / 60.0)])
 		_check("%s: gorsel kokte sabit, govde engele girmez, kamera sicramaz" % name, anchored and not inside and jumped < 6.5, "%.1f birim/kare" % jumped)
 		_check("%s: blogun ustunde durur" % name, player.is_on_floor() and player.global_position.distance_to(climb.target) < 0.2 and player.state == Player.State.MOVE, player.global_position)
-		_check("%s: tutunma aninda ve varista toz" % name, grab_grains == effects.grab_dust.count and dust >= effects.climb_dust.count, [grab_grains, dust])
+		_check("%s: tutunma aninda ve varista toz" % name, grab_grains == edge and dust == edge and _grains() == 0, [grab_grains, dust])
 		await _frames(2)
 		_check("%s: bitince bekleme, gorsel yerinde" % name, player.visual.clip.clip_name == &"idle" and player.visual.position == Vector2.ZERO, player.visual.clip.clip_name)
 	# Kule: alçak tavanın sağındaki boşluğa düşerken
@@ -1064,7 +1076,7 @@ func _check_climb_exits() -> void:
 			ticks += 1
 		await _frames(2)
 		var started := absf(player.velocity.x) > 20.0 if action != &"jump" else player.velocity.y < 0.0
-		_check("cikistan sonra hemen: %s" % action, started and ticks >= 21 and ticks <= 22 and (action != &"move_right" or player.visual.clip.clip_name == &"run"), "%d ms, %s" % [roundi(ticks * 1000.0 / 60.0), player.visual.clip.clip_name])
+		_check("cikistan sonra hemen: %s" % action, started and ticks >= 21 and ticks <= 22 and (action != &"move_right" or player.visual.clip.clip_name == &"run_v3"), "%d ms, %s" % [roundi(ticks * 1000.0 / 60.0), player.visual.clip.clip_name])
 	# Darbe her anında keser, gövde sıkışmaz
 	var clean := true
 	for moment: int in [2, 6, 10, 14, 17]:

@@ -4,11 +4,12 @@ extends "res://tools/check_kormos.gd"
 
 const IMPACT := 0.6                  ## Hamlenin başından baltanın indiği ana
 const ROBOT_SWINGS := 30
-const HARD := 1                      ## ParryFeelSwitch.feels içindeki yeri: oyunun kullandığı his
+const NAMES: Array[String] = ["normal", "sert"]
+const FEELS: Array[ParrySettings] = [preload("res://data/player_parry.tres"), preload("res://data/player_parry_hard.tres")]    ## NAMES ile aynı sırada
+const HARD := 1                      ## Oyunun kullandığı his; normali yalnız düşman isterse
 
 var parry: PlayerParry
 var rules: ParrySettings
-var feel: ParryFeelSwitch
 
 
 func _play() -> void:
@@ -23,8 +24,7 @@ func _play() -> void:
 	kormos.visual.parry_reel = false     # ana oyundaki tepki; yenisini check_parry_reel dener
 	kormos.parry_stagger = 0.0           # ana oyundaki sersemlik (1,9)
 	parry = player.parry
-	feel = room.get_node("HUDLayer/ParryFeel") as ParryFeelSwitch
-	_check("test odasi sert acilir", feel.index == HARD and feel.text.contains("sert"), feel.text)
+	_check("test odasi sert acilir", parry.feel_for(kormos) == FEELS[HARD], parry.feel_for(kormos).resource_path)
 	_choose(HARD)
 	kormos.state_changed.connect(func(s: Kormos.State) -> void: entered[s] = clock)
 	await _frames(5)
@@ -51,9 +51,9 @@ func _play() -> void:
 	await _check_trail()
 	await _check_feels()
 	await _check_enemy_feel()
-	for i in feel.feels.size():
+	for i in FEELS.size():
 		_choose(i)
-		print("--- %s ---" % ParryFeelSwitch.NAMES[i])
+		print("--- %s ---" % NAMES[i])
 		await _check_clash()
 		await _check_riposte()
 	print("SONUC: %d gecti, %d kaldi" % [passed, failed])
@@ -285,42 +285,40 @@ func _check_trail() -> void:
 
 
 func _choose(index: int) -> void:
-	feel.choose(index)
-	rules = parry.feel_override
+	kormos.stats.parry_feel = null if index == HARD else FEELS[index]
+	rules = parry.feel_for(kormos)
 
 
-## Sert his yalnız çarpmanın ağırlığı: zorluğu belirleyen sayılar iki ayarda da aynı. F2 geçirir, köşede yazar
+## Sert his yalnız çarpmanın ağırlığı: zorluğu belirleyen sayılar iki ayarda da aynı
 func _check_feels() -> void:
 	var same := true
 	for value: StringName in [&"windows", &"forgive_time", &"miss_lock", &"parry_locks", &"buffer_time", &"protect_time", &"stagger_time", &"release_time", &"raise_time"]:
-		same = same and feel.feels[0].get(value) == feel.feels[1].get(value)
+		same = same and FEELS[0].get(value) == FEELS[1].get(value)
 	_check("pencere, ceza, sersemlik ve serbest kalma iki ayarda ayni", same)
-	for wanted: String in ["normal", "sert"]:
-		_key(KEY_F2, true)
-		_key(KEY_F2, false)
-		await _frames(2)
-		var index := ParryFeelSwitch.NAMES.find(wanted)
-		_check("F2: %s" % wanted, feel.text.contains(wanted) and parry.feel_for(kormos) == feel.feels[index], feel.text)
+	_key(KEY_F2, true)
+	_key(KEY_F2, false)
+	await _frames(2)
+	_check("F2 bos: his sert kalir", parry.feel_for(kormos) == FEELS[HARD])
+	_check("  kosede parry hissi yazmaz", room.find_children("*", "Label", true, false).all(func(label: Label) -> bool: return not label.text.contains("[F2]")))
 
 
-## Çarpmanın ağırlığını düşmanın verisi seçer; boşsa sert (kullanıcı, 20 Aralık 2026); F2 ikisini de ezer
+## Çarpmanın ağırlığını düşmanın verisi seçer; boşsa sert (kullanıcı, 20 Aralık 2026)
 func _check_enemy_feel() -> void:
-	var normal := feel.feels[1 - HARD]
-	var hard := feel.feels[HARD]
+	var normal := FEELS[1 - HARD]
+	var hard := FEELS[HARD]
 	_check("Kormos'un verisi bos", kormos.stats.parry_feel == null and parry.settings == hard and hard.resource_path.ends_with("player_parry_hard.tres"))
-	for item: Array in [["dusman bos: sert", null, null, hard], ["dusman normal ister: normal", normal, null, normal], ["F2 normal bos dusmani ezer", null, normal, normal], ["F2 sert dusmani ezer", normal, hard, hard]]:
+	for item: Array in [["dusman bos: sert", null, hard], ["dusman normal ister: normal", normal, normal], ["dusman sert ister: sert", hard, hard], ["yine bos: sert", null, hard]]:
 		var used: Array[ParrySettings] = []
 		var on_clash := func(_at: Vector2, _facing: float, its: ParrySettings) -> void: used.append(its)
 		parry.clashed.connect(on_clash)
 		kormos.stats.parry_feel = item[1]
-		parry.feel_override = item[2]
 		await _meet(-0.05)
 		var frames := 0
 		while parry.frozen:
 			frames += 1
 			await _frames(1)
-		var sounds: Array = hard.clash_sounds if item[3] == hard else ParryAudio.CLASHES
-		_check(item[0], used == [item[3]] and kormos._parry == item[3] and (parry.get_node("Sparks") as ParrySparks)._clashes[-1].feel == item[3] and (parry.get_node("Audio/Clash") as AudioStreamPlayer).stream in sounds and (frames >= 9) == (item[3] == hard), frames)
+		var sounds: Array = (item[2] as ParrySettings).clash_sounds
+		_check(item[0], used == [item[2]] and kormos._parry == item[2] and (parry.get_node("Sparks") as ParrySparks)._clashes[-1].feel == item[2] and (parry.get_node("Audio/Clash") as AudioStreamPlayer).stream in sounds and (frames >= 9) == (item[2] == hard), frames)
 		parry.clashed.disconnect(on_clash)
 	kormos.stats.parry_feel = null
 	_choose(HARD)
@@ -493,7 +491,7 @@ func _check_clash() -> void:
 		for i in 24:
 			dusty = dusty or not pose.ash._grains.is_empty()
 			raised = raised or _shown() != "Hurt" or pose.eyes_lit()
-			ran = ran or player.visual.clip.clip_name in [&"run", &"run_start", &"run_stop"]
+			ran = ran or player.visual.clip.clip_name in [&"run", &"run_v3", &"run_start", &"run_stop"]
 			await _frames(1)
 		_check("  balta bas ustune cikmaz, goz yanmaz", not raised)
 		_check("  ayak tozu yalniz sertte", dusty == (rules.push_dust != null))

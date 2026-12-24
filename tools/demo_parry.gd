@@ -31,7 +31,9 @@ func _play() -> void:
 		_kormoses[1].position.x = CENTER - 122.0
 	add_child(room)
 	if "normal" in OS.get_cmdline_user_args():
-		(room.get_node("HUDLayer/ParryFeel") as ParryFeelSwitch).choose(0)
+		for kormos: Kormos in _kormoses:
+			kormos.stats = kormos.stats.duplicate() as KormosStats
+			kormos.stats.parry_feel = load("res://data/player_parry.tres") as ParrySettings
 	Events.player_health_changed.connect(_on_health_changed)
 	player.parry.clashed.connect(func(_at: Vector2, _facing: float, _feel: ParrySettings) -> void: _stage("CARPMA kare %d" % Engine.get_frames_drawn()))
 	for kormos: Kormos in _kormoses:

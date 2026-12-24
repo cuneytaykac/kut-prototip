@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="RunDust" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_dust.gd" id="1_dust"]
+[ext_resource type="Script" path="res://scripts/data/crumb_burst.gd" id="2_crumbs"]
+[ext_resource type="Resource" path="res://data/player_run_brake.tres" id="3_brake"]
+
+[sub_resource type="Resource" id="step"]
+script = ExtResource("2_crumbs")
+crumbs = 8
+ash = 44
+size = Vector2(0.25, 0.5)
+side_speed = Vector2(4, 62)
+rise_speed = Vector2(2, 46)
+lifetime = Vector2(0.2, 0.46)
+
+[sub_resource type="Resource" id="skid"]
+script = ExtResource("2_crumbs")
+crumbs = 22
+ash = 130
+size = Vector2(0.25, 0.75)
+side_speed = Vector2(6, 120)
+rise_speed = Vector2(2, 58)
+lifetime = Vector2(0.26, 0.62)
+strays = 0.1
+
+[sub_resource type="Resource" id="edge"]
+script = ExtResource("2_crumbs")
+crumbs = 10
+ash = 48
+size = Vector2(0.25, 0.75)
+side_speed = Vector2(4, 48)
+rise_speed = Vector2(4, 30)
+lifetime = Vector2(0.25, 0.45)
+
+[resource]
+script = ExtResource("1_dust")
+brake = ExtResource("3_brake")
+step = SubResource("step")
+skid = SubResource("skid")
+edge = SubResource("edge")
+plain_soil = PackedColorArray(0.72, 0.68, 0.62, 1, 0.5, 0.47, 0.45, 1)

@@ -16,9 +16,7 @@ func _play() -> void:
 	var wanted := OS.get_cmdline_user_args()
 	if wanted.is_empty() or "zincir" in wanted:
 		for chain: Callable in [_escape_finish, _one_to_other, _parry_smash, _slam_reap, _catch_boar]:
-			for on: bool in [true, false]:
-				switch.set_on(on)
-				await chain.call(on)
+			await chain.call()
 	if wanted.is_empty() or "gec" in wanted:
 		await _measure_late()
 	if wanted.is_empty() or "kayma" in wanted:
@@ -26,14 +24,11 @@ func _play() -> void:
 	if wanted.is_empty() or "basili" in wanted:
 		await _measure_hold()
 	if wanted.is_empty() or "aciklar" in wanted:
-		for new: bool in [false, true]:
-			hold.set_on(new)
-			await _measure_openings("yeni" if new else "bugunku")
+		await _measure_openings()
 	if wanted.is_empty() or "yuruyus" in wanted:
 		await _measure_walk()
 	if wanted.is_empty() or "dovus" in wanted:
-		for on: bool in [true, false]:
-			await _measure_fights(on)
+		await _measure_fights()
 	_finish()
 
 
@@ -65,13 +60,13 @@ func _names() -> String:
 
 
 ## Bir zincirin bütün denemeleri: her satır [tamam mı, süre, gerçek süre, hasar, isabet]
-func _report(title: String, on: bool, rows: Array, notes: String) -> void:
+func _report(title: String, rows: Array, notes: String) -> void:
 	var sums := [0.0, 0.0, 0.0, 0.0, 0.0]
 	for row: Array in rows:
 		for i in 5:
 			sums[i] += float(row[i])
 	var n := float(rows.size())
-	print("ZINCIR %-18s %-6s tamam %2d/%d  sure %.2f (duraksamayla %.2f)  hasar %.1f  isabet %.1f  | %s" % [title, "acik" if on else "kapali", sums[0], rows.size(), sums[1] / n, sums[2] / n, sums[3] / n, sums[4] / n, notes])
+	print("ZINCIR %-18s tamam %2d/%d  sure %.2f (duraksamayla %.2f)  hasar %.1f  isabet %.1f  | %s" % [title, sums[0], rows.size(), sums[1] / n, sums[2] / n, sums[3] / n, sums[4] / n, notes])
 
 
 func _row(done: bool, damage: int) -> Array:
@@ -80,7 +75,7 @@ func _row(done: bool, damage: int) -> Array:
 
 
 ## Vuruş, vuruş, içinden dash, dönüp vuruş. Basış dash'in içinde ve dash bittikten 2, 5, 9 kare sonra
-func _escape_finish(on: bool) -> void:
+func _escape_finish() -> void:
 	for late: int in [-4, 2, 5, 9]:
 		var rows: Array = []
 		var map := ""
@@ -113,12 +108,11 @@ func _escape_finish(on: bool) -> void:
 			map += "%d%s " % [gap, "+" if landed else "-"]
 			orders[_names()] = true
 			rows.append(_row(landed and strikes[2]["index"] == 2, 6 - enemy.hp))
-		_report("Kac ve Bitir" + (" (dash ici)" if late < 0 else " (+%d kare)" % late), on, rows, "%s mesafe %s" % [orders.keys(), map])
+		_report("Kac ve Bitir" + (" (dash ici)" if late < 0 else " (+%d kare)" % late), rows, "%s mesafe %s" % [orders.keys(), map])
 
 
 ## Kaç ve Bitir, yakından geçilen düşman: vuruş dash bittikten kaç kare sonra çıktı, değdi mi. Aynı resim dururken alınan yol da yazılır
 func _measure_late() -> void:
-	switch.set_on(true)
 	for late in range(0, 9):
 		var line := ""
 		var landed := 0
@@ -154,49 +148,47 @@ func _measure_late() -> void:
 
 ## Dash'ten çıkan üçüncü vuruşta ayak kayması: vuruş resmi değişmeden alınan yol, kare kare
 func _measure_slide() -> void:
-	for on: bool in [true, false]:
-		for case: String in ["donus", "duz", "bos"]:       # bos: düşman uzakta, vuruşun kendi adımı kesilmez
-			var turning := case == "donus"
-			switch.set_on(on)
-			await _fresh()
-			var near := _live(KORMOS, SPOT + 26.0)
-			if case == "duz":
-				_live(KORMOS, SPOT + 118.0).set_physics_process(false)
-			await _until(func() -> bool: return near.state == Kormos.State.RAISE)
-			_begin()
-			await _strike_once()
-			await _strike_once()
-			await _wait(0.03)
-			_press(&"move_right")
-			_press(&"dash")
-			await _until(func() -> bool: return player.state == Player.State.DASH)
-			await _frames(4)
-			_release(&"dash")
-			if turning:
-				_release(&"move_right")
-				_press(&"move_left")
-			await _tap(&"attack")
-			await _until(func() -> bool: return player.state == Player.State.ATTACK)
-			var before := player.global_position.x
-			var shown := &""
-			var slid := {PlayerCombat.Phase.STARTUP: 0.0, PlayerCombat.Phase.ACTIVE: 0.0, PlayerCombat.Phase.RECOVERY: 0.0}
-			var line := ""
-			while player.state == Player.State.ATTACK:
-				var picture := StringName("%s:%d" % [player.visual.clip.clip_name, player.visual.frame])
-				var moved := absf(player.global_position.x - before) if shown else 0.0
-				if picture == shown:
-					slid[player.combat.phase] += moved
-				if player.combat.phase != PlayerCombat.Phase.RECOVERY:
-					line += "%s %.1f | " % [picture, moved]
-				shown = picture
-				before = player.global_position.x
-				await _frames(1)
-			_release_all()
-			print("KAYMA %s %s hazirlik %.1f  isabet %.1f  toparlanma %.1f  || %s" % ["acik  " if on else "kapali", case, slid[PlayerCombat.Phase.STARTUP], slid[PlayerCombat.Phase.ACTIVE], slid[PlayerCombat.Phase.RECOVERY], line])
+	for case: String in ["donus", "duz", "bos"]:       # bos: düşman uzakta, vuruşun kendi adımı kesilmez
+		var turning := case == "donus"
+		await _fresh()
+		var near := _live(KORMOS, SPOT + 26.0)
+		if case == "duz":
+			_live(KORMOS, SPOT + 118.0).set_physics_process(false)
+		await _until(func() -> bool: return near.state == Kormos.State.RAISE)
+		_begin()
+		await _strike_once()
+		await _strike_once()
+		await _wait(0.03)
+		_press(&"move_right")
+		_press(&"dash")
+		await _until(func() -> bool: return player.state == Player.State.DASH)
+		await _frames(4)
+		_release(&"dash")
+		if turning:
+			_release(&"move_right")
+			_press(&"move_left")
+		await _tap(&"attack")
+		await _until(func() -> bool: return player.state == Player.State.ATTACK)
+		var before := player.global_position.x
+		var shown := &""
+		var slid := {PlayerCombat.Phase.STARTUP: 0.0, PlayerCombat.Phase.ACTIVE: 0.0, PlayerCombat.Phase.RECOVERY: 0.0}
+		var line := ""
+		while player.state == Player.State.ATTACK:
+			var picture := StringName("%s:%d" % [player.visual.clip.clip_name, player.visual.frame])
+			var moved := absf(player.global_position.x - before) if shown else 0.0
+			if picture == shown:
+				slid[player.combat.phase] += moved
+			if player.combat.phase != PlayerCombat.Phase.RECOVERY:
+				line += "%s %.1f | " % [picture, moved]
+			shown = picture
+			before = player.global_position.x
+			await _frames(1)
+		_release_all()
+		print("KAYMA %s hazirlik %.1f  isabet %.1f  toparlanma %.1f  || %s" % [case, slid[PlayerCombat.Phase.STARTUP], slid[PlayerCombat.Phase.ACTIVE], slid[PlayerCombat.Phase.RECOVERY], line])
 
 
 ## Birine iki vuruş, ötekine dash, son vuruş
-func _one_to_other(on: bool) -> void:
+func _one_to_other() -> void:
 	var rows: Array = []
 	var map := ""
 	var orders := {}
@@ -222,11 +214,11 @@ func _one_to_other(on: bool) -> void:
 		map += "%d%s " % [far, "+" if landed else "-"]
 		orders[_names()] = true
 		rows.append(_row(landed and strikes[2]["index"] == 2, 12 - first.hp - second.hp))
-	_report("Birinden Otekine", on, rows, "%s oteki %s birim arkada" % [orders.keys(), map])
+	_report("Birinden Otekine", rows, "%s oteki %s birim arkada" % [orders.keys(), map])
 
 
 ## Baltayı karşıla, vuruş tuşunu basılı tut
-func _parry_smash(on: bool) -> void:
+func _parry_smash() -> void:
 	var rows: Array = []
 	var orders := {}
 	for gap in range(20, 36, 2):
@@ -237,11 +229,11 @@ func _parry_smash(on: bool) -> void:
 		await _heavy()
 		orders[_names()] = true
 		rows.append(_row(hits.size() == 2 and strikes.back()["move"] == PlayerCombat.Move.HEAVY, 6 - enemy.hp))
-	_report("Karsila ve Indir", on, rows, "%s sure donmadan sonra" % [orders.keys()])
+	_report("Karsila ve Indir", rows, "%s sure donmadan sonra" % [orders.keys()])
 
 
 ## Zıpla, iki Körmös'ün arasına çak, kombo
-func _slam_reap(on: bool) -> void:
+func _slam_reap() -> void:
 	var rows: Array = []
 	var orders := {}
 	for gap in range(16, 32, 2):
@@ -266,11 +258,11 @@ func _slam_reap(on: bool) -> void:
 			await _strike_once()
 		orders[_names()] = true
 		rows.append(_row(not strikes.is_empty() and strikes.back()["index"] == 2 and hits.back()["index"] == 2, damage[0]))
-	_report("Cak ve Bic", on, rows, "%s sure ziplamadan" % [orders.keys()])
+	_report("Cak ve Bic", rows, "%s sure ziplamadan" % [orders.keys()])
 
 
 ## Domuzun içinden dash, peşinden koş, dash ile yetiş, kombo
-func _catch_boar(on: bool) -> void:
+func _catch_boar() -> void:
 	var rows: Array = []
 	var orders := {}
 	for gap in range(120, 176, 8):
@@ -294,7 +286,7 @@ func _catch_boar(on: bool) -> void:
 			await _strike_once()
 		orders[_names()] = true
 		rows.append(_row(hits.size() == 3 and strikes.back()["index"] == 2 and player.health.is_full(), 8 - boar.hp))
-	_report("Pesinden Yetis", on, rows, "%s sure ikinci dash'ten" % [orders.keys()])
+	_report("Pesinden Yetis", rows, "%s sure ikinci dash'ten" % [orders.keys()])
 
 
 # ---------------- Basılı tutma ile kombo ----------------
@@ -302,45 +294,42 @@ func _catch_boar(on: bool) -> void:
 ## Vurulan hep 25 birim önde durur; süre ilk basıştan son isabete
 ## Yanında duran, ölmeyen düşmana: tek tur ve 20 sn art arda. Erken basan: tuşa son vuruşun toparlanmasında yeniden basar
 func _measure_hold() -> void:
-	switch.set_on(true)
-	for new: bool in [false, true]:
-		hold.set_on(new)
-		for item: Array in [["kombo 1-2-3", 3, false, false], ["basili 1-agir", 0, true, false], ["basili 1-agir, erken basan", 0, true, true], ["1-2-agir, erken basan", 1, true, true], ["1-2-3-agir, erken basan", 2, true, true]]:
-			await _fresh()
-			var enemy := _stand(player.global_position.x + 25.0)
-			var follow := func() -> void: enemy.global_position.x = player.global_position.x + 25.0
-			get_tree().physics_frame.connect(follow)
-			await _frames(2)
-			_begin()
-			var single: Array = []
-			var tour := 0
-			while clock - _began < 20.0:
-				for i: int in item[1]:
-					await _strike_once()
-				if item[2]:
-					var before := strikes.size()
-					_press(&"attack")
-					await _until(func() -> bool: return strikes.size() >= before + 2 and player.combat.move == PlayerCombat.Move.HEAVY and player.combat.in_recovery())
-					_release(&"attack")
-				if single.is_empty():
-					single = [hits.back()["at"] - _began, (hits.back()["tick"] - _began_tick) / float(FPS), 999 - enemy.hp]
-				tour += 1
-				if item[2] and not item[3]:
-					await _until(func() -> bool: return not player.combat.is_attacking())
-				else:
-					await _until(func() -> bool: return player.combat._phase_timer <= 0.18)
-			var time := clock - _began
-			var real := (ticks - _began_tick) / float(FPS)
-			get_tree().physics_frame.disconnect(follow)
-			var damage := 999 - enemy.hp
-			print("BASILI %-8s %-28s tek: %d hasar, %.2f sn (duraksamayla %.2f)  | art arda: saniyede %.2f hasar (duraksamayla %.2f), tur %.2f sn" % ["yeni" if new else "bugunku", item[0], single[2], single[0], single[1], damage / time, damage / real, time / tour])
+	for item: Array in [["kombo 1-2-3", 3, false, false], ["basili 1-agir", 0, true, false], ["basili 1-agir, erken basan", 0, true, true], ["1-2-agir, erken basan", 1, true, true], ["1-2-3-agir, erken basan", 2, true, true]]:
+		await _fresh()
+		var enemy := _stand(player.global_position.x + 25.0)
+		var follow := func() -> void: enemy.global_position.x = player.global_position.x + 25.0
+		get_tree().physics_frame.connect(follow)
+		await _frames(2)
+		_begin()
+		var single: Array = []
+		var tour := 0
+		while clock - _began < 20.0:
+			for i: int in item[1]:
+				await _strike_once()
+			if item[2]:
+				var before := strikes.size()
+				_press(&"attack")
+				await _until(func() -> bool: return strikes.size() >= before + 2 and player.combat.move == PlayerCombat.Move.HEAVY and player.combat.in_recovery())
+				_release(&"attack")
+			if single.is_empty():
+				single = [hits.back()["at"] - _began, (hits.back()["tick"] - _began_tick) / float(FPS), 999 - enemy.hp]
+			tour += 1
+			if item[2] and not item[3]:
+				await _until(func() -> bool: return not player.combat.is_attacking())
+			else:
+				await _until(func() -> bool: return player.combat._phase_timer <= 0.18)
+		var time := clock - _began
+		var real := (ticks - _began_tick) / float(FPS)
+		get_tree().physics_frame.disconnect(follow)
+		var damage := 999 - enemy.hp
+		print("BASILI %-28s tek: %d hasar, %.2f sn (duraksamayla %.2f)  | art arda: saniyede %.2f hasar (duraksamayla %.2f), tur %.2f sn" % [item[0], single[2], single[0], single[1], damage / time, damage / real, time / tour])
 
 
 # ---------------- Basılı tutma düşmanın açığına sığar mı ----------------
 
 ## Son vuruş (ağır vuruş ya da kombonun üçüncüsü) indiğinde düşmanın açığından ne kaldığı. Domuzdan kaçınca ona kadar koşulur;
 ## "ikinci dash": beklemesi dolunca dash'le yetişilir, tuşa dash sürerken basılır
-func _measure_openings(rule: String) -> void:
+func _measure_openings() -> void:
 	for item: Array in [["Kormos parry", KORMOS, &"parry"], ["domuz parry", BOAR, &"parry"], ["domuz dash, kosup", BOAR, &"dash"], ["domuz dash, ikinci dash", BOAR, &"dash2"], ["domuz ziplama, kosup", BOAR, &"jump"]]:
 		for combo: bool in [false, true]:
 			if combo and rule == "yeni":
@@ -383,7 +372,7 @@ func _measure_openings(rule: String) -> void:
 					if left > 0.0:
 						fits += 1
 						spare.append(left)
-			print("ACIK %-8s %-24s %-5s aciga sigdi %d/8, degdi %d/8  acik basladiktan %.2f-%.2f sn sonra  kalan en az %.2f sn  darbe %d" % [rule, item[0], "kombo" if combo else "agir", fits, landed, after.min() if after else 0.0, after.max() if after else 0.0, spare.min() if spare else 0.0, hurt])
+			print("ACIK %-24s %-5s aciga sigdi %d/8, degdi %d/8  acik basladiktan %.2f-%.2f sn sonra  kalan en az %.2f sn  darbe %d" % [item[0], "kombo" if combo else "agir", fits, landed, after.min() if after else 0.0, after.max() if after else 0.0, spare.min() if spare else 0.0, hurt])
 
 
 ## Düşmanın açığını doğurur
@@ -437,10 +426,9 @@ func _is_open(enemy: Enemy) -> bool:
 
 ## Yürürken basılı tutma: hazırlık ve ağır vuruşun kalkışı görünürken alınan yol
 func _measure_walk() -> void:
-	for item: Array in [[false, 0.0], [true, 0.15], [true, 0.083], [true, 0.05], [true, 0.034]]:
-		hold.set_on(item[0])
+	for time: float in [0.15, 0.083, 0.05, 0.034]:
 		var usual := player._animator.walk_windup_time
-		player._animator.walk_windup_time = item[1]
+		player._animator.walk_windup_time = time
 		await _fresh(830.0)
 		_press(&"move_right")
 		await _frames(5)
@@ -459,15 +447,14 @@ func _measure_walk() -> void:
 			before = player.global_position.x
 			await _frames(1)
 		_release_all()
-		print("YURUYUS %s duruş %.3f  hazirlikta kayma %.1f, kalkista %.1f, toplam yol %.1f  || %s" % ["yeni   " if item[0] else "bugunku", item[1], sums.get(&"heavy_windup", 0.0), sums.get(&"heavy", 0.0), before - began, line])
+		print("YURUYUS duruş %.3f  hazirlikta kayma %.1f, kalkista %.1f, toplam yol %.1f  || %s" % [time, sums.get(&"heavy_windup", 0.0), sums.get(&"heavy", 0.0), before - began, line])
 		player._animator.walk_windup_time = usual
 
 
 # ---------------- Bütün dövüş ----------------
 
 ## F7'deki düzen. Robot yakındakine kombo yapar, kalkan baltanın ve koşan domuzun içinden dash atar, dönüp vurur
-func _measure_fights(on: bool) -> void:
-	switch.set_on(on)
+func _measure_fights() -> void:
 	var clean := 0                           # darbesiz biten dövüş
 	var sum := {"sure": 0.0, "darbe": 0, "ucuncu": 0, "vurus": 0, "isabet": 0, "dash basis": 0, "yutulan": 0, "darbeyle kesilen": 0, "dash ardi vurus": 0, "bitmeyen": 0}
 	for fight in FIGHTS:
@@ -557,5 +544,5 @@ func _measure_fights(on: bool) -> void:
 	var line := ""
 	for key: String in sum:
 		line += "%s %.1f  " % [key, sum[key] / float(FIGHTS)]
-	print("DOVUS %s (%d dovusun ortalamasi, darbesiz %d)  %s" % ["acik" if on else "kapali", FIGHTS, clean, line])
+	print("DOVUS (%d dovusun ortalamasi, darbesiz %d)  %s" % [FIGHTS, clean, line])
 	player.health.max_hp = 5
