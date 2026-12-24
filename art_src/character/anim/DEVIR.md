@@ -6,9 +6,16 @@ Kullanıcı videoya sadık görünüşü beğendi; son isteği beklemenin sade o
 
 Sohbetin geçmişi silindi. Bu not ve `kut-karakter-hareketi` skill'i yeter; ayrıntı için yazan dosyaya git. Aşağıdaki eski bölümlerle çelişirse bu bölüm geçerlidir.
 
-**Durum:** Çırağın bütün hareketleri pakette, oyunda ve commit'li (çırağın son commit'i 769e8c3). Körmös'ün planlanan bütün hareketleri de oyunda, test odasında, ve kullanıcı kabul etti (commit 5e9e812). **Yarım iş ve bekleyen karar yok.** Yapılmayan hareketler: kılıcı çekme ve sokma, eğilme, eğik yürüme, kayma, su verme. Hiçbiri istenmedi; Şef söylemeden başlama.
+**Durum:** Çırağın bütün hareketleri pakette, oyunda ve commit'li (çırağın son commit'i 769e8c3). Körmös'ün planlanan bütün hareketleri de oyunda, test odasında, ve kullanıcı kabul etti (commit 5e9e812). **Yarım işler (24 Aralık), aşağıda: `run_v3` paketi Kodlama'yı bekliyor; öteki 26 klibin yeni boyası; ağaç/yay sıçrayışının planı.** Yapılmayan hareketler: kılıcı çekme ve sokma, eğilme, eğik yürüme, kayma, su verme. Hiçbiri istenmedi; Şef söylemeden başlama.
 
 ### Sırada ne var?
+- **Bugün oyundaki koşu `run_v2`** (24 Aralık). Paket `demirci_kosu3_paket/`, not `demirci_kosu3_kod_notu.md`, video planı `demirci_kosu3_video_plani.md`.
+- **Kolları değişmiş koşu `run_v3`: kullanıcı kabul etti ("Evet, çevir", 24 Aralık), PAKET HAZIR, OYUNA ALINMADI.** Kopyayı Kodlama yapar: `demirci_kosu4_kod_notu.md`, `demirci_kosu4_paket/oyun/`. Boyalı kareler `demirci_kosu4_al2/`, kanıt `demirci_kosu4_oyunda.gif`. Video `demirci_kosu4_v1.mp4` (büyük model, tek çağrı, 3.723 kredi, yinelenmez). Baştan kurmak: `tools/demirci_kosu4_{kare,kilit,katman,boya2,paketle,kanit}.py`, bu sırayla.
+- **Koşunun yöntemi:** hareketi sözle değil, kendi çizdiğimiz manken videosuyla vermek iki kez tuttu (`tools/demirci_kosu3_manken.py`, `demirci_kosu4_manken.py`; plan ve bedel `demirci_kosu4_kol_plani.md`).
+- **Ölçüt (kullanıcı, 24 Aralık): hareket OYUN HIZINDA değerlendirilir ve gösterilir.** Az sayıda iri duruş, büyük kol yayı; kabul ve kanıt GIF'i oyun hızında (koşu turu 633 ms), yavaşı yalnız yanına.
+- **Öteki 26 klibin yeni boyası: YARIM.** Oyundaki eski boyada kolda, boyunda ve askıda leke var. Yeni boya `demirci_boya2/<klip>/`, sayfalar `demirci_boya2/sayfa_<klip>.png` (üst bugün, alt yeni); araçlar `tools/demirci_boya_klip.py` ve `demirci_boya_sahip.py`. Kalan: yaka gri kalmış (attack_2:0, attack_3_rec:2, plunge_rec:2, jump_land:3–4, jump_rise:0), askı kırmızı kalmış (attack_2:0 ve 4, attack_3_rec:3). Şef sayfalara bakmadan oyuna girmez.
+- **Ağaçtan ve yaydan sıçrayış: yalnız kredisiz plan istendi, BAŞLANMADI** (`demirci_sicrayis_plani.md` yazılacak). Üretim onayını Şef ayrıca alır.
+- **ElevenLabs:** yeni akış açma, fiyatı var olan akışta `estimate_only` ile sor. Karakter hareketleri `ZwoizbQzxbh4fjS8MdzR`, düşman videoları `0MRFaLUSrlHWqOUxC0G5`. Etiketler ve dizilim 24 Aralık'ta düzenlendi; etikette proje adı yazılmaz.
 - **Kül Domuzu: kullanıcı "Şimdi değil" dedi. Şef söylemeden başlama.** Taslak `art_src/enemies/kul_bozkiri/kul_domuzu_tasarim.md`; resmi üretilmedi, istemi yeniden yazılacak (kafa D1).
 - Körmös'e yeni hamle yok; tek vuruşla kalıyor.
 
