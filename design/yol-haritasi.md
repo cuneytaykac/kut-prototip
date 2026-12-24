@@ -1,51 +1,124 @@
 # Yol haritası: tam oyun
 
-Son güncelleme: 22 Aralık 2026 · Yol haritası sohbeti tutar; Şef değişiklikleri ona iletir. Bu dosya durumun tek özetidir.
+Son güncelleme: 24 Aralık 2026 · Yol haritası sohbeti tutar; Şef değişiklikleri ona iletir. Bu dosya durumun tek özetidir.
 
-**Geçerli belgeler:** [hikâye](story/senaryo.md) · [oynanış tasarımı](oynanis/tasarim.md) · [oynanış kararları](oynanis/kararlar.md) · [Kül Bozkırı'nın düşman görünüşleri](story/dusman-gorunus-kul-bozkiri.md) · [açık konular](acik-konular/OKU.md) · [kod devir notu](kod/DEVIR.md) · [harcama](../art_src/harcama.md)
+**Geçerli belgeler:** [hikâye](story/senaryo.md) · [oynanış tasarımı](oynanis/tasarim.md) · [oynanış kararları](oynanis/kararlar.md) · [Kül Bozkırı'nın düşman görünüşleri](story/dusman-gorunus-kul-bozkiri.md) · [açık konular](acik-konular/OKU.md) · [kod devir notu](kod/DEVIR.md) ([ikinci kodlama](kod/DEVIR_2.md)) · [harcama](../art_src/harcama.md) · [ana oyuna alma](ana_oyun/DEVIR.md) · [yapım günlüğü](gunluk/gunluk.md)
 **Yalnız geçmiş:** `story/eski/` ve [eksik listesi](gap/oyun-eksikleri.md).
 
 ## Şu an neredeyiz
 
-Demirci çırağı ana oyunda, hareketlerinin çoğu bitti; parry de (Q) ana oyunda. İlk iki düşman bitti, ikisi de ana oyunun odalarında ve kullanıcı ikisini de kabul etti ("Böyle iyi"): Körmös ve Kül Domuzu. Domuz henüz commit'li değil. Dash ve kılıç ateşi (Damga) onaylandı ve ana oyunda; Damga bulma ve ocakta takma henüz yok. Kombo zinciri ve yeni ağır vuruş ana oyunda, commit'siz. Güçlenme düzeni (ustalık) ve ateş kuralı 22 Aralık'ta onaylandı, kodda yok. Eski Totemler oyunda; yeni üçünden ikisi test odasında. Kalan kredi 121.134.
+**En önemli gerçek (24 Aralık akşamı):** menüden açılan oyun artık Kül Bozkırı'yla başlıyor (projede, commit yok). Eski ormanın altı odası silinmedi, menüden ulaşılmıyor. Ocak ve güçlenme daha yok.
 
-**Sıra (kullanıcının kararı, 22 Aralık):** önce Kül Bozkırı bitecek; öteki bölgelerin konusu ondan sonra açılır.
+**24 Aralık'ta değişti:** öğleden önce bozkır yalnız deneme sahnesindeydi (`scenes/trial/steppe.tscn`), menü eski ormanı açıyordu.
 
-## Bitenler ve sürenler (onaylı)
+- Kullanıcı 24 Aralık'ta karar verdi: "Evet, bozkırla başlasın". Plan onaylandı ("Evet, başlasın"); 1. teslim bitti (menü, Esc, ölünce 1. oda, bitiş ekranı), 2. teslim (ateş Damgaları bozkırda) sürüyor ([plan](ana_oyun/plan.md)).
+- Bozkırda olanlar: üç oda, Akşam altını görünüşü, Körmös, Okçu Körmös, Kül Domuzu. Ayrıca taş, ağaç ve yaydan sıçrama, kırılan eşya, çimen, duvara tutunma, devriye ve görüş.
+- Ana oyuna şimdiden geçenler: yeni koşu, yeni dövüş sesleri, parry, kombo zinciri, ateş Damgaları, havada yön, fren ve toz, tuş işaretleri, sert düşman, çırağın yeni boyası.
+- Henüz hiç yapılmayanlar: ocak, ustalık, demir, Damga takma ve öteki dört durak.
+- Son commit `17c6d0e` (24 Aralık), push yok. Kalan kredi 104.007.
+
+## Kontrol listesi (24 Aralık 2026 akşamı)
 
 İşaretler: [x] bitti, [~] sürüyor, [ ] başlamadı.
 
+**Şu an yapılanlar (kimde)**
+- [x] Menüdeki oyun bozkırla açılıyor · Ana oyuna alma, 1. teslim: menü, Esc, ölünce 1. oda, bitiş ekranı (commit yok)
+- [~] Ateş Damgaları bozkırda da baştan takılı · Ana oyuna alma, 2. teslim
+- [x] Sert düşman oyunun kalıcı hâli, 8 tuşu kalktı · Kodlama (commit yok)
+- [x] Çırağın 26 hareketinin yeni boyası · Kodlama (commit yok)
+- [x] Koşudan düşmeye ve ağır vuruşa geçişte ara kare · Kodlama (commit yok)
+- [~] Körmös'ün parry tepkisi (0,4 sn) her yere alınıyor · Kodlama
+- [x] Çırağın ağaçtan ve yaydan yeni sıçrayış hareketi oyunda (`leap_tree`, `leap_bow`; commit yok). Parmak kusuru kabul edildi: ağaçta uzanan el işaret parmağıyla gösteriyor, kullanıcı oyunda bakıp "kalsın böyle" dedi; yeniden üretim yok
+- [x] Körmös'lerde omuz mesafesi: iç içe giren iki Körmös'ten biri yana kayar ("Evet, verilsin"; commit yok, Şef daha sınıyor). Ölçü: üçü iç içe neredeyse bitti, iç içe inen balta yarıya indi, acemi ölümü yaklaşık 3 puan arttı (kabul edildi)
+- [ ] Omuz mesafesinden kalan: dolanan Körmös arkadaşının içinden geçiyor; Okçu ve domuz kuralda yok · ayrı iş
+- [~] Savunan Körmös denemesi (birinci Kodlama şimdi bunda): 3. odanın son dalgası, 60 can, omuz demiri; "düşman beni parry'lesin" isteğinin kredisiz denemesi · Kodlama ("Evet, verilsin"). Deneme, karar değil: hükmü kullanıcı oynayınca verir
+- [~] Tek Körmös, bakmadan basan oyuncuyu nasıl cezalandırsın · Oynanış · öneri bekleniyor, karar yok
+- [x] Çırağın adım sesi: `adim_d` (kredisiz; toprağın dökülen taneleri kesilmeden). Kullanıcı oyunda C ile D'yi dinledi: "D olsun" (24 Aralık). Önce: "oyunu oynarken yürüme sesi hoşuma gitmedi onu da düzelttir", "alakasız bir sesti, bu zemine uygun bir ses ürettir". Karar tuşu U bugün kalkıyor · Kodlama 2. Bilinen yan: D'nin basışı C'den yumuşak, dövüşün altında kaybolabilir; tahta sesi değişmedi
+- [x] Baltalı Körmös'ün boynundaki beyaz kayma düzeltildi ("baltalı kormosta boyun kısmında beyaz kayma var"; commit yok)
+- [x] Yapım günlüğü ilk yazımı: 8 gün (17–24 Aralık), 19 seri konusu ([günlük](gunluk/gunluk.md), [konular](gunluk/konular.md))
+- [~] Yapım günlüğüne her gün sonunda ekleme · Yapım günlüğü sohbeti
+
+**Sırası belli olanlar (kullanıcının sırası)**
+1. Önce düşmanın parry'si, sonra ağır vuruş işareti (24 Aralık: "ağır vuruş için işaret de olabilir ama öncesinde düşmanın seni parrylemesi işine bakacağız"). İşaret için "olabilir" dedi; kesin onay değil. Savunan Körmös denemesinden sonra yeniden sorulacak.
+2. Bozkır ana oyuna girer; ocak ve güçlenme ondan sonra (24 Aralık: "ocağı vs onları ekleyeceğiz zaten").
+3. Kül Bozkırı bitmeden öteki bölgeler açılmaz (22 Aralık).
+
+**Kül Bozkırı'nda başlamayanlar**
+- Düşmanlar: [ ] Kül Kuşu · [ ] Baş Körmös (elit) · [ ] Aldaçı (boss)
+- Duraklar: [~] açık bozkır (üç deneme odası) · [ ] yıkık oba · [ ] ara ocak · [ ] kurganlar · [ ] bozkırın sonu. Beş durak "olabilir", kesin onay yok.
+- İskelet: [ ] ustalık · [ ] demir · [ ] Damga takma · [ ] ateşler (ev, ara, bölge) · [~] üç kapı (konuşuluyor, iki karar verildi; Kesinleşenler)
+
+**Bekleyenler (kullanıcının sözünü ya da sırasını bekliyor)**
+- Okçu Körmös'ün sesleri: üretim onayı sorulacak (en çok 145 kredi)
+- Siperin kendi kırılma sesi: üretim onayı ister
+- Kimse dinlemedi: nesne nesne kırılma sesleri, beş ağır ses, kütük sesi
+- Savunan Körmös'ün omuz demirini Q da kırsın mı · oynadıktan sonra sorulacak; `oynanis/tasarim.md` ile çelişiyor (orada Q Baş Körmös'ün zırhını kırmaz)
+- Çırağın gömleği al oldu, ana oyunda da · kalsın mı sorulmadı
+- Deneme sahnesinin 3. odası sıradan oyuncuya kolay
+- Üç kapının kalan soruları ve ateşten ateşe hızlı yolculuğun kuralı
+- Totemler: ertelendi (23 Aralık: "onu totem kısmına geçince baksak daha dogru"). Bir koşuda en çok üç ("Üç olsun"); Yel Adımı ("Beğendim") ve Örs ("bu da tamam") test odasında kapalı, elle denenmedi; Kül Sureti seçildi ("Beğendim, sonuncu olsun"), yapılmadı
+- Yaydan sıçrayışta öne takla: kenarda, beğenildi (24 Aralık: "Şimdiki hali kalsın, bu fikirleri bi kenarda tut diğerleri gibi, beğendim bu fikri."). Yayın bugünkü toplanıp açılma hareketi kalıyor. Çizimi `art_src/character/anim/demirci_sicrayis_kareler.png` en alt satırda. Yapılırsa yay için yeni video gerekir (Seedance 2.0 Mini, en çok yaklaşık 2.450 kredi; kesin fiyat o zaman sorulur). Zayıf yanı: vuruşla ya da dash'le erken kesilince baş aşağı duruştan geçiş sert durabilir
+- Ocağın görünüşü: kenarda ("bu kenarda kalsın bi süre, bu tam içime sinmedi")
+- Daha önceden kalanlar: eğilme ve kayma (karar var, yapılmadı), ikinci silah, kurdun yeri ([açık konular](acik-konular/OKU.md))
+
+## Bitenler (onaylı)
+
+**22 Aralık'a kadar**
 - [x] İlk iki Damga: dash ateşi ve kılıç ateşi · onaylı, ana oyunda baştan takılı (22 Aralık). Sıradaki Damga, her harekete ayrı liste onaylanınca
 - [x] Parry · ayrı tuş Q, bütün düşmanlarda sert (kullanıcı, 20 Aralık: "serti begendim anaoyuna ekle bunları"), ana oyunda
 - [x] Körmös ana oyunda · kredisiz; eski kurtların yerine beş Körmös, parry ile birlikte
 - [x] Kül Domuzu · görünüşü ("Kabul, bu olsun"), hareketleri ("bu okey") ve parry'si onaylı: ilk Q demir yüzü kırar, sonrakiler normal parry; devrilme denendi, istenmedi ("Eski hâline dönsün"). Ana oyunda 2. odada tek, 3. odada bir Körmös'le; kullanıcı oynadı, "Böyle iyi" (21 Aralık). Ayrıntı: [hareket planı](../art_src/enemies/kul_bozkiri/domuz/domuz_hareket_plani.md), [istem](../art_src/enemies/kul_bozkiri/kul_domuzu_istem.md)
-- [x] Kombo zinciri (dash ve parry kombonun sırasını silmez) ve ağır vuruşun yeni hazırlığı (ilk vuruş bitince başlar) · oynandı, ana oyunda, **commit'siz** (22 Aralık: "açık daha zevkli", "Evet, alınsın", "Yeni")
-- [~] Totemler · bir koşuda en çok üç ("Üç olsun"). Yel Adımı ("Beğendim") ve Örs ("bu da tamam") yalnız test odasında, elle denenmedi. Kül Sureti seçildi ("Beğendim, sonuncu olsun"), yapılmadı. Eski Totemlerin Kara İz'e bağlı etkileri değişecek
-- [~] Okçu Körmös görünüşü · sıska beden reddedildi, ince ama kaslı olacak; tek resim onaylı, ElevenLabs arızası yüzünden bekliyor
-- [ ] Ocağın görünüşü · **beklemede** ("bu kenarda kalsın bi süre, bu tam içime sinmedi"); önce Kül Bozkırı'nın görünüşü, şu an konuşuluyor
+- [x] Kombo zinciri (dash ve parry kombonun sırasını silmez) ve ağır vuruşun yeni hazırlığı (ilk vuruş bitince başlar) · oynandı, ana oyunda (22 Aralık: "açık daha zevkli", "Evet, alınsın", "Yeni"). 22 Aralık'ta commit'sizdi, 23 Aralık'ta commit'lendi
 
-## Kül Bozkırı'nda kalan (Şef'in sıra önerisi; kullanıcı onaylamadı)
+**23 Aralık**
+- [x] Kül Bozkırı'nın rengi küllü altın ("benim de önerim B")
+- [x] Okçu Körmös'ün görünüşü: v11, sivri börk, koyu yüz sargısı, sırtta sadak ("geri kalan kısım olmuş"; "Koyu"; "2, yeni üretilen")
+- [x] Okçu yürür ("okçu yürüsün"; "okçuı güzel olmuş"), sırtından ok çeker ("sırtından ok çekmeyide ürettir"), yukarı ve aşağı nişan alır ("B olsun"), oku bizim çizimimiz ("Bizimki olsun"). Deneme sahnesinde ("okçuyu da oyuna ekle, bitince odayı aç")
+- [x] Körmös'ün nefesi kapandı ("bugunkü haliyele kalsın dokunma")
+- [x] Körmös'ün parry tepkisi: balta yerde 0,4 sn ("0.4 saniye iyi"); yalnız denemede
+- [x] Kül Bozkırı deneme sahnesi, üç oda ("tamam, odaları sana bıraktım")
+- [x] Bölüm tasarımları sohbeti açıldı ("bunun için bölüm tasarımları alt sohbeti açsan daha dogru olur")
+- [x] Taştan sıçrama denendi, beğenildi ("taştan sıçrama güzel"); beklemesi kalktı
+- [x] Çimen tepki veriyor ("çimenlere de efekt ver, bunu da unutma.")
+- [x] Duvara tek elle tutunma, videoyla yeniden yapıldı ("gide baktım olmus suan okey al"); yalnız denemede
+- [x] Devriye ve görüş: düşman devriye atar, görünce fark eder, arkadaşına haber verir; yalnız denemede
+- [x] İki oyuncu testi alındı; görüşleri ayrı sohbette değerlendirildi
 
-1. [ ] Bölgenin görünüşü ve odaların çizimi · konuşuluyor
-2. [ ] Okçu Körmös
+**24 Aralık**
+- [x] Kül Bozkırı'nın görünüşü: Akşam altını, oyunda görüldü ("bu sahne okey benim için")
+- [x] Havada yön, fren ve toz, tuş işareti kalıcı, ana oyunda
+- [x] Yeni dövüş sesleri `set_6`, ana oyunda ("Şimdi iyi")
+- [x] Yeni koşu `run_v3` (yeni kollar), basan ayak kaymaz, ana oyunda
+- [x] Sert düşman kararı ("sert düşman oyunun kendi hali olsun"); karşılık baltası parlıyor ("balta parlaması okey")
+- [x] Yapım günlüğü sohbeti açıldı ("oyun yapıyorum" serisi için)
+- [x] Akşam (commit yok): sert düşman kalıcı, 26 hareketin yeni boyası, koşudan çıkış ara karesi, menüden bozkır (1. teslim), ağaçtan ve yaydan yeni sıçrayış, Körmös'ün boynu düzeldi, adım sesi `adim_d` ("D olsun"), Körmös'lerde omuz mesafesi
+- [x] Commit'ler: sabah `f3dadf2`, `88b4c47`, `9aecdf1`; öğleden sonra `ea8ff94`, `015dd6d`, `0f6d5ae`, `17c6d0e`. Push yok
+
+## Sıra önerileri (Şef'in; kullanıcı onaylamadı)
+
+**22 Aralık'ta önerilen sıra, 24 Aralık'taki durumuyla:**
+1. [x] Bölgenin görünüşü ve odaların çizimi · Akşam altını, üç deneme odası
+2. [x] Okçu Körmös · deneme sahnesinde
 3. [ ] Kül Kuşu (ad taslak)
 4. [ ] Aldaçı (boss)
 5. [ ] Baş Körmös (elit)
 6. [ ] Ustalık, demir ve Damga takma (kodda yok)
 7. [ ] Ateşler: ev ocağı, ara ocak, bölge ocağı
-8. [ ] Sesler
+8. [~] Sesler · dövüş sesleri tamam; Okçu'nun sesleri ve bazı anlar sessiz
 
 **Sırası belli değil:** ikinci silah ([açık konu](acik-konular/OKU.md)).
-**Sonra konuşulacak (kullanıcının fikri, 21 Aralık; karar değil):** güç odası ve kapalı odalar.
+**Sonra konuşulacak (kullanıcının fikri, 21 Aralık; karar değil):** güç odası ve kapalı odalar. 23 Aralık'ta üç kapı konusuna katıldı.
 
-**Not (kullanıcı, 20 Aralık):** Körmös'ün boşta hâli oyunda fark edilmiyor. Ekli ve bağlı, ama nefes ekranda 1 px ve az görünüyor; v2 nefes yapıldı, oyuna bağlı, kullanıcı daha görmedi (`art_src/enemies/kul_bozkiri/kormos/anim/kormos_bosta_darbe_v1_notu.md`).
-
-**Kredi:** 121.134 (kullanıcı yükseltti, 20 Aralık; sayaç 0), yenilenme 20 Ocak 2027. Bir video yaklaşık 1.631. Kullanıcı: "yine idareli kullanacağız"; her üretim yine tek tek sorulur. Körmös'ün boşta durması, darbesi ve ölümü kredisiz yapıldı; kalan düşmanlarda da önce bu yol denenir.
+**Kredi:** kalan 104.007 (24 Aralık, ikinci koşu videosundan sonra; 20 Aralık'ta 121.134'e yükseltilmişti), yenilenme 20 Ocak 2027. 24 Aralık'ta 7.477 harcandı (iki koşu videosu ve sesler). Sıçrayış videosu onaylı (en çok 2.650), daha harcanmadı. Kullanıcı: "yine idareli kullanacağız"; her üretim model adı ve bedeliyle tek tek sorulur.
 
 ## Ana karakter
 
-- [x] Oyunda ve commit'li: bekleme, koşu, zıplama, dash, üçlü kombo, ağır vuruş, havada vuruş, yere çakış ve kalkış, darbe alma, ölüm, elle asılıp çıkma (her kenarda). Dash boyaması kapalı.
-- [ ] Yapılmayan: kılıcı çekme ve sokma, eğilme, eğik yürüme, kayma, ses.
+- [x] Oyunda: bekleme, koşu, zıplama, dash, üçlü kombo, ağır vuruş, havada vuruş, yere çakış ve kalkış, darbe alma, ölüm, elle asılıp çıkma (her kenarda). Dash boyaması kapalı.
+- [x] 24 Aralık'ta eklendi: yeni koşu `run_v3`, basan ayak yere sabit, havada yön, fren ve toz. Gömleği ve kuşağı al oldu (kalsın mı sorulmadı).
+- [~] Yalnız denemede: duvara tutunma; taştan, ağaçtan ve yaydan sıçrayış.
+- [x] 24 Aralık akşamı: 26 hareketin yeni boyası, koşudan düşmeye ve ağır vuruşa geçişte ara kare (commit yok).
+- [x] 24 Aralık akşamı: ağaçtan ve yaydan sıçrayışın kendi hareketi oyunda (`leap_tree`, `leap_bow`). Yayda öne takla kenarda (Bekleyenler).
+- [ ] Yapılmayan: kılıcı çekme ve sokma, eğilme, eğik yürüme, kayma.
 
 ## Bölgeler
 
@@ -61,18 +134,27 @@ Demirci çırağı ana oyunda, hareketlerinin çoğu bitti; parry de (Q) ana oyu
 
 | Düşman | Dövüşte | Durum |
 |---|---|---|
-| Körmös | Yürüyen dövüşçü; yarım ay ağızlı baltayla tek vuruş | Bitti, ana oyunda (2. oda 1, 3. oda 2, sapma odası 2) |
-| Kül Domuzu | Atılır | Tamam, ana oyunda (21 Aralık): görünüş, hareketler, parry ve yerleri onaylı |
-| Kül Kuşu (ad taslak) | Uçar | Sırası gelmedi |
-| Okçu Körmös | Uzaktan atar; omzundan ok söker, diz çöker, tek ok | Görünüş: ince ama kaslı, tek resim onaylı; ElevenLabs arızası yüzünden bekliyor |
-| Baş Körmös (elit) | İri, zırhlı | Sırası gelmedi |
-| Aldaçı (boss) | Yerde savurur, canı yarıya inince havalanır | Sırası gelmedi |
+| Körmös | Yürüyen dövüşçü; yarım ay ağızlı baltayla tek vuruş. Sert düşman: kalkmış baltayı yalnız ağır vuruş, çakış, Q ve kırılan eşya durdurur | Eski ormanda 2. oda 1, 3. oda 2, sapma odası 2. Bozkırda gökten çakılarak gelir, devriye atar; sert düşman her yerde; parry tepkisi 0,4 sn her yere alınıyor; omuz mesafesi var (commit yok); savunan Körmös denemesi Kodlama'da |
+| Kül Domuzu | Atılır | Ana oyunda ve denemede (21 Aralık'ta onaylı) |
+| Okçu Körmös | Uzaktan atar; yürür, sırtındaki sadaktan ok çeker, diz çöker, ıslıklı ok; yukarı ve aşağı nişan alır | Bitti, yalnız deneme sahnesinde (2. ve 3. oda). Sesleri yok |
+| Kül Kuşu (ad taslak) | Uçar | Başlamadı |
+| Baş Körmös (elit) | İri, zırhlı. Düşmanın parry'si için aday (Oynanış'ın önerisi, karar yok) | Başlamadı |
+| Aldaçı (boss) | Yerde savurur, canı yarıya inince havalanır | Başlamadı |
 
-## Çalışma düzeni (19 Aralık)
+## Çalışma düzeni (19 Aralık; 24 Aralık'ta eklendi)
+
+- **İkinci kodlama sohbeti** (24 Aralık akşamı): "Kodlama 2" açıldı ([devir notu](kod/DEVIR_2.md)). Birinci Kodlama doluyken bekleyen kod işi ona verilir.
 
 - **Kullanıcı açıkça onaylamadan tasarım belgesi değişmez** (22 Aralık). Şef önce senaryoya ve beş bölgeye bakar, çelişkiyi söyler, yazılacak satırı gösterir; yalnız onaylanan yazılır.
+- **Yol haritası bundan ayrı** (24 Aralık, kullanıcı: "güncellet tabi, bunları ben sormadan yapman lazım, okey verdikçe güncellet"). Kullanıcının verdiği her karar sorulmadan bu belgeye işlenir.
 - Şef ayrıntılarda görüşünü hazır getirir, işleri alt sohbetlere sormadan dağıtır.
 - Kullanıcı onayı isteyenler: üretim (kredi), commit, push, belge değişikliği ve büyük yön kararları.
+- **Onaylanınca eskisi görünmez** (24 Aralık: "onayladıysak daha eskileri görmeyelim test odasında olur mu"). Karar verilen denemenin tuşu aynı gün kalkar.
+- **Hareket oyun hızında değerlendirilir** (24 Aralık: "yavaşken güzel ama bizim oyunda bu kadar yavaş değil ya, bu kriteri unutma").
+- **Hiçbir şey silinmez** (24 Aralık: "dur silme ya EN SON SİLERİZ"). Eski hâller "oyun yapıyorum" serisinin malzemesi.
+- **Sahnede anlamsız şey olmaz** (24 Aralık: "anlamsız hiç bir şey olmasın sahnede").
+- **Hemen iş alınmaz** (24 Aralık, kullanıcı: "bundan sonra hemen iş alma ve bekle"). Uçuştaki işler bitince yeni iş başlatılmaz; önce disk temizliği konuşulur.
+- **Disk temizliği önce gelir** (24 Aralık, disk doldu; kullanıcı: "bu işler bittikten sonra ben sana iş versem de yapma, storage'i temizlememiz lazım"). Uçuştaki işler bitince, yeni işten önce temizlik yapılır.
 - Sonraya kalan kararlar "açık konular" sohbetinde toplanır: [liste](acik-konular/OKU.md).
 
 ## Kesinleşenler
@@ -84,13 +166,32 @@ Demirci çırağı ana oyunda, hareketlerinin çoğu bitti; parry de (Q) ana oyu
 | Hikâye | story/senaryo.md oyunun temeli | "Evet, bu olsun" |
 | Silahlar | Çeşit çeşit; ocakta demirle yeni silah ve yeni vuruş (dal) açılır; silah kapma yok. 22 Aralık: hasarı silah değil **ustalık** artırır; çırağın seviyesi, 5 basamak, bütün silahlara işler, bölge başına bir. 19 Aralık: silahlar küçük, yalnız kombo ve ağır vuruş silaha özel, öbür hareketler ortak | "silah çeşitleri olur, onları upgrade ederim" |
 | Damga | Silaha kazınan işaret; "rün" denmez. 21 Aralık: **kalıcı**, ölünce silinmez; üç yuva (kombo, ağır vuruş, dash), yalnız ocakta değiştirilir (22 Aralık'ta genişledi: her ateşte, bedava; Ateş kuralı satırı); ilk sürüm 9 Damga. 19 Aralık'ın dördüncü yuvası (yere çakış) şimdilik yok | "Damga olabilir tamam"; "yere çakışa bir şey koyma şimdilik, bunlar şimdilik yeterli"; "damgalar kalıcı olabilir ve oyuncu bunu isterse değiştirebilir"; "yalnız ocakta" |
-| Totem (21 Aralık) | Kalıyor. Koşuluk: ocakta rastgele üçten biri seçilir, ölünce gider. 22 Aralık: bir koşuda en çok üç; ilk üç Totem Yel Adımı, Örs, Kül Sureti. Evde bedava, ara ocakta kıvılcımla (Ateş kuralı) | "totemler olsun bence, o oynanışa rastgelelik katan güzel bir detay"; "Üç olsun" |
+| Totem (21 Aralık) | Kalıyor. Koşuluk: ocakta rastgele üçten biri seçilir, ölünce gider. 22 Aralık: bir koşuda en çok üç; ilk üç Totem Yel Adımı, Örs, Kül Sureti. Evde bedava, ara ocakta kıvılcımla (Ateş kuralı). 23 Aralık: **ertelendi**, Totem bölümüne geçince bakılacak | "totemler olsun bence, o oynanışa rastgelelik katan güzel bir detay"; "Üç olsun"; "onu totem kısmına geçince baksak daha dogru" |
 | Ateş kuralı (22 Aralık) | Damga ve ustalık **her ateşte** değişir (ev ocağı, ara ocak, bölge ocağı), Damga değiştirmek bedava. Silah yalnız evde seçilir. Totem evde bedava, ara ocakta kıvılcımla. Satıcı ya da dükkân odası yok | "Evet, kesinleşsin" |
 | Ocak (22 Aralık) | Menü değil, ışığın bittiği yer; seçimler kılıçla, körmösler ışığın kenarında bekler. Görünüşü yeniden açıldı, beklemede | "Evet, bu olsun"; "bu kenarda kalsın bi süre, bu tam içime sinmedi" |
 | Kombo zinciri (22 Aralık) | Dash ve parry kombonun sırasını silmez; ağır vuruşun hazırlığı ilk vuruş bitince başlar | "açık daha zevkli"; "Evet, alınsın"; "Yeni" |
-| Okçu Körmös (22 Aralık) | Düz asker, baltalıyla aynı ordudan, okları sırtına saplı; beden ince ama kaslı, sıska değil. Körmös çeşidi üçte kalır (baltalı, okçu, Baş Körmös) | "sırtına saplı olsun"; "tamam" |
+| Okçu Körmös (22 Aralık) | Düz asker, baltalıyla aynı ordudan, okları sırtına saplı; beden ince ama kaslı, sıska değil. Körmös çeşidi üçte kalır (baltalı, okçu, Baş Körmös). **23 Aralık'ta değişti:** oklar sırttaki sadakta; Okçu yürür (aşağıdaki satır) | "sırtına saplı olsun"; "tamam" |
 | Kül Bozkırı'nın rengi (23 Aralık) | Küllü altın. Beş bölge yan yana görülüp seçildi. Mor, Ruhlar Yurdu için aday; o bölge sırası gelince konuşulacak | "benim de önerim B" |
 | Sıra (22 Aralık) | Önce Kül Bozkırı bitecek, öteki bölgeler sonra | Şef'in aktardığı karar |
+| Okçu Körmös (23 Aralık) | Görünüş v11: dik sivri börk, koyu yüz sargısı, kaslı gövde, sırtta çapraz sadak. Yürür; sadaktan ok çeker, diz çöküp atar. Yukarı ve aşağı nişanı B yolu (yarısı belden, yarısı omuzdan). Ok bizim çizimimiz, ElevenLabs'te üretilmez. Yalnız deneme sahnesinde | "geri kalan kısım olmuş"; "Koyu"; "2, yeni üretilen"; "okçu yürüsün bu efectleri de elevanlabs ile üretelim"; "sırtından ok çekmeyide ürettir"; "B olsun"; "Bizimki olsun"; "okçuyu da oyuna ekle, bitince odayı aç" |
+| Körmös (23 Aralık) | Nefesi bugünkü gibi kalır. Parry'lenince baltası yerde 0,4 sn kalır (yalnız denemede; ana oyuna alınması sorulmadı) | "bugunkü haliyele kalsın dokunma"; "çok basit ve başlangıç seviyesi kalmıs bunu düzelttir"; "0.4 saniye iyi" |
+| Deneme sahnesi (23 Aralık) | Kül Bozkırı önce ayrı deneme sahnesinde kurulur (`scenes/trial/steppe.tscn`), üç oda; odaların ayrıntısı Şef'e bırakıldı | "önce birinci bölümün tasarımını eklemeye başlayalım"; "tamam, odaları sana bıraktım" |
+| Düşmanın gelişi (23 Aralık) | Külden kalkma yok, kül fırtınası kalktı. Körmös'ler yukarıdan gelir (gökten baltasıyla çakılır; 24 Aralık'ta oyunun hâli oldu) | "külden kalkma işi farklı bir şekilde olsa daha iyi olur"; "dagdan inmesi de güzel, haritama özgü bir şeyde bulabilrsin"; "fırtınadan emin değilim kaldırabiliriz bence bunu" |
+| Kırıp parçalama (23 Aralık) | Ölçüt: vuruş ve sıçrayış bir şey kırar; her iş tarifine "ne kırılıyor, neye yarıyor" yazılır. Kırılma gücü "Daha sert" | "kırıp parçalama hissiyatı güzel olmalı, oyuncuyu onlar içine çeker" |
+| Sıçrama nesnesi (23–24 Aralık) | Yanında dash basınca sıçratır; beklemesi yok. Yere göre seçilir: toprakta ağaç öncelikli, tahtada yay | "Evet, denensin"; "taştan sıçrama güzel"; "oyuncu dilediği gibi istediği zaman kullanabilsin"; "yere gre seçilsin bence ,zemindeyse agaç tasarımı daha güzel görünüyordu" |
+| Çimen (23 Aralık) | Koşuda, dash'te, vuruşta ve çakışta tepki verir | "çimenlere de efekt ver, bunu da unutma." |
+| Duvara tutunma (23 Aralık) | Tek elle tutunur, zıplayınca karşıya geçer, kılıç kayaya değince kırıntı çıkar. İlk hâli reddedildi, videoyla yenisi onaylı. Yalnız denemede | "tek eliyle tutunsun sonra diger taraftaki platformada zıplayınca geçsin ,ilaveten evet çıksın"; "bunu asla kabul etmem"; "gide baktım olmus suan okey al" |
+| Kırılma sesi (23 Aralık) | Her nesnenin kendi sesi olur, iki genel ses yetmez | "nesne bazında olması lazım" |
+| Geri dönen ok (23 Aralık) | Şimdilik yok; parry'lenen ok kırılıp düşer | "Şimdilik kalsın" |
+| Üç kapı (23 Aralık, konuşuluyor) | Her bölümde üç kapı, içinde kazanılacak şeyler. Verilen kararlar: "güçlen, geri dön" kapısı bir bölgede en çok bir tane; ana hikâye kilitlenmez; o kapı üç şey verir (kendi demiri, yalnız orada bulunan Damga, kalıcı +1 can); ateşten ateşe hızlı yolculuk olacak, ayrıntısı konuşulacak | "bölümlerde 3 kapı olucak"; "En çok bir tane"; "Tamam 3 ü de olsun"; "ana hikaye kitlenmez bosu kestiyse diger hikayeye geçer" |
+| Kül Bozkırı'nın görünüşü (24 Aralık) | Akşam altını. Ufuktaki demir dağ eritilmiş geçitli. Öteki çizim (Yırtık gök) bozulmadan saklanır | "ben altını seçtim"; "demir dagı eritilmiş olucak"; "bu diger tasarımıda bozma"; oyunda: "bu sahne okey benim için" |
+| Dövüş sesi (23–24 Aralık) | 23 Aralık'ta `set_4` seçildi; 24 Aralık'ta yerine `set_6` geldi, her yerde oyunun sesi | "kılıc sesi set 4 benim için okey ben test ettim"; "dinledim, yeni takım daha iyi ama parry kısık kalmış"; "Şimdi iyi" |
+| Havada yön, fren, tuş işareti (24 Aralık) | Kalıcı, ana oyunda da: havada yön, dönüşte fren ve toz, ilk taşta Shift ve ilk baltada Q işareti | "Tamam, bunu oyuna alabilirsin"; "fren sistemi okey"; "Kalsın"; "Kalsın, eksikler kapansın" |
+| Koşu (24 Aralık) | Yeni video, yeni kollar (`run_v3`); basan ayak kaymaz; ana oyunda da | "kredili yap ama düzgün olsun artık lütfen"; "bak bu iyi"; "Evet, çevir"; "buda tamam" (Şef onay saydı) |
+| Sert düşman (24 Aralık) | Oyunun kendi hâli: kalkmış baltayı kombonun üçüncü vuruşu durdurmaz; ağır vuruş, çakış, Q ve kırılan eşya durdurur. Karşılık baltası parlar. 23 Aralık'ın "Böyle kalsın" kararını (üçüncü vuruş baltayı düşürür) değiştirdi | "sert düşman oyunun kendi hali olsun"; "balta parlaması okey" |
+| Ana oyun (24 Aralık) | Menüden açılan oyun Kül Bozkırı'yla başlar; eski bölüm silinmez. İş ayrı sohbette (Ana oyuna alma). Ocak ve güçlenme sonra. Plan onaylı; Şef'in önerdiği üç seçim tek "evet"le kabul edildi: ölünce 1. odadan dolu canla yeniden başlanır; dash ve kılıç ateşi Damgaları bozkırda da baştan takılı (ayrı 2. teslim); kıvılcım sayacı kalır, bitiş ekranı toplamı yazar | "Evet, bozkırla başlasın"; "ona verme, bunun için başka bir tane alt sohbet aç"; "ocağı vs onları ekleyeceğiz zaten"; "Evet, başlasın" |
+| Sıra (24 Aralık) | Önce düşmanın oyuncuyu parry'lemesi (kredisiz deneme), sonra ağır vuruş işareti (işaret kesin değil) | "ağır vuruş için işaret de olabilir ama öncesinde düşmanın seni parrylemesi işine bakacağız" |
+| Video serisi (24 Aralık) | Instagram'da "oyun yapıyorum, gün 1, gün 2" serisi; Yapım günlüğü sohbeti gün gün yazar | "ben bi video hazırlatmayı düşünüyorum oyun yapıyorum serisi onda lazım olur" |
 | Boylar (19 Aralık) | Gün (ateş), Gök (şimşek), Deniz (don). Aynı boydan iki Damga güçlenir, farklı boylar birleşip yeni etki doğurur | "Olsun" |
 | Isı (19 Aralık) | "Isıt, döv, su ver" rafta, oyunun merkezi değil | Şef'in aktardığı karar |
 | Bölgeler (19 Aralık) | Beş bölge; prototip 1, ilk çıkış 3 (1, 3 ve 5), hedef 5 | "ver" |
@@ -107,7 +208,7 @@ Demirci çırağı ana oyunda, hareketlerinin çoğu bitti; parry de (Q) ana oyu
 | Eğilme | Var | 17 Aralık |
 | Savunma | Kalkan ve blok yok. PARRY VAR (19 Aralık, kullanıcı: "parry kalkmadı, o olacak"; silahla karşılama, biçimi öneri: oynanis/tasarim.md 4. bölüm). Savunma dash, zıplama ve parry. Önceki "kalkan var" kararı geçersiz | 18 Aralık, ısı denemesini oynadıktan sonra: "kalkan olmasın ya, vazgeçtim" |
 | Dash ödülü | Yok; kıl payı kaçış ödül vermez (Şef'in aktardığı yorum) | "herşeyde de kullanıcıyı ödüllendirmek bilemedim, dash te olabilir" |
-| Üretim modeli | Durağan görsel Seedream; akan hareket için video serbest (Seedance 2.0 Mini 480p, 4 sn, yaklaşık 1.631 kredi). Önce kredisiz yol denenir (20 Aralık, Şef'in aktardığı düzen). Kredi çok dikkatli harcanır; her onayda model adı ve bedel yazılır. Önceki "yalnız Seedream" kuralı geçersiz | 18 Aralık akşamı: "resimlerle yapamıyoruz, mecbur videoya döneceğiz" |
+| Üretim modeli | Durağan görsel Seedream; akan hareket için video serbest (Seedance 2.0 Mini 480p, 4 sn, yaklaşık 1.631 kredi). Önce kredisiz yol denenir (20 Aralık, Şef'in aktardığı düzen). Kredi çok dikkatli harcanır; her onayda model adı ve bedel yazılır. Önceki "yalnız Seedream" kuralı geçersiz. 24 Aralık: oyuncunun gördüğü hareket ve efektte ilk öneri düzgün üretim; onay yine model adı ve bedelle | 18 Aralık akşamı: "resimlerle yapamıyoruz, mecbur videoya döneceğiz"; 24 Aralık: "ben görsel kısmına önem veriyorum bunlar oynanışa etki eden kısımlar ürettirmeden korkma", "oyuncunun oyununa demek istedim, efektler animasyonlar için yani" |
 | Kare denetimi | Üretilen kareler oyuna alınmadan önce Şef bakar | "kontrol etmeden alma" |
 | Karakter düzeni | Bekleme sade (tek nefes); 12 katmanlı modüler düzen sürer | "mevcut şekilde devam edelim, elleme" |
 | Akıcılık | Ölçüt: hiçbir hareket oyuncuyu yerinde bekletmez (ölçütün açılımı Şef'in) | "akıcılık önemli bu arada" |
@@ -115,6 +216,7 @@ Demirci çırağı ana oyunda, hareketlerinin çoğu bitti; parry de (Q) ana oyu
 
 **Genel olarak beğenilen, ayrıntısı onaylanmamış:** silah dalları sayı değil yeni vuruş verir ("çok güzel gidiyoruz"); sayıyı ustalık artırır (22 Aralık, onaylı: "bu güzel").
 **19 Aralık'ta değişti:** "Isıt, döv, su ver" denemedeydi, rafa kalktı.
+**23–24 Aralık'ta değişti:** Okçu'nun okları sırttaki sadakta, Okçu yürür ve sırtından ok çeker; kılıç sesi `set_4` yerine `set_6`; kombonun üçüncü vuruşu artık kalkmış baltayı durdurmuyor (sert düşman); kül fırtınası ve külden kalkma kalktı; Totemler ertelendi; tutunmanın ilk hâli reddedildi, yenisi geldi.
 **22 Aralık'ta değişti:** Damga artık "yalnız ocakta" değil, her ateşte değişir; Totem sayısı en çok üç.
 **21 Aralık'ta değişti:** Töz kalktı; Damga dört yuvadan üçe indi ve kalıcı oldu (aynı gün önce "ölünce silinir" yazılmıştı, kullanıcı kastını açıkladı).
 

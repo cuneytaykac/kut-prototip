@@ -6,15 +6,18 @@ Kullanıcı videoya sadık görünüşü beğendi; son isteği beklemenin sade o
 
 Sohbetin geçmişi silindi. Bu not ve `kut-karakter-hareketi` skill'i yeter; ayrıntı için yazan dosyaya git. Aşağıdaki eski bölümlerle çelişirse bu bölüm geçerlidir.
 
-**Durum:** Çırağın bütün hareketleri pakette, oyunda ve commit'li (çırağın son commit'i 769e8c3). Körmös'ün planlanan bütün hareketleri de oyunda, test odasında, ve kullanıcı kabul etti (commit 5e9e812). **Yarım işler (24 Aralık), aşağıda: `run_v3` paketi Kodlama'yı bekliyor; öteki 26 klibin yeni boyası; ağaç/yay sıçrayışının planı.** Yapılmayan hareketler: kılıcı çekme ve sokma, eğilme, eğik yürüme, kayma, su verme. Hiçbiri istenmedi; Şef söylemeden başlama.
+**Durum:** Çırağın bütün hareketleri pakette, oyunda ve commit'li (çırağın son commit'i ea8ff94, yeni koşu). Körmös'ün planlanan bütün hareketleri de oyunda, test odasında, ve kullanıcı kabul etti (commit 5e9e812). **Bekleyen tek iş (24 Aralık akşamı): ağaç/yay sıçrayışı üretildi, paketi hazır; Şef bakacak, Kodlama oyuna alacak. Bende yarım iş yok.** 26 klibin yeni boyası 18:10'da oyun dosyalarına girdi (143 dosya paketle aynı); içe aktarma, sınama ve commit Kodlama ile Depo'da. Yapılmayan hareketler: kılıcı çekme ve sokma, eğilme, eğik yürüme, kayma, su verme. Hiçbiri istenmedi; Şef söylemeden başlama.
 
 ### Sırada ne var?
-- **Bugün oyundaki koşu `run_v2`** (24 Aralık). Paket `demirci_kosu3_paket/`, not `demirci_kosu3_kod_notu.md`, video planı `demirci_kosu3_video_plani.md`.
-- **Kolları değişmiş koşu `run_v3`: kullanıcı kabul etti ("Evet, çevir", 24 Aralık), PAKET HAZIR, OYUNA ALINMADI.** Kopyayı Kodlama yapar: `demirci_kosu4_kod_notu.md`, `demirci_kosu4_paket/oyun/`. Boyalı kareler `demirci_kosu4_al2/`, kanıt `demirci_kosu4_oyunda.gif`. Video `demirci_kosu4_v1.mp4` (büyük model, tek çağrı, 3.723 kredi, yinelenmez). Baştan kurmak: `tools/demirci_kosu4_{kare,kilit,katman,boya2,paketle,kanit}.py`, bu sırayla.
-- **Koşunun yöntemi:** hareketi sözle değil, kendi çizdiğimiz manken videosuyla vermek iki kez tuttu (`tools/demirci_kosu3_manken.py`, `demirci_kosu4_manken.py`; plan ve bedel `demirci_kosu4_kol_plani.md`).
+- **Oyundaki koşu `run_v3`** (24 Aralık; kullanıcı onayladı, Kodlama aldı, ana oyunda da): not `demirci_kosu4_kod_notu.md`, paket `demirci_kosu4_paket/`, boyalı kareler `demirci_kosu4_al2/`, kanıt `demirci_kosu4_oyunda.gif`. Video `demirci_kosu4_v1.mp4` (büyük model, tek çağrı, 3.723 kredi, yinelenmez). Baştan kurmak: `tools/demirci_kosu4_{kare,kilit,katman,boya2,paketle,kanit}.py`, bu sırayla. Öncekisi `run_v2`: `demirci_kosu3_*`, oyunda görünmez, silinmez.
+- **Koşudan çıkışta el sıçraması:** karar verildi (24 Aralık), düşme ve ağır vuruşta yapılıyor, iş Kodlama'da; dash kaldı. Çare: araya koşunun kolu kapalı tek karesi girer (17 ms). Düşme 78 → 43 piksel (6. ya da 24. kare), ağır vuruş 83 → 54 (30. ya da 26. kare), dash 86 → 56 (7. ya da 27. kare).
+- **Yöntem: hareketi sözle değil, kendi çizdiğimiz manken videosuyla ver.** Üç kez tuttu: iki koşu büyük modelle, sıçrayış **yarı bedelli Mini ile** (`tools/demirci_{kosu3,kosu4,sicrayis}_manken.py`). Sonraki harekette önce Mini'yi öner. İsteme benzetme yazma: "like an arrow" boşlukta gerçek bir ok, "points the way" parmakla gösteren el çizdirdi. Elin biçimini de söyle ("closed fist"); sıçrayışın isteminde yoktu.
 - **Ölçüt (kullanıcı, 24 Aralık): hareket OYUN HIZINDA değerlendirilir ve gösterilir.** Az sayıda iri duruş, büyük kol yayı; kabul ve kanıt GIF'i oyun hızında (koşu turu 633 ms), yavaşı yalnız yanına.
-- **Öteki 26 klibin yeni boyası: YARIM.** Oyundaki eski boyada kolda, boyunda ve askıda leke var. Yeni boya `demirci_boya2/<klip>/`, sayfalar `demirci_boya2/sayfa_<klip>.png` (üst bugün, alt yeni); araçlar `tools/demirci_boya_klip.py` ve `demirci_boya_sahip.py`. Kalan: yaka gri kalmış (attack_2:0, attack_3_rec:2, plunge_rec:2, jump_land:3–4, jump_rise:0), askı kırmızı kalmış (attack_2:0 ve 4, attack_3_rec:3). Şef sayfalara bakmadan oyuna girmez.
-- **Ağaçtan ve yaydan sıçrayış: yalnız kredisiz plan istendi, BAŞLANMADI** (`demirci_sicrayis_plani.md` yazılacak). Üretim onayını Şef ayrıca alır.
+- **Öteki 26 klibin yeni boyası: OYUN DOSYALARINA GİRDİ (24 Aralık 18:10).** Eski boyada kolda, boyunda ve askıda leke vardı. Küçük bölge sayfaları `demirci_boya2/kucuk_bolgeler_{1,2,3}.png`, bütün kareler `demirci_boya2/sayfa_<klip>.png` (üst bugün, alt yeni). Paket `demirci_boya2_paket/oyun/`, kopya listesi `demirci_boya2_paket/kopyalanacaklar.txt` (136 resim + 7 `.tres`); kopyadan sonra yalnız `--import`. Baştan kurmak: `tools/demirci_boya_klip.py hepsi`, `demirci_boya_bolge.py`, `demirci_boya_paketle.py <geçici klasör>`. Paket oyunun 24 Aralık 16.07 hâline göre: `base/*.tres` sonradan değişirse yeniden paketle. Kalan küçük izler: death:7'de önlükle kuşak arasında ince kahverengi şerit, plunge_rec:3'te iki piksellik nokta.
+- **Ağaçtan ve yaydan sıçrayış (`leap_tree`, `leap_bow`): ÜRETİLDİ, PAKET HAZIR, OYUNA GİRMEDİ.** Seedance 2.0 Mini, tek çağrı, 2.465 kredi, yinelenmez. Hüküm: ikisi de çevrilir. En zayıf yanı: ağaçta uzanan el tek parmağıyla gösteriyor (0,24 sn). Godot'da açılmadı.
+  - Kodlama için `demirci_sicrayis_kod_notu.md`: `ekle` komutu, düşecek denetim, zayıf kareler. `ekle`yi oyunda ben çalıştırmam.
+  - Gösterilecek: `demirci_sicrayis_agac_oyun.gif`, `demirci_sicrayis_yay_oyun.gif` (oyun hızı, üstte bugün, altta yeni). Ölçüler `demirci_sicrayis_plani.md`'nin başında. Kopyaları ortak not klasöründe, `sicrayis/`.
+  - Baştan kurmak: `tools/demirci_sicrayis_kare.py`, `_katman.py` (ikisi de `agac` ve `yay` ile), `_boya.py <not>`, `_gif.py <not>`, `_paketle.py paketle <geçici klasör>`, bu sırayla; `<not>` = Şef'in ortak not klasörü (içindeki `geri_bildirim/` araçlarını okurlar). `_kanit.py` bir de manken karelerini ister: `_manken.py --video <klasör>`.
 - **ElevenLabs:** yeni akış açma, fiyatı var olan akışta `estimate_only` ile sor. Karakter hareketleri `ZwoizbQzxbh4fjS8MdzR`, düşman videoları `0MRFaLUSrlHWqOUxC0G5`. Etiketler ve dizilim 24 Aralık'ta düzenlendi; etikette proje adı yazılmaz.
 - **Kül Domuzu: kullanıcı "Şimdi değil" dedi. Şef söylemeden başlama.** Taslak `art_src/enemies/kul_bozkiri/kul_domuzu_tasarim.md`; resmi üretilmedi, istemi yeniden yazılacak (kafa D1).
 - Körmös'e yeni hamle yok; tek vuruşla kalıyor.
@@ -45,9 +48,9 @@ Ayrıntısı skill'in "Düşman hareketi" bölümünde; her yeni düşmanın şa
 - **Kurt artık düşman DEĞİL.** `art_src/enemies/mist_wolf/` kullanılmayacak, ama silme. Dersleri: insan referansı yalnız üslup için verilip "Do NOT draw the boy" yazılınca resme insan karışmadı; duman yeşil zeminle karıştı, düşmanın rengine en uzak düz zemini seç; küçük siluet ayrıntısı tam tutmadı. İstemler orada, `concepts/prompts.md`.
 
 ### Kredi ve üretim kuralları
-- Son bilinen kalan: **1.874** (20 Aralık, sayaç 37.490 / 39.364). Araçtan yeniden oku, buna güvenme. Yenilenme: 17 Ocak 2027.
+- Son bilinen kalan: **101.542** (24 Aralık akşamı, sayaç 19.592). Araçtan yeniden oku, buna güvenme.
 - Ödenen: Seedream 5 Lite, 1 görsel 106 (indirimli hak 19 Aralık'ta 17; `estimate_only` yine liste fiyatını, 212, gösterir; bitince liste 212). Seedance 2.0 Mini, 480p, sessiz: 1:1 4 sn 1.629; 9:16 4 sn 1.706; 1:1 5 sn 2.036. 720p 4 sn 3.665, gereksiz. Sandbox'ta kare hazırlama çalıştırma başına yaklaşık 2–4.
-- Bir video yüklemeyle yaklaşık 1.631: kalan kredi pratikte **tek video** eder. Önce eldeki videolara ve kredisiz yola bak.
+- Manken videosu verilince (480p, sessiz): Mini 5 sn 2.443; büyük model 4 sn 3.705. Hazırlık 18–22. Önce eldeki videolara ve kredisiz yola bak.
 - Onaysız üretim YOK. Soruda modelin ADI ve BEDELİ açık yazılır; önce `estimate_only`. Onay yalnız söylenen üretim içindir (asılı duruş resmine onay, videosuna onay değildi).
 - Çağrı ASLA yinelenmez; sonuç gelmezse durumuna bakılır. Adet 1, `model_id` her çağrıda yazılır, model habersiz değişmez.
 - Üretimden önce ve sonra sayaç okunur; aynı gün `art_src/harcama.md`'ye (bedel, düğüm ve üretim kimliği) ve `art_src/character/concepts/prompts.md`'ye (istem, sonuç) yazılır.
@@ -65,6 +68,7 @@ Yeni üretim istemeden önce bunlara bak. Dosyalar `demirci_<ad>.mp4`, kareleri 
 | `hava_v1` | 97 | havada vuruş 10, 13, 20, 21, 22, 24; aşağı vuruş 38, 45, 57, 58; çakış 67, 70, 75, 80, 86, 96 |
 | `darbe_olum_v1` | 97 | darbe 6, 7, 9, 10, 12; ölüm 43, 46, 48, 50, 51, 56, 64, 66, 68, 70, 96; `plunge_rec` 28 |
 | `tutunma_v1` | 97 | `ledge_climb` 26, 34, 42, 47, 51, 63, 67, 71 |
+| `sicrayis_v1` | 121 | ağaç 12–59; yay 75–115, son dört karesi ağacın inişinden (55, 56, 58, 59). 60–73 kullanılmaz: boşlukta ok var |
 
 Resimden gelenler: dash (`demirci_dash_v1.png`) ve asılı duruş (`demirci_tutunma2_asili_v1.png`). Önekleri `demirci_` olmayan `.mp4` dosyaları eski karakterindir. Körmös'ün iki videosu kendi `anim/` klasöründe: `kormos_yurume_v1.mp4` (yürüyüş 50–73, geçiş 74–88), `kormos_vurus_v1.mp4` (vuruş kareleri `vurus.json` içinde).
 
@@ -151,3 +155,13 @@ Proje kökünde: `python tools/pack_player_demirci.py`, sonra bu klasörde `pyth
 - Onaylı duruş ve katmanlar: `art_src/character/player_demirci/hedef_294.png`, `katman/`. İstemler: `art_src/character/concepts/prompts.md`. Harcama: `art_src/harcama.md` (her üretim aynı gün yazılır).
 - Kalıcı kurallar proje hafızasında: modüler katman, 294 px çizim → ekranda 147 px, 2D pixel art, sade bekleme, kaynağa sadık çevirme, davul ve kalkan yok.
 - Raporlar Şef'e, en çok 5 satır. Yalnız başsız sınama. Resimleri yalnız doğrulama gerekince aç.
+
+## Savunan Körmös pozu (24 Aralık, kredisiz)
+Tek poz katman katman hazır: `art_src/enemies/kul_bozkiri/kormos/anim/savunma/` (`kod_notu.md` içinde). Oyunda denenmedi; Şef yolu Kodlama'ya iletecek. Sıçrayış paketi Kodlama'nın sırasında (İş 4); parmak kusuruna oyunda bakılacak.
+- 24 Aralık akşam: kuşağın üstündeki sap artığı, ön dizdeki ve balta kenarındaki kıymıklar silindi. Yakın dirsek kuşağa hâlâ yakın duruyor.
+
+## Baltalı Körmös: boyundaki beyaz kayma düzeltildi (24 Aralık, kredisiz)
+Kusur boyadandı: yüzün kemik rengi elipsle sürülüp boyna ve omza taşmış. Altı resim değişti: `assets/character/kormos/{idle,walk,settle,attack,hurt,parry_reel}.png`. Yalnız renk; saydamlık, ölçü ve kare sayısı aynı. Commit yok, Godot'da bakılmadı.
+- Betik: `art_src/enemies/kul_bozkiri/tools/kormos_boyun.py` (kanıt: `kormos_boyun_kanit.py`). Eski resimler, not ve kanıt: `art_src/enemies/kul_bozkiri/kormos/anim/boyun_duzeltme/`.
+- `karakter_al.py` ya da `pack_kormos_anim.py` yeniden çalıştırılırsa kusur geri gelir.
+- Bekleyen: kullanıcı oyunda baksın. Şef bu işten sonra yeni iş vermeyecek; sohbet temizlenebilir.

@@ -1,4 +1,4 @@
-# Devir notu: oynanış tasarımı (22 Aralık 2026)
+# Devir notu: oynanış tasarımı (24 Aralık 2026)
 
 Bu sohbet temizlendikten sonra yalnız bu notla devam edilebilsin diye yazıldı. Ayrıntı belgelerde; burada yalnız yol gösterilir.
 
@@ -128,6 +128,30 @@ Yanıt bekleyenler:
 
 **20 Aralık (Şef'in eki):** Körmös oyunda (yalnız test odası) ve kullanıcı kabul etti: 6 can, 60 birim/sn, hamle arası 200 ms, yalnız balta. Yer süpürme eklenmeyecek ("şimdilik tek vurus kalsın"); dövüş tekdüze gelirse ilk aday o. Parry ve Körmös ana oyunda: Q, sert (kullanıcı seçti). Kül Domuzu 21 Aralık'tan beri ana oyunda (ilk Q demirini kırar). Geçerli sayılar `data/enemies/kormos.tres` ve `tasarim.md`.
 
-Verilmiş, yarım kalmış iş yok. Şef'in yeni işini bekle. Yanıtlar gelirse önce `kararlar.md`, sonra `tasarim.md` güncellenir.
+**Son durum 9. bölümde (24 Aralık).** Şef'in yeni işini bekle. Yanıtlar gelirse önce `kararlar.md`, sonra `tasarim.md` güncellenir.
 
 Şef'in 19 Aralık akşamı eki (parry, 4 can, tek hamle) üç belgeye de işlendi. `senaryo.md`'de artık parry de yazıyor.
+
+## 9. 24 Aralık: düşman karşılık versin
+
+Raporlar depoda değil, ortak not klasöründe: `C:\Users\User\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_53d39b3a-674d-41b3-b5b7-0877bd0e38e0\`
+
+| Dosya | Ne |
+|---|---|
+| `dusman_karsilik/rapor.md`, `rapor_2.md`, `kod_tarifi_2.md` | Düşman vuruşa nasıl karşılık verir; "sert düşman" buradan çıktı |
+| `dusman_parry/arastirma.md` | Düşman oyuncuyu parry'lesin mi; öneri: odada tek savunan (Baş Körmös) |
+| `tek_kormos/oneri.md` | Tek Körmös ve üst üste binme ölçümü, tek birleşik öneri. Betikler `araclar/` içinde |
+| `dusman_parry/is_tarifi.md` | Parry denemesinin Kodlama'ya verilecek tarifi |
+
+**Kullanıcı kararı (Şef aktardı, 24 Aralık):** sert düşman oyunun kendi hâli, balta parlaması tamam. Sıra: önce düşmanın oyuncuyu parry'lemesi, sonra ağır vuruş için işaret.
+
+**Öneri, onay yok, oyunda denenmedi:**
+- Omuz mesafesi: iç içe giren Körmös'lerden dıştaki yana kayar. Savunandan önce yapılmalı.
+- Savunan Körmös: 3. odanın son dalgasında bir tane, 60 can, bir omuz demiri, tuş 0. 84 can acemiyi öldürdü.
+- Kalkmış baltaya yarım hasar ve değişen balta süresi ölçülüp elendi.
+
+**Belge değişmedi. Sorulacak:** Q, savunanın omuz demirini kırsın mı? (`tasarim.md`, 215. satır "kırmaz" diyor.)
+
+**Sırada:** Şef tarifi Kodlama'ya verirse sonucu beklemek; ardından ağır vuruş işareti. Şef'in gözlemlerinden "ilk Körmös kenarda bekleyip arkaya iniyor" incelenmedi.
+
+**Ölçerken:** asıl projede değil kopyada; Godot'nun her çağrısına, içe aktarma dahil, ayrı `APPDATA` ver.

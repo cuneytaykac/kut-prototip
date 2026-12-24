@@ -6,11 +6,15 @@ Oturum temizlendiyse hiçbir şey hatırlamaz; kim olduğunu ve nerede kaldığ�
 | Alan | Devir notu |
 |---|---|
 | Oynanış kodu (Kodlama) | design/kod/DEVIR.md |
+| Oynanış kodu, ikinci sohbet (Kodlama 2) | design/kod/DEVIR_2.md (ortak kurallar için önce design/kod/DEVIR.md) |
 | Depo ve commit | design/depo/DEVIR.md |
 | Oynanış tasarımı | design/oynanis/DEVIR.md |
 | Senaryo | design/story/DEVIR.md |
 | Arayüz önizleme | design/ui/preview/DEVIR.md |
 | Karakter hareketi | art_src/character/anim/DEVIR.md |
+| Yapım günlüğü (video serisi) | design/gunluk/DEVIR.md |
+| Ana oyuna alma (bozkır menüden açılır) | design/ana_oyun/DEVIR.md |
+| Oyun sesleri | art_src/audio/DEVIR.md |
 
 - Alanın tabloda yoksa ya da hangi alan olduğunu bilmiyorsan işe başlama; Şef'e sor.
 - Şef oturumu devir notu yerine kendi hafızasını ve yarım kalan işler listesini okur.
