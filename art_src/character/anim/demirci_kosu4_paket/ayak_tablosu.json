@@ -1,0 +1,53 @@
+{
+ "aciklama": "Koşu 4 (run_v3, 38 kare; gövde 2,1667 birim = 1/60 sn ilerleyince bir kare). Her basış: ayağın yerde olduğu kareler ve o karede ayağın köke göre x'i (birim, sağa bakarken artı; aynı basışta aynı nokta izlenir). Kayma yoksa kare başına -2,167 olur. Listede olmayan karelerde iki ayak da havada. Ölçen: art_src/character/anim/tools/demirci_kosu3_kayma.py",
+ "basislar": [
+  {
+   "kareler": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "ayak_x_birim": [
+    4.31,
+    2.12,
+    -0.06,
+    -2.19,
+    -4.31,
+    -6.56,
+    -8.75,
+    -10.69,
+    -12.75
+   ]
+  },
+  {
+   "kareler": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "ayak_x_birim": [
+    4.38,
+    2.25,
+    0.0,
+    -2.12,
+    -4.38,
+    -6.44,
+    -8.62,
+    -10.81,
+    -12.94
+   ]
+  }
+ ]
+}
