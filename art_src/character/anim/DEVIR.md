@@ -1,3 +1,12 @@
+> **ÜRETİM ÇAĞRISI YASAK, Şef yazana kadar** (26 Aralık 2026). Ne video ne görsel, ne yineleme ne düzeltme; hazırlık sınırı da bitti, her şey yerelde ve kredisiz. Beyin (elit) yürüyüş videosu bir kez üretildi: `art_src/enemies/kul_bozkiri/bas_kormos/yon_5/uretim/v1/`. Kullanıcı baltanın tutuşunu beğenmedi; yeni taşıyış tek elle omuzda. Eski üretim emri geçersiz.
+>
+> **Yürüyüş teşhisi (27 Aralık):** kullanıcı beyi "yürürken zorlanıyor" buldu. Kusur kılavuzdan (kırık diz, iki ayak uzun süre yerde) ve 55 hızının temposundan. Not ve yeni kılavuz sayıları: `bas_kormos/yon_5/uretim/teshis/elit_yuruyus_teshis_not.md`. **Yeni kılavuz çizildi** (hız 40, tur 0,95 sn, balta yakın omuzda): `bas_kormos/yon_5/uretim/kilavuz2/`, not `elit_kilavuz_2_not.md`. Kullanıcı filmi izleyip "olur" demeden ve Şef yazmadan video üretilmez.
+
+**Kılavuz 3 (27 Aralık):** kullanıcı kılavuz 2'nin bacaklarını beğendi; bacaklar aynı, üst beden yumuşatıldı. `bas_kormos/yon_5/uretim/kilavuz3/`, not `elit_kilavuz_3_not.md`. Kullanıcı daha izlemedi.
+
+**HAREKET RAPORU (27 Aralık, kullanıcı onayladı):** her hareket (manken, üretilen video, oyuna çevrilen kare) bu sayfayla teslim edilir: `python -B hareket_raporu/rapor.py <tanım | kare klasörü> <çıktı.png> [--kars cirak]`.
+Üretilmiş karede eklemler önce `isaretle.py` ile gözle işaretlenir; ayrıntı ve hata payları `hareket_raporu/KULLANIM.md`. Kırmızı çıkmaması "iyi" demek değildir.
+
 # Demirci çırağı animasyonları: devir notu (20 Aralık 2026)
 
 Kullanıcı videoya sadık görünüşü beğendi; son isteği beklemenin sade olmasıydı. Sade bekleme (2,80 sn) kullanıcıya gösterildi ve ONAYLANDI: "Olmuş, devam".
@@ -170,3 +179,94 @@ Kusur boyadandı: yüzün kemik rengi elipsle sürülüp boyna ve omza taşmış
 Kullanıcı 1. seçeneği seçti (iri ham demir, kor yarığı, zincir). 88 kare ve savunma pozu için taş ve kor iki ayrı katman `assets/character/kormos/guard/iron*.png`; eski demir `iron_eski.png`. Gövde resimleri değişmedi. Commit yok, Godot'da bakılmadı.
 - Not, kanıt, kaynak: `art_src/enemies/kul_bozkiri/kormos/anim/savunma/omuz_demiri_secenek/` (`kod_notu.md`). Betikler: `art_src/enemies/kul_bozkiri/tools/kormos_dag.py`, `kormos_dag_kanit.py`.
 - Sıradaki adım: Kodlama bağlar. Bağlanana kadar duruşta parça düz turuncu görünür. Seçilmeyen teke başı ve pul omuzluk yerinde durur, silinmez.
+
+## Baş Körmös (elit, Kurgan Beyi) YÜZ TURU: DÖRT YÜZ TESLİM EDİLDİ, SEÇİM BEKLİYOR (EN GÜNCEL, 26 Aralık, kredisiz)
+- **Kullanıcının kararları:** Zırh 1 (lacivert kumaş; kürk yaka ve al etek ucu yok), omuzluk Bindirme, yürüyüş Seedance 2.0 Mini ile üretilsin (1.853 kredi). Ardından "dur yüz kısmı tam olmamıstı": **video çağrısı Şef "başla" demeden yapılmaz.**
+- Teslim: `bolum_bitirme/elit_yuz.png` ve `elit_yuz_not.md` (aynısı `bas_kormos/yon_5/`). Yüzler: yaşlı bey, demir yüzlük, kafatası, ölü maskesi. Önerim ölü maskesi: oyun boyunda en iyi o okunuyor.
+- Yüzler `yuzler.py` ile tek duruşa iki boyutlu boyandı; öteki klipler hâlâ eski yüzle.
+- **Seçilince:** başlangıç karesi Zırh 1 + seçilen yüz, **omuzluksuz**; Bindirme sonradan izleyen iki katman (yakın önde, uzak arkada). Tek çağrı, yinelenmez; bedel 1.900'ü aşarsa dur, Şef'e yaz.
+
+## Baş Körmös (elit, Kurgan Beyi) DÖRDÜNCÜ TUR: zırh, omuzluk ve üretim kararı çıktı (26 Aralık, kredisiz)
+Kullanıcı üçüncü turu geri çevirdi: yürüyüş eskisi gibi, bacakla gövde iç içe; üst tam zırh olsun (A'nınki "iyiydi"); itme biraz iyi, daha da iyileşsin; omuzluk kıyafete uymuyor (A'daki de); önce internetten araştır.
+- Teslim: ortak notta `bolum_bitirme/`: `elit_arastirma.md`, `elit_yuruyus_4.mp4`, `elit_B4.png`, `elit_itme_2.mp4`, `elit_tur4_not.md`, `elit_yuruyus_uretim_plani.md`. Kaynak ve komutlar `art_src/enemies/kul_bozkiri/bas_kormos/yon_5/` (yon_4 donuk).
+- **Ders:** ayak kayması 0 diye yürüyüşe "oldu" denmiş, basan dizin hep 60–75 derece kırık (çömelik) olduğu görülmemiş. Artık ölçü: çırakla aynı karede yan yana (`yan.py`) ve diz açısı (`diz.js`).
+- Önerilerim: 2. zırh (kürk yaka, al etek ucu), omuzluk Bindirme. Karar bekliyor.
+- Kodla yapılan yürüyüş çırağın koşusunun düzeyine çıkmıyor; kullanıcı yine beğenmezse üretim planı hazır: Mini 1.853 kredi (26 Aralık sorgusu, harcanmadı). Sorgu için karakter akışında `X68H6kIAETtFPurXygDJ` düğümü açıldı; **çalıştırılmaz, silinmez**.
+- Yapılmadı: öteki klipler (döner, fırlatma, ölüm) yeni zırhla çekilmedi.
+
+## Baş Körmös (elit, Kurgan Beyi) üçüncü tur: kullanıcı geri çevirdi, saklanıyor (26 Aralık, kredisiz)
+Kullanıcı ikinci turda: kızgın demir olmaz, omuzluk düşebilir ama renk değiştirmez; yürüyüş daha da iyileşsin; elit de vuruşu engellesin ("bi göreyim"); elitlerde can barı görünsün. Sonra ekledi: "üzerinde zırh olsa daha iyi olur, kırmızı üst tam olmamış".
+- **Zırh eki yapıldı:** kaftanın üstüne soluk çelik dik levhalar, iki seçenek. Öneri 1 (göğüs ve sırt; kol ve etek kırmızı), video onunla. 2'de (levhalı etek, kolçak) etek levhaları dönerken kumaş gibi uçuyordu (ek 2'de düzeldi, aşağıda). Komutlarda `ZIRH=0/1/2` seçer. Zırhsız hâl `_zirhsiz` ekiyle ve `bey_zirhsiz.js` olarak saklı.
+- Zırh ölçümü: zırh duvardan 24/32; çırağın kırmızısına uzaklık 18, değişmedi; omuz demiri zırha karşı 13 (kaftana karşı 16'ydı).
+- Teslim: ortak notta `bolum_bitirme/elit_B3.png`, `elit_hareket_3.mp4` (33,5 sn, 23 MB), `elit_hareket_3_serit.png`, `elit_can_bari.png`, `elit_tur3_not.md`. Kaynak, kopyalar ve yeniden çekme komutları `art_src/enemies/kul_bozkiri/bas_kormos/yon_4/`.
+- Yapıldı: demir dört hâlde de kara (sağlam, sarkık, çatlak, kopuk); yürüyüş canlandı ve dönüş eklendi; engellemenin üç durumu (iter ve çift vurur, ağır vuruş açar, yorgunken engellemez); can barının üç yeri çizildi, öneri A (üstte ortada).
+- Ölçüldü: ayak kayması 0; kalça yürürken 16 çizim pikseli inip kalkıyor (önce 4); engellemeden sonra turkuaz uyarı 0,80 sn.
+- **Ek 2 yapıldı (26 Aralık gece), üçü de kredisiz:**
+  - 2. zırhın etek levhaları artık kumaştan ayrı, sert ve ağır (`kumas.js` `Levha`; `LEVHA=0` eski hâl). Öneri değişti: **2**. Öteki videolar hâlâ 1 ile; 2 seçilirse yeniden çekilir. Karşılaştırma: `elit_zirh_1_2.mp4`.
+  - Yürüyüşte göğüs 53 derece dönüyordu, fazlaydı; `GOVDE=.5` ile 28'e iner (öneri). Varsayılan hâlâ 1, `elit_hareket_3.mp4` eski yürüyüşle. Karşılaştırma: `elit_yuruyus_karsilastirma.mp4`.
+  - Engelden sonra tek balta ya da çift: `elit_engel_tek_cift.mp4` (`klipler_ek.js`: `engtek`, `engcift`). Engelden baltaya 1,24 sn; Oynanış'ın robotunda yaklaşık 0,8 sn'ydi, itme oyuna girecekse yeniden ölçülmeli.
+- **Ek 3 yapıldı (26 Aralık sabaha karşı), kredisiz:** engelden sonra itmesiz tek balta, itmeliyle yan yana: `elit_engel_itme.mp4` (`engsiz` klibi). Engelden baltaya 0,80 sn. Engeli okutan en çok kılıcın geri sekmesi (oyundaki `recoil_frames`); sapın sarsılması ve kıvılcım da büyütüldü. Zayıf yanı: engel parıltısı ile turkuaz uyarı üst üste geliyor.
+- Karar bekleyen (kullanıcı): itme kalksın mı (Oynanış'ın önerisi evet), zırh 1 mi 2 mi (öneri 2), yürüyüş kısılsın mı (öneri evet), engelden sonra tek balta mı çift mi (Oynanış'ın önerisi tek), can barı A mı. Oyunda hiçbiri yok. Onay gelmeden koda ve üretime geçilmez.
+- Kusur: parmak ve yüz kımıldamaz; "en çok iki engelleme" kuralı videoda yok; bardaki can sayıları temsilî.
+
+## Baş Körmös (elit) ikinci tur: yerine üçüncü tur geçti, saklanıyor (26 Aralık, kredisiz)
+Şef kararı: ana yol B, Kaftanlı Bey (kırmızı). A silinmez, saklı. Kullanıcı: hareket "robotik", "omuzluk detayları tam olmamış".
+- Teslim: ortak notta `bolum_bitirme/elit_B2.png`, `elit_hareket_2.mp4` (29,5 sn, oyun hızı), `elit_hareket_2_serit.png`, `elit_iyilestirme_not.md`. Kaynak, kopyalar ve yeniden çizme komutları: `art_src/enemies/kul_bozkiri/bas_kormos/yon_3/` (not dosyasının sonu).
+- Yapılan: omuz demiri baştan, dört hâl; yedi hamle (yürüyüş 55 ve 80, çift vuruş, Q ve demirin kopması, döner balta, fırlatma, ölüm), çırakla birlikte.
+- Ölçüldü: ayak kayması 0; kaftan duvardan 32/35 (eşik 30); çırağın kırmızısına uzaklık 17 (önce 8).
+- Zayıf: parmak ve yüz oynamıyor, yürürken üst gövde sakin, bey arkasına dönmüyor, omuz demiri gölgeli duvara yakın (9). Oyunda denenmedi. A bu hareketle giydirilmedi.
+- Sıradaki adım: kullanıcı bakar. "Üret" denmeden üretim, onaysız kod yok. Tahmini üretim 10.604-11.028 kredi (Seedance 2.0 Mini + Seedream 5 Lite).
+
+## Baş Körmös (elit) görünüşü: ilk iki yorum (26 Aralık, kredisiz); B seçildi, devamı yukarıda, A saklanıyor
+Şef'in eleştirisinden sonra iki yorum, kurganın içinde, kodla çizildi. Teslim: ortak notta `bolum_bitirme/elit_A.png`, `elit_B.png`, `elit_deneme.mp4`, `elit_ornekler_not.md`. Kaynak ve kopyaları: `art_src/enemies/kul_bozkiri/bas_kormos/yon_2/`.
+- **A Tuğlu Başbuğ (ÖNERİMİZ):** soluk çelik dik levha zırh, sivri miğferden arkaya dökülen al tuğ. **B Kaftanlı Bey:** koyu al yırtık kaftan, kürk yaka. İkisinde de aynı iki elli balta ve Erlik'in zincirli kara omuz demirleri (kırılan parça, ayrı katman kalır).
+- Zayıf yan: A temizken şövalyeyi andırıyor. B'nin alı gövdenin %18'i ve çırağın kırmızısına yakın. Oyunda denenmedi.
+- Ölçüldü: mezarın duvarı KOYULTULMASIN; gövdeye yarar, kara demirleri duvara karıştırır (fark 7). Sahneler eldeki tonla.
+- Video 8,6 sn: mezardan kalkış, çift vuruş, döner balta. Adım, fırlatma, demir kopması ve ölüm yok; ayaklar sabit.
+- Yeniden çizmek (klasörün içinde): `node duruslar.js pozlar 3 A` (ve `B`), `python -B sayfa_elit.py pozlar <çıktı>`, `bash cek.sh <çalışma klasörü> 60`, ölçüm `python -B olc.py <pozlar tam yolu>`, sınav `sinav.js` + `sinav.py`. `aldaci/yon_2/` ve `kul_kusu/kulden/mp4.ps1`'e bağlı, taşınmasın.
+- Eski üç yön (`bas_kormos/yon/`) kullanıcıya gösterilmez, silinmez. Gürzcü ve kılıçlı bey yalnız yazıda (`elit_gorunus_tarif.md`).
+- Sıradaki adım: Şef bakar, kullanıcı seçer. "Üret" denmeden üretim, onaysız kod yok.
+
+## KENARDA: kuş ve Aldaçı görünüşü (karar 25 Aralık akşam)
+- **Kuş düşman olarak şimdilik eklenmiyor** (kullanıcı kararı). Üretim sorusu sorulmaz, kullanıcı açmadan gündeme gelmez. Hepsi saklı, hiçbir şey silinmez.
+- Son hâl: ortak notta `kul_kusu/kus_kulden*`; kaynak `art_src/enemies/kul_bozkiri/kul_kusu/kulden/`.
+- Kenardaki fikir: kartal, Aldaçı'nın bir saldırısı olabilir.
+- Aldaçı'nın dört yorumu (`aldaci/yon_2/`) hâlâ seçim bekliyor; o da kenarda.
+
+## Kül Kuşu KÜLDEN KARTAL, gerçek oran ve deneme videosu (25 Aralık, kredisiz): KENARDA, saklanıyor
+Kullanıcı üç renkten C'yi (külden kartal) deneme için seçti: "deneme videosu çek ama gerçekçi olsun, pençe biraz abartı geldi".
+- Yapıldı: tırnak, baş ve bacak gerçek kartal oranına indi; bacak ayağa kadar tüylü; uçarken ayak toplu, saldırırken öne iner. Kül azaldı, kor aşağı vuruşta açılır, uyarıda efekt söner.
+- Video 10,5 sn, oyun hızında: tünek, kalkış, dolaşma, dalış ve pençeyle iniş, kalkış, alçak geçiş. Kapış yok (çırağın asılı karesi yok).
+- Kaynak: `art_src/enemies/kul_bozkiri/kul_kusu/kulden/`; `bash yap.sh <çalışma klasörü>` video, gif ve sayfayı yeniden çizer. `../kartal/`, `../yirtici/`, `aldaci/yon_2/` klasörlerine bağlı, taşınmasın. Ayrıntı `kus_kulden_not.md`; teslim ortak notta `kul_kusu/kus_kulden*`.
+- MP4 ek program istemeden yazılır: `kulden/mp4.ps1` (Windows'un kendi kodlayıcısı). Başka hareket denemelerinde de kullanılabilir.
+- Zayıf yan: turkuaz alan altıda birine indi, uyarıda önce kalkan kanat görülüyor; oyunda denenmeli. Hareket elle, tüyler esnemiyor.
+- Kullanıcı videoyu gördü; kuş kenara alındı (yukarıdaki KENARDA bölümü). Sıradaki adım yok.
+
+## Kül Kuşu KARTAL ve kanat efekti (25 Aralık, kredisiz): C seçildi, devamı yukarıda; A ve B saklanıyor
+Yön kabul edildi: kartal. Kullanıcı: "kartala zırh giydirmek mantıklı değil", "kanatlarına güzel efekt", "renklerle de oynayabilirsin". Şef kararı: zırh yok, Kılıç kanat elendi, demir yalnız tırnakta.
+- Yorumlar: A kor izli (kömür karası; ÖNERİMİZ), B bozkır kartalı (kahve ve altın, kül perdesi), C külden kartal (ak kül, pul dökülür, kor açılır). Üçü aynı kuş, renk ve efekt ayrı.
+- Kaynak: `art_src/enemies/kul_bozkiri/kul_kusu/kartal/`; `bash yap.sh <çıktı klasörü>` sayfaları ve gif'i yeniden çizer. `../yirtici/` ve `aldaci/yon_2/` klasörlerine bağlı, taşınmasın. Not: `kus_kartal_not.md`. Teslim ortak notta `kul_kusu/kus_kartal_*`.
+- Kural: efekt ayrı katman, sıcak renk, kuşun arkasında; dalış uyarısında söner, turkuaz tek kalır. Gerçek hâli oyunda çizilir (tüy ucu izi ve parçacık), kredi istemez; üretim yalnız kuş için, istemde "efektsiz".
+- Eksik: uyarıya geçişte ara kare yok; alçak geçiş ve kapış hareketli denenmedi; çırağın asılı karesi yok; oyunda denenmedi.
+- Sıradaki adım: kullanıcı renk ve efekt seçer. "Üret" denmeden üretim, onaysız kod yok.
+
+## Kül Kuşu YIRTICI (25 Aralık, kredisiz): üç yorum; yön kabul edildi, yerine KARTAL ve KÜLDEN KARTAL geçti, saklanıyor
+Kullanıcı önceki kuş yönlerini (kuğu, akbaba, yanmış oba) seçmedi: "yırtıcı bir kuş olsun, pençeleri olsun mesela demirden". Eskiler silinmez, dokunulmaz.
+- Yorumlar: 1 Karakuş (demir yalnız gaga ve pençe; ÖNERİMİZ), 2 Kılıç kanat (kanat uçları demir bıçak), 3 Korlu kartal (kor göğüs, kızgın pençe).
+- Kaynak: `art_src/enemies/kul_bozkiri/kul_kusu/yirtici/`. `bash yap.sh <çıktı klasörü>` 15 duruşu ve üç sayfayı yeniden çizer (boyama aracı `aldaci/yon_2/motor.js`, o klasör taşınmasın). Zayıf yanlar, ölçüler, mit kaynakları: `kus_yirtici_not.md`. Sayfalar ortak not klasöründe `kul_kusu/kus_yirtici_1..3.png`.
+- Eksik: hareket denenmedi; çırağın pençede asılı karesi yok (düşme karesi yer tutucu); 1 ile 3'ün gölgesi yakın; kanat 95-106 birim, tutuş notundaki öneri 76.
+- Sıradaki adım: kullanıcı seçer. "Üret" denmeden üretim, onaysız kod yok.
+- Aldaçı kenarda duruyor (kullanıcı: "bi kenarda dursun, kaybetme"): `aldaci/yon_2/` saklanır, Şef açana kadar iş yok.
+
+## Kül Kuşu (ad taslak): üç görünüş yönü çizildi, SEÇİLMEDİ, saklanıyor (25 Aralık, kredisiz)
+Av kartalı, gömülmemiş ölü, örste dövülmüş kuş (önerim 3). Oyun dosyalarına dokunulmadı, commit yok.
+- Sayfa, betikler, zayıf yanlar, üretim planı ve bedeli: `art_src/enemies/kul_bozkiri/kul_kusu/yon/` (`not.md`). Sayfanın kopyası Şef'in not klasöründe, `bolum_bitirme/`.
+- Sıradaki adım: kullanıcı seçer, Şef bedel onayını alır, önce tek Seedream resmi. Seçilmeyen yönler silinmez.
+
+## Aldaçı ve Baş Körmös görünüş yönleri (25 Aralık, kredisiz)
+- **Kül Kuşu, ikinci tur görünüş:** ilk üç yön beğenilmedi, "küçük ve sıradan" (`kul_kusu/yon/` saklanır, dokunulmaz). Üç iri yön bitti, SEÇİLMEDİ (saklanıyor; yerine yukarıdaki KARTAL bölümü): `art_src/enemies/kul_bozkiri/kul_kusu/yon_2/` (`kus_yonler_2.png`, `not.md`; `_v1` ekliler ilk hâli). Önerimiz 3 (yanmış obanın kuşu), ikinci 1 (demir boynuzlu kuğu); boy "iri". Yön taslağıdır, güzel hâli üretimle gelecek. Kopyası ortak not klasöründe `kul_kusu/kus_yonler_2*`. Oynanışı ayrı sohbette; `calisma_2.md` okundu, sayfa ona göre düzeltildi.
+- **Aldaçı v2 örnek sayfası (EN GÜNCEL, 25 Aralık):** üretim sorusu geri çekildi (kullanıcı onaylamadan üretim ve kodlama yok; önce kredisiz örnek). Dört yorum kodla çizildi, SEÇİM BEKLİYOR, önerimiz 3 (koru sönmemiş). `art_src/enemies/kul_bozkiri/aldaci/yon_2/` (`yap.sh` hepsini yeniden çizer; `aldaci_v2_ornekler_not.md`); kopya ortak notta `bolum_bitirme/`. Kararlar: kafes resimde turkuaz, oyunda dururken soluk; kanat gövdeyle üretilip sonra ayrılır. Eksik: kapalı kanat pelerin gibi değil, açıklık 543-662 px (hedef 720), hareket denenmedi.
+- **Aldaçı v2 (kül kanat, can kafesi):** eski üç yön "aşırı basit" bulundu. Kullanıcının belgesine (`design/taslak/aldaci_kullanici_belgesi.txt`) ve Şef'in incelemesine göre dört yorum ve üretim hazırlığı bitti, ÜRETİM YOK: `art_src/enemies/kul_bozkiri/aldaci/v2_hazirlik/` (belge `aldaci_v2_hazirlik.md`, istemler `istem_1..4.txt`; metni değiştirmek için `istem_yaz.py` ve `govde.md`, sonra `belge_yaz.py`; önceki istemler `ilk_istemler/`). Renk kararı: gövde ve giysi ak ve kül, siyah yalnız vurgu. Önerimiz 3 (koru sönmemiş elçi), ikinci 4 (canlardan kanatlı). Dört resim, Seedream 5 Lite, 16:9, 3K, 424 kredi; referans yalnız Kül Domuzu düğümü `SvNiVi8pTnNpGIlg3K6q`. Yalnız Şef'in "üret" mesajıyla başlar. Sonraki adım: üretim, sonra dördünü oyun boyunda sahneye koyan sayfa. Ölçüler: boy 240, açık kanat 720 ekran pikseli (`aldaci_dovus_2.md`, H).
+- **Bedel:** Seedance Mini 720p 1:1 4 sn 3.665 (960x960), 480p 640x640. Geniş kanat 480p'ye sığmaz.
+- **Aldaçı:** üç yön bitti, SEÇİM BEKLİYOR. `art_src/enemies/kul_bozkiri/aldaci/yon/` (sayfa, `not.md`, betikler); kopyası ortak not klasöründe `bolum_bitirme/`. Önerimiz 1 (can kafesi). Üç dayanak web'den doğrulanmadı (not.md başı).
+- **Baş Körmös:** üç yön bitti, SEÇİM BEKLİYOR. `art_src/enemies/kul_bozkiri/bas_kormos/yon/` (sayfa, `not.md`, betikler); kopyası `bolum_bitirme/bas_kormos_yonler*`. Önerimiz 2 (altın elbiseli bey), ikinci 1 (koç boynuzlu). Seçilince ilk iş: üretim onayı, sonra demirsiz duruş resmi.

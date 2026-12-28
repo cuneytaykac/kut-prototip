@@ -15,6 +15,9 @@ Oturum temizlendiyse hiçbir şey hatırlamaz; kim olduğunu ve nerede kaldığ�
 | Yapım günlüğü (video serisi) | design/gunluk/DEVIR.md |
 | Ana oyuna alma (bozkır menüden açılır) | design/ana_oyun/DEVIR.md |
 | Oyun sesleri | art_src/audio/DEVIR.md |
+| Kül Kuşu: oynanış ve görünüş çalışması | design/kul_kusu/DEVIR.md |
+| Körmös ve Okçu: akıcı yürüyüş ve saldırı | art_src/enemies/kul_bozkiri/DEVIR.md |
+| Düşman görünüşü: lacivert zırh, ElevenLabs'siz yol (konuşma) | design/dusman_gorunus/DEVIR.md |
 
 - Alanın tabloda yoksa ya da hangi alan olduğunu bilmiyorsan işe başlama; Şef'e sor.
 - Şef oturumu devir notu yerine kendi hafızasını ve yarım kalan işler listesini okur.

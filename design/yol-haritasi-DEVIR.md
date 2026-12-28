@@ -42,4 +42,5 @@ Yarın yalnız bunu okuyup devam et. Önce `design/yol-haritasi.md` dosyasını 
 - **Üç kapı:** iki karar verildi (en çok bir "güçlen, geri dön" kapısı; o kapı üç şey verir), konu sürüyor. Şef'in iş listesi "karar yok" diyor; Şef'e bildirildi.
 - **Eski 22 Aralık bilgileri:** "Okçu sırtına saplı" ve "kombonun 3. vuruşu baltayı düşürür" kayıtları silinmedi, tarihle "değişti" diye işaretlendi.
 - **Harita:** başlangıç, ara ocak ve boss odasının sabit kalması çelişki değil; aradaki odalar değişir.
-- **Commit:** bu iki dosyanın 24 Aralık güncellemesi commit edilmedi.
+- **Commit:** bu iki dosyayı Depo sohbeti alır; bu sohbet commit etmez.
+- **27-28 Aralık:** yeni Okçu ve yeni baltalı Körmös ana oyuna geçti (baltalının canı 65). Açık kalanlar kontrol listesinde: Okçu'nun güvenli noktası, Büyük kurganda acemi ölümü, "düşman daha hızlı tepki versin" (karar değil), zorluk konuşması, Baş Körmös ve Aldaçı'da yeni karar yok.

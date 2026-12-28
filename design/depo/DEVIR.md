@@ -57,6 +57,14 @@ LF/CRLF uyarıları (`LF will be replaced by CRLF`) zararsız, raporlama.
 - Temiz kopya (`d6d6833`): 26 denetim çıkış 0, 2.929 geçti, 0 kaldı (`check_guard` 119); gerçek kayıt md5 aynı.
 - Dışarıda yalnız `demirci_kosu3_kare_ham/`, `demirci_kosu4_kare_ham/` (gelenek) ve `.gitignore`'un dışladıkları.
 
+### 28 Aralık, beşinci tur (altı commit): push yok
+- Önceki uç `65d91eae`. `140b1be9` okçu kaynakları (317), `9d941795` baltalı kaynakları (750), `464a3a15` okçu resimleri (23), `9ff1adf7` baltalı resim ve sesleri (100), `06f01a5b` kod, veri, sahne, denetimler (281), ardından belgeler commit'i (bu not dahil).
+- Temiz kopya (`06f01a5b`): 32 denetim (31 `check_*.tscn` + `check_heat_trial`), 3.641 geçti, 9 kaldı; hepsi `design/kod/DEVIR.md`'de yazılı bilinenler (`archer_aim` 5, `awareness` 3, `steppe_fight` 1). Gerçek kayıt md5 aynı. Betik kalıbı: `git archive` + her denetime ayrı `APPDATA`.
+- `check_totem` kaydında `SHADER ERROR` (`hot_iron.gdshaderinc`, başsız koşu); denetim 61/0. Dosyalar 22 Aralık'tan beri aynı. İş açılmadı (Şef).
+- Dışarıda: `data/enemies/kormos_yeni_guard.tres` (`stance_time` 0,6 denemesi, karar yok; commit'te 1,2), `tools/measure_gecis_tepki.*`, `tools/demo_gecis_durus.*`, `design/dusman_gorunus/elit_sahne/`, `design/kul_kusu/`, `design/taslak/`, Aldaçı / Baş Körmös / Kül Kuşu kaynak ve araçları, `anim/akici/`, hareket raporu, ham kareler, `okcu_yeni/kare_eski/`, kullanıcının verdiği görseller, `__pycache__`.
+- Elit ve Aldaçı'nın yalnız bağ yüzünden gereken kodu `06f01a5b`'de; çalışmaları bitmedi.
+- `pack_kormos_yeni.py` ham karelerden okur; kareler ve videolar depoda yok, yalnız bu diskte.
+
 ### Sıradaki adım (yeni commit onayı gelince)
 1. `git rev-parse --short HEAD`; `git status --short -uall` sayımı.
 2. Şef'ten kapsam; 50 MB üstü ve son 30 sn'de değişen dosyayı dışarıda bırak; gizli bilgi taraması.

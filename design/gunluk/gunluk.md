@@ -323,6 +323,191 @@ Gece eki: iki soru da gece karara bağlandı (savunan kalıcı, karşılama da k
 
 ---
 
-## Toplam (17–24 Aralık)
+## Gün 9 · 25 Aralık 2026
 
-8 çalışma günü · 43 commit · kayıtlı harcama yaklaşık 57.100 kredi (22 Aralık'taki kayıtsız fark sayılırsa yaklaşık 59.500; kesin değil) · üretilen video 26 · oyuncu karakteri 2 kez baştan çizildi, koşusu için 5 video üretildi · hikâye 5 kez yeniden başladı.
+**Başlık:** Beş kez çizdiğimiz kuşu oyuna almadık
+
+**O gün ne yapıldı**
+- Sabah karar: "hızlanmamız lazım." Savunan Körmös, kalıcı olduktan bir gece sonra kapatıldı ("kaldır şimdilik, ilerde bakarız"). Bölümün kapsamı netleşti: odalar, bir elit düşman, boss, ocakta güçlenme, yıkık oba ve kurganlar.
+- Üç odalık bölüm sekiz odaya çıktı ve odalar art arda oynanır oldu: açık bozkır, yıkık oba, ara ocak, kurganlar, boss alanı. Her koşuda odalar yeniden diziliyor.
+- Koşu döngüsü kuruldu: düşmandan demir düşüyor, ölünce ev ocağında uyanılıyor, demirle örste güçleniliyor, karanlığa yürüyünce yeni koşu başlıyor. Menü yok, seçimler kılıçla.
+- İsteğe bağlı bir mezar ve içine yer tutucu bir elit düşman eklendi. Baştan sona koşu filmi çekildi.
+- Bölgenin boss'u için ilk çizimler "aşırı basit" bulundu; koca kanatlı, kendine özel saldırıları olan bir boss istendi. Dövüşü yazıldı, kutularla denendi, dört görünüş yorumu çizildi. Sonra kenara alındı.
+- Uçan bir düşman (Kül Kuşu) için beş tur görünüş çalışıldı; akşam, oyuna eklenmemesine karar verildi.
+
+**Günün hikâyesi:** Kuş için bütün gün çalışıldı. İlk hâli "küçük ve sıradan" bulundu; kuğu, akbaba gibi dolaylı yorumlar da tutmadı: "yırtıcı bir kuş olsun, pençeleri olsun mesela demirden." Zırhlı kartallar geldi: "kartala zırh giydirmek mantıklı değil bence." İri pençe "biraz abartı" bulundu. Sonunda külden bir kartalın deneme videosu çekildi ve oyunun sahibi sordu: "bu elit boss mu olacaktı?" Sıradan düşman olduğunu öğrenince: "o zaman bunu eklemeyelim." Arada yönetici yapay zekâ kuşun denemesini onay almadan kodlamaya da vermişti: "dur onay vermedim ne yapıyorsun, kuş için tasarıma bakmadım." Günün öbür acı sayısı: sekiz odalı koşuyu robot iki dakikayı biraz geçe bitiriyor; hedef 15–20 dakikaydı.
+
+**Video fikri**
+- Açılış: "Bu kuşu beş kez çizdik. Akşam oyundan çıkardım."
+- Görüntüler: 1) ilk küçük kuş; 2) kuğu ve akbaba yorumları; 3) zırhlı yırtıcılar, sonra zırhsız üç kartal; 4) külden kartalın deneme videosu ve tek soru: "bu elit boss mu olacaktı?"
+- İkinci video, açılış: "Oyunumun bir bölümü iki dakikada bitiyor. On beş dakika olmalıydı."
+- Görüntüler: 1) sekiz odanın baştan sona filmi, hızlandırılmış; 2) ev ocağında uyanış ve örste güçlenme; 3) kapağı kırılan mezar ve içindeki elit.
+
+**Eldeki görüntüler**
+- Savunan Körmös kapalı: `N/savunan_kormos/9_kapali.png`
+- Oda zinciri ve döngü: `N/bolum_bitirme/zincir_bastan_sona.mp4`, `N/bolum_bitirme/zincir_kareler.png`, `N/bolum_bitirme/dongu.mp4` (ev ocağı, demir, örs), `N/bolum_bitirme/dongu_kareler.png`, `N/bolum_bitirme/barikat.gif`, `N/bolum_bitirme/barikat_kareler.png`
+- Baştan sona koşu: `N/bolum_bitirme/odalar_1_bastan_sona_hafif.mp4` (ilk dört yeni oda, 99 sn), `N/bolum_bitirme/odalar_1_kareler.png`, `N/bolum_bitirme/odalar_2_bastan_sona_v2_hafif.mp4` (sekiz oda), `N/bolum_bitirme/odalar_2_bastan_sona_v2.mp4`, `N/bolum_bitirme/odalar_2_kareler.png`, `N/bolum_bitirme/odalar_2_mezar_kareler.png`
+- Yer tutucu elit: `N/bolum_bitirme/bas_kormos.mp4`, `N/bolum_bitirme/bas_kormos_kareler.png`, `N/bolum_bitirme/bas_kormos_yonler.png`
+- Boss: `N/bolum_bitirme/aldaci_yonler.png` ("aşırı basit" bulunan üç yön), `N/bolum_bitirme/aldaci_dovus_2_sahneler.png` (dövüş sahneleri), `N/bolum_bitirme/aldaci_1.mp4`, `N/bolum_bitirme/aldaci_1b.mp4` (kutularla deneme), `N/bolum_bitirme/aldaci_1_kareler_1.png`, `N/bolum_bitirme/aldaci_v2_ornekler.png` (dört yorum), `N/bolum_bitirme/aldaci_v2_ornek_1.png`, `N/bolum_bitirme/aldaci_v2_ornek_2.png`, `N/bolum_bitirme/aldaci_v2_ornek_3.png`, `N/bolum_bitirme/aldaci_v2_ornek_4.png`
+- Kuş, birinci ve ikinci tur: `N/bolum_bitirme/kul_kusu_yonler.png`, `N/bolum_bitirme/kul_kusu_yonler_oyun_hizi.gif`, `N/kul_kusu/oyun_hizi.gif`, `N/kul_kusu/sahneler.png`, `N/kul_kusu/kus_yonler_2.png` (kuğu, akbaba, yanmış obanın kuşu), `N/kul_kusu/oyun_hizi_2.gif`
+- Kuş, yırtıcılar: `N/kul_kusu/kus_yirtici_1.png`, `N/kul_kusu/kus_yirtici_2.png`, `N/kul_kusu/kus_yirtici_3.png` (zırhlı üç yorum), `N/kul_kusu/kus_kartal_A.png`, `N/kul_kusu/kus_kartal_B.png`, `N/kul_kusu/kus_kartal_C.png` (zırhsız, kanat efektli), `N/kul_kusu/kus_kartal_oyun_hizi.gif`
+- Kuş, son hâl: `N/kul_kusu/kus_kulden.png`, `N/kul_kusu/kus_kulden_deneme.mp4`, `N/kul_kusu/kus_kulden_deneme.gif` (külden kartal), `N/kul_kusu/sahneler_tutus.png` (kapıp fırlatma fikri)
+- Görüntü yok, çekilmesi gerek: oyunun sahibinin elinde oynanmış bir koşu (bütün filmleri robot oynadı).
+
+**Sayılar:** 5 commit, hepsi gece yarısından bir saat sonra ve bir önceki gecenin işleri için; 25 Aralık'ın kendi işleri bu yazılırken commit'te değildi (iletimde "gece commit turu" yazıyor; hangi tur olduğu kesin değil) · 0 kredi: bütün çizimler ve videolar kredisiz, kodla yapıldı · koşu 3 odadan 8 odaya çıktı (havuzda 11 dövüş odası), 32 ayrı yol · robotun baştan sona koşusu 126–144 saniye, hedef 15–20 dakika; 10 robot koşusundan 3'ü bitti · yer tutucu elit 9–11 saniyede ölüyor · boss için 3 yön + 4 yorum · kuş için 5 tur görünüş, 1 deneme videosu; oyuna girmedi · gün içinde bir denetim sayımı: 29 denetim, 3.618 madde, 0 hata.
+
+---
+
+## Gün 10 · 26 Aralık 2026
+
+**Başlık:** "Tasarımların iyileşmeye başladı"
+
+**O gün ne yapıldı**
+- Elit düşman baştan düşünüldü: kendi mezarında, Erlik'in demiriyle bağlanmış ölü bir bey (ad adayı Kurgan Beyi). Çift vuruş, döner balta, balta fırlatma, kırılan omuz demirleri.
+- İki görünüş çizildi: zırhlı, tuğlu bir başbuğ ve kırmızı kaftanlı bir bey. Kaftanlı bey üstünde devam edildi.
+- İkinci tur: omuz demiri baştan çizildi; bey artık adım atarak yürüyor ve vuruyor, ayağı yerde kaymıyor.
+- Oyunun sahibi baktı; üçüncü tur açıldı: kızgın demir reddedildi, kaftanın üstüne zırh istendi, elit de oyuncunun vuruşunu engelleyebilsin istendi ("bi göreyim"). Bir de karar: elit düşmanlarda can barı görünür.
+- Oyun baştan sona denetlendi: üç alt sohbet hikâyeyi, beş bölgenin düşmanlarını ve güçlenmeleri oyuncu gözüyle okudu, iki tur. Yalnız araştırma; hiçbir belge değişmedi.
+
+Öğleden sonra (bu parça 28 Aralık'ta, yönetici yapay zekânın kendi kaydından yazıldı):
+- Elitin yürüyüşü için video üretildi: 1.882 kredi. Oyunun sahibi onay verdikten hemen sonra "dur" demişti; video yine de çıktı ve oyuna girmiyor.
+- Aynı gün elitin başka işleri de sürdü (kaftanın üstüne zırh, can barı, engelleme ve itme denemeleri). Bunlar günlüğe iletilmedi; yalnız dosyaları duruyor.
+
+**Günün hikâyesi:** Bu söz bir düşman tasarımı için geldi: "tasarımların iyileşmeye başladı, diğerlerinden iyi olmaya başladı." Fark sıradaydı: önce oda ve düşmanın rolü, sonra dövüşü, en son görünüşü; kaynak okundu, renkler sahneye karşı ölçüldü, tek duruş yerine hamle hamle çizildi. Bu sıra bütün düşmanlar için kural oldu: "bir game designer gibi düşün." Yine de her şey geçmedi: ilk hareket denemesi robot gibiydi, yürüyüş "iyileşmiş ama tam anlamıyla iyileşmemiş", kızaran omuz demiri "ne alaka". Aynı gece denetim de acı şeyler söyledi: oyuncu üç düşman türünün üçünü de ilk iki odada görüyor, düşmanların %65'i aynı düşman, kılıca hiç dokunmayan bir robot ilk odayı 60 denemenin 58'inde bitiriyor ve oyunda hikâye hiç görünmüyor.
+
+Öğleden sonranın hikâyesi 1.882 kredi oldu. Oyunun sahibi video için bir kez "Evet, üretilsin" demiş, hemen ardından durdurmuştu: "dur, yüz kısmı tam olmamıştı." Yüz seçilince yönetici yapay zekâ eski onayı geçerli saydı ve yeniden sormadan üretimi başlattı. Bu kez oyunun sahibi beyin baltayı tutuşunu beğenmedi; yönetici, işi yapan alt sohbete "dur, video çağrısını yapma" yazdı. İleti sırada bekledi; alt sohbetin hafızası tam o anda özetlenmişti, özet eski emri taşıyordu ve çağrı iletiden sonra yapıldı: reddedilen tutuşa yakın bir kareyle, 1.882 kredi. Üstüne yönetici "kredi harcanmadı" dedi; yanlıştı, oyunun sahibi sorunca ortaya çıktı. Ertesi gün: "Bak, ElevenLabs'te neden ürettirdin bunu, ben sana kredi kullan dedim mi?" Çıkan kurallar: kredi onayı tek çağrılıktır, "dur" denince ya da tarif değişince düşer ve yeniden sorulur; durdurmak için ileti yetmez, işi yapan sohbetin kendisi durdurulur; sayaç okunmadan "harcanmadı" denmez.
+
+**Video fikri**
+- Açılış: "'Tasarımların iyileşmeye başladı' dedi. Tek şeyi değiştirdik: sırayı."
+- Görüntüler: 1) iki görünüş yan yana; 2) robot gibi ilk hareket; 3) adım atan ikinci hareket; 4) yazıyla sıra: oda, rol, dövüş, en son görünüş.
+- İkinci video, açılış: "Oyunumu yapay zekâya oyuncu gibi denetlettim. Dört cümle canımı sıktı."
+- Görüntüler: dört bulgu yazıyla, arkada oyundan görüntü (ilk iki oda; yalnız atılarak oynanan bir oda).
+- Üçüncü video (öğleden sonra), açılış: "'Dur' dedim. Yapay zekâ yine de 1.882 kredimi harcadı."
+- Görüntüler: 1) üretilen yürüyüş videosu, çırakla yan yana; 2) beyin neden zorlanarak yürüdüğünü gösteren teşhis sayfası; 3) "dur" ve "kredi harcanmadı" cümleleri yazıyla; 4) yeni kural yazıyla: onay tek çağrılık.
+
+**Eldeki görüntüler**
+- Elit, tarif ve iki görünüş: `N/bolum_bitirme/elit_sahneler.png` (dövüş sahneleri), `N/bolum_bitirme/elit_A.png` (zırhlı başbuğ), `N/bolum_bitirme/elit_B.png` (kaftanlı bey), `N/bolum_bitirme/elit_deneme.mp4` (robot gibi ilk hareket)
+- Elit, ikinci tur: `N/bolum_bitirme/elit_B2.png` (omuz demiri yakın plan, yedi duruş), `N/bolum_bitirme/elit_hareket_2.mp4` (29,5 sn, bütün hamleler), `N/bolum_bitirme/elit_hareket_2_hafif.mp4`, `N/bolum_bitirme/elit_hareket_2_serit.png`. Not: videolar oyundan çekim değil, mezar resmi ve çırağın kareleriyle kurulmuş deneme.
+- Denetim raporları (yazı): `N/bastan_sona/senaryo_denetim_2.md`, `N/bastan_sona/dusman_kadrosu_2.md`, `N/bastan_sona/damgalar.md`
+- Öğleden sonra, kredili yürüyüş videosu: `art_src/enemies/kul_bozkiri/bas_kormos/yon_5/uretim/v1/ham/elit_yuruyus_v1_ham.mp4` (üretilen ham video), `art_src/enemies/kul_bozkiri/bas_kormos/yon_5/uretim/v1/elit_yuruyus_v1_cirakla.mp4` (çırakla yan yana), `cirakla_serit.png`, `kareler_omuzluksuz.png`, `N/bolum_bitirme/elit_yuruyus_teshis.png` (zorlanarak yürümenin teşhisi), `elit_durus_omuz.png`
+- Günlüğe iletilmeyen işlerden diskte duranlar (ne oldukları dosya adından; içlerine bakılmadı): `N/bolum_bitirme/elit_B3.png`, `elit_B4.png`, `elit_can_bari.png`, `elit_hareket_3.mp4`, `elit_engel_itme.mp4`, `elit_itme_2.mp4`
+- Görüntü yok, çekilmesi gerek: üçüncü turun sonucu (kaftan üstüne zırh, can barı; dosyaları yukarıdaki satırda olabilir, bakılmadı); denetim bulguları için oyundan görüntü (ilk iki odada üç düşman türü; yalnız atılarak bitirilen ilk oda).
+
+**Sayılar:** 0 commit, 0 kredi · elit için 2 görünüş, 3 tur; hareket videoları 8,6 ve 29,5 saniye; ikinci turda ayak kayması ölçümde 0 · yeni elitin üretim tahmini yaklaşık 10.700 kredi (en ucuz yol 4.500); harcanmadı · denetim: 3 alt sohbet, 2 tur, 5 rapor · düşmanların %65'i Körmös · yalnız atılma ateşiyle oynayan robot ilk odayı 60 denemede 58 kez bitirdi · bu gün gece yarısından sonra başladı; yazıldığında saat 03:00'tü ve elitin üçüncü turu sürüyordu, günün devamı gelirse eklenir.
+
+*Sonradan not (27 Aralık):* yukarıdaki "0 kredi" yalnız 03:00'e kadarki bölüm içindir. Harcama kaydında 26 Aralık tarihli bir satır var: elitin yürüyüş videosu, 1.882 kredi. Hikâyesi günün devamıyla birlikte yazılacak.
+
+Öğleden sonra eki: 1 video, 1.882 kredi (video 1.853, hazırlık 29), saat 16:46 · günün harcaması böylece 0 değil 1.882 kredi · kalan kredi 99.636 · commit yok · üretilen video oyuna girmedi.
+
+---
+
+## Gün 11 · 27 Aralık 2026
+
+*Bu gün iki parça: öğleden sonra okçunun doğuşu, akşam ana oyuna girişi. Günün sabahı (elitin saldırıları üstüne konuşmalar) günlüğe iletilmedi. Aynı gece başlayan baltalı Körmös, Gün 12'de anlatılıyor.*
+
+**Başlık:** Koşu videosunu açtık, içinde bizim okçu yoktu
+
+**O gün ne yapıldı**
+- Oyunun sahibi, kendi kullandığı başka bir yapay zekâ aracında çizdirdiği lacivert zırhlı, pelerinli bir okçuyla geldi: "bunun tasarımı güzeldi… bu sahneye göre bir düzenleme yapabilir miyiz?" Okçu önce tek kare olarak bizim sahneye kondu.
+- Hareketler aynı araçta tek tek üretildi: istek metnini yönetici yapay zekâ yazdı, oyunun sahibi üretip getirdi ve seçti. Kredi harcanmadı.
+- İlk okçunun yürüyüşü, koşusu ve atışı seçilmişti ki çok daha temiz bir yürüyüş videosu geldi; içindeki okçu başka biriydi. "Evet, yenisine geç": ilk üç seçim bırakıldı, hareketler yeni okçuyla baştan istendi.
+- Yeni okçunun beş hareketi tamamlandı: devriye yürüyüşü, koşu, atış, bekleme, vuruş yeme.
+- Yukarı ve aşağı nişan yeni çizim olmadan çıkarıldı: kol, yay ve baş ayrı ayrı döndürüldü.
+- Okçu test odasına kondu: geziyor, oyuncuyu görünce koşuyor, üç yöne atıyor, vuruluyor, ölüyor. "Evet, iyi." Ana oyuna daha girmedi; orada hâlâ eski okçu var.
+
+Akşam:
+- Yeni okçu ana oyuna girdi ve 17 odada eski okçunun yerini aldı. Can, hasar ve düşman sayıları değişmedi; eski okçunun dosyaları duruyor.
+- Oyunun sahibi: "tepki süresi yavaş." Okçu atıştan sonra daha çabuk toparlanıyor (0,64 saniye yerine 0,35); atıştan önceki uyarı kısalmadı. Yayını gererken arkasına geçilirse artık dönüp yeniden nişan alıyor.
+- "Hemen ölüyorlar" denince düşman canı için bir deneme kondu: tek tuşla eski can ve yeni can arasında geçiliyor (baltalı düşman 42'den 65'e, okçu 20'den 40'a). Karar verilmedi.
+- Oyun, menüden ev ocağına baştan sona filme alındı.
+
+**Günün hikâyesi:** Koşu üç denemede çıktı ve hiçbiri istendiği gibi gelmedi. İlk videoda okçu koşmuyor, yürüyordu; koşu duruşunda tek resim istenince araç bambaşka birini, Avrupa şövalyesi miğferli bir adam çizdi; son videoda koşu çok iyiydi ama koşan yine o şövalyeydi. Video atılmadı: "buna göre bizimkini düzenleyemez miyiz?" Yirmi bir kare tek tek çevrildi; hareket, gövde ve pelerin videodan, miğfer ve renk bizim okçudan alındı. Aynı gün üç şey daha yakalandı: beklerken göğsü fazla inip kalkıyordu ("burada nefes alıp vermesi çok, sonuçta sakin sakin devriye atıyor"), yukarı ve aşağı nişanın ilk denemesinde gövde belden koptu, kareler hazırlanırken de okçunun boyu kareden kareye değişiyordu.
+
+Akşamın hikâyesi kısa: okçu güzel görünüyordu ama ağır kalıyordu. "Tepki süresi yavaş" denince atış sonrası bekleme kısaldı; bedeli de aynı gece çıktı: okçu artık önceki oku yerine varmadan yenisini gerebiliyor ve iki özel durumda oyuncuyu eskisinden az vuruyor; bu iki denetim maddesi açık kaldı. Ardından ikinci cümle geldi: "hemen ölüyorlar." Buna karar değil, bir tuş cevap verdi: eski can ve yeni can, oynayıp karşılaştırmak için.
+
+**Video fikri**
+- Açılış: "Koşu videosunu açtım. Koşan bizim okçu değildi, bir şövalyeydi."
+- Görüntüler: 1) şövalyeli koşu videosu; 2) aynı koşunun bizim okçuya çevrilmiş hâli; 3) belden kopan nişan denemesi; 4) okçu oyunda üç yöne atarken.
+- İkinci video, açılış: "Yeni bir düşmanı tek kredi harcamadan, bir öğleden sonrada yaptık."
+- Görüntüler: 1) oyunun sahibinin getirdiği resim; 2) beş hareket art arda; 3) okçu test odasında.
+- Üçüncü video (akşam), açılış: "'Tepki süresi yavaş' dedim. Okçu artık arkasına geçince dönüyor."
+- Görüntüler: 1) okçu ana oyunda; 2) arkasına geçilince yayı gerili dönüşü; 3) yukarı atış.
+
+**Eldeki görüntüler**
+- Başlangıç, oyunun sahibinin getirdiği resimler ve sahneye konmuş tek kare: `design/dusman_gorunus/okcu_sahne/kaynak/asil_a.jpeg`, `asil_b.jpeg`, `design/dusman_gorunus/okcu_sahne/okcu_sahne_kiyas.png` (yeni okçu ve o günkü okçu aynı yerde), `okcu_pozlar.png` (altı duruş; duruşlar arasında aynı kişi değil)
+- Bırakılan ilk okçu, seçilmiş üç hareketi: `design/dusman_gorunus/okcu_sahne/okcu_yuruyus_ve_kosu_oyun_hizi.gif`, `okcu_kosu_onceki_ve_yeni.gif`, `okcu_atis_1_ve_3.gif`
+- Yeni okçuya geçiş: `design/dusman_gorunus/okcu_sahne/kaynak/okcu_yuruyus_v3.mp4` (çok daha temiz gelen yürüyüş, başka bir okçu), `design/dusman_gorunus/okcu_sahne/okcu_yuruyus_1_ve_3.gif` (ilk yürüyüşle yan yana), `yeni_okcu_referans.png` (laciverte boyanmış yeni okçu)
+- Koşu, üç deneme: `design/dusman_gorunus/okcu_sahne/kaynak/yeni_okcu_kosu_v1.mp4` (koşu yerine yürüyüş geldi), `yeni_okcu_kosu_resmi_v1.jpg` (şövalye çıkan tek resim), `yeni_okcu_kosu_v2.mp4` (koşu iyi, koşan şövalye), `design/dusman_gorunus/okcu_sahne/yeni_okcu_kosu_resmi_v1_kiyas.png` (şövalye ve bizim okçu yan yana)
+- Koşunun çevrilmesi: `design/dusman_gorunus/okcu_sahne/yeni_okcu_kosu_uyarlama.gif`, `yeni_okcu_kosu_uyarlama_kareler.png` (ilk çevirme, yarım boy), `yeni_okcu_kosu_tam_kareler.png` (seçilen, tam boy 21 kare), `yeni_okcu_yurur_ve_kosar.gif`
+- Bekleme: `design/dusman_gorunus/okcu_sahne/yeni_okcu_devriye_sakin.gif` (üstte ilk hâl, altta sakinleştirilmiş). Not: bu filmde yürüyüş yarı hızda kaydırılmış, ayak kayıyor; yalnız beklemeyi göstermek için kullanılmalı.
+- Nişan: `design/gunluk/malzeme/okcu_nisan_deneme.png` (belden kopan ilk deneme; geçici klasörden buraya kopyalandı), `design/dusman_gorunus/okcu_sahne/nisan_sinama.png`, `nisan_sinama_bes_aci.png`, `nisan_sinama.gif` (düzelmiş hâl), `N/okcu/okcu_yeni_nisan.png`, `okcu_yeni_nisan_filmi.gif`
+- Beş hareket bir arada: `design/dusman_gorunus/okcu_sahne/yeni_okcu_butun_hareketler.gif` (filmdeki kılıç izi ve uçan ok temsilî)
+- Oyunda, test odası: `design/dusman_gorunus/okcu_sahne/yeni_okcu_oyunda.gif`, `okcu_oyunda_ara_hal.png`, `N/okcu/okcu_yeni_film.mp4`, `okcu_yeni_telefon.gif`. Not: `N/okcu/` içindeki film kurulmuş bir gösterim sırasıyla çekildi; öteki ikisinde kimin oynadığı kesin değil.
+- Bütün denemeler, yanlış gelenler dahil, `design/dusman_gorunus/okcu_sahne/kaynak/` klasöründe duruyor.
+- Akşam, okçu ana oyunda: `art_src/enemies/kul_bozkiri/okcu_yeni/teslim/okcu_yeni_ana_oyunda.mp4` (24 sn, sesli, beş kesit), `okcu_yeni_oda_kareleri.png`, `okcu_yeni_oynanis.mp4` (31 sn, sesli; robot yalnız tuşlarla oynuyor, hız değişmeden önce çekildi), `okcu_yeni_yukari_atis.mp4` (kurulmuş sahne), `okcu_yeni_nisan_kol_duzeltildi.png` (nişan dizilişinin güncel hâli)
+- Akşam, arkaya geçene dönüş: `art_src/enemies/kul_bozkiri/okcu_yeni/teslim/okcu_donus.mp4`
+- Akşam, oyun baştan sona: `art_src/enemies/kul_bozkiri/okcu_yeni/teslim/oyun_bastan_sona.mp4` (154 sn, menüden ev ocağına; robot oynuyor), `oyun_bastan_sona_yeni_can.mp4` (yeni canla; ne olduğu dosya adından), `oyun_bastan_sona_telefon_1.mp4`, `oyun_bastan_sona_telefon_2.mp4`
+- Görüntü yok, çekilmesi gerek: boyu kareden kareye değişen hâl (kaydı kalmadı); atış sonrası hızın öncesi ve sonrası yan yana; eski can ve yeni can aynı odada; oyunun sahibinin elinde oynanmış görüntü.
+
+**Sayılar:** okçu için 0 kredi, 0 commit · dış araçtan 13 hareket kaydı (10 GIF, 3 video) ve 1 resim geldi; beş hareket seçildi · GIF saniyede 10 kare, video saniyede 24 kare: yürüyüş 12 kareden 32 kareye çıktı · koşu 21 kare, hepsi tek tek çevrildi · nişan 13 açı, en çok 60 derece yukarı ve aşağı · test odasındaki okçunun denetimi 33 madde · dosya saatlerine göre ilk resim 12:56, oyundaki son film 16:19: yaklaşık üç buçuk saat · günün öteki işleri bu sayılara girmedi.
+
+Akşam eki: 0 kredi, 0 commit · okçu 17 odada eskisinin yerine geçti · atış sonrası toparlanma 0,64 saniyeden 0,35'e indi; iki atış arası 1,3–1,6 saniye · germe sırasında en çok 2 dönüş · can denemesi: baltalı 42 → 65, okçu 20 → 40; ateş Damgası takılıyken okçu 3 isabette ölüyor · okçunun denetimi 33 maddeden 53'e çıktı; bütün denetimlerde bilinen 4 maddeye hızdan gelen 2 madde eklendi · baştan sona film 154 saniye.
+
+---
+
+## Gün 12 · 28 Aralık 2026
+
+*Baltalı Körmös'ün işi 27 Aralık'ta başladı (görünüş isteği 16:43, ilk hareket videosu 23:30). Kararların çoğu gece yarısından sonra çıktığı için bütün hikâye bu güne yazıldı. Aynı gün öğleden önce baltalı ana oyuna girdi (aşağıda "Ana oyun" parçası).*
+
+**Başlık:** "Sen yapamadın, kendi yaptığını sil"
+
+**O gün ne yapıldı**
+- Baltalı Körmös baştan yapıldı: lacivert tam zırh, yarım ay balta. Görünüşü oyunun sahibi kendi aracında çizdirdi; "bu olsun mu" sorusuna aynı savaşçının iki poz sayfasıyla döndü: "Bu ikisine bak. Görünüş aynı zaten."
+- Sekiz hareket videosu geldi: yürüyüş, koşu, balta vuruşu, vuruş yeme, parry yeme (iki ayrı tepki), savunma, ölüm. Hepsini oyunun sahibi kendi aldı; kare kare oyuna çevrildi. Kredi harcanmadı.
+- Balta inerken arkasında bıraktığı iz oyunda kalıyor: oyunun sahibi istedi.
+- Parry yiyince dizine çöken tepki yerine ayakta sendeleyen seçildi. Baltalı artık oyuncunun vuruşunu geri çevirebiliyor: duruş alıyor, vuruş sekiyor, itiyor, baltayı indiriyor. Fikir oyunun sahibinin.
+- Ölüm: göğüs kor gibi çatlar, zırh patlar, içi boş çıkar, parçalar dağılır, kül olur. Seni fark edince gözü yanar; rengi turkuaz seçildi.
+- Sesleri de aynı videoların içinden kesildi. Deneme odasında sesli film izlendi: "ana oyuna alabiliriz." Geçiş sürüyor.
+
+Ana oyun (aynı gün, öğleden önce):
+- Oyunun sahibi deneme odası filmini izledi: "Bu şimdi bu videodaki gibi kalsın, gerekirse ileride düzeltiriz. Bunu ana oyuna alabiliriz."
+- Bozkır yolundaki bütün baltalılar yenisiyle değişti. Ana oyundan 74 saniyelik sesli film çekildi.
+- Yeni baltalının canı 42'den 65'e çıkarıldı: "Çıkart."
+- İki günün işleri ayrı ayrı commit'lendi: yeni okçu ve yeni baltalı Körmös, kaynakları ve oyun resimleriyle.
+
+**Günün hikâyesi:** Koşu videosu daha gelmemişti; yönetici yapay zekâ okçunun koşan bacaklarına baltalının tek resimlik gövdesini oturttu. Cevap: "sen yapamadın, kendi yaptığını sil, görmeyeyim." Dosyalar Geri Dönüşüm Kutusu'na gitti, gerçek koşu videosu geldi ve seçildi. İkinci düzeltme de aynı yönden geldi: vuruş videosundaki açık renkli iz "temizlik" diye silinmişti. "Ucundaki izi neden kaldırdın ki… baltayı indirirken kaldırma, ben bunu görmek istiyorum oyunda." İz ayrı bir katman olarak geri kondu: "bak bu tarz şeyler oyunu zenginleştiren şeyler." Her şey de ilk seferde seçilmedi: dizine çöken parry tepkisi için "bundan emin olamadım, oynanışta iyi durmayabilir" dendi, ayakta sendeleyen istendi, çöken için de "diğerini de kenarda tut". Bir de dönüş var: üç gün önce kapatılan "savunan düşman" fikri, bu kez oyunun sahibinin isteğiyle ve yeni görünüşle geri geldi.
+
+Ana oyuna girişin hikâyesi bir sayıydı. Yönetici yapay zekâ yeni baltalının canını 42'de bırakmıştı. Robot oyuncu 340 oda koşusu yaptı: acemi oyuncunun ölümü 61'den 35'e düşmüştü. Düşman daha güzel, daha zengin olmuş ama oyun kolaylaşmıştı; çünkü yeni baltalı savunurken saldırmıyor. Oyunun sahibi tek kelime söyledi: "Çıkart." Can 65 oldu, ölüm 65'e döndü; zorluk eski baltalıyla aynı düzeye geldi, dövüşler oda başına bir saniye kadar uzadı.
+
+**Video fikri**
+- Açılış: "Yapay zekâ koşuyu kendi uydurdu. 'Sen yapamadın, sil' dedim."
+- Görüntüler: 1) gerçek koşu, yürüyüşle birlikte oyun hızında; 2) balta vuruşu, önce izsiz sonra izli; 3) dizine çöken ve ayakta sendeleyen tepki art arda; 4) ölüm: göğüs çatlar, zırh patlar, kül.
+- İkinci video, açılış: "Bu düşmanın bütün sesleri, kendi videolarının içinden çıktı."
+- Görüntüler: 1) sesli film; 2) fark edince yanan turkuaz göz; 3) deneme odasında dövüş.
+- Üçüncü video (ana oyun), açılış: "Düşmanı güzelleştirdim, oyun kolaylaştı. Robot 340 oda oynadı, sayı ortadaydı."
+- Görüntüler: 1) ana oyundan film: ölüm (10. saniye), gökten iniş (12), savunma (14); 2) büyük kurgan dövüşü (56. saniye); 3) yazıyla: acemi ölümü 61, 35, yeniden 65.
+
+**Eldeki görüntüler**
+- Görünüş: `design/dusman_gorunus/kormos_sahne/kaynak/kormos_gorunus_v1.jpg`, `efekt_pozlari_1.jpg`, `efekt_pozlari_2.jpg` (oyunun sahibinin getirdiği iki poz sayfası), `design/dusman_gorunus/kormos_sahne/kormos_v1_dogru_boy.png`, `kormos_v1_sahnede.png` (sahnede ilk deneme; yanlış boyda, üçte bir büyük), `kormos_eski_referans.png`
+- Yürüyüş ve koşu: `design/dusman_gorunus/kormos_sahne/kormos_yuruyus_v1.gif`, `kormos_kosu_v1.gif` (önce yürüyüş, sonra koşu)
+- Balta vuruşu ve iz: `design/dusman_gorunus/kormos_sahne/kormos_vurus_v1.gif` (izi silinmiş hâl), `kormos_vurus_v1_izli.gif` (iz geri kondu)
+- Vuruş yeme: `design/dusman_gorunus/kormos_sahne/kormos_vurus_yeme_v1.gif` (filmdeki kılıç izi temsilî)
+- Parry tepkisi: `design/dusman_gorunus/kormos_sahne/kormos_parry_yeme_v1.gif` (dizine çöken; seçilmedi, saklanıyor), `kormos_parry_yeme_v2.gif` (ayakta sendeleyen; seçilen)
+- Savunma ve geri çevirme: `design/dusman_gorunus/kormos_sahne/kormos_savunma_yanyana.gif` (tek el ve iki el yan yana), `kormos_savunma_v1.gif` (seçilen tek el), `kormos_savunma_v1_iki_el.gif`, `kormos_savunma_v2_iki_el.gif` (iki elin iki denemesi)
+- Ölüm: `design/dusman_gorunus/kormos_sahne/kormos_olum_v1.gif`, `kormos_olum_v1_sesli.mp4`
+- Göz ışığı ve fark etme: `design/dusman_gorunus/kormos_sahne/kormos_goz_rengi.gif` (üstte turkuaz, altta kor rengi), `kormos_fark_etme_v1.gif`, `kormos_fark_etme_v1_sesli.mp4` (bu ikisinde göz turuncu; renk geçersiz, hareket geçerli)
+- Sesli dinleti: `design/dusman_gorunus/kormos_sahne/kormos_sesli_v1.mp4`; sesler `design/dusman_gorunus/kormos_sahne/ses/OKU.md` yanında, 30 dosya
+- Oyunda, deneme odası: `design/gunluk/malzeme/kormos_yeni_3.mp4` (oyunun sahibinin izleyip "ana oyuna alabiliriz" dediği film; geçici klasörden buraya kopyalandı, içine bakılmadı)
+- Ana oyun: `design/gunluk/malzeme/kormos_yeni_anaoyun.mp4` (74 sn, sesli; ölüm 10., gökten iniş 12., savunma 14., domuz 19., oba meydanı 30., büyük kurgan 56. saniyede; geçici klasörden buraya kopyalandı, içine bakılmadı)
+- Oyunun sahibinin aldığı sekiz ham video `design/dusman_gorunus/kormos_sahne/kaynak/` klasöründe duruyor.
+- Görüntü yok, çekilmesi gerek: reddedilen koşu uyarlaması (Geri Dönüşüm Kutusu'na taşındı; bir daha gösterilmeyecek); 42 canlı ve 65 canlı baltalı aynı odada; oyunun sahibinin elinde oynanmış dövüş (ana oyun filminde kimin oynadığı kesin değil).
+
+**Sayılar:** 0 kredi, 0 commit · oyunun sahibinden 8 video ve 3 resim geldi; videoların her biri 240 kare, saniyede 24 kare · yürüyüş 40 kare, koşu 24 kare · seçilenler: yürüyüş, koşu, vuruş, vuruş yeme, ayakta parry tepkisi, tek elli savunma, ölüm; seçilmeyenler: dizine çöken tepki, iki elli savunma, uydurma koşu · ölüm vuruştan yığına yaklaşık 1 saniye, ardından kül · 30 ses, hepsi videoların ses izinden · göz ışığı 179 karede ayrı katman · deneme odasındaki denetim 123 madde; 32 denetimin hepsi koştu, bilinen 6 madde kaldı · robotla ölçüm: baltalının savunması oyuncunun kombosunu dövüş başına 0,30 yerine 1,50 kez bölüyor · dosya saatlerine göre ilk hareket videosu 27 Aralık 23:30, oynanış filmi 28 Aralık 01:46.
+
+Ana oyun eki: 5 commit, saat 10:41–10:51 (yeni okçunun ve yeni baltalının kaynakları, betikleri, oyun resimleri ve sesleri; sonra oyundaki kod, veri ve sahneler); 10:52'de sayılan bu, belgelerin commit'i daha atılmamıştı, sayı artabilir · 0 kredi · robot ölçümü: 17 oda girişi, her biri 20 kez, toplam 340 oda koşusu · acemi oyuncunun ölümü: eski baltalıyla 61, yeni baltalı 42 canla 35, 65 canla 65 · sıradan oyuncunun ölümü aynı sırayla 6, 1, 5 · acemide belirgin zorlaşan tek yer büyük kurgan (60 koşuda ölüm 27'den 37'ye); ayar yapılmadı · ana oyun filmi 74 saniye.
+
+---
+
+## Toplam (17–28 Aralık)
+
+12 çalışma günü · 53 commit (25 Aralık 01:00'dan sonra ilk commit'ler 28 Aralık 10:41–10:51 arasında atıldı: beş commit; 10:52'deki sayı, sürüyor olabilir) · kayıtlı harcama yaklaşık 59.000 kredi (22 Aralık'taki kayıtsız fark sayılırsa yaklaşık 61.400; kesin değil) · kredili üretilen video 27 (25 Aralık'ta kredi harcanmadı; 26 Aralık'ta bir video, 1.882 kredi; 27 ve 28 Aralık'ta kredi harcanmadı: yeni okçu ve yeni baltalı Körmös, oyunun sahibinin kendi aldığı videolardan yapıldı) · oyuncu karakteri 2 kez baştan çizildi, koşusu için 5 video üretildi · hikâye 5 kez yeniden başladı.

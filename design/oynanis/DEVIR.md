@@ -1,4 +1,4 @@
-# Devir notu: oynanış tasarımı (24 Aralık 2026)
+# Devir notu: oynanış tasarımı (26 Aralık 2026)
 
 Bu sohbet temizlendikten sonra yalnız bu notla devam edilebilsin diye yazıldı. Ayrıntı belgelerde; burada yalnız yol gösterilir.
 
@@ -8,6 +8,21 @@ Bu sohbet temizlendikten sonra yalnız bu notla devam edilebilsin diye yazıldı
 - İş: oynanış tasarımını yazmak ve güncel tutmak. Kod, sahne, çizim bu oturumun işi değil.
 - **Dosya alanı yalnız `design/oynanis/`.** Başka dosyalar okunur, yazılmaz.
 - Proje: Kut. Godot 4.8, 2D yandan aksiyon roguelite, Türk mitolojisi, tek geliştirici, dal `kut`. Aynı klasörde başka oturumlar da çalışır.
+
+## 1b. Son durum (26 Aralık 2026)
+
+- **Damga ve güçlenme çalışması ikinci kez yapıldı, karar bekliyor.** Geçerli rapor Şef'in not klasöründe `bastan_sona/damgalar_2.md`; ilki (`damgalar.md`) yalnız geçmiş. Belge değişmedi; değişecek satırlar raporun sonunda.
+- Öneri: prototipte 7 Damga. Hazır üç ateş (Ateş, Alev Duvarı, Ateş İzi) ile Şimşek, Kement, Koçbaşı, Ödünç. İlk çıkışta 12, tam oyunda 15. Birleşme kuralı yok. Ateş Od Ana'dan, ötekiler demire bağlı canı kurtarınca gelir. **Hiçbiri onaylı değil;** kullanıcıya gidecek beş karar raporun 9. bölümünde.
+- Ölçüldü: dash izi 3 yerine 2 yanıkla tek geçişte öldürmüyor; kılıçsız bitirmek hâlâ mümkün ama yavaş ve pahalı. Yer tutucu elit (220 can) tam takımla 4 saniyede ölüyor; ateş hasarı omuz demirini atlıyor. Öneri: Damga da demirde yarım; can 220 kalsın (260 önerisi geri alındı).
+- Ölçüm yolu: `tools/measure_steppe.tscn` 7. sayıya `p` eklenince (`0p`, `1p`, `4p`) robot 2. ve 3. odayı da bitirir. Kâğıttaki Damgaların kaba hâli yalnız geçici kopyada (`kaba_damga.gd`), depoda yok.
+- **Damga raporuna ek yazıldı, karar bekliyor.** Şef'in not klasöründe `bastan_sona/damgalar_2_ek.md`; betikler `bastan_sona/damga_olcum/ek/`. Üç öneri: ustalık 1,41 kalsın ve Körmös'ün canı 45 olsun (1,25 önerisi geri alındı); Koçbaşı 4., Kül Sureti 5. koşuda gelsin, odalar sırayla açılsın; mor süpürmede uyarı 0,65 sn, dalga 0,20 sn olsun. **Onaylı değil.** Süpürmenin kaba hâli yalnız ölçüm kopyasında ve betik klasöründe duruyor.
+- **Elitin engellemesi sınandı, karar bekliyor.** Şef'in not klasöründe `bolum_bitirme/elit_engelleme.md`; betikler `araclar/elit_engelleme/`. Şef'in taslağı neredeyse hiç devreye girmiyor. Öneri: saldırmadan önce 0,3 sn duruş, yalnız omuz demiri dururken, engelden sonra tek balta. Ekte itmeli süre (1,24 sn) ölçüldü: ölüm değişmiyor, ama engellenen bir vuruş fazla indiriyor; önerim itmesizdi. **Kullanıcı 26 Aralık'ta "itme kalsın, daha iyi olsun" dedi.** Yeni öneri `bolum_bitirme/elit_engel_arastirma.md`'de: itme çırağı beyden 46 birim uzağa atar (en çok 53), yeni vuruş 0,36 sn bekler, itmeye Q beyi açar, itilirken yön tuşu ağır vuruşu bozmaz; betikler `araclar/elit_engelleme/arastirma/`. **Onaylı değil.** Acemi ölümü 300 dövüşle ölçülür; 20 dövüş yanılttı.
+- **Elit tarifi teslim edildi, kullanıcı kararı bekliyor.** Şef'in not klasöründe `bolum_bitirme/`: `elit_tarif.md`, `elit_sahneler.png`; betikler `araclar/elit_hesap.py`, `elit_ciz.py`, `elit_sahneler.py`.
+- Öneri: bugünkü Baş Körmös'ün yerine **Kurgan Beyi**. Koşuda en çok bir kez, yalnız Kurgan 4'ün mezarında. Tek büyük balta; üç hamle: çift vuruş (eldeki), döner balta (mor, direği kırar), fırlatma (saplı baltadan sıçranır). Aşama yok, 220 can.
+- Görünüş Karakter'in işi: `elit_gorunus_tarif.md`, 1. yorum (Tuğlu Başbuğ) bu tarifle uyuyor. Oradaki 3. yorumun adı da "Kurgan Beyi", karıştırma.
+- **Onay yok:** ad, hamleler, direk, görünüş. Belgelere girecek satırlar tarifin sonunda; onay gelmeden yazılmaz, kod işi çıkmaz.
+- **Aldaçı ve Kül Kuşu kenarda** (kullanıcı, 25 Aralık). Dosyalarına dokunma, kendiliğinden gündeme getirme.
+- Sıradaki adım: Şef'ten karar. Tamam gelirse önce kredisiz kutu denemesinin tarifi (ilk bakılacaklar: köşeler, direğin fark edilmesi, demirlerin çabuk bitmesi).
 
 ## 2. Geçerli belgeler
 
@@ -128,7 +143,7 @@ Yanıt bekleyenler:
 
 **20 Aralık (Şef'in eki):** Körmös oyunda (yalnız test odası) ve kullanıcı kabul etti: 6 can, 60 birim/sn, hamle arası 200 ms, yalnız balta. Yer süpürme eklenmeyecek ("şimdilik tek vurus kalsın"); dövüş tekdüze gelirse ilk aday o. Parry ve Körmös ana oyunda: Q, sert (kullanıcı seçti). Kül Domuzu 21 Aralık'tan beri ana oyunda (ilk Q demirini kırar). Geçerli sayılar `data/enemies/kormos.tres` ve `tasarim.md`.
 
-**Son durum 9. bölümde (24 Aralık).** Şef'in yeni işini bekle. Yanıtlar gelirse önce `kararlar.md`, sonra `tasarim.md` güncellenir.
+**Son durum 10. bölümde (25 Aralık).** Şef'in yeni işini bekle. Yanıtlar gelirse önce `kararlar.md`, sonra `tasarim.md` güncellenir.
 
 Şef'in 19 Aralık akşamı eki (parry, 4 can, tek hamle) üç belgeye de işlendi. `senaryo.md`'de artık parry de yazıyor.
 
@@ -155,3 +170,35 @@ Raporlar depoda değil, ortak not klasöründe: `C:\Users\User\AppData\Local\Cla
 **Sırada:** Şef tarifi Kodlama'ya verirse sonucu beklemek; ardından ağır vuruş işareti. Şef'in gözlemlerinden "ilk Körmös kenarda bekleyip arkaya iniyor" incelenmedi.
 
 **Ölçerken:** asıl projede değil kopyada; Godot'nun her çağrısına, içe aktarma dahil, ayrı `APPDATA` ver.
+
+## 10. 25 Aralık: Kül Bozkırı'nı bitirmek
+
+Raporlar aynı not klasöründe, `bolum_bitirme/` altında. Hepsi **öneri**; tasarım ve senaryo belgelerine yazılmadı, hiçbiri kullanıcı onayı almadı.
+
+| Dosya | Ne | Durum |
+|---|---|---|
+| `oda_plani.md` | Bölümün oda planı (Teslim 1); köz kuralı satırı sonradan eklendi | Teslim edildi, Kodlama odaları kurdu (`odalar_2.md`) |
+| `havadan_dusman.md` | Gökten inen düşman eki | Teslim edildi |
+| `dusmanlar.md` | Baş Körmös ve ilk Aldaçı tarifi (Teslim 2) | Baş Körmös geçerli; Aldaçı bölümü eskidi |
+| `aldaci_dovus_2.md`, `aldaci_dovus_2_sahneler.png` | **Aldaçı'nın geçerli dövüşü: kül kanatlar ve can kafesi** | Teslim edildi, Şef'in kararını bekliyor |
+| `aldaci_dovus_2_ilk.md`, `aldaci_dovus_2_ilk_sahneler.png` | Al kanatlı, kancalı ilk sürüm | Geçersiz; seri malzemesi, silinmez |
+| `aldaci_1.md` | Kodlama'nın kutu denemesi: savuruş, dalış, perde | Çalışıyor, sonuçları tasarıma işlendi |
+| `araclar/aldaci3_hesap.py`, `aldaci4_erisim.py`, `aldaci4_hesap.py`, `aldaci3_ciz.py`, `aldaci3_sahneler.py` | Kaçış payları, havada yetişme, bütün dövüş, çizim (`aldaci2_ciz.py`'yi de okur) | Yeniden çalışır |
+
+**Girdiler:** kullanıcının kendi belgesi `design/taslak/aldaci_kullanici_belgesi.txt` ("yanlışları olabilir, bizim oyuna göre düzenletirsin") ve Şef'in kararları `design/taslak/aldaci_inceleme.txt`. Şef'in aktardığına göre kullanıcı tarifi Şef'e bıraktı: **bu işte kullanıcıya soru çıkarma, kararı önerinle Şef'e yaz.**
+
+**Sabit değerler:** koca kanat, ona özel saldırılar, zorlayabilir ama zevkli, üst seviye sunum, Kül Kuşu'yla karışmaz. Savunan Körmös şimdilik kapalı ("kaldır şimdilik"); 9. bölümdeki "kalıcı" sözü bu yüzden geçersiz.
+
+**Dövüşün özü:** üç aşama, on hamle. Yerde: kafes savuruşu, zinciri fırlatma, yere vurma, kanada sarınma. Havada: Körmös çağırma, alçak süzülüş, kor tüy yağmuru, dalış. Tek kanat: zincir kombosu, sıçrayıp vurma. Can 900, kanadın gücü 6 (3'te düşer, 6'da kırılır). Kafes uyarı lambasıdır: turkuaz dash/Q, mor zıpla.
+
+**Bilinmesi gereken:**
+- Havadaki Aldaçı'ya bugünkü dilimde yerden hiç yetişilmiyor. Çözüm: saldırı arasında ayağı 72'ye iner, 56 yana gelir, 1,2 sn süzülür, kanadı vurulur. Kodlama'nın sürdüreceği kalan ve değişen sayılar dosyada tablo hâlinde.
+- İlk tarifteki yer dalgası hatalıydı (duran oyuncuya 0,08 sn pencere). Doğrusu 120 uzun, 10 yüksek, 340 birim/sn.
+- Kanat, kafes ve ak giysi uydurma; kaynak siyah giysi diyor. Al kanat Dede Korkut'taki Azrail'dendi, bırakıldı.
+- Tam üretim tahmini 14.782–15.312 kredi. Tek kanat ayrı üretilmeli.
+- Onaylı `tasarim.md` "iki aşama" diyor; üç aşama satırı kullanıcının açık onayı olmadan yazılmaz.
+
+**Sırada:**
+1. Şef'in on kararını bekle (dosyanın başındaki tablo).
+2. Kullanıcı onaylarsa dosyanın sonundaki belge değişikliklerini yaz, yalnız onaylananları.
+3. Kodlama 1b dilimini (yeni sayılar) ve sonrakileri getirince süreyi hesapla karşılaştır; orta oyuncu 50 sn'nin altındaysa can 1050.
