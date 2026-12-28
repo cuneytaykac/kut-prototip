@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="FightWave" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fight_wave.gd" id="wave"]
+[ext_resource type="PackedScene" path="res://scenes/kormos_chief.tscn" id="chief"]
+
+[resource]
+script = ExtResource("wave")
+enemies = Array[PackedScene]([ExtResource("chief")])
+spots = PackedVector2Array(736, 368)

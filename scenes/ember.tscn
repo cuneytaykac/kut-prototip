@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/ember.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/objects/ember.tres" id="2_rules"]
+
+[node name="Ember" type="Area2D"]
+script = ExtResource("1_script")
+rules = ExtResource("2_rules")

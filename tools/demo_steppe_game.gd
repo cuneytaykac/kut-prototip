@@ -1,4 +1,6 @@
 extends Node
+## ESKİ AKIŞ (25 Aralık'tan önce): menü doğrudan bozkırı açar, ölünce koşu 1. odadan sürerdi. Artık menü ev ocağını açıyor, ölünce
+## ev ocağında uyanılıyor, yol altı oda: bu betik o hâliyle çalışmaz (bozkırın açılmasını bekler). Yerine: tools/demo_road. Malzeme diye durur.
 ## Menüden açılan oyunun baştan sona görüntüsü (film için, tools/film_gizli.ps1): ana menü → Kül Bozkırı → savunmayan oyuncu ölür →
 ## koşu 1. odadan yeniden başlar → yolu bilen kusurlu oynatıcı (ParkurPlayer) üç odayı geçer → bitiş ekranı → E ile baştan.
 ## -Sahne res://tools/demo_steppe_game.tscn -Ek "<tohum>". Kesme yok: oynatıcı ölürse koşu yine 1. odadan sürer.
@@ -88,6 +90,7 @@ func _mark(text: String) -> void:
 
 func _on_room_changed(index: int) -> void:
 	_mark("oda %d" % (index + 1))
+	Input.action_release(&"move_right")
 	_drop_robot()
 	if plays and not game.end_screen.is_open():
 		_take_room.call_deferred(index)
@@ -98,6 +101,9 @@ func _take_room(index: int) -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	if world.current_index != index or game.end_screen.is_open() or robot:
+		return
+	if world.fight == null:                  # zincirin boş odası (ara ocak, boss): oynatıcı dövüşsüz odada durur, çıkışa düz yürünür
+		Input.action_press(&"move_right")
 		return
 	robot = ParkurPlayer.new()
 	robot.world = world

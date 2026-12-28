@@ -1,10 +1,11 @@
 class_name GuardTrial
 extends Node
-## Kül Bozkırı: işaretli dalganın (FightWave.guards) Körmös'lerinden birini savunan yapar (GuardRules). Tuşu yok (24 Aralık: kalıcı).
+## Kül Bozkırı: işaretli dalganın (FightWave.guards) Körmös'lerinden birini savunan yapar (GuardRules). Tuşu yok.
+## 25 Aralık: veride KAPALI (GuardRules.is_on = false); dalga savunansız, eski hâliyle gelir.
 ## Savunan, oyuncunun tepesine inen olmaz: yanlara inenlerden, önce oyuncunun baktığı yandaki seçilir; oyuncu onu gelirken görür.
 ## Tek satırla dönüş GuardRules.is_on: kapalıyken hiçbir şey yapmaz.
 
-var is_on: bool = false                      ## Açılışta veriden (GuardRules.is_on); denetim ve ölçüm sahneye özel kapatabilir, veri değişmez
+var is_on: bool = false                      ## Açılışta veriden (GuardRules.is_on); denetim ve ölçüm sahneye özel açıp kapatabilir, veri değişmez
 
 var _player: Player
 var _rules: GuardRules

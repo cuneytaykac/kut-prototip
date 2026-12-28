@@ -3,7 +3,7 @@ extends Resource
 ## Savunan Körmös (24 Aralık: kalıcı; data/enemies/kormos_guard.tres): omuz demiri sağlamken duruş alır, duruşta önden gelen vuruşu geri çevirir,
 ## ardından karşılık baltası indirir. Süre saniye, uzaklık birim. Kararı KormosGuard verir.
 
-@export var is_on: bool = true               ## Tek satırla dönüş: kapalıyken işaretli dalgada (FightWave.guards) savunan gelmez
+@export var is_on: bool = false              ## Kapalı (25 Aralık, kullanıcı: "şimdilik kaldır, ileride bakarız"): işaretli dalgada (FightWave.guards) savunan gelmez. Açmak için true; kullanıcı açana kadar dokunulmaz
 
 @export_group("Kim")
 @export var hp_share: float = 1.43           ## Canı ötekilerin bu katı (42 → 60)

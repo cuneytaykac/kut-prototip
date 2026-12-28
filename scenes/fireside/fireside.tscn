@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fireside/fireside.gd" id="fireside"]
+[ext_resource type="Script" path="res://scripts/fireside/fireside_fire.gd" id="fire"]
+[ext_resource type="Script" path="res://scripts/fireside/fireside_anvil.gd" id="anvil"]
+[ext_resource type="Script" path="res://scripts/fireside/fireside_stone.gd" id="stone"]
+[ext_resource type="Resource" path="res://data/fireside/fireside_rules.tres" id="rules"]
+
+[node name="Fireside" type="Node2D"]
+script = ExtResource("fireside")
+rules = ExtResource("rules")
+
+[node name="Fire" type="Node2D" parent="."]
+script = ExtResource("fire")
+size = Vector2(20, 12)
+
+[node name="Anvil" type="Node2D" parent="."]
+position = Vector2(-44, 0)
+script = ExtResource("anvil")
+size = Vector2(18, 16)
+
+[node name="ComboStone" type="Node2D" parent="."]
+position = Vector2(-156, 0)
+script = ExtResource("stone")
+size = Vector2(14, 26)
+
+[node name="HeavyStone" type="Node2D" parent="."]
+position = Vector2(-122, 0)
+script = ExtResource("stone")
+size = Vector2(14, 26)
+slot = 1
+
+[node name="DashStone" type="Node2D" parent="."]
+position = Vector2(-88, 0)
+script = ExtResource("stone")
+size = Vector2(14, 26)
+slot = 2

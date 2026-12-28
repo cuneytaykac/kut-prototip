@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ArmorPlates" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/armor_plates.gd" id="1_plates"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/plates.png" id="2_sheet"]
+
+[resource]
+script = ExtResource("1_plates")
+sheet = ExtResource("2_sheet")
+names = PackedStringArray("balta", "migfer", "sap_ust", "sap_alt", "kol_on", "omuzluk", "gogusluk", "etek", "bacak_on", "uyluk_arka", "cizme_arka", "kirinti_0", "kirinti_1", "kirinti_2", "kirinti_5")
+rects = Array[Rect2]([Rect2(0, 0, 97, 80), Rect2(99, 0, 77, 64), Rect2(178, 0, 76, 58), Rect2(256, 0, 79, 81), Rect2(337, 0, 57, 86), Rect2(396, 0, 88, 70), Rect2(486, 0, 83, 113), Rect2(571, 0, 132, 114), Rect2(705, 0, 88, 87), Rect2(795, 0, 52, 40), Rect2(849, 0, 46, 52), Rect2(897, 0, 28, 14), Rect2(927, 0, 66, 72), Rect2(995, 0, 37, 37), Rect2(1034, 0, 38, 38)])
+offsets = PackedVector2Array(61, -426, 74, -316, 15, -347, -46, -309, -2, -291, 62, -257, 5, -276, -57, -202, -136, -154, 27, -93, 40, -53, 98, -440, 35, -347, 9, -341, -80, -179)

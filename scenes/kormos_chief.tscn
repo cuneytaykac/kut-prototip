@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/kormos.tscn" id="kormos"]
+[ext_resource type="Script" path="res://scripts/enemies/kormos_chief.gd" id="chief"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_chief.tres" id="rules"]
+
+[node name="KormosChief" instance=ExtResource("kormos")]
+script = ExtResource("chief")
+rules = ExtResource("rules")

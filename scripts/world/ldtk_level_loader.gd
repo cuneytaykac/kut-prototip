@@ -261,6 +261,8 @@ func _build_entities(layer: Dictionary, root: Node2D, skip_iids: Dictionary, loo
 				elif not node is ForestSpirit:
 					node.z_index = SCENERY_Z
 					_fill_fields(e, node)
+					if node is CrackedWall:              # boyu odada verilir: dik perde, yatay kapak, alçak keçe
+						(node as CrackedWall).size = Vector2(e["width"], e["height"])
 					if leaps.has(pos):
 						(node as LeapStone).look = leaps[pos]
 				root.add_child(node)

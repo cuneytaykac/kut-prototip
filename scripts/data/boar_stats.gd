@@ -21,6 +21,7 @@ extends EnemyStats
 @export var skid_time: float = 0.25              ## Toparlanmanın ilk bölümü: kayar
 @export var pant_time: float = 1.1               ## Toparlanmanın sonu: soluklanır (açığı). Tasarımda 0,95
 @export var crash_time: float = 1.6              ## Duvara çarparsa toparlanmanın tamamı
+@export var ram_speed: float = 190.0             ## Koşunun sonunda kayarken bu hızın üstünde çarparsa da barikatı kırar (birim/sn)
 @export var damage: int = 1
 @export var hit_front: float = 24.0              ## Vuruş alanı: burnun ucuna kadar
 @export var hit_back: float = 4.0                ## ve ortasının bu kadar gerisine; sağrısı çarpmaz

@@ -682,6 +682,8 @@ kind = "kasa"
 texture = ExtResource("tex_kasa")
 foot = Vector2(127, 104)
 behind = true
+sound = &"kir_teker"
+piece_sound = &"parca_tahta"
 
 [sub_resource type="Resource" id="prop_kazan"]
 resource_name = "kazan"
@@ -698,6 +700,8 @@ kind = "agil"
 texture = ExtResource("tex_agil")
 foot = Vector2(24, 93)
 behind = true
+sound = &"kir_teker"
+piece_sound = &"parca_tahta"
 
 [sub_resource type="Resource" id="prop_odun"]
 resource_name = "odun"

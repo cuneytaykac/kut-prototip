@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RunStop" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_stop.gd" id="stop"]
+[ext_resource type="Script" path="res://scripts/data/run_room.gd" id="room"]
+[ext_resource type="Resource" path="res://data/run/fights/first_steppe1.tres" id="first_fight"]
+[ext_resource type="Resource" path="res://data/run/fights/first_steppe2.tres" id="first_two_paths"]
+
+[sub_resource type="Resource" id="fight"]
+script = ExtResource("room")
+level = "Steppe1_Fight"
+first_fight = ExtResource("first_fight")
+
+[sub_resource type="Resource" id="two_paths"]
+script = ExtResource("room")
+level = "Steppe2_TwoPaths"
+slot = 2
+tier = 2
+teaches = true
+first_fight = ExtResource("first_two_paths")
+perches = PackedVector2Array(464, 160)
+
+[sub_resource type="Resource" id="climb"]
+script = ExtResource("room")
+level = "Steppe3_Climb"
+slot = 2
+tier = 3
+perches = PackedVector2Array(276, 448, 604, 256)
+perch_moves = PackedVector2Array(464, 256, 400, 384)
+
+[resource]
+script = ExtResource("stop")
+id = &"acik_bozkir"
+title = "Açık bozkır"
+rooms = Array[ExtResource("room")]([SubResource("fight"), SubResource("two_paths"), SubResource("climb")])

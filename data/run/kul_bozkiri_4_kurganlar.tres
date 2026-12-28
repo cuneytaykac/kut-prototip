@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="RunStop" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_stop.gd" id="stop"]
+[ext_resource type="Script" path="res://scripts/data/run_room.gd" id="room"]
+[ext_resource type="Resource" path="res://data/run/fights/first_barrow1.tres" id="first_twins"]
+[ext_resource type="Resource" path="res://data/run/fights/first_barrow4.tres" id="first_great"]
+[ext_resource type="Resource" path="res://data/scenery/steppe_dusk_look.tres" id="look"]
+[ext_resource type="Resource" path="res://data/run/fights/barrow1_twins.tres" id="fight_twins"]
+[ext_resource type="Resource" path="res://data/run/fights/barrow2_roof.tres" id="fight_roof"]
+[ext_resource type="Resource" path="res://data/run/fights/barrow3_slope.tres" id="fight_slope"]
+[ext_resource type="Resource" path="res://data/run/fights/barrow4_great.tres" id="fight_great"]
+[ext_resource type="PackedScene" path="res://scenes/okcu_yeni.tscn" id="archer"]
+
+[sub_resource type="Resource" id="twins"]
+script = ExtResource("room")
+level = "Barrow1_Twins"
+tier = 3
+teaches = true
+fight = ExtResource("fight_twins")
+first_fight = ExtResource("first_twins")
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="roof"]
+script = ExtResource("room")
+level = "Barrow2_Roof"
+tier = 3
+ember = true
+fight = ExtResource("fight_roof")
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="slope"]
+script = ExtResource("room")
+level = "Barrow3_Slope"
+slot = 2
+tier = 4
+fight = ExtResource("fight_slope")
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="great"]
+script = ExtResource("room")
+level = "Barrow4_Great"
+slot = 2
+tier = 5
+teaches = true
+ember = true
+fight = ExtResource("fight_great")
+first_fight = ExtResource("first_great")
+look = ExtResource("look")
+
+[resource]
+script = ExtResource("stop")
+id = &"kurganlar"
+title = "Kurganlar"
+introduces = Array[PackedScene]([ExtResource("archer")])
+rooms = Array[ExtResource("room")]([SubResource("twins"), SubResource("roof"), SubResource("slope"), SubResource("great")])

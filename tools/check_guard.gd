@@ -22,6 +22,8 @@ func _run() -> void:
 	player = world.player
 	await _frames(5)
 	rules = world.tweaks.rules.guard
+	await _guard_off()
+	_switch_on()                                 # savunan veride kapalı; bütün maddeleri sahneye özel açılıp koşar, dosya değişmez
 	_guard_data()
 	await _guard_wave()
 	await _guard_stance()
@@ -157,9 +159,55 @@ func _armed(group: Array[Enemy]) -> int:
 
 # ---------------- Veri ----------------
 
+## Kural veride kapalı (25 Aralık): savunan gelmez, dalga eski hâliyle, sıradan Körmös'ler değişmedi
+func _guard_off() -> void:
+	var fresh := ResourceLoader.load(RULES, "", ResourceLoader.CACHE_MODE_IGNORE) as GuardRules
+	_check("kapali: veride is_on kapali; bozkir acilinca da kapali", fresh != null and not fresh.is_on and not rules.is_on and not world.tweaks.guards.is_on)
+	_check("  hicbir sey silinmedi: kurallar, poz, parca, sesler ve dalganin isareti yerinde", fresh.pose != null and fresh.piece != null and fresh.bounce_sounds.size() == 3 and fresh.break_sounds.size() == 3
+			and (load("res://data/trial/steppe_fight_3.tres") as RoomFightPlan).waves[-1].guards == 1)
+	var group := await _call_last()
+	_check("  son dalga savunansiz gelir: uc siradan Kormos", group.size() == 3 and _armed(group) == 0 and group.all(func(enemy: Enemy) -> bool: return enemy is Kormos), [group.size(), _armed(group)])
+	_check("    dizilis eskisi gibi: ilki oyuncunun tepesine iner, otekiler yanlara (en az %.0f birim)" % RoomFight.NEAREST, striker == group[0] and absf(striker.position.x - player.global_position.x) < 1.0
+			and group.slice(1).all(func(enemy: Enemy) -> bool: return absf(enemy.position.x - player.global_position.x) >= RoomFight.NEAREST), group.map(func(enemy: Enemy) -> float: return enemy.position.x - player.global_position.x))
+	await _until(func() -> bool: return group.all(func(enemy: Enemy) -> bool: return enemy.is_inside_tree() and enemy.is_on_floor()), 240)
+	var plain := _make(false)
+	plain.position = group[0].position + Vector2(0.0, -200.0)
+	world.fight._admit(plain)
+	_check("    bu dalgada eski savunma kurali yok: can 42, kormos_guard.tres eklentisi yok", group.all(_is_plain.bind(plain)), group.map(func(enemy: Enemy) -> int: return enemy.max_hp))
+	plain.free()
+	var first := group[1] as Kormos
+	player.place_at(first.global_position - Vector2(40.0, 0.0))
+	player.facing = 1.0
+	var hp := first.hp
+	var hit := _blow(first)
+	_check("    vurus sekmez: hasar isler, durus yok", hit.turned == null and first.hp < hp and bounces.is_empty(), [first.hp, hp])
+	group = await _call_last(1.0, SLAM, 1)
+	_check("  fazla dusmanli tempoda da savunan yok (bes Kormos)", group.size() == 5 and _armed(group) == 0, [group.size(), _armed(group)])
+	await _open_room(LAST_ROOM, SLAM, 0)         # tempoyu geri alır
+
+
+## Savunanın hiçbir eki yok: sıradan Körmös (like) ile aynı can, boy ve boya
+func _is_plain(enemy: Enemy, like: Kormos) -> bool:
+	var kormos := enemy as Kormos
+	# 28 Aralık: bu dalga artık yeni baltalıyla kurulur; onun kendi savunması var (kormos_yeni_guard.tres). Sınanan, kapalı eski kuralın
+	# (kormos_guard.tres) ona bulaşmadığı: canı 42, savunması kendisininki, eski eklenti düğümleri yok
+	if kormos is KormosYeni:
+		return (kormos.max_hp == PLAIN_HP and kormos.guard is KormosGuardYeni
+				and not kormos.get_children().any(func(node: Node) -> bool: return node is GuardLook or node is GuardSounds))
+	return (kormos != null and kormos.max_hp == PLAIN_HP and kormos.guard == null and kormos.visual.guard_figure == null
+			and not kormos.get_children().any(func(node: Node) -> bool: return node is GuardLook or node is GuardSounds)
+			and kormos.visual.figure.scale == like.visual.figure.scale and kormos.visual.body_material().shader == like.visual.body_material().shader)
+
+
+## Kuralı bu sahneye özel açar; veri dosyası değişmez
+func _switch_on() -> void:
+	rules.is_on = true
+	world.tweaks.guards.setup(player, world.tweaks.rules)
+
+
 func _guard_data() -> void:
 	var fresh := ResourceLoader.load(RULES, "", ResourceLoader.CACHE_MODE_IGNORE) as GuardRules
-	_check("veri: dosyada acik (kalici); bozkir acilinca acik", fresh != null and fresh.is_on and rules.is_on and world.tweaks.guards.is_on)
+	_check("veri: sahneye ozel acilir, dosya kapali kalir", fresh != null and not fresh.is_on and rules.is_on and world.tweaks.guards.is_on)
 	_check("  bozkirin kurallari ayni dosyayi kullanir", rules == load(RULES))
 	_check("  can 42 -> 60, omuz demiri 1", roundi(PLAIN_HP * rules.hp_share) == HP and rules.irons == 1, roundi(PLAIN_HP * rules.hp_share))
 	_check("  durus: 0,10 sn'de kurulur, 1,2 sn surer, 110 birimden yakin, 0,4 sn'dir vurulmamis", rules.form_time == 0.1 and rules.stance_time == 1.2 and rules.near == 110.0 and rules.quiet_time == 0.4)
@@ -247,21 +295,29 @@ func _guard_wave() -> void:
 	group = await _call_last()
 	_check("  tek satirla donus (is_on kapali): savunan gelmez, uc siradan Kormos", not world.tweaks.guards.is_on and group.size() == 3 and _armed(group) == 0, _armed(group))
 	world.tweaks.guards.setup(player, world.tweaks.rules)
-	_check("    veri dosyasi degismedi, yeniden acik", rules.is_on and world.tweaks.guards.is_on)
+	_check("    sahnede yeniden acik", rules.is_on and world.tweaks.guards.is_on)
 
 
-## Menüden açılan oyun: aynı dalga, aynı savunan; tuşu ve yazısı yok
+## Menüden açılan oyun: veride kapalıyken savunan gelmez; kural açılınca aynı dalga, aynı savunan; tuşu ve yazısı yok
 func _guard_menu_game() -> void:
 	world.free()
+	rules.is_on = false                          # dosyadaki hâl
+	preload("res://scripts/ui/health_switch.gd")._kept_old = true   # bu denetim eski canın sayılarıyla (42 / 20); yeni canı check_health dener
 	world = (load(GAME) as PackedScene).instantiate() as SteppeTrial
 	add_child(world)
 	player = world.player
 	await _frames(5)
 	var group := await _call_last()
+	_check("menuden acilan oyun: kural kapali, 3. odanin son dalgasi savunansiz (uc siradan Kormos, ilki tepeye iner)", world.get_node_or_null(^"Game") is SteppeGame and not world.tweaks.guards.is_on
+			and group.size() == 3 and _armed(group) == 0 and striker == group[0] and group.all(func(enemy: Enemy) -> bool: return enemy.max_hp == PLAIN_HP), [group.size(), _armed(group)])
+	_switch_on()
+	group = await _call_last()
 	var keeper := _keeper(group)
-	_check("menuden acilan oyun: 3. odanin son dalgasinda savunan gelir, tek", world.get_node_or_null(^"Game") is SteppeGame and group.size() == 3 and _armed(group) == 1, [group.size(), _armed(group)])
+	_check("  kural acilinca: 3. odanin son dalgasinda savunan gelir, tek", world.get_node_or_null(^"Game") is SteppeGame and group.size() == 3 and _armed(group) == 1, [group.size(), _armed(group)])
 	_check("  orada da tepeye inen degil, oyuncunun onune iner", keeper != null and keeper != striker and striker == group[0] and _ahead(keeper) >= RoomFight.NEAREST, _ahead(keeper))
 	_check("  tusu ve yazisi yok", _guard_switches().is_empty() and world.get_node_or_null(^"HUDLayer/TrialSwitch") == null)
+	rules.is_on = false
+	_check("  denemeden sonra veri yine kapali", not rules.is_on and not (ResourceLoader.load(RULES, "", ResourceLoader.CACHE_MODE_IGNORE) as GuardRules).is_on)
 
 
 # ---------------- Duruş ----------------

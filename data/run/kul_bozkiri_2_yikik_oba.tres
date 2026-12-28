@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="RunStop" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_stop.gd" id="stop"]
+[ext_resource type="Script" path="res://scripts/data/run_room.gd" id="room"]
+[ext_resource type="Resource" path="res://data/run/fights/first_camp1.tres" id="first_pen"]
+[ext_resource type="Resource" path="res://data/run/fights/first_camp4.tres" id="first_square"]
+[ext_resource type="Resource" path="res://data/scenery/steppe_dusk_look.tres" id="look"]
+[ext_resource type="Resource" path="res://data/run/fights/camp1_pen.tres" id="fight_pen"]
+[ext_resource type="Resource" path="res://data/run/fights/camp2_alleys.tres" id="fight_alleys"]
+[ext_resource type="Resource" path="res://data/run/fights/camp3_tower.tres" id="fight_tower"]
+[ext_resource type="Resource" path="res://data/run/fights/camp4_square.tres" id="fight_square"]
+[ext_resource type="PackedScene" path="res://scenes/boar.tscn" id="boar"]
+
+[sub_resource type="Resource" id="pen"]
+script = ExtResource("room")
+level = "Camp1_Pen"
+tier = 2
+teaches = true
+fight = ExtResource("fight_pen")
+first_fight = ExtResource("first_pen")
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="alleys"]
+script = ExtResource("room")
+level = "Camp2_Alleys"
+tier = 3
+ember = true
+fight = ExtResource("fight_alleys")
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="tower"]
+script = ExtResource("room")
+level = "Camp3_Tower"
+slot = 2
+tier = 4
+fight = ExtResource("fight_tower")
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="square"]
+script = ExtResource("room")
+level = "Camp4_Square"
+slot = 2
+tier = 4
+teaches = true
+fight = ExtResource("fight_square")
+first_fight = ExtResource("first_square")
+perches = PackedVector2Array(900, 176)
+look = ExtResource("look")
+
+[resource]
+script = ExtResource("stop")
+id = &"yikik_oba"
+title = "Yıkık oba"
+introduces = Array[PackedScene]([ExtResource("boar")])
+rooms = Array[ExtResource("room")]([SubResource("pen"), SubResource("alleys"), SubResource("tower"), SubResource("square")])

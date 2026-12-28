@@ -27,7 +27,7 @@ flash_radius = 3.5
 
 [resource]
 script = ExtResource("rules")
-is_on = true
+is_on = false
 hp_share = 1.43
 irons = 1
 form_time = 0.1

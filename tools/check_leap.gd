@@ -5,7 +5,7 @@ extends "res://tools/check_steppe.gd"
 const PLAYER := "res://scenes/player.tscn"
 const STONE := "res://scenes/leap_stone.tscn"
 const KORMOS := "res://scenes/kormos.tscn"
-const ARCHER := "res://scenes/kormos_archer.tscn"
+const ARCHER := "res://scenes/okcu_yeni.tscn"
 const BOAR := "res://scenes/boar.tscn"
 const HOME := 1000.0                         ## Taşın yeri
 const LOOKS: Array[LeapLook] = [

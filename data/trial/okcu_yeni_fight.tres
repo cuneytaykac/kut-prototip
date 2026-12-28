@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="RoomFightPlan" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/room_fight_plan.gd" id="plan"]
+[ext_resource type="Script" path="res://scripts/data/fight_wave.gd" id="wave"]
+[ext_resource type="PackedScene" path="res://scenes/okcu_yeni.tscn" id="okcu"]
+[ext_resource type="PackedScene" path="res://scenes/kormos.tscn" id="kormos"]
+
+[sub_resource type="Resource" id="wave_1"]
+script = ExtResource("wave")
+enemies = Array[PackedScene]([ExtResource("okcu")])
+spots = PackedVector2Array(600, 288)
+floor_y = 288.0
+
+[sub_resource type="Resource" id="wave_2"]
+script = ExtResource("wave")
+enemies = Array[PackedScene]([ExtResource("okcu"), ExtResource("kormos")])
+lands = PackedVector2Array(640, 288, 560, 288)
+most_left = 0
+floor_y = 288.0
+
+[resource]
+script = ExtResource("plan")
+waves = Array[ExtResource("wave")]([SubResource("wave_1"), SubResource("wave_2")])

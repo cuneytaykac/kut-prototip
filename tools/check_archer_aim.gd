@@ -215,6 +215,7 @@ func _check_lock() -> void:
 	var turned := 0.0
 	var off_line := 0.0
 	var off_picture := 0.0
+	var off_step := 0.0
 	var stray_line := 0
 	var askew := 0.0
 	var angles: Array[int] = []
@@ -237,8 +238,9 @@ func _check_lock() -> void:
 			ticks += 1
 			turned = maxf(turned, absf(archer.aim.angle - angle))
 			if archer._timer < 0.15:         # gerili kare
-				off_picture = maxf(off_picture, _drawn_tip(archer).distance_to(archer.global_position + archer._muzzle()))
-				off_picture = maxf(off_picture, absf(archer.visual.aim_figure.waist.rotation + archer.visual.aim_figure.shoulder.rotation - angle))
+				off_picture = maxf(off_picture, _off_paint(archer))
+				var row := archer.visual.aim_figure.arms.frame / archer.visual.aim_figure.arms.hframes
+				off_step = maxf(off_step, absf(deg_to_rad((row - 6) * ArcherAimSprites.STEP_DEG) - angle))
 			await _frames(1)
 		late.append(ticks / 60.0)
 		stray_line += int(line.visible)
@@ -249,7 +251,7 @@ func _check_lock() -> void:
 	_check("  kilitten sonra aci degismez", turned == 0.0, turned)
 	_check("  cizgi yalniz kilitte yanar, ok onun yolundan gider", stray_line == 0 and off_line < 0.001, [stray_line, off_line])
 	_check("  okun resmi ve vurus alani yolu boyunca yatar", askew < 0.01, askew)
-	_check("  cizilen okun ucu, ucacak okun ucunda", off_picture < 0.3, "%.3f, %s derece" % [off_picture, angles])
+	_check("  cizilen okun ucu, ucacak okun ucunda", off_picture <= 1.5 and off_step <= deg_to_rad(5.01), "%.3f birim, %.1f derece sapma, %s derece" % [off_picture, rad_to_deg(off_step), angles])
 	var data := (await _scene_at(64.0, 110.0)).stats as ArcherStats
 	_check("  cizgi 40-60 birim, okun izinin renginde", data.line_length >= 40.0 and data.line_length <= 60.0 and data.arrow.trail_color.is_equal_approx(Color(0.15, 0.745, 0.77)), data.line_length)
 	for kills: bool in [false, true]:
@@ -260,10 +262,21 @@ func _check_lock() -> void:
 		_check("  kilitteyken %s: cizgi soner, ok cikmaz" % ("olen" if kills else "vurulan"), not archer._line.visible and archer.dead == kills and (kills or archer.hit_in() == INF))
 
 
-## Kol ve yay katmanında okun ucunun durduğu yer
-func _drawn_tip(archer: KormosArcher) -> Vector2:
-	var pose := archer.visual.aim_figure.pose
-	return archer.visual.aim_figure.shoulder.global_transform * (-pose.tip * 8.0)
+## Yeni Okçu'nun nişanı parçalı değil, 10'ar derecelik hazır karelerdir: okun doğduğu noktanın en yakın boyalı
+## piksele uzaklığı (birim)
+func _off_paint(archer: KormosArcher) -> float:
+	var arms := archer.visual.aim_figure.arms
+	var sheet := arms.texture.get_image()
+	var cell := Vector2i(sheet.get_width() / arms.hframes, sheet.get_height() / arms.vframes)
+	var corner := Vector2i(arms.frame % arms.hframes, arms.frame / arms.hframes) * cell
+	var spot := arms.to_local(archer.global_position + archer._muzzle()) - arms.offset
+	var best := INF
+	for y in range(-20, 21):
+		for x in range(-20, 21):
+			var at := Vector2i(spot.floor()) + Vector2i(x, y)
+			if Rect2i(Vector2i.ZERO, cell).has_point(at) and sheet.get_pixelv(corner + at).a > 0.5:
+				best = minf(best, spot.distance_to(Vector2(at) + Vector2(0.5, 0.5)))
+	return best * absf(arms.global_scale.y)
 
 
 # ---------------- Saplanma ----------------
@@ -401,7 +414,8 @@ func _check_limits() -> void:
 	var waits: Array[float] = []
 	for i in range(1, times.size()):
 		waits.append(snappedf(times[i] - times[i - 1], 0.01))
-	_check("iki atisin arasi hep ayni degil: 1,8-2,2 sn", waits.size() >= 6 and waits.min() > 1.78 and waits.max() < 2.2 and waits.max() - waits.min() > 0.08, waits)
+	# Atış sonrası hızlandı (toparlanma 0,35, bekleme 0,1 + en çok 0,2; kullanıcı "tepki süresi yavaş"): eskisi 1,8-2,2 idi
+	_check("iki atisin arasi hep ayni degil: 1,3-1,6 sn", waits.size() >= 9 and waits.min() > 1.28 and waits.max() < 1.6 and waits.max() - waits.min() > 0.08, waits)
 	for gap: float in [8.0, 20.0]:
 		archer = await _scene_at(0.0, gap)
 		archer.awareness.stay_alert()
@@ -603,7 +617,7 @@ func _check_climb_safe() -> void:
 	_check("  ayar kapaliyken (ana oyun) islar", _is_hurt())
 	player.climb.settings.is_safe = true
 	_check("  ana oyunun verisinde kapali", not (load("res://data/player_ledge.tres") as LedgeClimbSettings).is_safe)
-	_check("nisan ana veride kapali, denemede acik", not (load("res://data/enemies/kormos_archer.tres") as ArcherStats).aims and (_of(KormosArcher)[0].stats as ArcherStats).aims)
+	_check("nisan ana veride kapali, denemede acik", not (load("res://data/enemies/okcu_yeni.tres") as ArcherStats).aims and (_of(KormosArcher)[0].stats as ArcherStats).aims)
 
 
 func _climb_scene() -> KormosArcher:

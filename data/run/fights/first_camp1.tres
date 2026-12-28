@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="RoomFightPlan" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/room_fight_plan.gd" id="plan"]
+[ext_resource type="Script" path="res://scripts/data/fight_wave.gd" id="wave"]
+[ext_resource type="PackedScene" path="res://scenes/kormos_yeni.tscn" id="kormos"]
+[ext_resource type="PackedScene" path="res://scenes/boar.tscn" id="boar"]
+[ext_resource type="PackedScene" path="res://scenes/okcu_yeni.tscn" id="archer"]
+
+[sub_resource type="Resource" id="wave_1"]
+script = ExtResource("wave")
+enemies = Array[PackedScene]([ExtResource("boar")])
+spots = PackedVector2Array(700, 240)
+
+[sub_resource type="Resource" id="wave_2"]
+script = ExtResource("wave")
+past_x = 960.0
+most_left = 1
+floor_y = 240.0
+on_foot = Array[PackedScene]([ExtResource("kormos")])
+foot_side = 1.0
+
+[sub_resource type="Resource" id="wave_3"]
+script = ExtResource("wave")
+past_x = 980.0
+most_left = 1
+floor_y = 240.0
+on_foot = Array[PackedScene]([ExtResource("boar")])
+foot_side = 1.0
+
+[resource]
+script = ExtResource("plan")
+waves = Array[ExtResource("wave")]([SubResource("wave_1"), SubResource("wave_2"), SubResource("wave_3")])

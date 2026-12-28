@@ -90,6 +90,9 @@ func _check_waiting() -> void:
 		await _frames(1)
 		places.append(first.position.x)
 	_check("  gormeden yerinin cevresinde gezer, basamagindan inmez", places.max() - places.min() > 40.0 and places.min() > 280.0 and places.max() < 376.0 and is_equal_approx(first.position.y, 208.0), [places.min(), places.max()])
+	# 28 Aralık: odanın baltalısı artık yeni (KormosYeni); fark edince önce savunur (onaylı davranış, check_kormos_yeni ve check_gecis sınar).
+	# Burada sınanan yürüyüş, irkilme payı ve hendek: savunmasız hâliyle, eşikler aynı
+	first.guard = null
 	first.position.x = 370.0
 	player.place_at(Vector2(310.0, 208.0))
 	await _until(func() -> bool: return first.awareness.state == EnemyAwareness.State.NOTICE, 10)
@@ -295,6 +298,7 @@ func _check_creek() -> void:
 	player.place_at(Vector2(690.0, 176.0))
 	await _frames(4)
 	_check("  dort dusman sahadayken yenisi gelmez", world.fight.coming() == 0 and _living().size() == 4)
+	(_of(Kormos)[0] as Kormos).guard = null      # 28 Aralık: savunan yeni baltalı bu vuruşu geri çevirir; burada sınanan dalga kuralı
 	_kill(_of(Kormos)[0])
 	_check("  biri olunce tek Cakilan", await _until(func() -> bool: return world.fight.coming() == 1, 10))
 	var before := _living()
@@ -367,8 +371,9 @@ func _check_climber() -> void:
 		if archer == null:
 			return
 		_check("  altindaki catlak tas onun inisiyle kirilir", whole and _stone_at(605.0) == null and blows.size() == 1 and blows[0].kind == Blow.Kind.FALL, blows.size())
-		var knelt: int = (archer.visual.shot_figure.get_node(^"Body") as Sprite2D).frame
-		_check("    diz cokmus iner", archer.state == KormosArcher.State.LAND and archer.visual.shot_figure.visible and knelt in [17, 18], knelt)
+		# Yeni Okçu'nun atışında diz çökme karesi yok: iniş, darbe klibinin basış karesidir (ArcherVisualYeni.rise)
+		var knelt: int = (archer.visual.hurt_figure.get_node(^"Body") as Sprite2D).frame
+		_check("    diz cokmus iner", archer.state == KormosArcher.State.LAND and archer.visual.hurt_figure.visible and knelt == ArcherVisualYeni.LAND_CROUCH, knelt)
 		var rose := await _wait_until(func() -> bool: return archer.state != KormosArcher.State.LAND, 40)
 		_check("    0,3 sn'de dogrulur (cakilisin 0,05 sn'lik duraklamasi ayri), beklemeden gerer", rose < 0.39 and await _wait_until(func() -> bool: return archer.state == KormosArcher.State.DRAW, 20) < 0.3, rose)
 		player.place_at(Vector2(434.0, 192.0))
@@ -465,7 +470,7 @@ func _ledge(foot: Vector2) -> StaticBody2D:
 # ---------------- Okçu Körmös ----------------
 
 ## Boş odada tek okçu
-func _lone_archer(gap: float) -> KormosArcher:
+func _lone_archer(gap: float, aimed: bool = false) -> KormosArcher:
 	await _flat_room()
 	for enemy: Node in world._room.get_children() + world.fight.get_children():
 		if enemy is Enemy:
@@ -474,8 +479,10 @@ func _lone_archer(gap: float) -> KormosArcher:
 	player.place_at(Vector2(300.0, FLOOR))
 	player.facing = 1.0
 	await _frames(70)
-	var archer := (load("res://scenes/kormos_archer.tscn") as PackedScene).instantiate() as KormosArcher
+	var archer := (load("res://scenes/okcu_yeni.tscn") as PackedScene).instantiate() as KormosArcher
 	archer.position = Vector2(300.0 + gap, FLOOR)
+	if aimed:
+		archer.stats = (load("res://data/trial/steppe_fast.tres") as FightTempo).tuned(archer.stats)    # oyundaki gibi: nışan ve farkındalık
 	world._room.add_child(archer)
 	((archer.detector.get_child(0) as CollisionShape2D).shape as RectangleShape2D).size = RoomFight.SIGHT
 	await _frames(2)
@@ -512,7 +519,7 @@ func _check_archer() -> void:
 	_check("  110-170 arasinda durur, ekranda", stop >= 108.0 and stop <= 171.0, stop)
 	_check("  hazirlik 0,8 sn", absf(await _wait_state(archer, KormosArcher.State.LOOSE) / 60.0 - 0.8) < 0.03)
 	_check("  atis 0,06", absf(await _wait_state(archer, KormosArcher.State.RECOVER) / 60.0 - 0.06) < 0.03)
-	_check("  toparlanma 0,64", absf(await _wait_state(archer, KormosArcher.State.IDLE) / 60.0 - 0.64) < 0.12)
+	_check("  toparlanma 0,35", absf(await _wait_state(archer, KormosArcher.State.IDLE) / 60.0 - 0.35) < 0.12)     # kullanici: "tepki suresi yavas" (eskisi 0,64)
 	archer = await _lone_archer(60.0)
 	from = archer.position.x
 	await _wait_state(archer, KormosArcher.State.DRAW)
@@ -562,10 +569,9 @@ func _check_shot_figure() -> void:
 	var data := archer.stats as ArcherStats
 	var clip := visual.shot_clip
 	var body := visual.shot_figure.get_node(^"Body") as Sprite2D
-	var glow := visual.shot_figure.get_node(^"EyeGlow") as Sprite2D
 	var idle := visual.stance.get_node(^"Body") as Sprite2D
 	var frames := clip.durations.size()
-	_check("ok cekme: 22 kare; hazirlik, atis, toparlanma kareye denk", frames == 22 and is_equal_approx(clip.start_of(12), data.draw_time) and is_equal_approx(clip.start_of(13), data.draw_time + data.loose_time) and absf(clip.length() - 1.5) < 0.001, clip.length())
+	_check("ok cekme: 28 kare; hazirlik, atis, toparlanma kareye denk", frames == 28 and is_equal_approx(clip.start_of(14), data.draw_time) and is_equal_approx(clip.start_of(15), data.draw_time + data.loose_time) and absf(clip.length() - 1.21) < 0.001, clip.length())     # toparlanma kisaldi: 1,5 idi
 	var grounded := true
 	for sprite: Sprite2D in [idle, body, visual.walk_figure.get_node(^"Body"), visual.hurt_figure.get_node(^"Body")]:
 		for i in (frames if sprite == body else 4):
@@ -580,11 +586,10 @@ func _check_shot_figure() -> void:
 	var top := 0.0
 	for i in frames:
 		top = maxf(top, -_drawn(body, i).position.y)
-	_check("  vurulabilir kutu ayni, yalniz resim yukselir", ((archer.get_node(^"Hurtbox/CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D).size == Vector2(22, 36) and ((archer.get_node(^"CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D).size == Vector2(18, 38) and top > 60.0, top)
+	_check("  vurulabilir kutu ayni, yalniz resim yukselir", ((archer.get_node(^"Hurtbox/CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D).size == Vector2(22, 36) and ((archer.get_node(^"CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D).size == Vector2(18, 38) and top > 40.0, top)    # yeni çizim yayı baş hizasında gerer: kol başın üstüne kalkmaz
 	for side: float in [1.0, -1.0]:
 		archer = await _lone_archer(130.0 * side)
 		body = archer.visual.shot_figure.get_node(^"Body") as Sprite2D
-		glow = archer.visual.shot_figure.get_node(^"EyeGlow") as Sprite2D
 		var arrows: Array[Arrow] = []
 		var born: Array[Vector2] = []
 		archer.loosed.connect(func(arrow: Arrow) -> void:
@@ -592,24 +597,31 @@ func _check_shot_figure() -> void:
 			born.append(arrow.global_position - archer.global_position))
 		await _wait_state(archer, KormosArcher.State.DRAW)
 		var seen: Array[int] = []
-		var lit: Array[float] = []
 		var shot_at := -1.0
 		var tick := 0
 		while archer.state != KormosArcher.State.IDLE and tick < 120:
 			if not body.frame in seen:
 				seen.append(body.frame)
-			if _drawn(glow, glow.frame).has_area():
-				lit.append(tick / 60.0)
 			if shot_at < 0.0 and not arrows.is_empty():
 				shot_at = tick / 60.0
-				_check("    ok, atis karesiyle birlikte cikar", body.frame == 12, body.frame)
+				_check("    ok, atis karesiyle birlikte cikar", body.frame == 14, body.frame)
 			tick += 1
 			await _frames(1)
 		var title := "sola" if side > 0.0 else "saga"
 		_check("  %s: her kare sirayla gorunur" % title, seen == range(frames), seen)
-		_check("    goz 0,35'te yanar, atista soner", not lit.is_empty() and absf(lit[0] - 0.35) < 0.03 and absf(lit[-1] - 0.8) < 0.04, [lit.min(), lit.max()])
-		_check("    ok 0,8'de; 31 onde, 27,5 yukarida", absf(shot_at - 0.8) < 0.03 and born[0].is_equal_approx(Vector2(-31.0 * side, -27.5)), [shot_at, born])
-		_check("    resim oyuncuya bakar, ucu okun ciktigi yerde", signf(archer.visual.scale.x) == side and archer.visual.to_global(Vector2(_drawn(body, 11).position.x, 0.0)).x * -side > archer.global_position.x * -side + 30.0)
+		# Yeni çizimin ok ucu gövdeye daha yakın ve daha yüksek
+		_check("    ok 0,8'de; 19 onde, 32 yukarida", absf(shot_at - 0.8) < 0.03 and born[0].is_equal_approx(Vector2(-19.0 * side, -32.0)), [shot_at, born])
+		_check("    resim oyuncuya bakar, ucu okun ciktigi yerde", signf(archer.visual.scale.x) == -side and archer.visual.to_global(Vector2(_drawn(body, 13).end.x, 0.0)).x * -side > archer.global_position.x * -side + 18.0)    # yeni çizim sağa bakar
+		# Yeni Okçu'da EyeGlow düğümü yok: göz ışığı nişan katmanındadır (nişan oyunda hep açık)
+		archer = await _lone_archer(130.0 * side, true)
+		await _wait_state(archer, KormosArcher.State.DRAW)
+		var glowing := 0
+		tick = 0
+		while archer.state != KormosArcher.State.IDLE and tick < 120:
+			glowing += int(archer.visual.aim_figure.visible and archer.visual.aim_figure.eye.visible)
+			tick += 1
+			await _frames(1)
+		_check("    goz nisanda yanar, sonra soner", glowing > 20 and not archer.visual.aim_figure.visible, glowing)
 	for moment: float in [0.03, 0.12, 0.2, 0.26, 0.33, 0.45, 0.7]:
 		archer = await _lone_archer(130.0)
 		var arrows: Array[Arrow] = []
@@ -649,10 +661,10 @@ func _check_arrow() -> void:
 		var arrow := arrows[0]
 		var hp := player.health.hp
 		if action == &"":
-			_check("ok: 27,5 yukseklikte, okun ucundan", absf(FLOOR - arrow.global_position.y - 27.5) < 0.6, FLOOR - arrow.global_position.y)
+			_check("ok: 32 yukseklikte, okun ucundan", absf(FLOOR - arrow.global_position.y - 32.0) < 0.6, FLOOR - arrow.global_position.y)
 			var from := arrow.global_position.x
 			await _frames(6)
-			_check("  320 birim/sn, duz", absf(from - arrow.global_position.x - 32.0) < 6.0 and absf(FLOOR - arrow.global_position.y - 27.5) < 0.6, from - arrow.global_position.x)
+			_check("  320 birim/sn, duz", absf(from - arrow.global_position.x - 32.0) < 6.0 and absf(FLOOR - arrow.global_position.y - 32.0) < 0.6, from - arrow.global_position.x)
 		var early := 45.0 if action != &"jump" else 90.0
 		await _until(func() -> bool: return not is_instance_valid(arrow) or arrow.global_position.x - player.global_position.x < early, 60)
 		if action != &"":
@@ -734,10 +746,23 @@ func _check_ranks() -> void:
 	_check("  oyuncunun iki yanina", sides > 400, "%d / 480" % sides)
 
 
+## Odadaki düşmanın yerine aynı yerde, aynı ayarla eski Körmös
+func _old_in_place_of(fresh: Enemy) -> Kormos:
+	var old := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos
+	old.stats = world.fight._tempo.tuned(old.stats)
+	world.fight._power.prepare(old)
+	old.attack_gate = world.fight._may_attack
+	old.position = fresh.position
+	fresh.free()
+	world.fight._admit(old)
+	return old
+
+
 ## Balta oyuncuya vurunca oyun durur; izi o sırada da erir, ucu baltada kalır, kuyruğu oraya çekilir
 func _check_axe_trail() -> void:
 	await _open_room(0, MOUNTAIN)
-	var kormos := _living()[0] as Kormos
+	# 28 Aralık: odanın baltalısı artık yeni, izi kendi karelerinde; SwordTrail eski Körmös'te (Baş Körmös, eski bölüm) sürdüğü için o sınanır
+	var kormos := _old_in_place_of(_living()[0])
 	var trail := kormos.visual.axe_trail
 	player.place_at(Vector2(kormos.position.x + 36.0, 208.0))
 	for i in 400:

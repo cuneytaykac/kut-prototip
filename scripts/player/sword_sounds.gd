@@ -37,6 +37,7 @@ var _struck: Array[Enemy] = []               ## Bu karede vurulan düşmanlar
 var _hit_kind: StringName = &""              ## Bu karede çalacak isabet sesi; boş: yok
 var _hit_gain: float = 0.0
 var _has_mourned: bool = false               ## Bu savuruşun ölüm sesi çaldı
+var _passed_first: bool = false           # savuruşun ilk değdiği yeni baltalıydı: sıradaki ilk sayılır
 
 @onready var _combat: PlayerCombat = player.get_node("Combat") as PlayerCombat   # player.combat oyuncu hazır olunca dolar
 
@@ -102,6 +103,7 @@ func _is_gathering() -> bool:
 func _on_phase_started(phase: PlayerCombat.Phase, move: PlayerCombat.Move, index: int) -> void:
 	if phase == PlayerCombat.Phase.STARTUP:
 		_has_mourned = false
+		_passed_first = false
 	if phase == PlayerCombat.Phase.STARTUP and move == PlayerCombat.Move.COMBO:
 		_swing = index
 		_swing_wait = rules.swing_delays[index]
@@ -113,11 +115,16 @@ func _on_phase_started(phase: PlayerCombat.Phase, move: PlayerCombat.Move, index
 
 func _on_hit_landed(step: AttackStep) -> void:
 	var enemy := _combat.last_target().get_parent() as Enemy
+	if enemy is KormosYeni:                  # yeni baltalı kendi demiriyle çalar (KormosYeniSounds)
+		_passed_first = _passed_first or _combat.is_first_target()
+		return
+	var first := _combat.is_first_target() or _passed_first
+	_passed_first = false
 	if enemy:
 		_struck.append(enemy)
 	var on_landing := _combat.move == PlayerCombat.Move.HEAVY or _combat.move == PlayerCombat.Move.SLAM
 	_hit_gain = _hushed.get(HIT, rules.hit_under_landing_db if on_landing else 0.0)
-	if _combat.is_first_target():
+	if first:
 		_hit_kind = FINISH if step == _combat.combo.steps[-1] and _has(FINISH) else HIT
 	if _hit_kind and enemy is Kormos and (enemy as Kormos).holds_axe() and _has(HELD):   # sonra bakılmaz: boştaki, vuruşun ardından aynı karede kalkabilir
 		_hit_kind = HELD

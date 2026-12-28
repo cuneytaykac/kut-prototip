@@ -1,0 +1,452 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/kormos_yeni.gd" id="script"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni.tres" id="stats"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_shoulder.tres" id="shoulder"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_tough.tres" id="tough"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_guard.tres" id="guard"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_death.tres" id="death"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/death.png" id="tex_death"]
+[ext_resource type="Script" path="res://scripts/enemies/kormos_yeni_sounds.gd" id="sounds"]
+[ext_resource type="Script" path="res://scripts/data/sound_spec.gd" id="sound"]
+[ext_resource type="Script" path="res://scripts/enemies/kormos_visual_yeni.gd" id="visual"]
+[ext_resource type="Script" path="res://scripts/player/pixel_dust.gd" id="dust"]
+[ext_resource type="Script" path="res://scripts/data/dust_burst.gd" id="burst"]
+[ext_resource type="Shader" path="res://assets/character/player/character_body.gdshader" id="shader"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="hurtbox"]
+[ext_resource type="Script" path="res://scripts/components/ash_dissolve.gd" id="ash_dissolve"]
+[ext_resource type="Script" path="res://scripts/components/target_detector.gd" id="detector"]
+[ext_resource type="Script" path="res://scripts/player/sword_trail.gd" id="trail"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_step.tres" id="step"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_walk.tres" id="walk"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_run.tres" id="run"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_settle_walk.tres" id="settle_walk"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_settle_run.tres" id="settle_run"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_attack.tres" id="attack"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_idle.tres" id="idle"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_hurt.tres" id="hurt"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_reel.tres" id="reel"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/stance.png" id="tex_stance"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/walk.png" id="tex_walk"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/run.png" id="tex_run"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/attack.png" id="tex_attack"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/attack_trail.png" id="tex_attack_trail"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/attack_blade.png" id="tex_attack_blade"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/hurt.png" id="tex_hurt"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/reel.png" id="tex_reel"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/guard.png" id="tex_guard"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/notice.png" id="tex_notice"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_notice.tres" id="notice"]
+[ext_resource type="Resource" path="res://data/enemies/kormos_yeni_eyes.tres" id="eyes"]
+[ext_resource type="Shader" path="res://assets/effects/eye_glow.gdshader" id="eye_shader"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/fx_light_a.png" id="tex_fx_light_a"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/fx_light_b.png" id="tex_fx_light_b"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/fx_heavy.png" id="tex_fx_heavy"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/fx_parry.png" id="tex_fx_parry"]
+[ext_resource type="Texture2D" path="res://assets/character/kormos_yeni/fx_bounce.png" id="tex_fx_bounce"]
+
+[sub_resource type="ShaderMaterial" id="Material_figure"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/overlay = Color(1, 1, 1, 1)
+shader_parameter/overlay_amount = 0.0
+
+[sub_resource type="ShaderMaterial" id="Material_eye"]
+resource_local_to_scene = true
+shader = ExtResource("eye_shader")
+shader_parameter/level = 0.0
+shader_parameter/burst = 0.0
+
+[sub_resource type="Resource" id="Ash_hit"]
+script = ExtResource("burst")
+count = 7
+side_speed = 60.0
+rise_speed = 30.0
+size = 3
+lifetime = 0.3
+
+[sub_resource type="Resource" id="Dust_strike"]
+script = ExtResource("burst")
+count = 9
+side_speed = 55.0
+rise_speed = 75.0
+size = 3
+lifetime = 0.32
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(18, 38)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurt"]
+size = Vector2(22, 38)
+
+[sub_resource type="RectangleShape2D" id="Shape_axe"]
+resource_local_to_scene = true
+size = Vector2(36, 45)
+
+[sub_resource type="RectangleShape2D" id="Shape_sight"]
+resource_local_to_scene = true
+size = Vector2(300, 80)
+
+[sub_resource type="Resource" id="S0"]
+script = ExtResource("sound")
+kind = &"isabet_hafif"
+volume_db = 3.5
+pitch_spread = 0.06
+volume_spread = 1.0
+voices = 2
+
+[sub_resource type="Resource" id="S1"]
+script = ExtResource("sound")
+kind = &"isabet_agir"
+volume_db = 2.0
+pitch_spread = 0.04
+volume_spread = 1.0
+voices = 2
+
+[sub_resource type="Resource" id="S2"]
+script = ExtResource("sound")
+kind = &"kirinti"
+volume_db = 4.0
+pitch_spread = 0.06
+volume_spread = 1.5
+voices = 2
+
+[sub_resource type="Resource" id="S3"]
+script = ExtResource("sound")
+kind = &"parry"
+volume_db = 0.0
+pitch_spread = 0.04
+volume_spread = 0.0
+voices = 1
+
+[sub_resource type="Resource" id="S4"]
+script = ExtResource("sound")
+kind = &"sekme"
+volume_db = -3.0
+pitch_spread = 0.05
+volume_spread = 1.0
+voices = 2
+
+[sub_resource type="Resource" id="S5"]
+script = ExtResource("sound")
+kind = &"itme"
+volume_db = -5.0
+pitch_spread = 0.05
+volume_spread = 1.0
+voices = 2
+
+[sub_resource type="Resource" id="S6"]
+script = ExtResource("sound")
+kind = &"savunma_kur"
+volume_db = 8.0
+pitch_spread = 0.05
+volume_spread = 1.0
+voices = 1
+
+[sub_resource type="Resource" id="S7"]
+script = ExtResource("sound")
+kind = &"balta_kaldir"
+volume_db = 8.0
+pitch_spread = 0.05
+volume_spread = 1.0
+voices = 2
+
+[sub_resource type="Resource" id="S8"]
+script = ExtResource("sound")
+kind = &"balta_savur"
+volume_db = 3.0
+pitch_spread = 0.06
+volume_spread = 1.0
+voices = 2
+
+[sub_resource type="Resource" id="S9"]
+script = ExtResource("sound")
+kind = &"balta_yere"
+volume_db = 0.0
+pitch_spread = 0.05
+volume_spread = 1.0
+voices = 2
+
+[sub_resource type="Resource" id="S10"]
+script = ExtResource("sound")
+kind = &"balta_sok"
+volume_db = 4.0
+pitch_spread = 0.05
+volume_spread = 1.0
+voices = 2
+
+[sub_resource type="Resource" id="S11"]
+script = ExtResource("sound")
+kind = &"sendele"
+volume_db = 4.0
+pitch_spread = 0.06
+volume_spread = 1.0
+voices = 2
+
+[sub_resource type="Resource" id="S12"]
+script = ExtResource("sound")
+kind = &"adim_yuru"
+volume_db = -1.0
+pitch_spread = 0.06
+volume_spread = 1.5
+voices = 3
+
+[sub_resource type="Resource" id="S13"]
+script = ExtResource("sound")
+kind = &"adim_kosu"
+volume_db = -3.0
+pitch_spread = 0.06
+volume_spread = 1.5
+voices = 3
+
+[sub_resource type="Resource" id="S14"]
+script = ExtResource("sound")
+kind = &"olum_vurus"
+volume_db = 0.0
+pitch_spread = 0.03
+volume_spread = 0.0
+voices = 2
+
+[sub_resource type="Resource" id="S15"]
+script = ExtResource("sound")
+kind = &"olum_kirilma"
+volume_db = 0.0
+pitch_spread = 0.03
+volume_spread = 0.0
+voices = 2
+
+[sub_resource type="Resource" id="S16"]
+script = ExtResource("sound")
+kind = &"olum_dokulme_1"
+volume_db = -2.0
+pitch_spread = 0.04
+volume_spread = 0.0
+voices = 2
+
+[sub_resource type="Resource" id="S17"]
+script = ExtResource("sound")
+kind = &"olum_dokulme_2"
+volume_db = -2.0
+pitch_spread = 0.04
+volume_spread = 0.0
+voices = 2
+
+[sub_resource type="Resource" id="S18"]
+script = ExtResource("sound")
+kind = &"dusman_kul"
+volume_db = 0.0
+pitch_spread = 0.08
+volume_spread = 2.0
+voices = 3
+
+[node name="KormosYeni" type="CharacterBody2D"]
+z_index = -1
+collision_layer = 16
+script = ExtResource("script")
+guard_rules = ExtResource("guard")
+stats = ExtResource("stats")
+tough_rules = ExtResource("tough")
+shoulder_rules = ExtResource("shoulder")
+parry_stagger = 0.8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -19)
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+run_clip = ExtResource("run")
+run_settle = ExtResource("settle_run")
+run_sheet = ExtResource("tex_run")
+notice_clip = ExtResource("notice")
+eye_map = ExtResource("eyes")
+death_clip = ExtResource("death")
+death_sheet = ExtResource("tex_death")
+death_offset = Vector2(-368, -421)
+fx_light = Array[Texture2D]([ExtResource("tex_fx_light_a"), ExtResource("tex_fx_light_b")])
+fx_light_corners = PackedVector2Array(-135, -302, -121, -304)
+fx_heavy = ExtResource("tex_fx_heavy")
+fx_heavy_corner = Vector2(-349, -364)
+fx_parry = ExtResource("tex_fx_parry")
+fx_parry_corner = Vector2(-488, -382)
+fx_bounce = ExtResource("tex_fx_bounce")
+fx_bounce_corner = Vector2(-309, -359)
+walk_clip = ExtResource("walk")
+settle_clip = ExtResource("settle_walk")
+attack_clip = ExtResource("attack")
+idle_clip = ExtResource("idle")
+hurt_clip = ExtResource("hurt")
+reel_clip = ExtResource("reel")
+step_poses = ExtResource("step")
+parry_reel = true
+strike_frame = 21
+strike_dust = SubResource("Dust_strike")
+axe_tip = 31.0
+clash_frame = 19
+hit_ash = SubResource("Ash_hit")
+
+[node name="Figure" type="Node2D" parent="Visual"]
+scale = Vector2(0.125, 0.125)
+
+
+[node name="Stance" type="Node2D" parent="Visual/Figure"]
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Stance"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_stance")
+centered = false
+offset = Vector2(-294, -457)
+hframes = 1
+vframes = 1
+
+[node name="Walk" type="Node2D" parent="Visual/Figure"]
+visible = false
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Walk"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_walk")
+centered = false
+offset = Vector2(-294, -457)
+hframes = 8
+vframes = 5
+
+[node name="Settle" type="Node2D" parent="Visual/Figure"]
+visible = false
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Settle"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_stance")
+centered = false
+offset = Vector2(-294, -457)
+hframes = 1
+vframes = 1
+
+[node name="Attack" type="Node2D" parent="Visual/Figure"]
+visible = false
+
+[node name="Trail" type="Sprite2D" parent="Visual/Figure/Attack"]
+texture = ExtResource("tex_attack_trail")
+centered = false
+offset = Vector2(-294, -457)
+hframes = 8
+vframes = 5
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Attack"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_attack")
+centered = false
+offset = Vector2(-294, -457)
+hframes = 8
+vframes = 5
+
+[node name="EyeGlow" type="Sprite2D" parent="Visual/Figure/Attack"]
+material = SubResource("Material_figure")
+centered = false
+offset = Vector2(-294, -457)
+hframes = 8
+vframes = 5
+
+[node name="Blade" type="Sprite2D" parent="Visual/Figure/Attack"]
+self_modulate = Color(1, 1, 1, 0)
+texture = ExtResource("tex_attack_blade")
+centered = false
+offset = Vector2(-294, -457)
+hframes = 8
+vframes = 5
+
+[node name="Hurt" type="Node2D" parent="Visual/Figure"]
+visible = false
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Hurt"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_hurt")
+centered = false
+offset = Vector2(-294, -457)
+hframes = 6
+vframes = 3
+
+[node name="Reel" type="Node2D" parent="Visual/Figure"]
+visible = false
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Reel"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_reel")
+centered = false
+offset = Vector2(-294, -457)
+hframes = 7
+vframes = 4
+
+[node name="Guard" type="Node2D" parent="Visual/Figure"]
+visible = false
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Guard"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_guard")
+centered = false
+offset = Vector2(-294, -457)
+hframes = 6
+vframes = 4
+
+[node name="EyeGlow" type="Sprite2D" parent="Visual/Figure/Guard"]
+material = SubResource("Material_figure")
+centered = false
+offset = Vector2(-294, -457)
+hframes = 6
+vframes = 4
+
+[node name="Notice" type="Node2D" parent="Visual/Figure"]
+visible = false
+
+[node name="Body" type="Sprite2D" parent="Visual/Figure/Notice"]
+material = SubResource("Material_figure")
+texture = ExtResource("tex_notice")
+centered = false
+offset = Vector2(-294, -457)
+hframes = 9
+
+[node name="Eye" type="Sprite2D" parent="Visual/Figure"]
+visible = false
+material = SubResource("Material_eye")
+
+[node name="AxeTrail" type="Node2D" parent="Visual"]
+script = ExtResource("trail")
+real_time = true
+
+[node name="Ash" type="Node2D" parent="Visual"]
+script = ExtResource("dust")
+light_color = Color(0.66, 0.66, 0.68, 1)
+dark_color = Color(0.4, 0.4, 0.43, 1)
+
+[node name="AshDissolve" type="Node2D" parent="Visual"]
+script = ExtResource("ash_dissolve")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -19)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("Shape_hurt")
+
+[node name="Axe" type="Area2D" parent="."]
+position = Vector2(-18, -22.5)
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Axe"]
+shape = SubResource("Shape_axe")
+
+[node name="Detector" type="Area2D" parent="."]
+position = Vector2(0, -19)
+script = ExtResource("detector")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Detector"]
+shape = SubResource("Shape_sight")
+
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("sounds")
+specs = Array[ExtResource("sound")]([SubResource("S0"), SubResource("S1"), SubResource("S2"), SubResource("S3"), SubResource("S4"), SubResource("S5"), SubResource("S6"), SubResource("S7"), SubResource("S8"), SubResource("S9"), SubResource("S10"), SubResource("S11"), SubResource("S12"), SubResource("S13"), SubResource("S14"), SubResource("S15"), SubResource("S16"), SubResource("S17"), SubResource("S18")])

@@ -39,7 +39,8 @@ func _play() -> void:
 	add_child(_world)
 	_player = _world.player
 	_rules = _world.tweaks.rules.guard
-	_world.tweaks.guards.is_on = mode != "korleme0"   # korleme0: aynı oyuncu, savunan kapalı (karşılaştırma)
+	if mode != "kapali":                         # kapali: veri ne diyorsa o (25 Aralık: savunan kapalı); ötekiler sahneye özel açar
+		_world.tweaks.guards.is_on = mode != "korleme0"   # korleme0: aynı oyuncu, savunan kapalı (karşılaştırma)
 	_title.position = Vector2(60.0, 16.0)
 	_title.add_theme_font_size_override(&"font_size", 16)
 	_title.add_theme_color_override(&"font_outline_color", Color(0.1, 0.08, 0.08))

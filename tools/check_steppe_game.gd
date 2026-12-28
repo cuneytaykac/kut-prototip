@@ -1,12 +1,14 @@
 extends Node
-## Menüden açılan oyun (scenes/kul_bozkiri.tscn), pencere açmaz: menüden giriş, deneme tuşları, duraklatma ve ayarlar,
-## ölünce 1. oda, son odadan sonra bitiş ekranı, ana menüye dönüş, kayda yazmama, eski bölümden hiçbir şey yüklememe.
+## Menüden açılan oyun (ev ocağı → scenes/kul_bozkiri.tscn), pencere açmaz: menüden ev ocağına giriş, karanlığa yürüyüp iniş,
+## deneme tuşları, duraklatma ve ayarlar, ölünce ev ocağı, son odadan sonra bitiş ekranı ve oradan ev ocağı, ana menüye dönüş,
+## kayda yalnız kalıcı olanların yazılması, eski bölümden hiçbir şey yüklememe. Döngünün kendisini check_loop dener.
 ## Odaların ve dövüşün kendisini bozkırın öteki denetimleri dener (check_steppe, check_steppe_fight ...): sahne onlarınkini miras alır.
 ## Kullanıcının kaydına yazmasın diye AYRI bir kullanıcı klasörüyle çalıştırılır; kayıt bulursa çıkar.
 ## godot --headless --fixed-fps 60 --path . res://tools/check_steppe_game.tscn
 
 const MENU := "res://scenes/main_menu.tscn"
 const GAME := "res://scenes/kul_bozkiri.tscn"
+const HOME := "res://scenes/fireside/home_fireside.tscn"
 const TRIAL := "res://scenes/trial/steppe.tscn"
 const OLD_GAME := "res://scenes/game.tscn"
 const OLD_PARTS: Array[String] = ["chapter1", "game_world", "forest_spirit", "hearth", "detour", "dialog", "boss_bar", "chapter_end", "mist_wolf", "corruption_shade", "lesser_spirit"]
@@ -68,7 +70,7 @@ func _run() -> void:
 	await _check_end_and_menu()
 	await _enter_from_menu("ikinci giris")
 	await _check_abandon()
-	_check("kayda hicbir sey yazilmadi", not FileAccess.file_exists(Meta.PATH))
+	_check("kayit: 'bir kosu sona erdi' bayragi yazildi, ustalik alinmadi", Meta.has_flag(SteppeGame.RUN_ENDED) and Meta.mastery == 0 and FileAccess.file_exists(Meta.PATH), Meta.flags)
 	_check("hata satiri yok", errors.total == 0, errors.first)
 	print("SONUC: %d gecti, %d kaldi" % [passed, failed])
 	get_tree().quit(1 if failed else 0)
@@ -166,22 +168,38 @@ func _enter_from_menu(label: String) -> void:
 		get_tree().change_scene_to_file(MENU)
 	await _until(func() -> bool: return get_tree().current_scene is MainMenu, 30)
 	var menu := get_tree().current_scene as MainMenu
-	_check("%s: menu Kul Bozkiri'ni acar, eski bolumun adi ve kaydi yazmaz" % label, menu != null and menu.game_scene == GAME and menu.subtitle == "Kül Bozkırı" and not menu.shows_progress, [menu.game_scene, menu.subtitle])
+	_check("%s: menu Kul Bozkiri'nin ev ocagini acar, eski bolumun adi ve kaydi yazmaz" % label, menu != null and menu.game_scene == HOME and menu.subtitle == "Kül Bozkırı" and not menu.shows_progress, [menu.game_scene, menu.subtitle])
 	await _key(KEY_ENTER)
-	await _until(func() -> bool: return get_tree().current_scene is SteppeTrial, 60)
-	world = get_tree().current_scene as SteppeTrial
-	_check("%s: menuden bozkira girilir" % label, world != null and world.scene_file_path == GAME)
-	game = world.get_node(^"Game") as SteppeGame
-	player = world.player
-	await _frames(5)
+	await _until(func() -> bool: return get_tree().current_scene is HomeFireside, 60)
+	var home := get_tree().current_scene as HomeFireside
+	_check("%s: menuden ev ocagina girilir: ates yaniyor, dusman yok, inis bu oyuna" % label, home != null and home.fireside.is_lit and home.run_scene == GAME and get_tree().get_nodes_in_group(Enemy.GROUP_ALL).is_empty())
+	await _descend()
+	_check("%s: karanliga yuruyen bozkira iner" % label, world != null and world.scene_file_path == GAME)
 	_check("  ilk oda, dolu can, sifir kivilcim, oyun akiyor", world.current_index == 0 and player.health.is_full() and player.spark_count() == 0 and not get_tree().paused,
 			[world.current_index, player.health.hp, player.spark_count()])
 
 
+## Ev ocağında karanlığa yürür; koşunun sahnesi açılınca dünyayı, kabuğu ve oyuncuyu tutar
+func _descend() -> void:
+	var home := get_tree().current_scene as HomeFireside
+	await _frames(5)
+	home.player.place_at(Vector2(home.exit_x - 12.0, home.floor_y))
+	Input.action_press(&"move_right")
+	await _until(func() -> bool: return home.is_leaving, 120)
+	Input.action_release(&"move_right")
+	await _until(func() -> bool: return get_tree().current_scene is SteppeTrial, 120)
+	world = get_tree().current_scene as SteppeTrial
+	game = world.get_node(^"Game") as SteppeGame if world else null
+	player = world.player if world else null
+	await _frames(5)
+
+
 func _check_scene() -> void:
-	_check("uc oda, her birinin dovusu ve gorunusu var", world.loader.level_count() == 3 and world.loader.ldtk_path == "res://levels/kul_bozkiri.ldtk"
-			and world.loader.levels.all(func(level: Dictionary) -> bool: return world.fights.has(String(level["identifier"])) and world.loader.room_looks.has(String(level["identifier"]))),
-			world.loader.level_count())
+	# Odaların sırası zincirde (RunChain, tools/check_run_chain): temiz kayıtta ilk koşu öğretme sırasıyla gelir
+	var road := world.chain.order.map(func(room: RunRoom) -> String: return room.level)
+	_check("ilk kosunun yolu sekiz oda: iki bozkir odasi, Oba 1, Oba 4, ara ocak, Kurgan 1, Kurgan 4, boss; dovus odalarinin dovusu ve gorunusu var", road == ["Steppe1_Fight", "Steppe2_TwoPaths", "Camp1_Pen", "Camp4_Square", "Steppe_Hearth", "Barrow1_Twins", "Barrow4_Great", "Steppe_Boss"]
+			and world.loader.ldtk_path == "res://levels/kul_bozkiri.ldtk"
+			and road.slice(0, 3).all(func(level: String) -> bool: return world.fights.has(level) and world.loader.room_looks.has(level)), road)
 	_check("dovus, kirilma ve duvara tutunma kurulu", world.fight != null and world.smash != null and player.wall_hold != null)
 	var hud := world.get_node(^"HUDLayer/HUD") as Hud
 	_check("gosterge: Kara Iz cubugu ve Kut Ozu yok", not hud.shows_corruption and not hud.shows_essence)
@@ -194,8 +212,8 @@ func _check_trial_keys() -> void:
 	await _frames(2)
 	_check("denemenin tus yazisi yok", _switches().is_empty(), _switches().size())
 	var labels := _all(func(node: Node) -> bool: return node is Label and (node as Label).is_visible_in_tree() and not (node as Label).text.is_empty() and not node.is_queued_for_deletion())
-	_check("  ekrandaki tek yazi karar bekleyen tempo", labels.size() == 1 and labels[0] is TempoSwitch and (labels[0] as Label).text.begins_with("Tempo: ") and (labels[0] as Label).text.ends_with("[F8 / T]")
-			and not (labels[0] as Label).text.contains("\n"), labels.map(func(label: Node) -> String: return (label as Label).text))
+	var written := labels.map(func(label: Node) -> String: return (label as Label).text)
+	_check("  ekranda yalniz karar bekleyen iki yazi: tempo ve dusman cani", written.size() == 2 and written[0].begins_with("Tempo: ") and written[0].ends_with("[F8 / T]") and written[1] == "Can: Yeni  [C]", written)
 	var room := world.get_child(0)
 	var seed_before := world.loader.run_seed
 	var tough := get_tree().get_nodes_in_group(Kormos.GROUP).map(func(kormos: Node) -> bool: return (kormos as Kormos).tough != null)
@@ -206,8 +224,9 @@ func _check_trial_keys() -> void:
 	for code: Key in [KEY_R, KEY_Y, KEY_F7, KEY_8, KEY_0]:
 		await _key(code)
 	await _frames(4)
-	var guarding := get_tree().get_nodes_in_group(Kormos.GROUP).filter(func(kormos: Node) -> bool: return (kormos as Kormos).guard != null)
-	_check("menu oyununda 3. odada savunan gelir, 0 tusu bir sey yapmaz", world.tweaks.guards.is_on and world.fights["Steppe3_Climb"].waves[-1].guards == 1 and guarding.is_empty() and _all(func(node: Node) -> bool: return node is GuardSwitch).is_empty(), [world.tweaks.guards.is_on, guarding.size()])
+	var guarding := get_tree().get_nodes_in_group(Kormos.GROUP).filter(func(kormos: Node) -> bool: return (kormos as Kormos).guard != null and not kormos is KormosYeni)
+	# 28 Aralık: yeni baltalının kendi savunması var (kormos_yeni_guard.tres); sınanan kapalı eski kural (kormos_guard.tres)
+	_check("menu oyununda eski savunan gelmez (kural veride kapali), 0 tusu bir sey yapmaz", not world.tweaks.guards.is_on and world.fights["Steppe3_Climb"].waves[-1].guards == 1 and guarding.is_empty() and _all(func(node: Node) -> bool: return node is GuardSwitch).is_empty(), [world.tweaks.guards.is_on, guarding.size()])
 	_check("R, Y, F7 ve 8 hicbir sey yapmaz", world.get_child(0) == room and world.loader.run_seed == seed_before and world.power_index == 0 and world.current_index == 0
 			and absf(player.global_position.x - 120.0) < 1.0 and player.spark_count() == 4 and player.state == Player.State.MOVE
 			and get_tree().get_nodes_in_group(Kormos.GROUP).map(func(kormos: Node) -> bool: return (kormos as Kormos).tough != null) == tough,
@@ -287,7 +306,7 @@ func _check_pause_and_settings() -> void:
 	_check("  sure yeniden sayar", game.run_time > time, game.run_time - time)
 
 
-## İkinci odada ölünce: ölüm hareketi oynar, koşu 1. odadan dolu canla ve sıfır kıvılcımla başlar
+## İkinci odada ölünce: ölüm hareketi oynar, ev ocağında uyanılır; yeniden inince koşu 1. odadan, dolu canla ve sıfır kıvılcımla başlar
 func _check_death() -> void:
 	world.load_room(1)
 	await _frames(10)
@@ -305,32 +324,45 @@ func _check_death() -> void:
 	player.take_damage(99, player.global_position.x + 20.0)
 	_check("olur", player.state == Player.State.DEAD)
 	var ticks := 0
-	while world.current_index != 0 and ticks < 400:
+	while not get_tree().current_scene is HomeFireside and ticks < 400:
 		ticks += 1
 		await _frames(1)
-	_check("olunce kosu ilk odadan baslar", world.current_index == 0 and world.loader.level_id(0) == "Steppe1_Fight", world.current_index)
+	var home := get_tree().current_scene as HomeFireside
+	_check("olunce ev ocaginda uyanilir", home != null, ticks)
 	_check("  olum hareketi kesilmez: en az 1,3 sn", ticks >= int(DEATH_TIME * 60.0) - 2 and ticks < 300, "%.2f sn" % (ticks / 60.0))
+	await _frames(5)
+	_check("  ates basinda, dolu can, oyuncu ayakta, oyun akar", home.player.health.is_full() and home.player.state == Player.State.MOVE and home.fireside.is_lit and not get_tree().paused, [home.player.health.hp, home.player.state])
+	_check("  kayda 'bir kosu sona erdi' yazildi", Meta.has_flag(SteppeGame.RUN_ENDED))
+	await _descend()
+	_check("yeniden inis: kosu ilk odadan baslar", world != null and world.current_index == 0 and world.loader.level_id(0) == "Steppe1_Fight", world.current_index if world else -1)
 	_check("  dolu can, sifir kivilcim, oyuncu ayakta", player.health.is_full() and player.spark_count() == 0 and player.state == Player.State.MOVE, [player.health.hp, player.spark_count(), player.state])
-	_check("  sure sifirdan sayar", game.run_time < 0.2, game.run_time)
+	_check("  sure sifirdan sayar", game.run_time < 0.3, game.run_time)
 	await _frames(3)
 	_check("  Damgalar takili kalir, eski kosunun atesi soner", _worn().size() == 2 and _fire().is_empty(), [_worn(), _fire().size()])
 	_check("  sicrama nesneleri yeniden secilir", world.loader.run_seed != seed_before)
-	_check("  ogrenilen tus isaretleri unutulmaz", signs._has_leapt and signs._met[KeySigns.Lesson.AXE] == 2)
+	signs = player.get_node(^"KeySigns") as KeySigns
+	_check("  ogrenilen tus isaretleri unutulmaz (oyuncu yenilense de)", signs._has_leapt and signs._met[KeySigns.Lesson.AXE] == 2)
+	_check("  acik bozkirda olunce tanitim bitmez: hicbir durak gecilmedi, ikinci kosu yine ogretme sirasiyla", world.chain.teaching and world.chain.passed.is_empty()
+			and world.chain.order == world.chain.plan.deal(world.loader.run_seed, true) and world.chain.size() == 8, world.chain.passed)
 	_check("  bitis ekrani acilmaz, oyun akar", not _end().is_open() and not get_tree().paused)
 	await _frames(70)
 	_check("  ekran aydinlanir", is_zero_approx(world.fade._rect.modulate.a), world.fade._rect.modulate.a)
 
 
-## Son odanın çıkışından geçince bitiş ekranı; E ile baştan
+## Son odanın çıkışından geçince bitiş ekranı; E ile ev ocağı
 func _check_end_and_again() -> void:
-	for index in [1, 2]:
-		world.load_room(index)
-		await _frames(8)
-	_check("son oda", world.current_index == 2)
-	_check("  ara odalardan gecerken bitis ekrani acilmaz", not _end().is_open())
+	var road := world.chain.order.map(func(room: RunRoom) -> String: return room.level)
+	_check("yol sekiz oda, ara ocak ortada, boss ile biter", road.size() == 8 and road[0] == "Steppe1_Fight" and road[4] == "Steppe_Hearth" and road[7] == "Steppe_Boss", road)
 	player.add_sparks(5)
 	player.take_damage(1, player.global_position.x + 20.0)
 	await _frames(20)
+	for level: String in road.slice(1):
+		await _walk_out()
+		await _until(func() -> bool: return world.loader.level_id(world.current_index) == level, 30)
+		await _frames(8)
+		_check("  cikistan %s: bitis ekrani acilmaz, kivilcim tasinir" % level, world.loader.level_id(world.current_index) == level and not _end().is_open() and player.spark_count() == 5,
+				[world.loader.level_id(world.current_index), player.spark_count()])
+	_check("son oda", world.current_index == world.last_room() and world.loader.level_id(world.current_index) == "Steppe_Boss", world.current_index)
 	var time := game.run_time
 	await _walk_out()
 	await _until(func() -> bool: return _end().is_open(), 30)
@@ -344,15 +376,17 @@ func _check_end_and_again() -> void:
 	await _frames(70)
 	_check("  karartma dururken de acilir: ekran gorunur, tus alir", is_zero_approx(world.fade._rect.modulate.a) and _end()._screen.is_visible_in_tree() and _end().takes_keys(), world.fade._rect.modulate.a)
 	await _key(KEY_E)
-	await _frames(4)
-	_check("E ile bastan: ilk oda, dolu can, sifir kivilcim, sure sifir", not _end().is_open() and not get_tree().paused and world.current_index == 0 and player.health.is_full()
+	await _until(func() -> bool: return get_tree().current_scene is HomeFireside, 120)
+	_check("E ile ev ocagi: oyun akar", get_tree().current_scene is HomeFireside and not get_tree().paused and is_equal_approx(Engine.time_scale, 1.0))
+	await _descend()
+	_check("yeniden inis: ilk oda, dolu can, sifir kivilcim, sure sifir", not _end().is_open() and not get_tree().paused and world.current_index == 0 and player.health.is_full()
 			and player.spark_count() == 0 and game.run_time < 0.3, [world.current_index, player.health.hp, player.spark_count(), game.run_time])
 	_check("  duraklatma menusu acilmadi", not _pause()._open)
 
 
 ## Bitiş ekranından Esc ile ana menü
 func _check_end_and_menu() -> void:
-	world.load_room(2)
+	world.load_room(world.last_room())
 	await _frames(8)
 	await _walk_out()
 	await _until(func() -> bool: return _end().is_open(), 30)

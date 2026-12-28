@@ -88,9 +88,15 @@ func _act(player: Player, enemies: Array[Enemy]) -> void:
 		"jump":
 			_jump_over(player, step[1], step[2])
 		"leap":
-			_leap(player, _stone(step[1]), float(step[2]), step.slice(3))
+			if _stone(step[1]) == null:
+				_finish_step()               # sıçrama nesnesi yok (kırıldı ya da oda değişti): adım atlanır
+			else:
+				_leap(player, _stone(step[1]), float(step[2]), step.slice(3))
 		"boar":
-			_wait_for_boar(player, _stone(step[1]), enemies)
+			if _stone(step[1]) == null:
+				_finish_step()
+			else:
+				_wait_for_boar(player, _stone(step[1]), enemies)
 		"fight":
 			_fight(player, enemies, step[1])
 		"shaft":
@@ -123,8 +129,15 @@ func _finish_step() -> void:
 	_begin_next()
 
 
+## Yolda olan düşman sayısı; odanın dövüşü yoksa (oda değişirken, ocakta) sıfır
+func _coming() -> int:
+	return world.fight.coming() if world.fight else 0
+
+
+## Odanın index'inci sıçrama nesnesi; yoksa null (kırıldıysa ya da oda değiştiyse)
 func _stone(index: int) -> LeapStone:
-	return world._room.get_children().filter(func(node: Node) -> bool: return node is LeapStone)[index]
+	var stones := world._room.get_children().filter(func(node: Node) -> bool: return node is LeapStone and not node.is_queued_for_deletion())
+	return stones[index] if index >= 0 and index < stones.size() else null
 
 
 ## Yakına gelince bırakır, durur; geri dönmez
@@ -210,7 +223,9 @@ func _leap(player: Player, stone: LeapStone, side: float, chain: Array) -> void:
 		return
 	_go(side)
 	_flown = _flown or not player.is_on_floor()
-	if not _chain.is_empty() and absf(player.global_position.x - _stone(_chain[0]).global_position.x) <= 8.0 and not Input.is_action_pressed(&"dash"):
+	if not _chain.is_empty() and _stone(_chain[0]) == null:
+		_chain.pop_front()                   # zincirin sıradaki nesnesi yok
+	elif not _chain.is_empty() and absf(player.global_position.x - _stone(_chain[0]).global_position.x) <= 8.0 and not Input.is_action_pressed(&"dash"):
 		_chain.pop_front()
 		_tap(&"dash", "leap")
 	elif _flown and player.is_on_floor() and player.state != Player.State.LEAP:
@@ -224,7 +239,7 @@ func _wait_for_boar(player: Player, stone: LeapStone, enemies: Array[Enemy]) -> 
 		return
 	_walk(player, stone.global_position.x)
 	_hop(player)
-	if _time > 5.0 or world.fight.coming() == 0 and not enemies.any(func(enemy: Enemy) -> bool: return enemy is Boar):
+	if _time > 5.0 or _coming() == 0 and not enemies.any(func(enemy: Enemy) -> bool: return enemy is Boar):
 		_finish_step()
 		return
 	for enemy: Enemy in enemies:
@@ -244,7 +259,7 @@ func _fight(player: Player, enemies: Array[Enemy], reach: float) -> void:
 	if near.is_empty():
 		_go(0.0)
 		_calm += get_physics_process_delta_time()
-		if world.fight.coming() == 0 and _calm > 0.25:
+		if _coming() == 0 and _calm > 0.25:
 			_drop_heavy()
 			_finish_step()
 		return

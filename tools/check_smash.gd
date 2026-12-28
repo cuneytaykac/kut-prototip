@@ -50,6 +50,7 @@ func _run() -> void:
 	await _check_props_break()
 	await _check_stagger()
 	await _check_boar_breaks()
+	await _check_barricade()
 	await _check_wall()
 	await _check_leap_through()
 	await _check_levels()
@@ -215,7 +216,7 @@ func _check_slam_survivor() -> void:
 	await _frames(2)
 	_check("    eski olum", enemy.dead and _ash().is_empty())
 	var plain := _bone_of("res://scenes/kormos.tscn")
-	var archer := _bone_of("res://scenes/kormos_archer.tscn")
+	var archer := _bone_of("res://scenes/okcu_yeni.tscn")
 	_check("  Okcu'nun parcalarinda borku kemik kalir, Kormos'unki degismez", archer == [1.0] and plain == [0.0], [archer, plain])
 
 
@@ -366,7 +367,7 @@ func _check_stagger() -> void:
 	await _fresh(0)
 	var near := _enemy("res://scenes/kormos.tscn", WHEEL + Vector2(38, 0)) as Kormos
 	var far := _enemy("res://scenes/kormos.tscn", WHEEL + Vector2(48, 0)) as Kormos
-	var archer := _enemy("res://scenes/kormos_archer.tscn", WHEEL + Vector2(30, 0)) as KormosArcher
+	var archer := _enemy("res://scenes/okcu_yeni.tscn", WHEEL + Vector2(30, 0)) as KormosArcher
 	var behind := _enemy("res://scenes/kormos.tscn", WHEEL + Vector2(-60, 0)) as Kormos
 	await _frames(4)
 	near._enter(Kormos.State.RAISE)
@@ -400,6 +401,65 @@ func _check_boar_breaks() -> void:
 	_check("kosan domuz yolundaki tekeri parcalar", broken.size() == 1 and blows[0].kind == Blow.Kind.BOAR and boar.state == Boar.State.RUN)
 	_check("  parcalar onun yonune", watch.pieces.pieces().all(func(piece: SmashPieces.Piece) -> bool: return piece.velocity.x < 0.0))
 	_check("  kimseyi sersemletmez", near.state != Kormos.State.STAGGER and near.hp == 99, Kormos.State.keys()[near.state])
+
+
+# ---------------- Barikat: domuzun kırdığı perde ----------------
+
+const BARRICADE := Vector2(760, 240)
+
+
+## Alt kata bir perde koyar, sağından domuzu üstüne koşturur
+func _ram(is_barricade: bool, state: Boar.State = Boar.State.RUN, speed: float = 0.0, from: float = 880.0) -> Array:
+	await _fresh(0)
+	var wall := _place(CURTAIN, BARRICADE) as CrackedWall
+	wall.boar_breaks = is_barricade
+	var boar := _enemy("res://scenes/boar.tscn", Vector2(from, 240)) as Boar
+	await _put(Vector2(712, 240))
+	broken.clear()
+	blows.clear()
+	boar.facing = -1.0
+	boar.set_physics_process(true)
+	boar._enter(state)
+	if state == Boar.State.SKID:
+		boar.velocity.x = -speed
+	await _until(func() -> bool: return boar.state == Boar.State.PANT or boar.state == Boar.State.IDLE, 120)
+	return [wall, boar]
+
+
+func _check_barricade() -> void:
+	await _fresh(0)
+	_check("bugunku perde barikat degil: domuz kirmaz", not (_thing(WALL) as CrackedWall).boar_breaks)
+	var found := await _ram(false)
+	var wall := found[0] as CrackedWall
+	var boar := found[1] as Boar
+	_check("  siradan perdeye kosan domuz toslar, perde durur", wall.is_whole and not broken.has(wall) and boar.state == Boar.State.PANT and boar.global_position.x > BARRICADE.x, [Boar.State.keys()[boar.state], boar.global_position.x])
+	found = await _ram(true)
+	wall = found[0] as CrackedWall
+	boar = found[1] as Boar
+	var data := boar.stats as BoarStats
+	_check("barikat: kosan domuz carpinca kirilir", not wall.is_whole and wall.collision_layer == 0 and broken.has(wall) and blows[broken.find(wall)].kind == Blow.Kind.BOAR, broken.size())
+	_check("  domuz carpmis sayilir: 1,6 sn acik", boar.state == Boar.State.PANT and absf(boar.open_left() - data.crash_time) < 0.05 and is_equal_approx(data.crash_time, 1.6), boar.open_left())
+	_check("  icinden gecmez: barikatin onunde kalir, geri teper", boar.global_position.x > BARRICADE.x + wall.size.x / 2.0 and boar.velocity.x >= 0.0, [boar.global_position.x, boar.velocity.x])
+	_check("  parcalar domuzun gittigi yone", watch.pieces.shown() > 0 and watch.pieces.pieces().filter(func(piece: SmashPieces.Piece) -> bool: return piece.velocity.x > 0.0).size() * 4 < watch.pieces.shown(), watch.pieces.shown())
+	_check("  oyuncuyu duraklatmaz", not player.fx._hitstop_running and Engine.time_scale == 1.0, Engine.time_scale)
+	var open := 0
+	while boar.state == Boar.State.PANT and open < 200:
+		open += 1
+		await _frames(1)
+	_check("  acik kalisi gercekten 1,6 sn surer", absf(open / 60.0 - data.crash_time) < 0.1, open / 60.0)
+	found = await _ram(true, Boar.State.SKID, data.ram_speed + 110.0, 800.0)
+	_check("  kosunun sonunda hizla kayarken de kirar (%d birim/sn ustu)" % int(data.ram_speed), not (found[0] as CrackedWall).is_whole and (found[1] as Boar).state == Boar.State.PANT, Boar.State.keys()[(found[1] as Boar).state])
+	found = await _ram(true, Boar.State.SKID, data.ram_speed - 40.0, 800.0)
+	_check("  yavaslamis domuz kirmaz", (found[0] as CrackedWall).is_whole, (found[1] as Boar).global_position.x)
+	# Oyuncu barikatı da herkes gibi kırar
+	await _fresh(0)
+	wall = _place(CURTAIN, BARRICADE) as CrackedWall
+	wall.boar_breaks = true
+	await _put(Vector2(BARRICADE.x - 18.0, 240))
+	broken.clear()
+	blows.clear()
+	await _heavy()
+	_check("  agir vurus barikati da kirar", broken.has(wall) and blows[0].kind == Blow.Kind.HEAVY, broken.size())
 
 
 # ---------------- Perde ----------------

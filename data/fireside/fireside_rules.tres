@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FiresideRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fireside_rules.gd" id="rules"]
+[ext_resource type="Script" path="res://scripts/data/fight_power.gd" id="power_type"]
+[ext_resource type="Script" path="res://scripts/damga/damga.gd" id="damga_type"]
+[ext_resource type="Resource" path="res://data/trial/steppe_power_start.tres" id="power_start"]
+[ext_resource type="Resource" path="res://data/trial/steppe_power_mastery.tres" id="power_mastery"]
+[ext_resource type="Resource" path="res://data/damga/fire_combo.tres" id="fire_combo"]
+[ext_resource type="Resource" path="res://data/damga/fire_heavy.tres" id="fire_heavy"]
+[ext_resource type="Resource" path="res://data/damga/fire_dash.tres" id="fire_dash"]
+
+[resource]
+script = ExtResource("rules")
+mastery_powers = Array[ExtResource("power_type")]([ExtResource("power_start"), ExtResource("power_mastery")])
+damgas = Array[ExtResource("damga_type")]([ExtResource("fire_combo"), ExtResource("fire_heavy"), ExtResource("fire_dash")])
+start_damgas = Array[ExtResource("damga_type")]([ExtResource("fire_dash"), ExtResource("fire_combo")])

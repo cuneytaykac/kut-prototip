@@ -82,6 +82,11 @@ func aim(time: float, angle: float) -> void:
 	_show(aim_figure)
 
 
+## Germede döndü (face çağrıldı): geçiş çizen görünüş doldurur
+func turn() -> void:
+	pass
+
+
 ## Gökten indi: atışın son karelerindeki gibi diz çökmüş, left sonra ayakta
 func rise(left: float) -> void:
 	shoot(shot_clip.length() - left)

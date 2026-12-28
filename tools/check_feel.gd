@@ -62,13 +62,20 @@ func _let_go() -> void:
 		Input.action_release(action)
 
 
+## 28 Aralık: yeni baltalının sert verisi ayrı dosyada; öteki sayıları aynı, yalnız balta kutuları yeni çizimin
+func _tough_as_ruled(kormos: Kormos, shared: ToughRules) -> bool:
+	if kormos is KormosYeni:
+		return kormos.tough != null and kormos.tough.resource_path == "res://data/enemies/kormos_yeni_tough.tres"
+	return kormos.tough == shared
+
+
 # ---------------- Tuşlar ----------------
 
 func _check_keys() -> void:
 	var label := world.get_node(^"HUDLayer/TrialSwitch") as TrialSwitch
 	var rules := world.tweaks.rules
 	var first := _living().filter(func(enemy: Enemy) -> bool: return enemy is Kormos)
-	_check("aciklik: sert dusman acik, Kormos'un kendi verisi", rules.tough.is_on and rules.tough.resource_path == "res://data/enemies/kormos_tough.tres" and not first.is_empty() and first.all(func(kormos: Kormos) -> bool: return kormos.tough == rules.tough), first.size())
+	_check("aciklik: sert dusman acik, Kormos'un kendi verisi", rules.tough.is_on and rules.tough.resource_path == "res://data/enemies/kormos_tough.tres" and not first.is_empty() and first.all(_tough_as_ruled.bind(rules.tough)), first.size())
 	_check("  ekranda yalniz karar bekleyen yazar: tempo (adim sesinin karari verildi, yazisi yok)", label.text == "Tempo: Hızlı  [F8 / T]", label.text)
 	var font := label.get_theme_font(&"font")
 	_check("    hicbir satir ekrandan tasmaz", Array(label.text.split("\n")).all(func(line: String) -> bool: return label.global_position.x + font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x <= world.get_viewport().get_visible_rect().size.x) and label.global_position.y + label.get_minimum_size().y <= world.get_viewport().get_visible_rect().size.y, [label.global_position, label.get_minimum_size()])
@@ -291,7 +298,7 @@ func _check_axe_lessons() -> void:
 ## Domuzun koşusu ve ok ayrı derstir: balta öğrenilmişken de çıkar, ilk karşılamada biter
 func _check_other_lessons() -> void:
 	var rules := _signs().rules
-	for scene: String in ["res://scenes/boar.tscn", "res://scenes/kormos_archer.tscn"]:
+	for scene: String in ["res://scenes/boar.tscn", "res://scenes/okcu_yeni.tscn"]:
 		var title := "domuz" if scene.contains("boar") else "ok"
 		var lesson := KeySigns.Lesson.CHARGE if title == "domuz" else KeySigns.Lesson.ARROW
 		var axes: int = _signs()._met[KeySigns.Lesson.AXE]
@@ -893,7 +900,7 @@ func _check_friend() -> void:
 	await _frames(2)
 	_check("  teke tekte hicbir sey degismez", friends.runner == null and alone[0]._rush == 1.0 and world.fight.queue.first == null)
 	var pair := await _pack([60.0])
-	var archer := (load("res://scenes/kormos_archer.tscn") as PackedScene).instantiate() as KormosArcher
+	var archer := (load("res://scenes/okcu_yeni.tscn") as PackedScene).instantiate() as KormosArcher
 	archer.position = Vector2(430.0, FLOOR)
 	world.fight._admit(archer)
 	await _frames(3)
@@ -1408,7 +1415,7 @@ func _check_fight_sounds() -> void:
 
 ## Okçu Körmös'le aynı, domuzun kendi sesi var
 func _check_struck_kinds() -> void:
-	for item: Array in [["res://scenes/kormos_archer.tscn", &"darbe_kormos"], ["res://scenes/boar.tscn", &"darbe_domuz"]]:
+	for item: Array in [["res://scenes/okcu_yeni.tscn", &"darbe_kormos"], ["res://scenes/boar.tscn", &"darbe_domuz"]]:
 		_let_go()
 		await _flat_room()
 		player.place_at(Vector2(300.0, FLOOR))

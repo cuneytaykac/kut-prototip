@@ -572,7 +572,7 @@ func _check_figures() -> void:
 	var sun := world.loader.room_looks[world.loader.level_id(1)]
 	var still := (ProjectSettings.get_setting("shader_globals/sun_rim") as Dictionary)["value"] as Color
 	_check("kenar isigi: bozkirda gunesin rengi, ana oyunda sonuk", sun.rim.a == 1.0 and sun.sun_x >= 0.0 and still.a == 0.0, [sun.rim, still])
-	var archer := (load("res://scenes/kormos_archer.tscn") as PackedScene).instantiate() as KormosArcher
+	var archer := (load("res://scenes/okcu_yeni.tscn") as PackedScene).instantiate() as KormosArcher
 	archer.position = Vector2(700.0, 176.0)
 	world._room.add_child(archer)
 	await _frames(2)

@@ -6,13 +6,17 @@ extends "res://tools/check_steppe_fight.gd"
 const KORMOS := "Kormos"
 const ARCHER := "Okcu"
 const BOAR := "Domuz"
+const CHIEF := "Bas Kormos"                  ## Elit: Körmös gibi görür ve gezinir; farkı dövüşünde (check_chief)
+const AXE_NEW := "Yeni Baltali"              ## Deneme odasındaki yeni baltalı: Körmös gibi görür ve gezinir (check_kormos_yeni)
 const SCENES: Dictionary[String, String] = {
 	KORMOS: "res://scenes/kormos.tscn",
-	ARCHER: "res://scenes/kormos_archer.tscn",
+	ARCHER: "res://scenes/okcu_yeni.tscn",
 	BOAR: "res://scenes/boar.tscn",
+	CHIEF: "res://scenes/kormos_chief.tscn",
+	AXE_NEW: "res://scenes/kormos_yeni.tscn",
 }
 const SPOT := 500.0                          ## Düşmanın yeri; oyuncu solunda, önünde
-const EDGE_GAP: Dictionary[String, float] = {KORMOS: 18.0, ARCHER: 12.0, BOAR: 26.0} ## Devriyede kenara en çok bu kadar yaklaşır
+const EDGE_GAP: Dictionary[String, float] = {KORMOS: 18.0, ARCHER: 12.0, BOAR: 26.0, CHIEF: 18.0, AXE_NEW: 18.0} ## Devriyede kenara en çok bu kadar yaklaşır
 const APART := 18.0                          ## Gövdelerin eni: gezinen iki düşman birbirine girmez
 const WATCH := 4.0                           ## Her hücre bu kadar izlenir (sn)
 
@@ -24,26 +28,26 @@ const HOLDS := "bekler"                      ## Fark eder, basamağının kenar�
 const DROPS := "iner, saldirir"              ## Diz boyu basamak: iner, inerken vurmaz; basınca da hemen vurmaz
 const KNEE_DEEP := 32.0
 
-## Ad, oyuncunun düşmana göre yeri (eksi x: önü, eksi y: yukarı), arada ne var, Körmös / Okçu / Domuz
+## Ad, oyuncunun düşmana göre yeri (eksi x: önü, eksi y: yukarı), arada ne var, Körmös / Okçu / Domuz / Baş Körmös / yeni baltalı
 const CELLS: Array[Array] = [
-	["onde, uzakta", Vector2(-280, 0), "", [PATROLS, PATROLS, PATROLS]],
-	["onde, menzilde", Vector2(-150, 0), "", [STRIKES, STRIKES, STRIKES]],
-	["onde, dibinde", Vector2(-34, 0), "", [STRIKES, STRIKES, STRIKES]],
-	["arkada 50", Vector2(50, 0), "", [STRIKES, STRIKES, STRIKES]],
-	["arkada 120", Vector2(120, 0), "", [PATROLS, PATROLS, PATROLS]],
-	["ustte 64", Vector2(-120, -64), "", [PACES, STRIKES, PACES]],
-	["ustte 96", Vector2(-150, -96), "", [PACES, STRIKES, PACES]],
-	["ustte 128", Vector2(-150, -128), "", [PACES, STRIKES, PATROLS]],
-	["altta 32, dibinde", Vector2(-30, 32), "", [DROPS, STRIKES, PATROLS]],
-	["diz boyu cukurda", Vector2(-80, 32), "cukur", [DROPS, STRIKES, STRIKES]],
-	["altta 48", Vector2(-80, 48), "", [HOLDS, STRIKES, PACES]],
-	["altta 64", Vector2(-130, 64), "", [HOLDS, STRIKES, PACES]],
-	["altta 96", Vector2(-150, 96), "", [HOLDS, STRIKES, PACES]],
-	["altta 128", Vector2(-150, 128), "", [PATROLS, STRIKES, PATROLS]],
-	["duvar ardinda", Vector2(-100, 0), "duvar", [PATROLS, PATROLS, PATROLS]],
-	["duvar ardinda, dibinde", Vector2(-50, 0), "duvar", [PATROLS, PATROLS, PATROLS]],
-	["perde ardinda", Vector2(-60, 0), "perde", [PATROLS, PATROLS, PATROLS]],
-	["basamagin altinda, tepesinde", Vector2(-40, -64), "basamak", [PATROLS, PATROLS, PATROLS]],
+	["onde, uzakta", Vector2(-280, 0), "", [PATROLS, PATROLS, PATROLS, PATROLS, PATROLS]],
+	["onde, menzilde", Vector2(-150, 0), "", [STRIKES, STRIKES, STRIKES, STRIKES, STRIKES]],
+	["onde, dibinde", Vector2(-34, 0), "", [STRIKES, STRIKES, STRIKES, STRIKES, STRIKES]],
+	["arkada 50", Vector2(50, 0), "", [STRIKES, STRIKES, STRIKES, STRIKES, STRIKES]],
+	["arkada 120", Vector2(120, 0), "", [PATROLS, PATROLS, PATROLS, PATROLS, PATROLS]],
+	["ustte 64", Vector2(-120, -64), "", [PACES, STRIKES, PACES, PACES, PACES]],
+	["ustte 96", Vector2(-150, -96), "", [PACES, STRIKES, PACES, PACES, PACES]],
+	["ustte 128", Vector2(-150, -128), "", [PACES, STRIKES, PATROLS, PACES, PACES]],
+	["altta 32, dibinde", Vector2(-30, 32), "", [DROPS, STRIKES, PATROLS, DROPS, DROPS]],
+	["diz boyu cukurda", Vector2(-80, 32), "cukur", [DROPS, STRIKES, STRIKES, DROPS, DROPS]],
+	["altta 48", Vector2(-80, 48), "", [HOLDS, STRIKES, PACES, HOLDS, HOLDS]],
+	["altta 64", Vector2(-130, 64), "", [HOLDS, STRIKES, PACES, HOLDS, HOLDS]],
+	["altta 96", Vector2(-150, 96), "", [HOLDS, STRIKES, PACES, HOLDS, HOLDS]],
+	["altta 128", Vector2(-150, 128), "", [PATROLS, STRIKES, PATROLS, PATROLS, PATROLS]],
+	["duvar ardinda", Vector2(-100, 0), "duvar", [PATROLS, PATROLS, PATROLS, PATROLS, PATROLS]],
+	["duvar ardinda, dibinde", Vector2(-50, 0), "duvar", [PATROLS, PATROLS, PATROLS, PATROLS, PATROLS]],
+	["perde ardinda", Vector2(-60, 0), "perde", [PATROLS, PATROLS, PATROLS, PATROLS, PATROLS]],
+	["basamagin altinda, tepesinde", Vector2(-40, -64), "basamak", [PATROLS, PATROLS, PATROLS, PATROLS, PATROLS]],
 ]
 
 
@@ -366,7 +370,7 @@ func _judge(title: String, kind: String, wanted: String, seen: Seen) -> void:
 			ok = ok and seen.fought >= 0.0 and seen.struck < 0.0 and seen.walked > 20.0 and seen.stood < 1.5 and seen.hits == 0
 		HOLDS:
 			ok = ok and seen.fought >= 0.0 and seen.struck < 0.0 and seen.faced and seen.hits == 0
-	var found := "fark %s, hamle %s, yurudu %.0f, en uzun durus %.1f" % ["yok" if seen.noticed < 0.0 else "%.2f" % seen.noticed, "yok" if seen.struck < 0.0 else "%.2f" % seen.struck, seen.walked, seen.stood]
+	var found := "fark %s, hamle %s, yurudu %.0f, en uzun durus %.1f DBG %s %s" % ["yok" if seen.noticed < 0.0 else "%.2f" % seen.noticed, "yok" if seen.struck < 0.0 else "%.2f" % seen.struck, seen.walked, seen.stood, seen.dropped, seen.landed]
 	if not table.has(title):
 		table[title] = []
 	table[title].append("%s%s" % [wanted, "" if ok else " (DEGIL)"])
@@ -374,16 +378,16 @@ func _judge(title: String, kind: String, wanted: String, seen: Seen) -> void:
 
 
 func _print_table() -> void:
-	print("%-32s %-18s %-18s %-18s" % ["OYUNCU", KORMOS, ARCHER, BOAR])
+	print("%-32s %-18s %-18s %-18s %-18s %-18s" % ["OYUNCU", KORMOS, ARCHER, BOAR, CHIEF, AXE_NEW])
 	for title: String in table:
-		print("%-32s %-18s %-18s %-18s" % ([title] + table[title]))
+		print("%-32s %-18s %-18s %-18s %-18s %-18s" % ([title] + table[title]))
 
 
 # ---------------- Fark etme, haber ----------------
 
 ## Körmös ve domuz: 0,3 sn durur, döner, 2 birim kalkıp oturur, ayağından kırıntı çıkar
 func _check_notice() -> void:
-	for kind: String in [KORMOS, BOAR]:
+	for kind: String in [KORMOS, BOAR, AXE_NEW]:
 		var enemy := await _set_scene(kind, Vector2(50, 0), "")
 		var picture := enemy.get_node(^"Visual") as Node2D
 		var crumbs := world.smash.watch.crumbs
@@ -402,7 +406,10 @@ func _check_notice() -> void:
 			await _frames(1)
 		await _frames(12)
 		_check("%s fark edince 0,3 sn durur" % kind, absf(time / 60.0 - 0.3) < 0.04 and moved < 1.0, "%.2f sn, %.1f birim" % [time / 60.0, moved])
-		_check("  hemen doner, 2 birim kalkip oturur, kirinti cikar", turned in [1, 2] and highest <= -1.7 and highest >= -2.1 and is_zero_approx(picture.position.y) and shown >= 9, [turned, highest, picture.position.y, shown])
+		var hopped := highest <= -1.7 and highest >= -2.1 and is_zero_approx(picture.position.y)
+		if kind == AXE_NEW:                                  # kendi fark etme kareleri var: ziplamaz (check_kormos_yeni)
+			hopped = highest == 0.0
+		_check("  hemen doner, %s, kirinti cikar" % ("ziplamaz" if kind == AXE_NEW else "2 birim kalkip oturur"), turned in [1, 2] and hopped and shown >= 9, [turned, highest, picture.position.y, shown])
 		_check("  kirintisi turkuaz degil", crumbs._grains.all(func(grain: Crumbs.Grain) -> bool: return grain.color in world.smash.watch.soil))
 
 
@@ -450,7 +457,7 @@ func _check_wake() -> void:
 		var asleep := enemy.awareness.state == EnemyAwareness.State.PATROL
 		enemy.take_hit(HitData.create(1, -1.0, 0.0, player.global_position.x))
 		await _frames(1)
-		_check("%s arkadan vurulunca ayni anda savasta" % kind, asleep and enemy.awareness.is_fighting() and enemy.hp == enemy.max_hp - 10, enemy.hp)
+		_check("%s arkadan vurulunca ayni anda savasta" % kind, asleep and enemy.awareness.is_fighting() and enemy.hp == enemy.max_hp - (5 if kind == CHIEF else 10), enemy.hp)   # Baş Körmös'te omuz demiri: yarı hasar
 
 
 ## Dalgayla gelen baştan savaştadır, hiç unutmaz
@@ -651,21 +658,22 @@ func _closest(crowd: Array[Enemy]) -> float:
 ## Gerçek tuşlarla: kombo ve ağır vuruş. Tablo, Şef'in tarifindeki
 func _check_blows() -> void:
 	var wanted := {
-		"Yeni geldin": [[4, 2], [2, 1], [6, 3]],
-		"Ustalığı aldın": [[3, 1], [2, 1], [5, 2]],
-		"Güçlenmeden 2. bölge": [[5, 2], [3, 1], [9, 4]],
-		"Güçlenip geri döndün": [[2, 1], [1, 1], [3, 1]],
+		"Yeni geldin": [[4, 2], [2, 1], [6, 3], [30, 7], [4, 2]],
+		"Ustalığı aldın": [[3, 1], [2, 1], [5, 2], [22, 5], [3, 1]],
+		"Güçlenmeden 2. bölge": [[5, 2], [3, 1], [9, 4], [30, 7], [5, 2]],
+		"Güçlenip geri döndün": [[2, 1], [1, 1], [3, 1], [12, 3], [2, 1]],
 	}
 	for index in world.powers.size():
 		world.power_index = index
 		var line := []
 		for kind: String in SCENES:
 			line.append([await _count_blows(kind, false), await _count_blows(kind, true)])
-		_check("%s: kac vurusta (kombo, agir) Kormos, Okcu, domuz" % world.power_title(), line == wanted[world.power_title()], line)
+		_check("%s: kac vurusta (kombo, agir) Kormos, Okcu, domuz, Bas Kormos, yeni baltali" % world.power_title(), line == wanted[world.power_title()], line)
 	world.power_index = 0
 
 
-## Karşısında duran düşmanı öldürene dek vurur. heavy: yalnız ağır vuruş değer
+## Karşısında duran düşmanı öldürene dek vurur. heavy: yalnız ağır vuruş değer.
+## Baş Körmös'te yalnız kombo, demirleri hiç koparmadan demektir (yarı hasar): 30 vuruş; demirleri koparan çok daha az vurur (check_chief)
 func _count_blows(kind: String, heavy: bool) -> int:
 	var enemy := (await _stage([kind], [Vector2(SPOT, FLOOR)]))[0]
 	enemy.attack_gate = func(_enemy: Enemy, _lead: float) -> bool: return false
@@ -726,7 +734,7 @@ func _check_slams() -> void:
 
 func _check_main_untouched() -> void:
 	var clean := true
-	for path: String in ["res://data/enemies/kormos.tres", "res://data/enemies/boar.tres", "res://data/enemies/kormos_archer.tres"]:
+	for path: String in ["res://data/enemies/kormos.tres", "res://data/enemies/boar.tres", "res://data/enemies/okcu_yeni.tres"]:
 		clean = clean and (load(path) as EnemyStats).awareness == null
 	_check("ana oyunun dusman verilerinde farkindalik yok", clean)
 	var plain := (load("res://scenes/kormos.tscn") as PackedScene).instantiate() as Kormos

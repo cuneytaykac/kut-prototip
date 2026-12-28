@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FightPower" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fight_power.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Yeni geldin · yeni can"
+strength = 1.0
+kormos_hp = 65
+kormos_yeni_hp = 65
+archer_hp = 40
+boar_hp = 80

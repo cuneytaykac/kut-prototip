@@ -111,7 +111,8 @@ func _burn(row: Row, ground: float, delta: float) -> bool:
 		tall = maxf(tall, _burst_at(i) * minf(age / GROW_TIME, 1.0))
 		row.back.powers[i] = tall * row.share[i]
 		row.glow.powers[i] = maxf(tall, steady * WAITING)
-		_ground_marks[ground].feed(i, steady)
+		if is_instance_valid(_ground_marks[ground]):         # yanık odanın düğümündedir: oda silindiyse o da silinmiştir
+			_ground_marks[ground].feed(i, steady)
 		if steady > 0.2 and WindEmbers.dice.randf() < EXTRA_EMBERS * delta:
 			_wind.emit(Vector2(_origin + (i + WindEmbers.dice.randf()) * CELL, ground - WindEmbers.dice.randf_range(6.0, 34.0)), Vector2(WindEmbers.dice.randf_range(-30.0, 30.0), WindEmbers.dice.randf_range(-80.0, -25.0)), WindEmbers.dice.randf_range(0.6, 1.2), 60.0, 0.5)
 		if not _told_down and age > settings.burn_time - settings.fade_time:

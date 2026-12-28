@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RunPlan" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_plan.gd" id="plan"]
+[ext_resource type="Script" path="res://scripts/data/run_stop.gd" id="stop"]
+[ext_resource type="PackedScene" path="res://scenes/kormos_yeni.tscn" id="kormos"]
+[ext_resource type="Resource" path="res://data/run/kul_bozkiri_1_acik_bozkir.tres" id="acik_bozkir"]
+[ext_resource type="Resource" path="res://data/run/kul_bozkiri_2_yikik_oba.tres" id="yikik_oba"]
+[ext_resource type="Resource" path="res://data/run/kul_bozkiri_3_ara_ocak.tres" id="ara_ocak"]
+[ext_resource type="Resource" path="res://data/run/kul_bozkiri_4_kurganlar.tres" id="kurganlar"]
+[ext_resource type="Resource" path="res://data/run/kul_bozkiri_5_bozkirin_sonu.tres" id="bozkirin_sonu"]
+
+[resource]
+script = ExtResource("plan")
+stops = Array[ExtResource("stop")]([ExtResource("acik_bozkir"), ExtResource("yikik_oba"), ExtResource("ara_ocak"), ExtResource("kurganlar"), ExtResource("bozkirin_sonu")])
+level_files = Array[String](["res://levels/kul_bozkiri_yol.ldtk"])
+stand_in = ExtResource("kormos")

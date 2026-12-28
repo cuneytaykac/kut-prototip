@@ -53,7 +53,7 @@ func join(enemy: Enemy) -> void:
 		ash.began.connect(func() -> void: _play(ASH, enemy.global_position))
 	if enemy is Boar:
 		(enemy as Boar).crashed.connect(func() -> void: _play(CRASH, enemy.global_position))
-	elif enemy is Kormos:
+	elif enemy is Kormos and not enemy is KormosYeni:       # yeni baltalının baltası kendi sesiyle (KormosYeniSounds)
 		(enemy as Kormos).state_changed.connect(_on_state_changed.bind(enemy))
 
 

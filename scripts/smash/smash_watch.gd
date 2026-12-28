@@ -7,6 +7,8 @@ extends Node2D
 signal broke(thing: Node2D, blow: Blow)
 signal slam_landed(foot: Vector2)
 
+const BOAR_BOX := Vector2(40, 26)             ## Koşan domuzun ezdiği yer
+const BOSS_BOX := Vector2(24, 60)             ## Dalan Aldaçı'nın kırdığı yer: gövdesi
 const AHEAD := 6.0                           ## Sıçrayan ve dash atan gövdenin önünde bu kadar yer de kırılır
 const DROP := 6.0
 const TREAD := 9.0                          ## İnişte kırıntının çıktığı yerin yarı eni
@@ -75,6 +77,8 @@ func _physics_process(delta: float) -> void:
 	_listen_to_leap()
 	if _hushed and not (player.combat.move == PlayerCombat.Move.SLAM and player.combat.is_attacking()):
 		_hush(false)
+	_ram_walls(delta)
+	_dive_walls(delta)
 	var blows := _blows(delta)
 	if blows.is_empty():
 		return
@@ -101,8 +105,43 @@ func _blows(delta: float) -> Array[Blow]:
 	for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP_ALL):
 		var boar := enemy as Boar
 		if boar and not boar.dead and (boar.entering or boar.state == Boar.State.RUN):
-			blows.append(Blow.create(Blow.Kind.BOAR, _swept(boar, Vector2(40, 26), boar.facing, delta), boar.facing, HitPath.box_of(boar)))
+			blows.append(Blow.create(Blow.Kind.BOAR, _swept(boar, BOAR_BOX, boar.facing, delta), boar.facing, HitPath.box_of(boar)))
+		var boss := enemy as Aldaci          # dalışı ve savuruşu önündeki eşyayı dağıtır; domuzunki gibi duraklatmaz
+		if boss and boss.is_ramming():
+			blows.append(Blow.create(Blow.Kind.BOAR, _swept(boss, BOSS_BOX, boss.facing, delta), boss.facing, HitPath.box_of(boss)))
+		elif boss and boss.sweep_box().has_area():
+			blows.append(Blow.create(Blow.Kind.BOAR, boss.sweep_box(), boss.facing, HitPath.box_of(boss)))
 	return blows
+
+
+## Hızla gelen domuz barikatı (CrackedWall.boar_breaks) kırar ve çarpmış sayılır; öteki perdelere yalnız toslar
+func _ram_walls(delta: float) -> void:
+	for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP_ALL):
+		var boar := enemy as Boar
+		if boar == null or not boar.is_ramming():
+			continue
+		var box := _swept(boar, BOAR_BOX, boar.facing, delta)
+		for node: Node in get_tree().get_nodes_in_group(CrackedWall.GROUP):
+			var wall := node as CrackedWall
+			if wall.boar_breaks and wall.is_whole and not wall.is_queued_for_deletion() and box.intersects(wall.box()):
+				_break_wall(wall, Blow.create(Blow.Kind.BOAR, box, boar.facing, HitPath.box_of(boar)))
+				boar.ram()
+				break
+
+
+## Aldaçı'nın dalışı ya da kayışı çatlak perdeye çarparsa perde yıkılır, o da altında kalır (Aldaci.bury)
+func _dive_walls(delta: float) -> void:
+	for enemy: Node in get_tree().get_nodes_in_group(Enemy.GROUP_ALL):
+		var boss := enemy as Aldaci
+		if boss == null or not boss.is_ramming():
+			continue
+		var box := _swept(boss, BOSS_BOX, boss.facing, delta)
+		for node: Node in get_tree().get_nodes_in_group(CrackedWall.GROUP):
+			var wall := node as CrackedWall
+			if wall.is_whole and not wall.is_queued_for_deletion() and box.intersects(wall.box()):
+				_break_wall(wall, Blow.create(Blow.Kind.DIVE, box, boss.facing, HitPath.box_of(boss)))
+				boss.bury(wall)
+				break
 
 
 ## Gövdenin bu karede geçeceği yer
@@ -162,9 +201,10 @@ func _break_wall(wall: CrackedWall, blow: Blow) -> void:
 				-randf_range(settings.wall_rise.x, settings.wall_rise.y) * near), wall.piece_scale()))
 	knocks.choose(flying, wall.piece_sound, sounds.rules.most_wall_knocks)
 	crumbs.burst(settings.wall_puff, wall.box(), side, soil)
-	player.fx.hitstop(settings.level.wall_hitstop, true)
 	_jolt(Vector2(side, 0.0), settings.level.wall_shake, settings.level.wall_shake_time)
-	_stagger(wall.global_position, wall.box(), side)
+	if blow.kind != Blow.Kind.BOAR:          # domuzun kırdığı oyuncuyu duraklatmaz, kimseyi sersemletmez (eşyadaki gibi)
+		player.fx.hitstop(settings.level.wall_hitstop, true)
+		_stagger(wall.global_position, wall.box(), side)
 	broke.emit(wall, blow)
 
 

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RunStop" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_stop.gd" id="stop"]
+[ext_resource type="Script" path="res://scripts/data/run_room.gd" id="room"]
+[ext_resource type="Resource" path="res://data/scenery/steppe_dusk_look.tres" id="look"]
+
+[sub_resource type="Resource" id="room"]
+script = ExtResource("room")
+level = "Steppe_Hearth"
+kind = 1
+look = ExtResource("look")
+
+[resource]
+script = ExtResource("stop")
+id = &"ara_ocak"
+title = "Ara ocak"
+rooms = Array[ExtResource("room")]([SubResource("room")])

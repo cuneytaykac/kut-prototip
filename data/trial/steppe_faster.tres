@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/fight_tempo.gd" id="1"]
 [ext_resource type="Resource" path="res://data/trial/steppe_kormos_awareness.tres" id="kormos"]
-[ext_resource type="Resource" path="res://data/trial/steppe_archer_awareness.tres" id="archer"]
+[ext_resource type="Resource" path="res://data/enemies/okcu_yeni_awareness.tres" id="archer"]
 [ext_resource type="Resource" path="res://data/trial/steppe_boar_awareness.tres" id="boar"]
 
 [resource]

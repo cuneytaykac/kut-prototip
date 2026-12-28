@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/trial/steppe.tscn" id="steppe"]
+[ext_resource type="Script" path="res://scripts/data/room_fight_plan.gd" id="plan_type"]
+[ext_resource type="Script" path="res://scripts/data/room_look.gd" id="look_type"]
+[ext_resource type="Resource" path="res://data/trial/kormos_yeni_fight.tres" id="fight"]
+[ext_resource type="Resource" path="res://data/scenery/steppe_dusk_look.tres" id="look"]
+[ext_resource type="PackedScene" path="res://scenes/trial/breakable.tscn" id="breakable"]
+[ext_resource type="PackedScene" path="res://scenes/trial/cracked_wall.tscn" id="cracked_wall"]
+[ext_resource type="PackedScene" path="res://scenes/iron_cache.tscn" id="iron_cache"]
+[ext_resource type="PackedScene" path="res://scenes/leap_stone.tscn" id="leap_stone"]
+[ext_resource type="PackedScene" path="res://scenes/ember.tscn" id="ember"]
+[ext_resource type="Script" path="res://scripts/data/fight_tempo.gd" id="tempo_type"]
+[ext_resource type="Resource" path="res://data/trial/okcu_yeni_fast.tres" id="fast"]
+[ext_resource type="Script" path="res://scripts/trial/kormos_yeni_room.gd" id="room"]
+[ext_resource type="Script" path="res://scripts/trial/kormos_yeni_switch.gd" id="switch_new"]
+
+[node name="KormosYeniTrial" instance=ExtResource("steppe")]
+fights = Dictionary[String, ExtResource("plan_type")]({
+"Aldaci_Arena": ExtResource("fight")
+})
+tempos = Array[ExtResource("tempo_type")]([ExtResource("fast")])
+
+[node name="LevelLoader" parent="." index="0"]
+ldtk_path = "res://levels/aldaci_deneme.ldtk"
+entity_scenes = {
+"Breakable": ExtResource("breakable"),
+"CrackedWall": ExtResource("cracked_wall"),
+"Ember": ExtResource("ember"),
+"IronCache": ExtResource("iron_cache"),
+"LeapStone": ExtResource("leap_stone")
+}
+room_looks = Dictionary[String, ExtResource("look_type")]({
+"Aldaci_Arena": ExtResource("look")
+})
+
+[node name="TrialSwitch" parent="HUDLayer" index="1"]
+process_mode = 4
+visible = false
+
+[node name="KormosYeniSwitch" type="Label" parent="HUDLayer" index="2"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -18.0
+offset_right = 460.0
+offset_bottom = -5.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.08, 1)
+theme_override_constants/outline_size = 3
+script = ExtResource("switch_new")
+
+[node name="KormosYeniRoom" type="Node" parent="." node_paths=PackedStringArray("trial")]
+script = ExtResource("room")
+trial = NodePath("..")

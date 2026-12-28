@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FightWave" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fight_wave.gd" id="wave"]
+[ext_resource type="PackedScene" path="res://scenes/kormos_yeni.tscn" id="kormos"]
+[ext_resource type="PackedScene" path="res://scenes/boar.tscn" id="boar"]
+
+[resource]
+script = ExtResource("wave")
+enemies = Array[PackedScene]([ExtResource("kormos"), ExtResource("boar")])
+spots = PackedVector2Array(640, 368, 880, 368)

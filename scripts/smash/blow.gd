@@ -2,7 +2,7 @@ class_name Blow
 extends RefCounted
 ## Bir karede kırılana değen vuruş: ne, nerede, ne yöne.
 
-enum Kind { COMBO, AIR, SLAM, HEAVY, DASH, LEAP, BOAR, FALL }      ## İlk dördü PlayerCombat.Move ile aynı sırada. FALL: gökten inen düşman
+enum Kind { COMBO, AIR, SLAM, HEAVY, DASH, LEAP, BOAR, FALL, DIVE }   ## İlk dördü PlayerCombat.Move ile aynı sırada. FALL: gökten inen düşman. DIVE: Aldaçı'nın dalışı
 
 const HEAVY_KINDS: Array[Kind] = [Kind.HEAVY, Kind.SLAM, Kind.LEAP]
 

@@ -5,6 +5,12 @@ extends Node
 ##   Kut Özü, bir sonraki koşuya taşınan kıvılcımlar, koşu sayısı,
 ##   Ocak ağacında açılanlar (4.6) ve hikâye bayrakları (örn. Orman İyesi arındırıldı).
 ## Koşuya ait olanlar (can, Kara İz, odalar, yanan Ocak'lar, Totemler) burada tutulmaz.
+## Kül Bozkırı'nın döngüsü (25 Aralık): demir, ustalık ve Damgalar da buradadır; ölünce hepsi kalır.
+## Kuralları burada değil: Mastery, DamgaShelf, FiresideRules.
+
+signal iron_changed(amount: int)
+signal mastery_changed(level: int)
+signal damgas_changed
 
 const PATH := "user://meta.json"
 
@@ -13,6 +19,11 @@ var carried_sparks := 0
 var run_count := 0
 var unlocked: Array[String] = []
 var flags: Dictionary = {}
+var iron := 0                          ## Demir: kalıcı para
+var mastery := 0                       ## Ustalık seviyesi
+var damgas_found: Array[String] = []   ## Eldeki Damgaların kimlikleri
+var damgas_worn: Array[String] = []    ## Takılı olanlar
+var has_damgas := false                ## Damgalar bir kez yazıldı mı; yazılmadıysa başlangıç takımı verilir (DamgaShelf)
 
 ## Parça R1: Türkçe düğüm kimliklerinden İngilizceye geçiş tablosu (eski meta.json dosyaları için)
 const LEGACY_IDS := {
@@ -41,6 +52,11 @@ func load_data() -> void:
 	for id: String in d.get("unlocked", []):
 		unlocked.append(LEGACY_IDS.get(id, id))
 	flags = d.get("flags", {})
+	iron = int(d.get("iron", 0))
+	mastery = int(d.get("mastery", 0))
+	has_damgas = d.has("damgas_found")
+	damgas_found.assign(d.get("damgas_found", []))
+	damgas_worn.assign(d.get("damgas_worn", []))
 
 
 func save_data() -> void:
@@ -48,13 +64,19 @@ func save_data() -> void:
 	if f == null:
 		push_error("meta.json yazılamadı")
 		return
-	f.store_string(JSON.stringify({
+	var data := {
 		"kut_essence": kut_essence,
 		"carried_sparks": carried_sparks,
 		"run_count": run_count,
 		"unlocked": unlocked,
 		"flags": flags,
-	}, "\t"))
+		"iron": iron,
+		"mastery": mastery,
+	}
+	if has_damgas:
+		data["damgas_found"] = damgas_found
+		data["damgas_worn"] = damgas_worn
+	f.store_string(JSON.stringify(data, "\t"))
 
 
 func add_kut_essence(amount: int) -> void:
@@ -70,6 +92,35 @@ func spend_kut_essence(amount: int) -> bool:
 	save_data()
 	Events.kut_essence_changed.emit(kut_essence)
 	return true
+
+
+func add_iron(amount: int) -> void:
+	iron += amount
+	save_data()
+	iron_changed.emit(iron)
+
+
+func spend_iron(amount: int) -> bool:
+	if iron < amount:
+		return false
+	iron -= amount
+	save_data()
+	iron_changed.emit(iron)
+	return true
+
+
+func set_mastery(level: int) -> void:
+	mastery = level
+	save_data()
+	mastery_changed.emit(mastery)
+
+
+func set_damgas(found: Array[String], worn: Array[String]) -> void:
+	damgas_found = found
+	damgas_worn = worn
+	has_damgas = true
+	save_data()
+	damgas_changed.emit()
 
 
 func unlock(id: String) -> void:
@@ -98,5 +149,13 @@ func reset_progress() -> void:
 	run_count = 0
 	unlocked.clear()
 	flags.clear()
+	iron = 0
+	mastery = 0
+	damgas_found = []
+	damgas_worn = []
+	has_damgas = false
 	save_data()
 	Events.kut_essence_changed.emit(kut_essence)
+	iron_changed.emit(iron)
+	mastery_changed.emit(mastery)
+	damgas_changed.emit()

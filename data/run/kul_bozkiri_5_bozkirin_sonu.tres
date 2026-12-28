@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RunStop" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_stop.gd" id="stop"]
+[ext_resource type="Script" path="res://scripts/data/run_room.gd" id="room"]
+[ext_resource type="Resource" path="res://data/scenery/steppe_dusk_look.tres" id="look"]
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("room")
+level = "Steppe_Boss"
+kind = 2
+slot = 9
+tier = 5
+ember = true
+look = ExtResource("look")
+caption = "BOSS"
+
+[resource]
+script = ExtResource("stop")
+id = &"bozkirin_sonu"
+title = "Bozkırın sonu"
+rooms = Array[ExtResource("room")]([SubResource("boss")])

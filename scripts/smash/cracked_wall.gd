@@ -1,6 +1,7 @@
 class_name CrackedWall
 extends StaticBody2D
 ## Çatlak kaya perdesi: zemin gibi katı, önünde durulur, tepesine asılınır, oku keser. Sıçrayış, çakış ve ağır vuruş kırar;
+## barikat olanı (boar_breaks) domuz da kırar;
 ## kırılınca çarpışması aynı karede kalkar. Resmi odanın zemin dokusundan kurulur, çatlağı üstüne kazınır.
 
 const GROUP := PlayerLeap.SMASHED_WALLS
@@ -13,6 +14,7 @@ const LIP := 1.0                             ## ve üstten
 @export var size: Vector2 = Vector2(16, 64)
 @export var sound: StringName = &"kir_perde"
 @export var piece_sound: StringName = &"parca_tas"
+@export var boar_breaks: bool = false         ## Barikat: hızla çarpan domuz kırar ve çarpmış sayılır (LDtk: BoarBreaks)
 
 var is_whole: bool = true
 var _image: Image

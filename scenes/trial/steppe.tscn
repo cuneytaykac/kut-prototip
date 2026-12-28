@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" path="res://scenes/trial/slam_entrance.tscn" id="slam"]
 [ext_resource type="PackedScene" path="res://scenes/trial/breakable.tscn" id="breakable"]
 [ext_resource type="PackedScene" path="res://scenes/trial/cracked_wall.tscn" id="cracked_wall"]
+[ext_resource type="PackedScene" path="res://scenes/iron_cache.tscn" id="iron_cache"]
+[ext_resource type="PackedScene" path="res://scenes/ember.tscn" id="ember"]
 [ext_resource type="PackedScene" path="res://scenes/trial/smash_room.tscn" id="smash_room"]
 [ext_resource type="Resource" path="res://data/player_wall_hold.tres" id="wall_hold"]
 [ext_resource type="Script" path="res://scripts/trial/trial_tweaks.gd" id="tweaks"]
@@ -50,6 +52,8 @@ ldtk_path = "res://levels/kul_bozkiri.ldtk"
 entity_scenes = {
 "Breakable": ExtResource("breakable"),
 "CrackedWall": ExtResource("cracked_wall"),
+"Ember": ExtResource("ember"),
+"IronCache": ExtResource("iron_cache"),
 "LeapStone": ExtResource("leap_stone")
 }
 room_looks = Dictionary[String, ExtResource("look_type")]({

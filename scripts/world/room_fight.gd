@@ -25,6 +25,10 @@ const WANTED_CORNERED := Vector2(112, 116)   ## Bir yanında yer yokken: duvarla
 const EDGE := 24.0                           ## Odanın kenarına bundan yakın inilmez
 const SAME_FLOOR := 40.0                     ## Ayağı floor_y'den en çok bu kadar uzaktaki o kattadır (diz boyu basamak dahil)
 const HEADROOM := 44.0                       ## Zemin, bilinen basamağın en çok bu kadar yukarısından aranır: üstteki katta kalmasın
+const HIDDEN := 12.0                         ## Yürüyerek giren ekranın kenarından en az bu kadar dışarıda doğar; doğamıyorsa gökten iner
+const DOOR_REACH := 320.0                    ## Yürüyecekken gökten inen, girdiği kenardan en çok bu kadar içeri iner
+const DOOR_STEP := 8.0                       ## Girişin önündeki zemin bu adımla yoklanır
+const DOOR_LEVEL := 20.0                     ## ve bu kadar inip çıkana dek aynı zemin sayılır
 
 var queue := AttackQueue.new()
 var ranks := FightRanks.new()
@@ -117,7 +121,9 @@ func _left_for(wave: FightWave) -> int:
 
 
 func _call_wave(wave: FightWave) -> void:
-	if not wave.on_foot.is_empty():
+	if not wave.on_foot.is_empty() and _door_shows(wave):
+		_fall_by_door(_make(wave.on_foot), _by_the_door(wave))
+	elif not wave.on_foot.is_empty():
 		_walk_in(_make(wave.on_foot), wave)
 	if wave.enemies.is_empty():
 		return
@@ -129,9 +135,7 @@ func _call_wave(wave: FightWave) -> void:
 		for enemy: Enemy in group:
 			_admit(enemy, false)
 		return
-	var entrance := _entrance.instantiate() as EnemyEntrance
-	_open(entrance, group.size())
-	entrance.stepped_in.connect(landed.emit)
+	var entrance := _fall_entrance(group.size())
 	if not wave.lands.is_empty():
 		for i in group.size():
 			group[i].position = wave.lands[i]
@@ -142,6 +146,14 @@ func _call_wave(wave: FightWave) -> void:
 	_place(group, target, wave)
 	made.emit(wave, group, target)
 	entrance.bring(group, _keep_range.bind(target, group, wave))
+
+
+## Gökten gelişin düğümü
+func _fall_entrance(count: int) -> EnemyEntrance:
+	var entrance := _entrance.instantiate() as EnemyEntrance
+	_open(entrance, count)
+	entrance.stepped_in.connect(landed.emit)
+	return entrance
 
 
 func _open(entrance: EnemyEntrance, count: int) -> void:
@@ -160,6 +172,45 @@ func _walk_in(group: Array[Enemy], wave: FightWave) -> void:
 	_open(entrance, group.size())
 	entrance.side = wave.foot_side
 	entrance.bring(group, func(enemy: Enemy, x: float) -> void: _stand(enemy, clampf(x, EDGE, _width - EDGE), wave.floor_y))
+
+
+## Yürüyerek gireceklerin doğacağı yer ekranın içinde kalıyor: odanın o kenarı ekranda (oyuncu kenara yakınken geç çağrılan dalga).
+## Orada yoktan belirmesin diye o düşmanlar gökten iner (_fall_by_door); dalga bekletilmez, atlanmaz
+func _door_shows(wave: FightWave) -> bool:
+	var view := get_canvas_transform().affine_inverse() * get_viewport_rect()
+	var edge := view.end.x if wave.foot_side > 0.0 else view.position.x
+	var door := clampf(edge + wave.foot_side * EdgeEntrance.OUTSIDE, EDGE, _width - EDGE)
+	return (door - edge) * wave.foot_side < HIDDEN
+
+
+## Dalganın, girdiği kenarın önündeki zemine inen kopyası: yürüyecekleri zeminin kenardan içeri uzanan parçası
+func _by_the_door(wave: FightWave) -> FightWave:
+	var copy := wave.duplicate() as FightWave
+	var door := _width - EDGE if wave.foot_side > 0.0 else EDGE
+	var level := _floor_at(door, wave.floor_y)
+	var far := door
+	while absf(far - door) < DOOR_REACH and absf(_floor_at(far - wave.foot_side * DOOR_STEP, level) - level) <= DOOR_LEVEL:
+		far -= wave.foot_side * DOOR_STEP
+	copy.ground = Vector2(minf(door, far), maxf(door, far))
+	copy.floor_y = level
+	return copy
+
+
+## Yürüyecekken gökten inenler: hiçbiri oyuncunun üstüne inmez, girişin önündeki zeminden dışarı düşmez
+func _fall_by_door(group: Array[Enemy], wave: FightWave) -> void:
+	var entrance := _fall_entrance(group.size())
+	_place(group, null, wave)
+	for enemy: Enemy in group:
+		_keep_by_door(enemy, group, wave)
+	entrance.bring(group, _keep_by_door.bind(group, wave))
+
+
+func _keep_by_door(enemy: Enemy, group: Array[Enemy], wave: FightWave) -> void:
+	_keep_range(enemy, null, group, wave)
+	if _fits(enemy.position.x, wave):
+		return
+	var back := group.find(enemy) * APART * (1.0 if enemy.position.x < wave.ground.x else -1.0)   # zeminin oyuncuya yakın ucu, sırayla içeri
+	_stand(enemy, clampf(clampf(enemy.position.x, wave.ground.x, wave.ground.y) + back, wave.ground.x, wave.ground.y), wave.floor_y)
 
 
 func _with_extra(wave: FightWave) -> Array[PackedScene]:

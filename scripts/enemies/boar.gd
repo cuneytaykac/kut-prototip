@@ -4,6 +4,7 @@ extends Enemy
 ## Görür → yeri eşeler, oyuncuya döner → donar, gözü yanar, yönü kilitlenir → koşar → kayar → soluklanır (açığı) → geri yürür.
 ## Farkındalığı varsa (EnemyAwareness) görene kadar devriye atar; oyuncu başka yükseklikteyken koşmaz, gezinir.
 ## Koşarken yalnız ön yarısı çarpar; kenardan düşmez, duvara çarparsa uzun süre açık kalır. Ötekilerin içinden geçer.
+## Barikatı (CrackedWall.boar_breaks) kırar ve yine çarpmış sayılır.
 
 signal crashed                               ## Duvara tosladı
 signal state_changed(state: State)
@@ -127,6 +128,16 @@ func open_left() -> float:
 
 func is_warning() -> bool:
 	return visual.eye_lit()
+
+
+## Barikatı kıracak hızda: koşarken ve koşunun sonunda hızla kayarken
+func is_ramming() -> bool:
+	return not dead and (state == State.RUN or (state == State.SKID and absf(velocity.x) >= _data.ram_speed))
+
+
+## Barikata tosladı (SmashWatch kırdı): duvara çarpmış sayılır, uzun süre açık kalır
+func ram() -> void:
+	_crash()
 
 
 ## Koşanın üstünden atlanır

@@ -1,7 +1,8 @@
 class_name KormosArcher
 extends Enemy
 ## Okçu Körmös: menzile yürür, diz çöküp gerer, bel üstünden tek ok atar. Geri kaçmaz; her isabet hamlesini keser.
-## Yönü germenin başında kilitlenir. Ekran dışındayken germez; kilitlendikten sonra dışında kalırsa yayı indirir (nişan alan).
+## Nişan alan, ok kilitlenmeden arkasına geçilirse yayı gerili döner, nişanı yeniden alır; kilitten sonra dönmez.
+## Ekran dışındayken germez; kilitlendikten sonra dışında kalırsa yayı indirir (nişan alan).
 ## Oku karşılanınca sersemlemez, ok kırılır. Gökten de inebilir (MountainEntrance): dizinin üstüne iner, doğrulur.
 ## Farkındalığı varsa (EnemyAwareness) görene kadar basamağında gezinir, görünce beklemeden gerer.
 ## Nişan alıyorsa (ArcherStats.aims) ok oyuncunun olduğu yüksekliğe gider; kapalıysa hep düz.
@@ -14,6 +15,10 @@ const FRONT := 8.0                           ## Gövdenin önü: ok ortasına va
 const PATH_STEP := 16.0
 const RANGE_SLACK := 8.0                     ## Duran, oyuncu bu kadar daha uzaklaşınca yürür: sınırda titremesin
 const THINK_TIME := 0.2                      ## Atacak yeri bu kadar arayla yeniden arar (sn)
+const TURN_DEAD := 10.0                      ## Oyuncu bu kadar arkaya geçmeden dönmez: tepesinde zıplayanda titremesin
+const TURN_LEFT := 0.45                      ## Dönüşten sonra oka en az bu kadar kalır (sn): dönüş ve çizgi görülür
+const TURN_WAIT := 0.65                      ## Uzayan ok başka bir isabetin üstüne düşerse boş anı en çok bu kadar bekler (sn)
+const TURNS := 2                             ## Bir germede en çok
 
 enum State { IDLE, WALK, DRAW, LOOSE, RECOVER, HURT, LAND }
 
@@ -29,6 +34,8 @@ var _timer: float = 0.0
 var _cooldown: float = 0.0
 var _stop: float = 0.0                       ## Bu okçunun durduğu uzaklık
 var _arrow: Arrow                            ## Havadaki oku
+var _turns: int = 0                          ## Bu germede kaç kez döndü
+var _held: float = 0.0                       ## Dönüşte resmin vardığı yer: süre uzayınca yay geri gevşemez
 
 @onready var visual: ArcherVisual = $Visual
 @onready var _data: ArcherStats = stats as ArcherStats
@@ -62,6 +69,7 @@ func _physics_process(delta: float) -> void:
 				_enter(State.IDLE)               # kilitlendikten sonra ekranın dışında kaldı: yayı indirir, görünmeden ok atmaz
 			else:
 				if aim:
+					_turn_after()
 					_take_aim()
 				if _timer <= 0.0:
 					_loose()
@@ -91,15 +99,15 @@ func open_left() -> float:
 	return _timer if state in [State.RECOVER, State.HURT, State.LAND] else 0.0
 
 
-## Germede: atışa kalan + okun yolu. Ok havadayken: varışına kalan
+## Germede: atışa kalan + okun yolu. Ok havadayken: varışına kalan. İkisi birden olabilir (okçu oku varmadan yeniden
+## gerer): sıradaki isabet hangisiyse o
 func hit_in() -> float:
 	if falling_in < INF:
 		return falling_in
+	var flying := _flight(_arrow.global_position, _arrow.way) if is_instance_valid(_arrow) and _arrow.state == Arrow.State.FLYING else INF
 	if state == State.DRAW:
-		return maxf(_timer, 0.0) + _flight(global_position + _muzzle(), _way())
-	if is_instance_valid(_arrow) and _arrow.state == Arrow.State.FLYING:
-		return _flight(_arrow.global_position, _arrow.way)
-	return INF
+		return minf(flying, maxf(_timer, 0.0) + _flight(global_position + _muzzle(), _way()))
+	return flying
 
 
 ## Oyuncu okun yolunda yürüyebilir
@@ -229,6 +237,31 @@ func _start_draw() -> bool:
 	return true
 
 
+## Ok kilitlenmeden arkasına geçen oyuncuya yayı gerili döner: o yandan vurabiliyorsa
+func _turn_after() -> void:
+	var p := target()
+	if p == null or aim.is_locked or _turns >= TURNS or _timer <= _data.lock_time or not sees_target():
+		return
+	if (p.global_position.x - global_position.x) * facing > -TURN_DEAD or not aim.can_hit(global_position, p.global_position + EnemyAwareness.PLAYER_MIDDLE):
+		return
+	_turns += 1
+	_held = _shot_time()
+	_face(-facing)
+	aim.begin(p)
+	visual.turn()
+	if _timer < TURN_LEFT:
+		_timer = _free_time(TURN_LEFT)
+
+
+## `least`ten sonra, saldırı sırasının öteki isabetlerden uzak bulduğu ilk an; bulamazsa `least`
+func _free_time(least: float) -> float:
+	var flight := _flight(global_position + _muzzle(), _way())
+	var extra := 0.0
+	while extra < TURN_WAIT and not _may_attack(least + flight + extra):
+		extra += 1.0 / 60.0
+	return least + (extra if extra < TURN_WAIT else 0.0)
+
+
 ## Kilitlenene dek oyuncuyu izler; kilitlenince çizgi yanar
 func _take_aim() -> void:
 	if aim.is_locked:
@@ -282,7 +315,7 @@ func _shot_time() -> float:
 	var phases: Array[float] = [_data.draw_time, _data.loose_time, _data.recover_time]
 	for i in state - State.DRAW + 1:
 		end += phases[i]
-	return end - maxf(_timer, 0.0)
+	return maxf(end - maxf(_timer, 0.0), _held)
 
 
 func _advance(next: State) -> void:
@@ -302,6 +335,8 @@ func _enter(next: State) -> void:
 	match next:
 		State.DRAW:
 			_timer = _data.draw_time
+			_turns = 0
+			_held = 0.0
 		State.LOOSE:
 			_timer = _data.loose_time
 		State.RECOVER:
